@@ -213,7 +213,7 @@ extern double fabs(double);
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void Ai_SetMode(void *, s32);
 void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx);
-void PowerGen_OnAiReset(PowerGenResetObj *arg0);
+void PowerGen_OnAiReset(PowerGenResetObj *resetObj);
 
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void shockwave_spawn(s32, Vec3 *, Vec3 *, void *, f32, f32, f32, f32);
@@ -604,13 +604,13 @@ void PowerGen_SpawnEffects(PowerGenFxVars *obj, u8 idx) {
     obj->numLanded++;
 }
 
-void PowerGen_OnAiReset(PowerGenResetObj *arg0) {
-    PowerGenResetVars *s0 = F5_PTR_GET(arg0->obj, PowerGenResetVars);
+void PowerGen_OnAiReset(PowerGenResetObj *resetObj) {
+    PowerGenResetVars *vars = F5_PTR_GET(resetObj->obj, PowerGenResetVars);
     s32 i;
-    s0->state = 0;
+    vars->state = 0;
     for (i = 0; i < 8; i++) {
-        s0->plateHealth[i] = *(s32 *)((u8 *)F5_PTR_GET(s0->actor, PowerGenActorReset) + (u32)(g_Difficulty * 4) + 0x6C);
+        vars->plateHealth[i] = *(F5_PTR_GET(vars->actor, PowerGenActorReset)->health + g_Difficulty);
     }
-    Ai_InitHealth(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, PowerGenActorReset)->health, F5_PTR_GET(s0->actor, PowerGenActorReset));
-    Ai_SetMode(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, PowerGenActorReset)->side);
+    Ai_InitHealth(F5_PTR_GET(vars->ai, void), F5_PTR_GET(vars->actor, PowerGenActorReset)->health, F5_PTR_GET(vars->actor, PowerGenActorReset));
+    Ai_SetMode(F5_PTR_GET(vars->ai, void), F5_PTR_GET(vars->actor, PowerGenActorReset)->side);
 }

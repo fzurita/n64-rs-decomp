@@ -586,13 +586,19 @@ typedef struct {
     u8 pad2[0xE8];
 } CsWingSlot;
 typedef struct {
+    u8 pad0[0x20];
+    f32 fovDeg;
+    u8 pad24[8];
+    HalMatrix invViewMtx;
+} CamHalView;
+typedef struct {
     u32 kind;
     u32 frame;
     u16 slotIdx;
     u16 craft;
     u32 angle;
-    u32 arg2;
-    u32 arg3;
+    u32 param2;
+    u32 param3;
 } CsWingEvent;
 typedef struct {
     u8 pad[0x4E];
@@ -776,10 +782,13 @@ typedef struct {
     s32 numPolys;
 } HalMesh;
 typedef struct {
+    s16 x, y, z, w;
+} CsVtx8;
+typedef struct {
     u8 pad0[0x20];
     F5_PTR_CELL(HalMesh) prims;
-    F5_PTR_CELL(void) verts;
-    F5_PTR_CELL(void) normals;
+    F5_PTR_CELL(CsVtx8) verts;
+    F5_PTR_CELL(CsVtx8) normals;
 } ProjHalObject;
 typedef struct {
     u16 kind;
@@ -1179,11 +1188,11 @@ extern s32 attract_state_word_set_b(s32);
 extern s32 attract_state_word_set_a(s32);
 extern void ui_layer_list_remove(void *, void *);
 CsScriptLoad *Cutscene_LoadScript(u8 level, u8 type);
-void FloatBits(s32 arg0, s32 unused1);
+void FloatBits(s32 level, s32 unused1);
 void Cutscene_InitNodeMatrices(RootHalView *view, void *m);
 void Cutscene_SendDrawMessages(DrawHalView *view, u8 unused1);
 void Cutscene_RenderView(RenderHalView *v, u8 flag);
-void *Cutscene_CreateInstance(u8 *arg0, CsScriptCam *arg1, u8 arg2, void *arg3, f32 arg4);
+void *Cutscene_CreateInstance(CamHalView *view, CsScriptCam *script, u8 camIdx, void *camMtx, f32 time);
 void Cutscene_CreateCrafts(CsScriptCrafts *script, u8 level, u8 pass);
 void Cutscene_UpdateTracks(TrackHalView *view, CsScriptTracks *script, f32 dt, f32 glowDt);
 u8 Cutscene_ProcessEvent(CsScriptEvents *script, u32 id, u8 a, f32 b, u8 c);
@@ -1202,30 +1211,30 @@ f32 Cutscene_SetFovA(u32 a);
 void Cutscene_SetFovB(u32 a, f32 unused1);
 void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale);
 Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode);
-u8 Cutscene_IsPlayable(u8 arg0, u8 arg1);
+u8 Cutscene_IsPlayable(u8 level, u8 type);
 void Cutscene_UpdateExtraObjects(CsScriptExtra *script);
 void Cutscene_NoOp2(void *unused0);
 void Cutscene_ReleaseResources(void);
 void Cutscene_ClearSlots(void);
-void Cutscene_AllocSlot(u16 arg0, f32 arg1, f32 arg2, f32 arg3);
+void Cutscene_AllocSlot(u16 slot, f32 angle, f32 startFrame, f32 endFrame);
 void hob_node_build_xform_mtx(XformModelNode *nodeA, XformModelNode *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
 void Cutscene_ComputeBounds(CsScriptCount *script, f32 unused1);
-void Cutscene_SendListMessage(u8 arg0);
+void Cutscene_SendListMessage(u8 slotIdx);
 void Cutscene_ClearMissiles(void);
-void Cutscene_FindFreeMissile(void *arg0);
-s32 Cutscene_FindGroup(u32 arg0);
-void Cutscene_FreeList(s32 arg0);
-void Cutscene_CreateObject(u8 arg0, u8 arg1);
+void Cutscene_FindFreeMissile(void *srcMissile);
+s32 Cutscene_FindGroup(u32 songKey);
+void Cutscene_FreeList(s32 listIdx);
+void Cutscene_CreateObject(u8 level, u8 type);
 void Cutscene_UpdateYWing(f32 *pos, void *rotMtx);
 void Cutscene_ShutdownWorld(void);
-u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2);
+u8 Cutscene_BytesDiffer(u8 *a, u8 *b, u32 len);
 u8 Cutscene_FindNode(LocatorModelInst *model, const u8 *name, s32 flag);
 f32 Cutscene_GetFrameTime(void);
-void Cutscene_FadeBegin(void *arg0, FadeHalView *arg1, f32 arg2);
+void Cutscene_FadeBegin(void *layerPool, FadeHalView *view, f32 rate);
 u8 Cutscene_FadeIsActive(void);
-u8 Cutscene_FadeUpdate(void *arg0, void *arg1, f32 arg2);
-void Cutscene_FadeEnd(void *arg0, void *unused1);
-void *Cutscene_GetBackdropLayer(void *arg0);
+u8 Cutscene_FadeUpdate(void *layerPool, void *view, f32 dt);
+void Cutscene_FadeEnd(void *layerPool, void *unused1);
+void *Cutscene_GetBackdropLayer(Backdrop *backdrop);
 f32 Cutscene_GetFadeProgress(void);
 
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
@@ -1544,16 +1553,16 @@ static const char s_ovl2_61d4[] = "nin";
 static const char s_ovl2_61d8[] = "f5";
 static const char s_ovl2_61dc[] = "factor";
 
-void FloatBits(s32 arg0, s32 unused1) {
+void FloatBits(s32 level, s32 unused1) {
     hob_model_init();
     g_WorldFogBase = 0.9f;
     g_WorldFogScale = 5.0f;
     tex_alt_state_flag_set(1);
-    World_Init(k_CsMaxTiles[arg0]);
+    World_Init(k_CsMaxTiles[level]);
     World_SetDetail(16.0f, 24.0f);
     World_SetViewAspect(1.4117647f);
     world_node_id = actor_create(&World_Handler, 0, 4, 0x64);
-    switch (arg0) {
+    switch (level) {
     case LEVEL_NONNAH:
         g_WorldFogBase = 0.3f;
         break;
@@ -1732,32 +1741,32 @@ void Cutscene_RenderView(RenderHalView *v, u8 flag) {
     }
 }
 
-void *Cutscene_CreateInstance(u8 *arg0, CsScriptCam *arg1, u8 arg2, void *arg3, f32 arg4) {
+void *Cutscene_CreateInstance(CamHalView *view, CsScriptCam *script, u8 camIdx, void *camMtx, f32 time) {
     Vec3 target;
     f32 rotMtx[4];
     f32 bank;
     f32 aspect;
     CsCameraTrack *cam;
 
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].fov], (f32 *)(arg0 + 0x20), arg4, 8.0f, 1);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[0]], &g_CsCamPos.x, arg4, 8.0f, 0);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[1]], &g_CsCamPos.y, arg4, 8.0f, 0);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].pos[2]], &g_CsCamPos.z, arg4, 8.0f, 0);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].angle], &bank, arg4, 2.5f, 1);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[0]], &target.x, arg4, 2.5f, 1);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[1]], &target.y, arg4, 2.5f, 1);
-    Cutscene_PlaceObject(&arg1->keys[arg1->cameras[arg2].axis[2]], &target.z, arg4, 2.5f, 1);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].fov], &view->fovDeg, time, 8.0f, 1);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].pos[0]], &g_CsCamPos.x, time, 8.0f, 0);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].pos[1]], &g_CsCamPos.y, time, 8.0f, 0);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].pos[2]], &g_CsCamPos.z, time, 8.0f, 0);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].angle], &bank, time, 2.5f, 1);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].axis[0]], &target.x, time, 2.5f, 1);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].axis[1]], &target.y, time, 2.5f, 1);
+    Cutscene_PlaceObject(&script->keys[script->cameras[camIdx].axis[2]], &target.z, time, 2.5f, 1);
     aspect = (f32)g_CsPicHeight / (f32)g_CsFullHeight;
     g_CsCamPos.x *= 0.25f;
     g_CsCamPos.y *= 0.25f;
     g_CsCamPos.z *= 0.25f;
-    hal_MtxSetScale(arg3, aspect, aspect, 1.0f);
+    hal_MtxSetScale(camMtx, aspect, aspect, 1.0f);
     drive_trig_pair_step(rotMtx, &target, bank);
-    quat_to_matrix_convert_b(arg3, rotMtx);
-    vec3_add_inplace(arg3, g_CsCamPos.x, g_CsCamPos.y, g_CsCamPos.z);
+    quat_to_matrix_convert_b(camMtx, rotMtx);
+    vec3_add_inplace(camMtx, g_CsCamPos.x, g_CsCamPos.y, g_CsCamPos.z);
     F5_PTR_SET(g_ViewCamera, CsCamObj, &g_CsCamObj);
     g_CsCamObj.pos = g_CsCamPos;
-    hal_MtxInverse(arg0 + 0x2C, arg3);
+    hal_MtxInverse(&view->invViewMtx, camMtx);
     Cutscene_UpdateYWing(&g_CsCamPos, rotMtx);
     return &g_CsCamPos;
 }
@@ -2645,7 +2654,7 @@ void Cutscene_StartWingRot(void) {
     for (i = 0; i < ((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->numEvents; i++) {
         if (((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].kind == 0xB &&
             ((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].frame == 0 &&
-            ((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].arg2 == 0) {
+            ((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].param2 == 0) {
             u16 craft = ((CsScriptWings *)F5_PTR_GET(g_CsScript, CsScript))->events[i].craft;
             switch (((CsWingSlot *)F5_PTR_GET(g_CsObjects, CsSlot))[craft].craft) {
             case CSCRAFT_ID_XWING:
@@ -3695,20 +3704,20 @@ void Cutscene_ProjectPoint(ProjHalObject *a, void *m, f32 *p, f32 scale) {
                 out = &g_CsProjNorms[slot];
 
                 if (g_CsProjCache[slot] != i) {
-                    s16 *vp;
+                    CsVtx8 *vp;
                     g_CsProjCache[slot] = i;
-                    vp = (s16 *)((u8 *)F5_PTR_GET(a->normals, void) + i * 8);
-                    in.x = (f32)vp[0];
-                    in.y = (f32)vp[1];
-                    in.z = (f32)vp[2];
+                    vp = &F5_PTR_GET(a->normals, CsVtx8)[i];
+                    in.x = (f32)vp->x;
+                    in.y = (f32)vp->y;
+                    in.z = (f32)vp->z;
                     hal_MtxRotateVector(m, &in, out);
                     hal_VecNormalize(out);
                 }
                 {
-                    s16 *np = (s16 *)((u8 *)F5_PTR_GET(a->verts, void) + (*nidx++) * 8);
-                    in.x = (f32)np[0] / 256.0f;
-                    in.y = (f32)np[1] / 256.0f;
-                    in.z = (f32)np[2] / 256.0f;
+                    CsVtx8 *np = &F5_PTR_GET(a->verts, CsVtx8)[*nidx++];
+                    in.x = (f32)np->x / 256.0f;
+                    in.y = (f32)np->y / 256.0f;
+                    in.z = (f32)np->z / 256.0f;
                 }
                 hal_MtxTransformPoint(m, &in, &t);
                 t.x -= p[0];
@@ -3887,14 +3896,14 @@ FadeBackdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
     return b;
 }
 
-void Cheat_StartMedalCutscene(u8 *arg0, u8 arg1) {
+void Cheat_StartMedalCutscene(u8 *medals, u8 flag) {
     u8 i;
     u8 bronze = 1;
     u8 silver = 1;
     u8 gold = 1;
 
     for (i = 0; i < 16; i++) {
-        u8 v = arg0[i];
+        u8 v = medals[i];
         if (v < 3) {
             gold = 0;
         }
@@ -3915,25 +3924,25 @@ void Cheat_StartMedalCutscene(u8 *arg0, u8 arg1) {
     if (gold) {
         g_CsMedalTier = 3;
     }
-    FettMain_FruteLoop(3, 2, arg1);
+    FettMain_FruteLoop(3, 2, flag);
 }
 
-u8 Cutscene_IsPlayable(u8 arg0, u8 arg1) {
+u8 Cutscene_IsPlayable(u8 level, u8 type) {
     u8 ret = 0;
 
-    if (arg1 == 0) {
+    if (type == 0) {
         ret = 1;
     }
-    if (arg1 == 1) {
+    if (type == 1) {
         ret = 1;
     }
-    if (arg0 >= 16) {
+    if (level >= 16) {
         ret = 0;
     }
-    if (arg0 == 3 && arg1 == 2) {
+    if (level == 3 && type == 2) {
         ret = 1;
     }
-    if (arg0 == 19 && arg1 == 2) {
+    if (level == 19 && type == 2) {
         ret = 1;
     }
     return ret;
@@ -3943,12 +3952,12 @@ static const char s_ovl2_6bb4[] = "b_lrsp";
 static const char s_ovl2_6bbc[] = "reb_transport";
 static const char s_ovl2_6bcc[] = "r_combat";
 
-s32 *Frontend_GetTurretModelName(u8 arg0) {
+s32 *Frontend_GetTurretModelName(u8 actorType) {
 
-    u32 temp_v1;
+    u32 kind;
 
-    temp_v1 = arg0;
-    switch (temp_v1) {
+    kind = actorType;
+    switch (kind) {
     case ACTORTYPE_NONE:
     case ACTORTYPE_DESTROYABLE:
     case ACTORTYPE_YACHT:
@@ -4011,31 +4020,31 @@ void Cutscene_ReleaseResources(void) {
 }
 
 void Cutscene_ClearSlots(void) {
-    s32 temp_v0;
-    s32 var_a0;
-    WingEntry *temp_v1;
+    s32 idx;
+    s32 i;
+    WingEntry *entry;
 
-    var_a0 = 0;
+    i = 0;
     do {
-        temp_v0 = var_a0 & 0xFFFF;
-        var_a0 += 1;
-        temp_v1 = &((WingEntry *)g_CsWingRots)[temp_v0];
-        temp_v1->f12 = 0;
-        temp_v1->f0 = 0;
-    } while ((u32)(var_a0 & 0xFFFF) < 0x10U);
+        idx = i & 0xFFFF;
+        i += 1;
+        entry = &((WingEntry *)g_CsWingRots)[idx];
+        entry->f12 = 0;
+        entry->f0 = 0;
+    } while ((u32)(i & 0xFFFF) < 0x10U);
     Cutscene_StartWingRot();
 }
 
-void Cutscene_AllocSlot(u16 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void Cutscene_AllocSlot(u16 slot, f32 angle, f32 startFrame, f32 endFrame) {
     u16 i;
 
     for (i = 0; i < 16; i++) {
         if (g_CsWingRots[i].active == 0) {
-            g_CsWingRots[i].slot = arg0;
+            g_CsWingRots[i].slot = slot;
             g_CsWingRots[i].active = 1;
-            g_CsWingRots[i].start = arg2;
-            g_CsWingRots[i].end = arg3;
-            g_CsWingRots[i].to = arg1 - 180.0f;
+            g_CsWingRots[i].start = startFrame;
+            g_CsWingRots[i].end = endFrame;
+            g_CsWingRots[i].to = angle - 180.0f;
             return;
         }
     }
@@ -4097,53 +4106,53 @@ void Cutscene_ComputeBounds(CsScriptCount *script, f32 unused1) {
     }
 }
 
-void Cutscene_SendListMessage(u8 arg0) {
-    u16 list = F5_PTR_GET(g_CsObjects, CsSlot)[arg0].emitters;
+void Cutscene_SendListMessage(u8 slotIdx) {
+    u16 list = F5_PTR_GET(g_CsObjects, CsSlot)[slotIdx].emitters;
     if (list != 0xFFFF) {
-        u16 id = Ref_GetId(F5_PTR_GET(g_CsObjects, CsSlot)[arg0].emitters);
+        u16 id = Ref_GetId(F5_PTR_GET(g_CsObjects, CsSlot)[slotIdx].emitters);
         if (id != 0xFFFF) {
             particle_emitter_destroy(id);
         }
         List_Free(list);
-        F5_PTR_GET(g_CsObjects, CsSlot)[arg0].emitters = 0xFFFF;
+        F5_PTR_GET(g_CsObjects, CsSlot)[slotIdx].emitters = 0xFFFF;
     }
 }
 
 void Cutscene_ClearMissiles(void) {
-    CsMissileInst *var_v1;
-    u32 var_a0;
+    CsMissileInst *missile;
+    u32 i;
 
-    var_a0 = 0;
-    var_v1 = g_CsMissiles;
+    i = 0;
+    missile = g_CsMissiles;
     do {
-        var_v1->state = 0;
-        var_a0 += 1;
-        var_v1 += 1;
-    } while (var_a0 < 0x40U);
+        missile->state = 0;
+        i += 1;
+        missile += 1;
+    } while (i < 0x40U);
 }
 
-void Cutscene_FindFreeMissile(void *arg0) {
-    CsMissileInst *var_a0;
-    u32 var_v1;
+void Cutscene_FindFreeMissile(void *srcMissile) {
+    CsMissileInst *missile;
+    u32 i;
 
-    var_v1 = 0;
-    var_a0 = g_CsMissiles;
+    i = 0;
+    missile = g_CsMissiles;
     do {
-        var_v1 += 1;
-        if (var_a0->state == 0) {
-            c_memcpy(var_a0, arg0, 0x30);
+        i += 1;
+        if (missile->state == 0) {
+            c_memcpy(missile, srcMissile, 0x30);
             return;
         }
-        var_a0 += 1;
-    } while (var_v1 < 0x40U);
+        missile += 1;
+    } while (i < 0x40U);
 }
 
-s32 Cutscene_FindGroup(u32 arg0) {
+s32 Cutscene_FindGroup(u32 songKey) {
     u16 ret = 0xFFFF;
     u16 i;
 
     for (i = 0; i < 94; i++) {
-        if (k_CsSongMapTable[i].key == arg0) {
+        if (k_CsSongMapTable[i].key == songKey) {
             ret = k_CsSongMapTable[i].val;
             break;
         }
@@ -4151,25 +4160,25 @@ s32 Cutscene_FindGroup(u32 arg0) {
     return ret;
 }
 
-void Cutscene_FreeList(s32 arg0) {
-    s32 sp10;
-    s32 temp_a0;
+void Cutscene_FreeList(s32 listIdx) {
+    s32 iter;
+    s32 objId;
 
     do {
-        temp_a0 = actor_list_iter_begin(g_ObjListIds[arg0], &sp10) & 0xFFFF;
-        if (temp_a0 == 0xFFFF) {
+        objId = actor_list_iter_begin(g_ObjListIds[listIdx], &iter) & 0xFFFF;
+        if (objId == 0xFFFF) {
             break;
         }
-        actor_destroy(temp_a0);
+        actor_destroy(objId);
     } while (1);
 }
 
-void Cutscene_CreateObject(u8 arg0, u8 arg1) {
-    s32 temp_a0;
+void Cutscene_CreateObject(u8 level, u8 type) {
+    s32 levelId;
 
-    temp_a0 = arg0;
+    levelId = level;
     F5_PTR_SET(g_CsYWingInst.p, ModelInst, NULL);
-    if (((temp_a0 == 4) && (arg1 == 1)) || ((temp_a0 == 7) && !arg1)) {
+    if (((levelId == 4) && (type == 1)) || ((levelId == 7) && !type)) {
         hob_model_load((char *)s_ovl2_6528, 0, 1, 0x10000);
         F5_PTR_SET(g_CsYWingInst.p, ModelInst, hob_inst_create((char *)s_ovl2_6544));
     }
@@ -4194,11 +4203,11 @@ void Cutscene_ShutdownWorld(void) {
     World_Shutdown();
 }
 
-u8 Cutscene_BytesDiffer(u8 *arg0, u8 *arg1, u32 arg2) {
+u8 Cutscene_BytesDiffer(u8 *a, u8 *b, u32 len) {
     u16 i;
 
-    for (i = 0; i < arg2; i++) {
-        if (arg0[i] != arg1[i]) {
+    for (i = 0; i < len; i++) {
+        if (a[i] != b[i]) {
             return 1;
         }
     }
@@ -4250,21 +4259,21 @@ f32 Cutscene_GetFrameTime(void) {
     return t;
 }
 
-void Cutscene_FadeBegin(void *arg0, FadeHalView *arg1, f32 arg2) {
+void Cutscene_FadeBegin(void *layerPool, FadeHalView *view, f32 rate) {
     FadeFontLayer *l;
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) == NULL) {
         g_CutsceneFadeFull = 0;
-        g_CutsceneFadeRate = arg2 * 30.0f;
+        g_CutsceneFadeRate = rate * 30.0f;
         F5_PTR_SET(g_CutsceneFade, FadeBackdrop, Cutscene_CreateFadeLayer(0x40, 0x10));
         l = (FadeFontLayer *)F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer);
-        l->scaleX = (f32)arg1->width / 64.0f;
-        l->scaleY = (f32)arg1->height / 16.0f;
-        l->x = -((f32)arg1->width * 0.5f);
-        l->y = -((f32)arg1->height * 0.5f);
+        l->scaleX = (f32)view->width / 64.0f;
+        l->scaleY = (f32)view->height / 16.0f;
+        l->x = -((f32)view->width * 0.5f);
+        l->y = -((f32)view->height * 0.5f);
         l->fog = -100.0f;
         l->flags |= 0x02400003;
-        ui_layer_list_insert_sorted(arg0, l, 0);
-        LayerPool_SetVisible(arg0, l, 1);
+        ui_layer_list_insert_sorted(layerPool, l, 0);
+        LayerPool_SetVisible(layerPool, l, 1);
     }
     if (!(g_render_opt_flags & 0x80)) {
         attract_state_word_set_b(8);
@@ -4275,10 +4284,10 @@ u8 Cutscene_FadeIsActive(void) {
     return F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL;
 }
 
-u8 Cutscene_FadeUpdate(void *arg0, void *arg1, f32 arg2) {
+u8 Cutscene_FadeUpdate(void *layerPool, void *view, f32 dt) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         FadeUpdateBackdrop *fade = (FadeUpdateBackdrop *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop);
-        f32 a = g_CutsceneFadeRate * arg2 + (f32)F5_PTR_GET(fade->layer, Layer)->alpha;
+        f32 a = g_CutsceneFadeRate * dt + (f32)F5_PTR_GET(fade->layer, Layer)->alpha;
         if (a > 255.0f) {
             F5_PTR_GET(fade->layer, Layer)->alpha = 0xFF;
             if (++g_CutsceneFadeFull > 6) {
@@ -4291,9 +4300,9 @@ u8 Cutscene_FadeUpdate(void *arg0, void *arg1, f32 arg2) {
     return 0;
 }
 
-void Cutscene_FadeEnd(void *arg0, void *unused1) {
+void Cutscene_FadeEnd(void *layerPool, void *unused1) {
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
-        ui_layer_list_remove(arg0, F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer));
+        ui_layer_list_remove(layerPool, F5_PTR_GET(F5_PTR_GET(g_CutsceneFade, FadeBackdrop)->layer, BackdropFontLayer));
         F5_PTR_SET(g_CutsceneFade, FadeBackdrop, NULL);
         if (!(g_render_opt_flags & 0x80)) {
             attract_state_word_set_a(8);
@@ -4301,17 +4310,17 @@ void Cutscene_FadeEnd(void *arg0, void *unused1) {
     }
 }
 
-void *Cutscene_GetBackdropLayer(void *arg0) {
-    return F5_PTR(void, *(s32 *)((s8 *)(arg0) + (0xC)));
+void *Cutscene_GetBackdropLayer(Backdrop *backdrop) {
+    return F5_PTR_GET(backdrop->layer, void);
 }
 
 f32 Cutscene_GetFadeProgress(void) {
-    f32 var_f4;
+    f32 progress;
 
-    var_f4 = 1.0f;
+    progress = 1.0f;
     if (F5_PTR_GET(g_CutsceneFade, FadeBackdrop) != NULL) {
         FadeUpdateBackdrop *fade = (FadeUpdateBackdrop *)F5_PTR_GET(g_CutsceneFade, FadeBackdrop);
-        var_f4 = 1.0f - ((f32)(s32)F5_PTR_GET(fade->layer, Layer)->alpha / 255.0f);
+        progress = 1.0f - ((f32)(s32)F5_PTR_GET(fade->layer, Layer)->alpha / 255.0f);
     }
-    return var_f4;
+    return progress;
 }

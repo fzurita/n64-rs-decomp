@@ -474,22 +474,22 @@ void dataInit(void) {
     hwInitSampleMem();
 }
 
-s32 maccmp(void *arg0, void *arg1) {
-    return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
+s32 maccmp(void *a, void *b) {
+    return ((MAC_SUBTAB *)a)->id - ((MAC_SUBTAB *)b)->id;
 }
 
-s32 smpcmp(void *arg0, void *arg1) {
-    return (*(u16 *)((s8 *)(arg0) + (8))) - (*(u16 *)((s8 *)(arg1) + (8)));
+s32 smpcmp(void *a, void *b) {
+    return ((SDIR_ENTRY_RS *)a)->id - ((SDIR_ENTRY_RS *)b)->id;
 }
 
-s32 curvecmp(void *arg0, void *arg1) {
-    return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
+s32 curvecmp(void *a, void *b) {
+    return ((DATA_TAB *)a)->id - ((DATA_TAB *)b)->id;
 }
 
-s32 layercmp(void *arg0, void *arg1) {
-    return (*(u16 *)((s8 *)(arg0) + (4))) - (*(u16 *)((s8 *)(arg1) + (4)));
+s32 layercmp(void *a, void *b) {
+    return ((LAYER_TAB *)a)->id - ((LAYER_TAB *)b)->id;
 }
 
-s32 fxcmp(u16 *arg0, u16 *arg1) {
-    return *arg0 - *arg1;
+s32 fxcmp(u16 *a, u16 *b) {
+    return *a - *b;
 }

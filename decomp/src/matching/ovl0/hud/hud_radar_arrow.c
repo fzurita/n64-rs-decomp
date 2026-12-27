@@ -31,13 +31,17 @@ typedef struct {
     f32 m[12];
 } Mat3x4;
 typedef struct {
+    u8 pad0[0xD8];
+    f32 aimTurn[4];
+} AiCfg;
+typedef struct {
     f32 x;
     f32 y;
     f32 z;
     u8 padC[0x18];
     f32 vel[3];
     F5_PTR_CELL(void) model;
-    F5_PTR_CELL(void) cfg;
+    F5_PTR_CELL(AiCfg) cfg;
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x64 - 0x3C];
     s32 flash;
@@ -86,10 +90,14 @@ typedef struct {
     F5_PTR_CELL(void) model;
 } GameObj;
 typedef struct {
+    u8 pad0[0x28];
+    Mat3x4 mat;
+} TargetModelInst;
+typedef struct {
     Vec3f pos;
     u8 padC[0x18];
     Vec3f vel;
-    F5_PTR_CELL(void) model;
+    F5_PTR_CELL(TargetModelInst) model;
     F5_PTR_CELL(ObjCfg) cfg;
     F5_PTR_CELL(ObjAI) ai;
     u8 pad3C[0x50 - 0x3C];
@@ -753,15 +761,15 @@ extern void hud_target_entry_reset(void);
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-void Atst_OnAiReset(AtstGameObj *arg0);
+void Atst_OnAiReset(AtstGameObj *gameObj);
 
-void Atst_AdvanceAnim(AtstVars *arg0, f32 arg1, u8 arg2) {
+void Atst_AdvanceAnim(AtstVars *atst, f32 dt, u8 silent) {
     u8 *kinds;
     f32 *times;
     f32 soundPhase;
     u8 idx;
 
-    switch (arg0->clip) {
+    switch (atst->clip) {
     case ANIM_TYPE_WALK:
         times = g_atst_walk_sfx_times;
         kinds = g_atst_walk_sfx_kinds;
@@ -777,32 +785,32 @@ void Atst_AdvanceAnim(AtstVars *arg0, f32 arg1, u8 arg2) {
     default:
         return;
     }
-    soundPhase = arg0->soundPhase + (arg1 / arg0->clipLength);
-    arg0->soundPhase = soundPhase;
+    soundPhase = atst->soundPhase + (dt / atst->clipLength);
+    atst->soundPhase = soundPhase;
     if (soundPhase > 1.0f) {
-        arg0->soundIndex = 0;
-        arg0->soundPhase = arg0->phase;
-        arg0->nextSound = times[0];
+        atst->soundIndex = 0;
+        atst->soundPhase = atst->phase;
+        atst->nextSound = times[0];
     }
-    if (!arg2 && arg0->soundPhase >= arg0->nextSound) {
-        idx = arg0->soundIndex;
-        arg0->soundIndex = idx + 1;
+    if (!silent && atst->soundPhase >= atst->nextSound) {
+        idx = atst->soundIndex;
+        atst->soundIndex = idx + 1;
         if (kinds[idx] == 0) {
-            sndAddEmitter(0, &arg0->body.pos, &arg0->body.vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+            sndAddEmitter(0, &atst->body.pos, &atst->body.vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
         } else {
-            sndAddEmitter(0, &arg0->body.pos, &arg0->body.vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            sndAddEmitter(0, &atst->body.pos, &atst->body.vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
         }
-        arg0->nextSound = times[arg0->soundIndex];
+        atst->nextSound = times[atst->soundIndex];
     }
 }
 
-s32 Atst_AimGun(AiWrap *arg0, s32 arg1) {
+s32 Atst_AimGun(AiWrap *wrap, s32 gunSide) {
     Mat3x4 mat;
     f32 spd;
-    AiObj *obj = F5_PTR_GET(arg0->obj, AiObj);
+    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
     f32 val;
 
-    if (arg1 == 0) {
+    if (gunSide == 0) {
         hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a", 0, &mat, 0, 0);
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
         obj->gunHeight = mat.m[1] - obj->y;
@@ -810,7 +818,7 @@ s32 Atst_AimGun(AiWrap *arg0, s32 arg1) {
     } else {
         hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b", 0, &mat, 0, 0);
     }
-    val = *(f32 *)((u8 *)F5_PTR_GET(obj->cfg, void) + (u32)(g_Difficulty * 4) + 0xD8);
+    val = *(&F5_PTR_GET(obj->cfg, AiCfg)->aimTurn[g_Difficulty]);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, 10.0f, val);
     }
@@ -841,38 +849,38 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
+void Atst_UpdateMove(TurretObj *turret, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
     Vec3f cur;
     Mat3x4 dummy_m;
 
-    if (ai_has_valid_target(F5_PTR_GET(arg0->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(arg0->ai, void)) == 1) {
+    if (ai_has_valid_target(F5_PTR_GET(turret->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(turret->ai, void)) == 1) {
         Vec3f *target;
         f32 ang;
         f32 max_ang;
         f32 yaw;
         f32 pitch;
 
-        target = ai_get_target_pose(F5_PTR_GET(arg0->ai, void), &dummy_m);
-        pose_to_mtx34_scaled(&mat, arg0, 1.0f);
+        target = ai_get_target_pose(F5_PTR_GET(turret->ai, void), &dummy_m);
+        pose_to_mtx34_scaled(&mat, turret, 1.0f);
         hal_MtxInverse(&inv, &mat);
         hal_MtxTransformPoint(&inv, target, &cur);
-        cur.y -= arg0->pivot_y;
+        cur.y -= turret->pivot_y;
         hal_VecNormalizeTo(&dir, &cur);
-        sincos_rotate_buffer_apply(&mat, arg0->pitch);
-        rot_matrix_angle_neg_call(&mat, arg0->yaw);
+        sincos_rotate_buffer_apply(&mat, turret->pitch);
+        rot_matrix_angle_neg_call(&mat, turret->yaw);
         hal_MtxTransformPoint(&mat, &g_atst_forward, &cur);
         ang = math_acos_via_asin_complement(three_component_dot_product(&cur, &dir)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp;
             Quat q;
-            if (ang > 5.0f && arg0->snd_active == 0) {
-                arg0->snd_active = 1;
-                sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 8.0f, 0.5f, 7, 0x48, 1, 0x6E, 0x28);
+            if (ang > 5.0f && turret->snd_active == 0) {
+                turret->snd_active = 1;
+                sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 8.0f, 0.5f, 7, 0x48, 1, 0x6E, 0x28);
             }
-            max_ang = arg0->turn_rate * (arg1 * 30.0f);
+            max_ang = turret->turn_rate * (dt * 30.0f);
             if (ang > max_ang) {
                 ang = max_ang;
             }
@@ -887,26 +895,26 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             rot_matrix_angle_fill_b(&mat, -yaw);
             hal_MtxTransformPoint(&mat, &dir, &tmp);
             tmp.x = 0.0f;
-            arg0->yaw = yaw;
+            turret->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &tmp) / (vec3_length(&g_atst_forward) * vec3_length(&tmp))) * 57.29578f;
             if (!(tmp.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
-            if (arg0->yaw > 360.0f) {
-                arg0->yaw = 360.0f;
-            } else if (arg0->yaw < -360.0f) {
-                arg0->yaw = -360.0f;
+            turret->pitch = pitch;
+            if (turret->yaw > 360.0f) {
+                turret->yaw = 360.0f;
+            } else if (turret->yaw < -360.0f) {
+                turret->yaw = -360.0f;
             }
-            if (arg0->pitch > 20.0f) {
-                arg0->pitch = 20.0f;
-            } else if (arg0->pitch < -20.0f) {
-                arg0->pitch = -20.0f;
+            if (turret->pitch > 20.0f) {
+                turret->pitch = 20.0f;
+            } else if (turret->pitch < -20.0f) {
+                turret->pitch = -20.0f;
             }
         } else {
-            if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
         }
     } else {
@@ -918,18 +926,18 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
         f32 yaw;
         f32 pitch;
 
-        sincos_rotate_buffer_apply(&m2, arg0->pitch);
-        rot_matrix_angle_neg_call(&m2, arg0->yaw);
+        sincos_rotate_buffer_apply(&m2, turret->pitch);
+        rot_matrix_angle_neg_call(&m2, turret->yaw);
         hal_MtxTransformPoint(&m2, &g_atst_forward, &cur2);
         ang = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &cur2)) * 57.29578f;
         if (ang > 0.001f) {
             Vec3f tmp2;
             Quat q2;
-            if (ang > 5.0f && arg0->snd_active == 0) {
-                arg0->snd_active = 1;
-                sndAddEmitterEx(&arg0->snd_handle, &arg0->pos, &arg0->vel, 8.0f, 0.5f, 7, 0x48, 1, 0x6E, 0x28);
+            if (ang > 5.0f && turret->snd_active == 0) {
+                turret->snd_active = 1;
+                sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 8.0f, 0.5f, 7, 0x48, 1, 0x6E, 0x28);
             }
-            max_ang = arg0->turn_rate * (arg1 * 30.0f);
+            max_ang = turret->turn_rate * (dt * 30.0f);
             if (ang > max_ang) {
                 ang = max_ang;
             }
@@ -944,22 +952,22 @@ void Atst_UpdateMove(TurretObj *arg0, f32 arg1) {
             rot_matrix_angle_fill_b(&m2, -yaw);
             hal_MtxTransformPoint(&m2, &dir2, &tmp2);
             tmp2.x = 0.0f;
-            arg0->yaw = yaw;
+            turret->yaw = yaw;
             pitch = math_acos_via_asin_complement(three_component_dot_product(&g_atst_forward, &tmp2) / (vec3_length(&g_atst_forward) * vec3_length(&tmp2))) * 57.29578f;
             if (!(tmp2.y <= 0.0f)) {
                 pitch = -pitch;
             }
-            arg0->pitch = pitch;
+            turret->pitch = pitch;
         } else {
-            if (arg0->snd_active == 1) {
-                arg0->snd_active = 0;
-                _sndRemoveEmitter(&arg0->snd_handle);
+            if (turret->snd_active == 1) {
+                turret->snd_active = 0;
+                _sndRemoveEmitter(&turret->snd_handle);
             }
         }
     }
 }
 
-void Atst_SwapModel(TargetObj *arg0) {
+void Atst_SwapModel(TargetObj *obj) {
     Vec3f p;
     Vec3f v;
     Vec3f center;
@@ -968,19 +976,19 @@ void Atst_SwapModel(TargetObj *arg0) {
     s32 i;
     s32 count;
 
-    if (arg0->animData0 != 0) {
-        arg0->animData0 = 0;
-        asys_DisableTrack(arg0->animTrack);
-        asys_Free(arg0->animObj);
+    if (obj->animData0 != 0) {
+        obj->animData0 = 0;
+        asys_DisableTrack(obj->animTrack);
+        asys_Free(obj->animObj);
     }
-    center = arg0->pos;
-    if (F5_PTR_GET(arg0->cfg, ObjCfg)->kind == 0) {
-        coll_model_world_center_get(F5_PTR_GET(arg0->model, void), &center);
+    center = obj->pos;
+    if (F5_PTR_GET(obj->cfg, ObjCfg)->kind == 0) {
+        coll_model_world_center_get(F5_PTR_GET(obj->model, TargetModelInst), &center);
     }
-    sz = arg0->scale * 2.0f;
-    ion_spark_spawn(&center, arg0->radius * 4.0f);
-    Shockwave_Spawn(arg0);
-    sndAddEmitter(NULL, arg0, &arg0->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
+    sz = obj->scale * 2.0f;
+    ion_spark_spawn(&center, obj->radius * 4.0f);
+    Shockwave_Spawn(obj);
+    sndAddEmitter(NULL, obj, &obj->vel, 24.0f, 0.7f, 0, 0x20, 0x7D, 0x50);
     if (g_ExpansionPakPresent[0] != 0) {
     do_fx:
         shockwave_spawn(0x8002, &center, NULL, NULL, sz * 0.75f, sz * 1.2f, 1.0f, 0.6f);
@@ -1002,7 +1010,7 @@ void Atst_SwapModel(TargetObj *arg0) {
         f32 a;
         f32 b;
         f32 c;
-        random_cone_dir(&p, &v, arg0->radius * 0.5f, 0x3C, 0, 0);
+        random_cone_dir(&p, &v, obj->radius * 0.5f, 0x3C, 0, 0);
         p.x += center.x;
         p.y += center.y;
         p.z += center.z;
@@ -1012,53 +1020,53 @@ void Atst_SwapModel(TargetObj *arg0) {
         c = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f)) + (f64)0.2f);
         Sfx_SpawnDebris(&p, &v, a, b, c);
     }
-    switch (F5_PTR_GET(arg0->cfg, ObjCfg)->kind) {
+    switch (F5_PTR_GET(obj->cfg, ObjCfg)->kind) {
     case ATST_WRECK_MODEL:
-        hob_inst_destroy(F5_PTR_GET(arg0->model, void));
-        F5_PTR_SET(arg0->model, void, hob_inst_create("atstdest"));
-        pose_to_mtx34_scaled((u8 *)F5_PTR_GET(arg0->model, void) + 0x28, arg0, arg0->scale);
-        F5_PTR_SET(((GameObj *)Obj_Get(F5_PTR_GET(arg0->ai, ObjAI)->obj_id))->model, void, F5_PTR_GET(arg0->model, void));
-        arg0->state = 2;
-        Ai_SaveState(F5_PTR_GET(arg0->ai, ObjAI), F5_PTR_GET(arg0->cfg, ObjCfg));
+        hob_inst_destroy(F5_PTR_GET(obj->model, TargetModelInst));
+        F5_PTR_SET(obj->model, TargetModelInst, hob_inst_create("atstdest"));
+        pose_to_mtx34_scaled(&F5_PTR_GET(obj->model, TargetModelInst)->mat, obj, obj->scale);
+        F5_PTR_SET(((GameObj *)Obj_Get(F5_PTR_GET(obj->ai, ObjAI)->obj_id))->model, void, F5_PTR_GET(obj->model, TargetModelInst));
+        obj->state = 2;
+        Ai_SaveState(F5_PTR_GET(obj->ai, ObjAI), F5_PTR_GET(obj->cfg, ObjCfg));
         break;
     case ATST_WRECK_DECAL:
-        shadow_spawn_static_decal(arg0, arg0->scale * 1.75f, arg0->scale * 2.25f, 0xC);
+        shadow_spawn_static_decal(obj, obj->scale * 1.75f, obj->scale * 2.25f, 0xC);
     default:
-        arg0->state = 3;
+        obj->state = 3;
         break;
     }
 }
 
-void Atst_SwitchAnim(S_c1670 *arg0) {
+void Atst_SwitchAnim(S_c1670 *atst) {
     f32 prod;
-    asys_DisableTrack(arg0->f90);
-    asys_Free(arg0->f8C);
-    switch (arg0->fAB) {
+    asys_DisableTrack(atst->f90);
+    asys_Free(atst->f8C);
+    switch (atst->fAB) {
     case WALKER_REQ_STOP:
-        arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
-        arg0->f9C = 0.35576922f / arg0->f54;
-        arg0->f7E = 2;
+        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
+        atst->f9C = 0.35576922f / atst->f54;
+        atst->f7E = 2;
         break;
     case WALKER_REQ_START:
-        arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
-        arg0->f9C = 1.6818181f / arg0->f54;
-        arg0->f94 = 0;
-        arg0->f7E = 1;
+        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
+        atst->f9C = 1.6818181f / atst->f54;
+        atst->f94 = 0;
+        atst->f7E = 1;
         break;
     case WALKER_REQ_WALK:
-        arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
-        arg0->f9C = 0.5f / arg0->f54;
-        arg0->f7E = 0;
+        atst->f98 = 1.0f / (atst->f98 * atst->f9C);
+        atst->f9C = 0.5f / atst->f54;
+        atst->f7E = 0;
         break;
     default:
         return;
     }
-    arg0->f98 = 1.0f / (arg0->f98 * arg0->f9C);
-    arg0->f8C = asys_Create(F5_PTR_GET(F5_PTR_GET(arg0->inst, AtstAnimModel)->rootNode, void), F5_PTR_GET(arg0->f80[arg0->f7E], void));
-    arg0->f90 = asys_EnableTrack(arg0->f8C, 0);
-    asys_SetLength(arg0->f8C, arg0->f98);
-    Atst_AdvanceAnim(arg0, 10.0f, 1);
-    arg0->fAB = 0;
+    atst->f98 = 1.0f / (atst->f98 * atst->f9C);
+    atst->f8C = asys_Create(F5_PTR_GET(F5_PTR_GET(atst->inst, AtstAnimModel)->rootNode, void), F5_PTR_GET(atst->f80[atst->f7E], void));
+    atst->f90 = asys_EnableTrack(atst->f8C, 0);
+    asys_SetLength(atst->f8C, atst->f98);
+    Atst_AdvanceAnim(atst, 10.0f, 1);
+    atst->fAB = 0;
 }
 
 static __inline__ void update_timers(AtstVars *atst, f32 step) {
@@ -1116,20 +1124,20 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
     }
 }
 
-s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
-    AtstVars *atst = F5_PTR_GET(arg0->data, AtstVars);
+s32 Atst_Handler(AtstGameObj *gameObj, u16 msg, void *param) {
+    AtstVars *atst = F5_PTR_GET(gameObj->data, AtstVars);
 
-    switch (arg1) {
+    switch (msg) {
     case MSG_CREATE:
     case MSG_CREATE_ALT: {
-        AtstActor *a = (AtstActor *)arg2;
-        SpawnAltParams *alt = (SpawnAltParams *)arg2;
+        AtstActor *a = (AtstActor *)param;
+        SpawnAltParams *alt = (SpawnAltParams *)param;
         u8 *pathName;
         s32 health;
         f32 inv;
 
-        arg0->flags |= 0x100;
-        if ((arg0->flags & 0x20) == 0) {
+        gameObj->flags |= 0x100;
+        if ((gameObj->flags & 0x20) == 0) {
             F5_PTR_SET(atst->actor, AtstActor, a);
             atst->body.pos.x = a->pos.x;
             atst->body.pos.y = a->pos.y;
@@ -1148,7 +1156,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
                 pathName = (u8 *)"-";
             }
         }
-        health = *(s32 *)((u8 *)F5_PTR_GET(atst->actor, AtstActor) + (u32)(g_Difficulty * 4) + 0x6C);
+        health = *(&F5_PTR_GET(atst->actor, AtstActor)->health[g_Difficulty]);
         F5_PTR_SET(atst->inst, ModelInst, hob_inst_create((health > 0) ? "atst" : "atstdest"));
         F5_PTR_SET(F5_PTR_GET(atst->inst, ModelInst)->lodDist, void, (g_ExpansionPakPresent[0] != 0) ? (void *)&g_atst_lod_dist_hires : (void *)&g_atst_lod_dist_lores);
         pose_set_euler(atst, a->rot.x, a->rot.y, a->rot.z);
@@ -1161,27 +1169,27 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         rot_matrix_angle_neg_call(&F5_PTR_GET(atst->inst, ModelInst)->mat, a->rot.y);
         rot_matrix_angle_fill(&F5_PTR_GET(atst->inst, ModelInst)->mat, a->rot.z);
         vec3_add_inplace(&F5_PTR_GET(atst->inst, ModelInst)->mat, atst->body.pos.x, atst->body.pos.y, atst->body.pos.z);
-        F5_PTR_SET(arg0->frame, AtstVars, atst);
-        F5_PTR_SET(arg0->inst, ModelInst, F5_PTR_GET(atst->inst, ModelInst));
+        F5_PTR_SET(gameObj->frame, AtstVars, atst);
+        F5_PTR_SET(gameObj->inst, ModelInst, F5_PTR_GET(atst->inst, ModelInst));
         if (health > 0) {
             Vec3f off;
-            atst->objNode = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
-            atst->targetNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
+            atst->objNode = actor_list_add(g_ObjListIds[0x1C / 2], gameObj);
+            atst->targetNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x2E / 2) : (0x2C / 2)], gameObj);
             F5_PTR_SET(atst->tnode_Body, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(atst->inst, ModelInst), "atst_hed", &atst->headInfo));
             F5_PTR_SET(atst->tnode_Guns, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(atst->inst, ModelInst), "atst_chn", &atst->gunsInfo));
-            atst->sideNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+            atst->sideNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0xE / 2) : (0x12 / 2)], gameObj);
             if (a->in_radar != 0) {
-                atst->radarNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                atst->radarNode = actor_list_add(g_ObjListIds[(a->side == 1) ? (0x1A / 2) : (0x18 / 2)], gameObj);
             } else {
                 atst->radarNode = 0xFFFF;
             }
             off.x = 0.0f * atst->scale;
             off.y = -1.8f * atst->scale;
             off.z = 0.0f * atst->scale;
-            atst->center = Attach_CreateOffset(arg0->id, &off);
+            atst->center = Attach_CreateOffset(gameObj->id, &off);
         } else {
-            actor_list_add(g_ObjListIds[0x14 / 2], arg0);
-            atst->objNode = actor_list_add(g_ObjListIds[0x1C / 2], arg0);
+            actor_list_add(g_ObjListIds[0x14 / 2], gameObj);
+            atst->objNode = actor_list_add(g_ObjListIds[0x1C / 2], gameObj);
             atst->center = 0xFFFF;
         }
         atst->radius = F5_PTR_GET(F5_PTR_GET(atst->inst, ModelInst)->def, ModelDef)->sphereScale * atst->scale;
@@ -1194,7 +1202,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         F5_PTR_GET(atst->shadow, ShadowObj)->offsFwd = atst->scale * -0.65f;
         F5_PTR_GET(atst->shadow, ShadowObj)->heightShift = 0.0f;
         F5_PTR_GET(atst->shadow, ShadowObj)->maxAlpha = 0.6f;
-        actor_ai_create(&atst->ai, 0, arg0, Atst_OnAiReset, (arg1 != 1) ? (void *)alt : NULL);
+        actor_ai_create(&atst->ai, 0, gameObj, Atst_OnAiReset, (msg != 1) ? (void *)alt : NULL);
         if (health > 0) {
             if (*pathName != '-') {
                 ai_path_attach_ex(F5_PTR_GET(atst->ai, void), Actor_Find(pathName), F5_PTR_GET(atst->actor, AtstActor)->splineSpeed, F5_PTR_GET(atst->actor, AtstActor)->pathStart,
@@ -1240,7 +1248,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
             actor_destroy(atst->center);
             atst->center = 0xFFFF;
         }
-        if ((arg0->flags & 0x20) == 0) {
+        if ((gameObj->flags & 0x20) == 0) {
             Ai_OnDestroyed(F5_PTR_GET(atst->ai, void), F5_PTR_GET(atst->actor, AtstActor)->wreck != 0, F5_PTR_GET(atst->actor, AtstActor), 0, F5_PTR_GET(atst->actor, AtstActor)->destroyed);
         } else {
             Ai_OnDestroyed(F5_PTR_GET(atst->ai, void), ai_get_hp(F5_PTR_GET(atst->ai, void)) <= 0, F5_PTR_GET(atst->actor, AtstActor), 0, F5_PTR_GET(atst->actor, AtstActor)->destroyed);
@@ -1249,7 +1257,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         hob_inst_destroy(F5_PTR_GET(atst->inst, ModelInst));
         break;
     case MSG_UPDATE: {
-        f32 dt = *(f32 *)arg2;
+        f32 dt = *(f32 *)param;
         update_timers(atst, dt * 4.0f);
         switch (atst->state) {
         case ATST_NEW:
@@ -1311,7 +1319,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
             }
             break;
         case ATST_GONE:
-            actor_destroy(arg0->id);
+            actor_destroy(gameObj->id);
             return 1;
         case ATST_WRECK:
         default:
@@ -1322,7 +1330,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         } else {
             atst->farTicks++;
             if (atst->farTicks > 0x14) {
-                actor_destroy(arg0->id);
+                actor_destroy(gameObj->id);
                 return 1;
             }
         }
@@ -1330,7 +1338,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_DRAW: {
-        DrawArg *args = (DrawArg *)arg2;
+        DrawArg *args = (DrawArg *)param;
         if (Model_IsVisible(F5_PTR_GET(args->f0, void), F5_PTR_GET(atst->inst, ModelInst), atst, atst->radius) != 0) {
             if (atst->state != 2) {
                 Mat3x4 rot;
@@ -1384,7 +1392,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_HIT: {
-        HitMsg *hit = (HitMsg *)arg2;
+        HitMsg *hit = (HitMsg *)param;
         if (atst->state == 2) {
             if (F5_PTR_GET(hit->pos, Vec3f) != NULL) {
                 f32 size = 0.15f;
@@ -1408,17 +1416,17 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
                     heap_free(F5_PTR_GET(atst->shadow, ShadowObj));
                 }
                 F5_PTR_SET(atst->shadow, ShadowObj, NULL);
-                actor_list_remove(atst->targetNode, arg0);
-                actor_list_remove(atst->sideNode, arg0);
+                actor_list_remove(atst->targetNode, gameObj);
+                actor_list_remove(atst->sideNode, gameObj);
                 if (atst->radarNode != 0xFFFF) {
-                    actor_list_remove(atst->radarNode, arg0);
+                    actor_list_remove(atst->radarNode, gameObj);
                 }
-                actor_list_add(g_ObjListMisc, arg0);
+                actor_list_add(g_ObjListMisc, gameObj);
                 Actor_ApplyFlags(F5_PTR_GET(atst->actor, AtstActor)->destroyed[2], F5_PTR_GET(atst->actor, AtstActor)->destroyed[3], F5_PTR_GET(atst->actor, AtstActor)->destroyed[0],
                               F5_PTR_GET(atst->actor, AtstActor)->destroyed[1], F5_PTR_GET(atst->actor, AtstActor)->destroyed[4], F5_PTR_GET(atst->actor, AtstActor)->destroyed[5]);
-                Ai_CountMode1(arg0);
+                Ai_CountMode1(gameObj);
                 ai_clear_target(F5_PTR_GET(atst->ai, void));
-                actor_entry_mark_dead(arg0);
+                actor_entry_mark_dead(gameObj);
                 if (atst->center != 0xFFFF) {
                     actor_destroy(atst->center);
                     atst->center = 0xFFFF;
@@ -1435,7 +1443,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_NOTE: {
-        NoteMsg *ev = (NoteMsg *)arg2;
+        NoteMsg *ev = (NoteMsg *)param;
         switch (ev->kind) {
         case NOTE_PATH_WAIT:
             atst->waitFlag = ev->f9;
@@ -1454,14 +1462,14 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
             break;
         case NOTE_SIDE:
             if (ai_get_hp(F5_PTR_GET(atst->ai, void)) > 0) {
-                actor_list_remove(atst->targetNode, arg0);
-                atst->targetNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], arg0);
-                actor_list_remove(atst->sideNode, arg0);
-                atst->sideNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0xE / 2) : (0x12 / 2)], arg0);
+                actor_list_remove(atst->targetNode, gameObj);
+                atst->targetNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x2E / 2) : (0x2C / 2)], gameObj);
+                actor_list_remove(atst->sideNode, gameObj);
+                atst->sideNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0xE / 2) : (0x12 / 2)], gameObj);
                 if (atst->radarNode != 0xFFFF) {
-                    actor_list_remove(atst->radarNode, arg0);
+                    actor_list_remove(atst->radarNode, gameObj);
                     if (F5_PTR_GET(atst->actor, AtstActor)->in_radar != 0) {
-                        atst->radarNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], arg0);
+                        atst->radarNode = actor_list_add(g_ObjListIds[(ev->u.i == 1) ? (0x1A / 2) : (0x18 / 2)], gameObj);
                     }
                 }
                 Ai_SetMode(F5_PTR_GET(atst->ai, void), ev->u.i);
@@ -1473,7 +1481,7 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_FORWARD_HIT:
-        Ai_ForwardHit(arg0, arg2);
+        Ai_ForwardHit(gameObj, param);
         break;
     default:
         break;
@@ -1481,9 +1489,9 @@ s32 Atst_Handler(AtstGameObj *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void PlayerAtst_Reset(void *arg0, s16 arg1) {
+void PlayerAtst_Reset(void *vars, s16 statusFlags) {
     CraftVarsReset *cv = &g_PlayerCraftVars[0];
-    cv->statusFlags = arg1;
+    cv->statusFlags = statusFlags;
     cv->craftType = 0;
     Craft_InitSpeed(cv);
     cv->health = 150.0f;
@@ -1529,7 +1537,7 @@ void PlayerAtst_Reset(void *arg0, s16 arg1) {
     cv->secondaryType = hud_target_craft_state(0);
 }
 
-s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
+s32 PlayerAtst_Fire(GunObj *gun, s32 gunSide) {
     ObjPoseMtx mat;
     Vec3f params = { 1.0f, 1.0f, 1.5f };
     SearchQuery query;
@@ -1540,12 +1548,12 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
 
     types[0] = 0xE;
     types[1] = 0xFF;
-    if (arg1 == 0) {
-        hob_inst_get_hardpoint(F5_PTR_GET(arg0->model, void), "a", 0, &mat, 0, 0);
+    if (gunSide == 0) {
+        hob_inst_get_hardpoint(F5_PTR_GET(gun->model, void), "a", 0, &mat, 0, 0);
     } else {
-        hob_inst_get_hardpoint(F5_PTR_GET(arg0->model, void), "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(gun->model, void), "b", 0, &mat, 0, 0);
     }
-    arg0->recoilT = 0;
+    gun->recoilT = 0;
     mat.pos.x -= mat.fwd.x * 0.2f;
     mat.pos.y -= mat.fwd.y * 0.2f;
     mat.pos.z -= mat.fwd.z * 0.2f;
@@ -1555,10 +1563,10 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
     query.maxRange = 15.0f;
     query.minRange = 0;
     F5_PTR_SET(query.types, u8, types);
-    query.self_id = arg0->obj_id;
+    query.self_id = gun->obj_id;
     query.skipFlag100 = 0;
     if (spatial_cone_query_entities(&query) == 0) {
-        weapon_fire_projectile(3, arg0->obj_id, &mat, &params, 1, 10.0f, 1.0f);
+        weapon_fire_projectile(3, gun->obj_id, &mat, &params, 1, 10.0f, 1.0f);
     } else {
         TargetGameObj *obj = Obj_Get(query.hit_id);
         f32 max_ang = 3.5f;
@@ -1582,13 +1590,13 @@ s32 PlayerAtst_Fire(GunObj *arg0, s32 arg1) {
             quat_rotate_vector(&q, &mat.fwd, &mat.fwd);
             quat_rotate_vector(&q, &mat.up, &mat.up);
         }
-        weapon_fire_projectile(3, arg0->obj_id, &mat, &params, 1, 10.0f, 1.0f);
+        weapon_fire_projectile(3, gun->obj_id, &mat, &params, 1, 10.0f, 1.0f);
     }
-    sndAddEmitter(NULL, arg0, &arg0->vel, 20.0f, 0.4f, 0, 0xC, 0x78, 0x28);
+    sndAddEmitter(NULL, gun, &gun->vel, 20.0f, 0.4f, 0, 0xC, 0x78, 0x28);
     return 0;
 }
 
-u8 PlayerAtst_IsBlocked(VehicleObj *arg0, f32 arg1) {
+u8 PlayerAtst_IsBlocked(VehicleObj *vehicle, f32 dt) {
     RayHit hit;
     Vec3f p;
     Vec3f d;
@@ -1596,29 +1604,29 @@ u8 PlayerAtst_IsBlocked(VehicleObj *arg0, f32 arg1) {
     u16 id;
     void *inst;
 
-    if (arg0->speed >= 0.0f) {
-        p.x = arg0->pos.x + arg0->fwd.x;
-        p.z = arg0->pos.z + arg0->fwd.z;
+    if (vehicle->speed >= 0.0f) {
+        p.x = vehicle->pos.x + vehicle->fwd.x;
+        p.z = vehicle->pos.z + vehicle->fwd.z;
     } else {
-        f32 nx = -arg0->fwd.x;
-        p.x = arg0->pos.x + nx;
-        { f32 nz = -arg0->fwd.z; p.z = arg0->pos.z + nz; }
+        f32 nx = -vehicle->fwd.x;
+        p.x = vehicle->pos.x + nx;
+        { f32 nz = -vehicle->fwd.z; p.z = vehicle->pos.z + nz; }
     }
     if (World_GetHeight(p.x, p.z, &g_HeightCache, NULL) < 0.8f) {
         return 1;
     }
-    p = arg0->pos;
+    p = vehicle->pos;
     p.y -= 0.12f;
-    d.x = arg0->fwd.x * 0.2f;
-    d.y = arg0->fwd.y * 0.2f;
-    d.z = arg0->fwd.z * 0.2f;
-    if (arg0->speed < 0.0f) {
+    d.x = vehicle->fwd.x * 0.2f;
+    d.y = vehicle->fwd.y * 0.2f;
+    d.z = vehicle->fwd.z * 0.2f;
+    if (vehicle->speed < 0.0f) {
         d.x = -d.x;
         d.y = -d.y;
         d.z = -d.z;
     }
     for (id = actor_list_iter_begin(g_ObjListSolid, &iter); id != 0xFFFF; id = List_Next(&iter)) {
-        if (id != arg0->obj_id) {
+        if (id != vehicle->obj_id) {
             inst = F5_PTR_GET(((ObjRef *)Obj_Get(id))->inst, void);
             if (inst != NULL && coll_ray_vs_model(inst, &p, &d, &hit) != 0) {
                 return 1;
@@ -1628,16 +1636,16 @@ u8 PlayerAtst_IsBlocked(VehicleObj *arg0, f32 arg1) {
     return 0;
 }
 
-void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
+void PlayerAtst_Control(AtstData *atst, f32 dt) {
     s32 fire_pad = 0;
 
     u16 held = g_PadStates[0].held;
     if (!(held & g_CtrlBindings[0].btn_aim)) {
         f32 sy = g_CtrlAxes[0].y;
         f32 sx = g_CtrlAxes[0].x;
-        if (arg0->aim_cd == 0.0f) {
-            if (((u32)arg0 << 1) & 1U) {
-                arg0->speed.f = sx - arg1;
+        if (atst->aim_cd == 0.0f) {
+            if (((u32)atst << 1) & 1U) {
+                atst->speed.f = sx - dt;
             }
             {
                 f64 lim;
@@ -1646,186 +1654,186 @@ void PlayerAtst_Control(AtstData *arg0, f32 arg1) {
                     sy = 0.0f;
                 }
             }
-            arg0->speed.f = sy * ((held & g_CtrlBindings[0].btn_run) ? 5.0f : 3.0f);
+            atst->speed.f = sy * ((held & g_CtrlBindings[0].btn_run) ? 5.0f : 3.0f);
         } else {
-            arg0->aim_cd -= arg1;
-            if (arg0->aim_cd < 0.0f) {
-                arg0->aim_cd = 0.0f;
+            atst->aim_cd -= dt;
+            if (atst->aim_cd < 0.0f) {
+                atst->aim_cd = 0.0f;
             }
         }
-        if (arg0->blk_fwd != 0 && arg0->speed.f > 0.0f) {
-            arg0->speed.raw = 0;
-        } else if (arg0->blk_back != 0 && arg0->speed.f < 0.0f) {
-            arg0->speed.raw = 0;
-        } else if (arg0->speed.f > 0.0f && arg0->blk_back != 0) {
-            arg0->blk_back = 0;
-        } else if (arg0->speed.f < 0.0f && arg0->blk_fwd != 0) {
-            arg0->blk_fwd = 0;
+        if (atst->blk_fwd != 0 && atst->speed.f > 0.0f) {
+            atst->speed.raw = 0;
+        } else if (atst->blk_back != 0 && atst->speed.f < 0.0f) {
+            atst->speed.raw = 0;
+        } else if (atst->speed.f > 0.0f && atst->blk_back != 0) {
+            atst->blk_back = 0;
+        } else if (atst->speed.f < 0.0f && atst->blk_fwd != 0) {
+            atst->blk_fwd = 0;
         }
-        if (PlayerAtst_IsBlocked(arg0, arg1)) {
-            if (arg0->speed.f > 0.0f) {
-                arg0->blk_fwd = 1;
-            } else if (arg0->speed.f < 0.0f) {
-                arg0->blk_back = 1;
+        if (PlayerAtst_IsBlocked(atst, dt)) {
+            if (atst->speed.f > 0.0f) {
+                atst->blk_fwd = 1;
+            } else if (atst->speed.f < 0.0f) {
+                atst->blk_back = 1;
             }
-            arg0->speed.f = 0.0f;
+            atst->speed.f = 0.0f;
         }
-        if (fabs((f64)arg0->speed.f) > 0.05000000074505805) {
+        if (fabs((f64)atst->speed.f) > 0.05000000074505805) {
             Quat q;
-            quat_from_unit_axis_angle(&q, &arg0->up, g_CtrlAxes[0].x * sy);
-            quat_rotate_vector(&q, &arg0->fwd, &arg0->fwd);
-            quat_rotate_vector(&q, &arg0->up, &arg0->up);
-            pose_orthonormalize_clamp(arg0);
+            quat_from_unit_axis_angle(&q, &atst->up, g_CtrlAxes[0].x * sy);
+            quat_rotate_vector(&q, &atst->fwd, &atst->fwd);
+            quat_rotate_vector(&q, &atst->up, &atst->up);
+            pose_orthonormalize_clamp(atst);
         }
         if (g_Pad1Connected != 1) {
-            arg0->target_yaw = 0.0f;
-            arg0->target_pitch = 0.0f;
+            atst->target_yaw = 0.0f;
+            atst->target_pitch = 0.0f;
         } else {
-            arg0->target_yaw = g_CtrlAxes[1].x * 80.0f;
-            arg0->target_pitch = g_CtrlAxes[1].y * -30.0f;
+            atst->target_yaw = g_CtrlAxes[1].x * 80.0f;
+            atst->target_pitch = g_CtrlAxes[1].y * -30.0f;
             fire_pad = 1;
         }
     } else {
-        if (arg0->blk_fwd != 0 && arg0->speed.f > 0.0f) {
-            arg0->speed.raw = 0;
-        } else if (arg0->blk_back != 0 && arg0->speed.f < 0.0f) {
-            arg0->speed.raw = 0;
-        } else if (arg0->speed.f > 0.0f && arg0->blk_back != 0) {
-            arg0->blk_back = 0;
-        } else if (arg0->speed.f < 0.0f && arg0->blk_fwd != 0) {
-            arg0->blk_fwd = 0;
+        if (atst->blk_fwd != 0 && atst->speed.f > 0.0f) {
+            atst->speed.raw = 0;
+        } else if (atst->blk_back != 0 && atst->speed.f < 0.0f) {
+            atst->speed.raw = 0;
+        } else if (atst->speed.f > 0.0f && atst->blk_back != 0) {
+            atst->blk_back = 0;
+        } else if (atst->speed.f < 0.0f && atst->blk_fwd != 0) {
+            atst->blk_fwd = 0;
         }
-        if (PlayerAtst_IsBlocked(arg0, arg1)) {
-            if (arg0->speed.f > 0.0f) {
-                arg0->blk_fwd = 1;
-            } else if (arg0->speed.f < 0.0f) {
-                arg0->blk_back = 1;
+        if (PlayerAtst_IsBlocked(atst, dt)) {
+            if (atst->speed.f > 0.0f) {
+                atst->blk_fwd = 1;
+            } else if (atst->speed.f < 0.0f) {
+                atst->blk_back = 1;
             }
-            arg0->speed.f = 0.0f;
+            atst->speed.f = 0.0f;
         }
-        if (arg0->auto_step != 0) {
-            arg0->speed.f = 0.0f;
+        if (atst->auto_step != 0) {
+            atst->speed.f = 0.0f;
         }
-        arg0->target_yaw = g_CtrlAxes[fire_pad].x * 80.0f;
-        arg0->target_pitch = g_CtrlAxes[fire_pad].y * -30.0f;
-        arg0->aim_cd = 0.06f;
+        atst->target_yaw = g_CtrlAxes[fire_pad].x * 80.0f;
+        atst->target_pitch = g_CtrlAxes[fire_pad].y * -30.0f;
+        atst->aim_cd = 0.06f;
     }
 
-    if (arg0->speed.f == 0.0f) {
-        arg0->auto_step = 0;
-        arg0->aim_cd = 0.0f;
-        if (arg0->anim_t > 0.83f || arg0->anim_t < 0.36f) {
-            if (arg0->anim_t > 0.13f && arg0->anim_t < 0.36f) {
-                arg0->speed.f = -2.0f;
-                arg0->auto_step = 1;
-            } else if (arg0->anim_t > 0.83f) {
-                arg0->speed.f = 2.0f;
-                arg0->auto_step = 1;
+    if (atst->speed.f == 0.0f) {
+        atst->auto_step = 0;
+        atst->aim_cd = 0.0f;
+        if (atst->anim_t > 0.83f || atst->anim_t < 0.36f) {
+            if (atst->anim_t > 0.13f && atst->anim_t < 0.36f) {
+                atst->speed.f = -2.0f;
+                atst->auto_step = 1;
+            } else if (atst->anim_t > 0.83f) {
+                atst->speed.f = 2.0f;
+                atst->auto_step = 1;
             }
         } else {
-            if (arg0->anim_t <= 0.83f && arg0->anim_t > 0.6f) {
-                arg0->speed.f = -2.0f;
-                arg0->auto_step = 1;
-            } else if (arg0->anim_t < 0.53f) {
-                arg0->speed.f = 2.0f;
-                arg0->auto_step = 1;
+            if (atst->anim_t <= 0.83f && atst->anim_t > 0.6f) {
+                atst->speed.f = -2.0f;
+                atst->auto_step = 1;
+            } else if (atst->anim_t < 0.53f) {
+                atst->speed.f = 2.0f;
+                atst->auto_step = 1;
             }
         }
     }
 
-    if (arg0->speed.f > 0.5f) {
-        if (arg0->anim_t >= 0.0176f && arg0->anim_t < 0.16f && arg0->step_b == 0) {
-            arg0->step_b = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
-            arg0->step_a = 0;
-        } else if (arg0->anim_t >= 0.16f && arg0->anim_t < 0.545f && arg0->step_a == 0) {
-            arg0->step_a = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
-            arg0->step_b = 0;
-        } else if (arg0->anim_t >= 0.545f && arg0->anim_t < 0.625f && arg0->step_b == 0) {
-            arg0->step_b = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
-            arg0->step_a = 0;
-        } else if (arg0->anim_t >= 0.625f && arg0->anim_t < 1.0f && arg0->step_a == 0) {
-            arg0->step_a = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
-            arg0->step_b = 0;
+    if (atst->speed.f > 0.5f) {
+        if (atst->anim_t >= 0.0176f && atst->anim_t < 0.16f && atst->step_b == 0) {
+            atst->step_b = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+            atst->step_a = 0;
+        } else if (atst->anim_t >= 0.16f && atst->anim_t < 0.545f && atst->step_a == 0) {
+            atst->step_a = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            atst->step_b = 0;
+        } else if (atst->anim_t >= 0.545f && atst->anim_t < 0.625f && atst->step_b == 0) {
+            atst->step_b = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+            atst->step_a = 0;
+        } else if (atst->anim_t >= 0.625f && atst->anim_t < 1.0f && atst->step_a == 0) {
+            atst->step_a = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            atst->step_b = 0;
         }
-    } else if (arg0->speed.f < -0.5f) {
-        if (arg0->anim_t < 1.0f && arg0->anim_t > 0.625f && arg0->step_a == 0) {
-            arg0->step_a = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
-            arg0->step_b = 0;
-        } else if (arg0->anim_t < 0.59f && arg0->anim_t > 0.545f && arg0->step_b == 0) {
-            arg0->step_b = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
-            arg0->step_a = 0;
-        } else if (arg0->anim_t < 0.53f && arg0->anim_t > 0.16f && arg0->step_a == 0) {
-            arg0->step_a = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
-            arg0->step_b = 0;
-        } else if (arg0->anim_t < 0.12f && arg0->anim_t > 0.0176f && arg0->step_b == 0) {
-            arg0->step_b = 1;
-            sndAddEmitter(0, &arg0->pos, &arg0->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
-            arg0->step_a = 0;
+    } else if (atst->speed.f < -0.5f) {
+        if (atst->anim_t < 1.0f && atst->anim_t > 0.625f && atst->step_a == 0) {
+            atst->step_a = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            atst->step_b = 0;
+        } else if (atst->anim_t < 0.59f && atst->anim_t > 0.545f && atst->step_b == 0) {
+            atst->step_b = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+            atst->step_a = 0;
+        } else if (atst->anim_t < 0.53f && atst->anim_t > 0.16f && atst->step_a == 0) {
+            atst->step_a = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 16.0f, 0.5f, 0, 5, 0x78, 0x32);
+            atst->step_b = 0;
+        } else if (atst->anim_t < 0.12f && atst->anim_t > 0.0176f && atst->step_b == 0) {
+            atst->step_b = 1;
+            sndAddEmitter(0, &atst->pos, &atst->vel, 18.0f, 0.6f, 0, 4, 0x78, 0x32);
+            atst->step_a = 0;
         }
     }
 
-    if (arg0->yaw != arg0->target_yaw) {
-        arg0->yaw += (arg0->target_yaw - arg0->yaw) * arg1 * 3.0f;
+    if (atst->yaw != atst->target_yaw) {
+        atst->yaw += (atst->target_yaw - atst->yaw) * dt * 3.0f;
     }
-    if (arg0->pitch != arg0->target_pitch) {
-        arg0->pitch += (arg0->target_pitch - arg0->pitch) * arg1 * 3.0f;
+    if (atst->pitch != atst->target_pitch) {
+        atst->pitch += (atst->target_pitch - atst->pitch) * dt * 3.0f;
     }
 
-    if (arg0->speed.f > 0.0f) {
-        arg0->anim_rate = 1.0f / (arg0->speed.f * arg0->inv_scale);
-        asys_SetLength(arg0->anim_inst, arg0->anim_rate);
-        arg0->anim_t += arg1 / arg0->anim_rate;
-        if (arg0->anim_t > 1.0f) {
-            arg0->anim_t -= 1.0f;
+    if (atst->speed.f > 0.0f) {
+        atst->anim_rate = 1.0f / (atst->speed.f * atst->inv_scale);
+        asys_SetLength(atst->anim_inst, atst->anim_rate);
+        atst->anim_t += dt / atst->anim_rate;
+        if (atst->anim_t > 1.0f) {
+            atst->anim_t -= 1.0f;
         }
-        asys_SetTime(arg0->anim_inst, arg0->anim_t * arg0->anim_rate);
-    } else if (arg0->speed.f < 0.0f) {
-        arg0->anim_rate = -1.0f / (arg0->speed.f * arg0->inv_scale);
-        asys_SetLength(arg0->anim_inst, arg0->anim_rate);
-        arg0->anim_t -= arg1 / arg0->anim_rate;
-        if (arg0->anim_t < 0.0f) {
-            arg0->anim_t += 1.0f;
+        asys_SetTime(atst->anim_inst, atst->anim_t * atst->anim_rate);
+    } else if (atst->speed.f < 0.0f) {
+        atst->anim_rate = -1.0f / (atst->speed.f * atst->inv_scale);
+        asys_SetLength(atst->anim_inst, atst->anim_rate);
+        atst->anim_t -= dt / atst->anim_rate;
+        if (atst->anim_t < 0.0f) {
+            atst->anim_t += 1.0f;
         }
-        asys_SetTime(arg0->anim_inst, arg0->anim_t * arg0->anim_rate);
+        asys_SetTime(atst->anim_inst, atst->anim_t * atst->anim_rate);
     }
 
-    arg0->vel.x = arg0->fwd.x * arg0->speed.f * 0.1f;
-    arg0->vel.y = arg0->fwd.y * arg0->speed.f * 0.1f;
-    arg0->vel.z = arg0->fwd.z * arg0->speed.f * 0.1f;
-    arg0->pos.x += arg0->vel.x * arg1;
-    arg0->pos.z += arg0->vel.z * arg1;
-    arg0->pos.y = World_GetHeight(arg0->pos.x, arg0->pos.z, &g_HeightCache, 0);
+    atst->vel.x = atst->fwd.x * atst->speed.f * 0.1f;
+    atst->vel.y = atst->fwd.y * atst->speed.f * 0.1f;
+    atst->vel.z = atst->fwd.z * atst->speed.f * 0.1f;
+    atst->pos.x += atst->vel.x * dt;
+    atst->pos.z += atst->vel.z * dt;
+    atst->pos.y = World_GetHeight(atst->pos.x, atst->pos.z, &g_HeightCache, 0);
 
-    if (arg0->fire_cd != 0.0f) {
-        arg0->fire_cd -= arg1;
-        if (arg0->fire_cd < 0.0f) {
-            arg0->fire_cd = 0.0f;
+    if (atst->fire_cd != 0.0f) {
+        atst->fire_cd -= dt;
+        if (atst->fire_cd < 0.0f) {
+            atst->fire_cd = 0.0f;
         }
     }
-    if (arg0->fire_cd == 0.0f && ((g_PadStates[fire_pad].held & g_CtrlBindings[fire_pad].btn_fire) || arg0->fire_side == 1)) {
-        PlayerAtst_Fire(arg0, arg0->fire_side);
-        arg0->fire_side ^= 1;
-        arg0->fire_cd = (arg0->fire_side != 0) ? 0.1f : 0.4f;
+    if (atst->fire_cd == 0.0f && ((g_PadStates[fire_pad].held & g_CtrlBindings[fire_pad].btn_fire) || atst->fire_side == 1)) {
+        PlayerAtst_Fire(atst, atst->fire_side);
+        atst->fire_side ^= 1;
+        atst->fire_cd = (atst->fire_side != 0) ? 0.1f : 0.4f;
     }
 
-    if (arg0->recoil_t < 1.0f) {
-        arg0->recoil_t += arg1 * 5.0f;
-        if (arg0->recoil_t > 1.0f) {
-            arg0->recoil_t = 1.0f;
-            arg0->recoil_z = 0.0f;
+    if (atst->recoil_t < 1.0f) {
+        atst->recoil_t += dt * 5.0f;
+        if (atst->recoil_t > 1.0f) {
+            atst->recoil_t = 1.0f;
+            atst->recoil_z = 0.0f;
             return;
         }
-        if (arg0->recoil_t < 0.2f) {
-            arg0->recoil_z = arg0->recoil_t * 5.0f;
+        if (atst->recoil_t < 0.2f) {
+            atst->recoil_z = atst->recoil_t * 5.0f;
         } else {
-            arg0->recoil_z = 1.0f - (arg0->recoil_t - 0.2f) * 1.25f;
+            atst->recoil_z = 1.0f - (atst->recoil_t - 0.2f) * 1.25f;
         }
     }
 }
@@ -1836,19 +1844,19 @@ static __inline__ void call_47084(s32 a, f32 s, f32 d, f32 *p) {
     Camera_UpdateCraft(a, s, s, &g_PlayerOrientMtx, d, dt);
 }
 
-s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
-    PlayerAtstVars *data = F5_PTR_GET(arg0->data, PlayerAtstVars);
+s32 PlayerAtst_Handler(ObjHandle *obj, u16 msg, void *param) {
+    PlayerAtstVars *data = F5_PTR_GET(obj->data, PlayerAtstVars);
     Vec3f hit_pos;
     union { FireFxInit fx; Mat3x4 rot; } u;
     Vec3f center;
     Mat3x4 tmp;
 
-    if (arg1 != 2 && (g_LoopFlags & 4)) {
+    if (msg != 2 && (g_LoopFlags & 4)) {
         return 1;
     }
     {
         CraftVarsReset *pc = &g_PlayerCraftVars[0];
-        switch (arg1) {
+        switch (msg) {
         case MSG_CREATE: {
             ShadowCfg *sh;
             f32 rate;
@@ -1863,15 +1871,15 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             F5_PTR_SET(g_PlayerCraftVars[0].model, PlayerAtstModelInst, hob_inst_create("atst"));
             F5_PTR_SET(data->model, PlayerAtstModelInst, F5_PTR_GET(g_PlayerCraftVars[0].model, PlayerAtstModelInst));
             F5_PTR_SET(F5_PTR_GET(g_PlayerCraftVars[0].model, PlayerAtstModelInst)->cb, void, &g_atst_lod_dist_hires);
-            pc->objId = arg0->id;
-            F5_PTR_SET(arg0->model_ptr, PlayerAtstModelInst, F5_PTR_GET(g_PlayerCraftVars[0].model, PlayerAtstModelInst));
-            F5_PTR_SET(arg0->pos_ptr, PhysState, &pc->phys);
-            ((u16 *)pc)[-1] = arg0->id;
+            pc->objId = obj->id;
+            F5_PTR_SET(obj->model_ptr, PlayerAtstModelInst, F5_PTR_GET(g_PlayerCraftVars[0].model, PlayerAtstModelInst));
+            F5_PTR_SET(obj->pos_ptr, PhysState, &pc->phys);
+            ((u16 *)pc)[-1] = obj->id;
             pc->player = 0;
             Craft_PlaceAtStart(&pc->model, NULL);
             PlayerAtst_Reset(data, 1);
-            actor_list_add(g_ObjListIds[1], arg0);
-            actor_list_add(g_ObjListIds[0x1C / 2], arg0);
+            actor_list_add(g_ObjListIds[1], obj);
+            actor_list_add(g_ObjListIds[0x1C / 2], obj);
             data->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(data->model, PlayerAtstModelInst)->def, PlayerAtstModelDef)->radius_inv_base) * 0.2f;
             sh = shadow_mesh_alloc(0.18f, 0.18f, 0xA);
             sh->f14 = 1.0f;
@@ -1884,7 +1892,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             data->yaw = 0.0f;
             data->pitch = 0.0f;
             data->speed = 0.1f;
-            data->obj_id = arg0->id;
+            data->obj_id = obj->id;
             data->fAA = 1;
             data->inv_scale = 0.5f / data->scale;
             data->hp = 0x28;
@@ -1912,8 +1920,8 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             data->anim_rate = rate;
             asys_SetLength(data->anim_inst, rate);
             asys_SetTime(data->anim_inst, 0.0f);
-            actor_entry_clear_dead(arg0);
-            arg0->flags |= 0xC0;
+            actor_entry_clear_dead(obj);
+            obj->flags |= 0xC0;
             data->phys = pc->phys;
             return 1;
         }
@@ -1934,18 +1942,18 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             hud_target_emitter_cleanup();
             return 1;
         case MSG_UPDATE: {
-            f32 *pdt = (f32 *)arg2;
+            f32 *pdt = (f32 *)param;
             g_PadStates[0].held &= 0xF0FF;
             g_GameInfo.flags &= ~0x80;
             if (data->hp > 0) {
-                PlayerAtst_Control(data, *(f32 *)arg2);
+                PlayerAtst_Control(data, *(f32 *)param);
             }
             pc->phys = data->phys;
             call_47084(0, 0.046875f, 1.0f, pdt);
             return 1;
         }
         case MSG_HIT: {
-            HitArg *hit = (HitArg *)arg2;
+            HitArg *hit = (HitArg *)param;
             if (F5_PTR_GET(hit->hit_ptr, void) != NULL) {
                 fx_predict_position(F5_PTR_GET(hit->hit_ptr, void), 0, &hit_pos, -0.1f);
                 Sfx_SpawnSmokePuff(&hit_pos, 0.05f, 0.2f);
@@ -1971,7 +1979,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                     u.fx.vel.z *= -2.0f;
                     u.fx.f14 = 4.0f;
                     u.fx.f18 = -3.0f;
-                    data->fire_obj = SfxObj_Detach(&u.fx, arg0, "atst_hed");
+                    data->fire_obj = SfxObj_Detach(&u.fx, obj, "atst_hed");
                     g_LoopEvents |= 2;
                 }
             }
@@ -1981,10 +1989,10 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
             return 1;
         }
         case MSG_PIECE_LANDED:
-            *(u16 *)arg2 = 0xFFFF;
+            *(u16 *)param = 0xFFFF;
             return 1;
         case MSG_DRAW: {
-            DrawArg *da = (DrawArg *)arg2;
+            DrawArg *da = (DrawArg *)param;
             if (data->hp > 0) {
                 PartDef *pd;
                 Mat3x4 *pm;
@@ -2024,7 +2032,7 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
                 if (F5_PTR_GET(g_Viewports[pc->player].view, PlayerViewMode)->mode != 3) {
                     Model_Draw(F5_PTR_GET(da->f0, void), F5_PTR_GET(pc->model, PlayerAtstModelInst), &pc->phys, 1.0f);
                     if (data->fire_obj != 0xFFFF) {
-                        actor_send_msg(data->fire_obj, 0xE, arg2);
+                        actor_send_msg(data->fire_obj, 0xE, param);
                     }
                     if (!(pc->statusFlags & 0x80)) {
                         shadow_mesh_submit(F5_PTR_GET(da->f8, void), F5_PTR_GET(da->f0, void), &pc->phys, F5_PTR_GET(pc->shadow, ShadowCfg));
@@ -2039,12 +2047,12 @@ s32 PlayerAtst_Handler(ObjHandle *arg0, u16 arg1, void *arg2) {
     return 1;
 }
 
-void Atst_OnAiReset(AtstGameObj *arg0) {
+void Atst_OnAiReset(AtstGameObj *gameObj) {
     AtstVars *atst;
     AtstActor *actor;
     AtstActor *diffActor;
 
-    atst = F5_PTR_GET(arg0->data, AtstVars);
+    atst = F5_PTR_GET(gameObj->data, AtstVars);
     actor = F5_PTR_GET(atst->actor, AtstActor);
     atst->flash = 1.0f;
     atst->recoil = 0.0f;

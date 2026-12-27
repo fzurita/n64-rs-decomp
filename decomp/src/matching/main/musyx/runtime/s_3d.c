@@ -694,21 +694,21 @@ bool sndUpdateListener(BfnSndListener *li, SND_FVECTOR *pos, SND_FVECTOR *dir, S
     return 0;
 }
 
-s32 sndRemoveEmitter(void *arg0) {
-    void *temp_v1_2;
-    void *temp_v1;
+s32 sndRemoveEmitter(BfnSndListener *li) {
+    BfnSndListener *prev;
+    BfnSndListener *next;
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        temp_v1 = F5_PTR_LOAD(arg0, void);
-        if (temp_v1 != NULL) {
-            F5_PTR_STORE((s8 *)(temp_v1) + 4, void, F5_PTR_LOAD((s8 *)(arg0) + 4, void));
+        next = F5_PTR_GET(li->next, BfnSndListener);
+        if (next != NULL) {
+            F5_PTR_SET(next->prev, BfnSndListener, F5_PTR_GET(li->prev, BfnSndListener));
         }
-        temp_v1_2 = F5_PTR_LOAD((s8 *)(arg0) + 4, void);
-        if (temp_v1_2 != NULL) {
-            F5_PTR_STORE(temp_v1_2, void, F5_PTR_LOAD(arg0, void));
+        prev = F5_PTR_GET(li->prev, BfnSndListener);
+        if (prev != NULL) {
+            F5_PTR_SET(prev->next, BfnSndListener, F5_PTR_GET(li->next, BfnSndListener));
         } else {
-            s3dListenerRoot_raw = (s32) F5_PTR_ADDR(F5_PTR_LOAD(arg0, void));
+            s3dListenerRoot_raw = (s32)F5_PTR_ADDR(F5_PTR_GET(li->next, BfnSndListener));
         }
         hwEnableIrq();
         return 1;
@@ -723,18 +723,18 @@ bool sndCheckEmitter(BfnSndEmitter *em) {
     return 0;
 }
 
-s32 sndEmitterVoiceID(void *arg0) {
-    s32 var_s0;
+s32 sndEmitterVoiceID(BfnSndEmitter *em) {
+    s32 vid;
 
-    var_s0 = -1;
+    vid = -1;
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        if ((*(s32 *)((s8 *)(arg0) + (8))) & 0x10000) {
-            var_s0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
+        if (em->flags & 0x10000) {
+            vid = em->vid;
         }
         hwEnableIrq();
     }
-    return var_s0;
+    return vid;
 }
 
 static __inline__ SND_VOICEID AddEmitter_u11(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVECTOR *dir,
@@ -861,33 +861,27 @@ SND_VOICEID sndAddEmitterEx(BfnSndEmitter *em_buffer, SND_FVECTOR *pos, SND_FVEC
     return -1;
 }
 
-s32 _sndRemoveEmitter(void *arg0) {
-    s32 temp_a0;
-    void *temp_v1_2;
-    void *temp_v1;
+s32 _sndRemoveEmitter(BfnSndEmitter *em) {
+    s32 vid;
+    BfnSndEmitter *prev;
+    BfnSndEmitter *next;
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        temp_v1 = F5_PTR_LOAD(arg0, void);
-        if (temp_v1 != NULL) {
-            F5_PTR_STORE((s8 *)(temp_v1) + 4, void, F5_PTR_LOAD((s8 *)(arg0) + 4, void));
+        next = F5_PTR_GET(em->next, BfnSndEmitter);
+        if (next != NULL) {
+            F5_PTR_SET(next->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
         }
-        temp_v1_2 = F5_PTR_LOAD((s8 *)(arg0) + 4, void);
-        if (temp_v1_2 != NULL) {
-            F5_PTR_STORE(temp_v1_2, void, F5_PTR_LOAD(arg0, void));
+        prev = F5_PTR_GET(em->prev, BfnSndEmitter);
+        if (prev != NULL) {
+            F5_PTR_SET(prev->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
         } else {
-            s3dEmitterRoot_raw = (s32) F5_PTR_ADDR(F5_PTR_LOAD(arg0, void));
+            s3dEmitterRoot_raw = (s32)F5_PTR_ADDR(F5_PTR_GET(em->next, BfnSndEmitter));
         }
-        temp_a0 = (*(s32 *)((s8 *)(arg0) + (0x34)));
-#ifdef PC_PORT
-        /* On N64 BE, *(u16 *)(arg0 + 0xA) reads the low 16 bits of u32 flags at
-         * +8 (clearing the upper 16 bits, e.g. SND_EMITTER_ACTIVE 0x10000). */
-        (*(s32 *)((s8 *)(arg0) + (8))) &= 0xFFFF;
-#else
-        (*(s32 *)((s8 *)(arg0) + (8))) = (s32) (*(u16 *)((s8 *)(arg0) + (0xA)));
-#endif
-        if (temp_a0 != -1) {
-            synthSendKeyOff(temp_a0);
+        vid = em->vid;
+        em->flags &= 0xFFFF;
+        if (vid != -1) {
+            synthSendKeyOff(vid);
         }
         hwEnableIrq();
         return 1;

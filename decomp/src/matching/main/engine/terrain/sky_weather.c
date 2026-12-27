@@ -188,8 +188,12 @@ typedef struct SkySegNode {
     u8 pad[0x54];
 } SkySegNode;
 typedef struct {
+    u8 pad0[0x1C];
+    F5_PTR_CELL(SkySegNode) objects;
+} SkyInstNode;
+typedef struct {
     u8 pad[0x18];
-    F5_PTR_CELL(void) ptr18;
+    F5_PTR_CELL(SkyInstNode) inst;
     SkySegNode a[8];
     SkySegNode b[8];
 } SkySunVars;
@@ -375,12 +379,12 @@ static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
     m->numPolys = n;
 }
 
-void Sky_LoadClouds(SkyVars *arg0) {
+void Sky_LoadClouds(SkyVars *sky) {
     CloudVars *cv = heap_alloc(sizeof(CloudVars), 0);
     s32 i;
     s32 l;
 
-    F5_PTR_SET(arg0->clouds, CloudVars, cv);
+    F5_PTR_SET(sky->clouds, CloudVars, cv);
     F5_PTR_SET(cv->c_mat, u16, tex_load_pack("gnrc_stuff/tl_clouds", NULL, NULL, 0, 0));
 
     for (i = 0; i < 50; i++) {
@@ -467,8 +471,8 @@ void Sky_LoadClouds(SkyVars *arg0) {
     cv->numFree = 49;
 }
 
-void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame *arg3, Vec3f *arg4) {
-    CloudDrawVars *cv = F5_PTR_GET(arg2->clouds, CloudDrawVars);
+void Sky_DrawClouds(F5Ptr32 *drawList, void *view, SkyCloudDrawVars *sky, ObjFrame *cam, Vec3f *centre) {
+    CloudDrawVars *cv = F5_PTR_GET(sky->clouds, CloudDrawVars);
     HalShape *shapes = cv->shapes;
     s32 used = 0;
     s32 l;
@@ -488,9 +492,9 @@ void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame 
         s32 i;
         s32 z;
 
-        pos.y = arg4->y + layer->height;
+        pos.y = centre->y + layer->height;
 
-        off = layer->offX + (arg4->x * layer->speed - layer->lastX);
+        off = layer->offX + (centre->x * layer->speed - layer->lastX);
         layer->offX = off;
         if (off < 0.0f) {
             layer->offX = 30.0f - float_fmod_wrap(-off, 30.0f);
@@ -509,9 +513,9 @@ void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame 
                 layer->cells[z][i - 1] = 0xFF;
             }
         }
-        layer->lastX = arg4->x * layer->speed;
+        layer->lastX = centre->x * layer->speed;
 
-        off = layer->offZ + (arg4->z * layer->speed - layer->lastZ);
+        off = layer->offZ + (centre->z * layer->speed - layer->lastZ);
         layer->offZ = off;
         if (off < 0.0f) {
             layer->offZ = 30.0f - float_fmod_wrap(-off, 30.0f);
@@ -532,24 +536,24 @@ void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame 
             }
             for (i = 0; i < 4; i++) { layer->cells[0][i + 12] = 0xFF; }
         }
-        layer->lastZ = arg4->z * layer->speed;
+        layer->lastZ = centre->z * layer->speed;
 
         {
-            off = fabsf(arg3->fwd.y);
+            off = fabsf(cam->fwd.y);
         }
         if (off < 0.999f) {
             tilt = 1.0f - (math_scalar_util(off) * 0.63661975f);
             tilt = (1.0f - __sinf((0.5f - tilt) * 3.1415927f)) * 0.5f;
-            dir.x = arg3->fwd.x;
+            dir.x = cam->fwd.x;
             dir.y = 0.0f;
-            dir.z = arg3->fwd.z;
+            dir.z = cam->fwd.z;
             hal_VecNormalize(&dir);
             axis.x = dir.z;
             axis.y = 0.0f;
             axis.z = -dir.x;
             quat_from_unit_axis_angle(&q, &axis, k_cloud_layer_tilt_angles[l] * tilt);
             quat_to_matrix_convert(&q, &lean);
-            vec3_add_inplace(&lean, arg3->pos.x, arg3->pos.y, arg3->pos.z);
+            vec3_add_inplace(&lean, cam->pos.x, cam->pos.y, cam->pos.z);
         } else {
             tilt = 0.0f;
         }
@@ -561,25 +565,25 @@ void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame 
                 if (layer->cells[0][i] == 0xFF) {
                     layer->cells[0][i] = Rand_Next() % 7;
                 }
-                pos.x = (arg4->x - layer->offX) + cellX;
-                pos.z = (arg4->z - layer->offZ) + cellZ;
-                if (frustum_sphere_test(arg1, NULL, &pos, 30.0f, NULL)) {
+                pos.x = (centre->x - layer->offX) + cellX;
+                pos.z = (centre->z - layer->offZ) + cellZ;
+                if (frustum_sphere_test(view, NULL, &pos, 30.0f, NULL)) {
                     CloudDrawNode *node = &cv->nodes[used];
                     CloudDrawNode *head;
                     F5_PTR_SET(cv->objs[used].source, void, &shapes[(l >= 3) ? (layer->cells[0][i] + 7) : layer->cells[0][i]]);
                     hal_MtxSetScale(&node->local, 30.0f, 1.0f, 30.0f);
                     vec3_add_inplace(&node->local, pos.x, pos.y, pos.z);
                     if (tilt != 0.0f) {
-                        vec3_add_inplace(&node->local, -arg3->pos.x, -arg3->pos.y, -arg3->pos.z);
+                        vec3_add_inplace(&node->local, -cam->pos.x, -cam->pos.y, -cam->pos.z);
                         hal_MtxMul(&lean, &node->local, &node->local);
                     }
-                    head = F5_PTR_LOAD(arg0, CloudDrawNode);
+                    head = F5_PTR_LOAD(drawList, CloudDrawNode);
                     F5_PTR_SET(node->next, CloudDrawNode, head);
                     if (head != NULL) {
                         F5_PTR_SET(head->prev, CloudDrawNode, node);
                     }
                     F5_PTR_SET(node->prev, CloudDrawNode, NULL);
-                    F5_PTR_STORE(arg0, CloudDrawNode, node);
+                    F5_PTR_STORE(drawList, CloudDrawNode, node);
                     used++;
                     if (used >= 50) {
                         break;
@@ -590,7 +594,7 @@ void Sky_DrawClouds(F5Ptr32 *arg0, void *arg1, SkyCloudDrawVars *arg2, ObjFrame 
     }
 }
 
-void sky_dome_build_octants(SkyOctantVars *arg0) {
+void sky_dome_build_octants(SkyOctantVars *sky) {
     u16 *pie_faces[16];
     u16 count[16];
     SkyVert mid;
@@ -642,8 +646,8 @@ void sky_dome_build_octants(SkyOctantVars *arg0) {
 
     ofs = 0;
     n = 0;
-    arg0->horizonY = (f32)maxY * 0.00390625f;
-    arg0->horizonR = (f32)maxX * 0.00390625f;
+    sky->horizonY = (f32)maxY * 0.00390625f;
+    sky->horizonR = (f32)maxX * 0.00390625f;
 
     poly = F5_PTR_GET(mesh->polys, u32);
     for (i = 0; i < mesh->numPolys; i++) {
@@ -674,21 +678,21 @@ void sky_dome_build_octants(SkyOctantVars *arg0) {
     n = 0;
     poly = F5_PTR_GET(mesh->polys, u32);
     for (i = 0; i < 16; i++) {
-        c_memcpy(&arg0->seg[i], F5_PTR_GET(F5_PTR_GET(def->root, SkyModelNode)->objects, SkyOctantObj), sizeof(SkyOctantObj));
-        F5_PTR_SET(arg0->seg[i].next, void, NULL);
-        F5_PTR_SET(arg0->seg[i].prev, void, NULL);
+        c_memcpy(&sky->seg[i], F5_PTR_GET(F5_PTR_GET(def->root, SkyModelNode)->objects, SkyOctantObj), sizeof(SkyOctantObj));
+        F5_PTR_SET(sky->seg[i].next, void, NULL);
+        F5_PTR_SET(sky->seg[i].prev, void, NULL);
         if (i < 8) {
-            arg0->seg[i].flags = domeFlags;
+            sky->seg[i].flags = domeFlags;
         } else {
-            arg0->seg[i].flags = stripFlags;
+            sky->seg[i].flags = stripFlags;
         }
-        F5_PTR_SET(arg0->seg[i].prims, SkyOctantMesh, &arg0->mesh[i]);
-        arg0->seg[i].fogDist = 1.0f;
-        node_pending_pair_clear(&arg0->seg[i]);
-        arg0->mesh[i].pad0 = 0;
-        arg0->mesh[i].pad4 = 0;
-        F5_PTR_SET(arg0->mesh[i].polys, u32, poly);
-        arg0->mesh[i].numPolys = count[i];
+        F5_PTR_SET(sky->seg[i].prims, SkyOctantMesh, &sky->mesh[i]);
+        sky->seg[i].fogDist = 1.0f;
+        node_pending_pair_clear(&sky->seg[i]);
+        sky->mesh[i].pad0 = 0;
+        sky->mesh[i].pad4 = 0;
+        F5_PTR_SET(sky->mesh[i].polys, u32, poly);
+        sky->mesh[i].numPolys = count[i];
 
         if (i < 8) {
             for (j = 0; j < count[i]; j++) {
@@ -699,14 +703,14 @@ void sky_dome_build_octants(SkyOctantVars *arg0) {
         } else {
             SkyVert *v;
             if (g_CurrentLevelId != 10) {
-                F5_PTR_SET(arg0->mesh[i].polys, u32, (u32 *)&arg0->strips[n]);
-                arg0->mesh[i].numPolys = count[i];
-                v = arg0->stripVerts[n];
-                F5_PTR_SET(arg0->seg[i].verts, SkyVert, v);
+                F5_PTR_SET(sky->mesh[i].polys, u32, (u32 *)&sky->strips[n]);
+                sky->mesh[i].numPolys = count[i];
+                v = sky->stripVerts[n];
+                F5_PTR_SET(sky->seg[i].verts, SkyVert, v);
                 for (j = 0; j < count[i]; v += 4, j++, n++) {
                     poly = (u32 *)(nf + pie_faces[i][j]);
                     idx = (u16 *)((u8 *)poly + ((poly[1] & 0xFC0000) >> 16));
-                    poly = (u32 *)&arg0->strips[n];
+                    poly = (u32 *)&sky->strips[n];
                     ((SkyQuad *)poly)->flags = 0x18;
                     ((SkyQuad *)poly)->word1 = 0x090C5000;
                     ((SkyQuad *)poly)->flags |= 0x80;
@@ -731,12 +735,12 @@ void sky_dome_build_octants(SkyOctantVars *arg0) {
                         }
                     }
                 }
-                arg0->seg[i].numVerts = j * 4;
+                sky->seg[i].numVerts = j * 4;
             } else {
-                F5_PTR_SET(arg0->mesh[i].polys, u32, (u32 *)&arg0->strips[n]);
-                arg0->mesh[i].numPolys = 0;
-                v = arg0->stripVerts[n];
-                F5_PTR_SET(arg0->seg[i].verts, SkyVert, v);
+                F5_PTR_SET(sky->mesh[i].polys, u32, (u32 *)&sky->strips[n]);
+                sky->mesh[i].numPolys = 0;
+                v = sky->stripVerts[n];
+                F5_PTR_SET(sky->seg[i].verts, SkyVert, v);
             }
         }
     }
@@ -747,15 +751,15 @@ void sky_dome_build_octants(SkyOctantVars *arg0) {
     }
 }
 
-void Sky_SunAngle(void *arg0, SkySunVars *arg1) {
+void Sky_SunAngle(SkyFwdFrame *frame, SkySunVars *sky) {
     s32 i, end, start;
-    SkySegNode *a = arg1->a;
+    SkySegNode *a = sky->a;
 
-    if (fabs((f64)(*(f32 *)((s8 *)arg0 + 0x10))) > 0.699999988079071) {
+    if (fabs((f64)frame->fwd.y) > 0.699999988079071) {
         start = 0;
         end = 7;
     } else {
-        s32 dir = (s32)(math_scalar_util_1(*(f32 *)((s8 *)arg0 + 0xC), *(f32 *)((s8 *)arg0 + 0x14)) / 0.7853982f) & 7;
+        s32 dir = (s32)(math_scalar_util_1(frame->fwd.x, frame->fwd.z) / 0.7853982f) & 7;
         start = dir - 2;
         end = dir + 2;
     }
@@ -765,7 +769,7 @@ void Sky_SunAngle(void *arg0, SkySunVars *arg1) {
         F5_PTR_SET(a[(i & 7) + 8].prev, SkySegNode, &a[i & 7]);
         F5_PTR_SET(a[(i & 7) + 8].next, SkySegNode, (i != end) ? &a[(i + 1) & 7] : NULL);
     }
-    F5_PTR_STORE((u8 *)F5_PTR_GET(arg1->ptr18, void) + 0x1C, SkySegNode, &arg1->a[start & 7]);
+    F5_PTR_SET(F5_PTR_GET(sky->inst, SkyInstNode)->objects, SkySegNode, &sky->a[start & 7]);
 }
 
 static inline s32 s_min(s32 a, s32 b) {
@@ -784,7 +788,7 @@ static inline s32 s_max(s32 a, s32 b) {
     }
 #include "f5_fpu_intrinsics.h"
 
-void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2) {
+void Sky_AddClearRects(DrawMsgArgs *args, SkyClearVars *sky, SkyFwdFrame *frame) {
     Vec3f dir;
     Vec3f world;
     Vec3f v;
@@ -806,39 +810,39 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
 
     marginY = (u16)(Subtitles_LayoutHeight() / 30);
     marginX = (u16)(Subtitles_LayoutWidth() / 20);
-    radius = sqrtf(arg1->horizonR * arg1->horizonR + arg1->horizonY * arg1->horizonY) * arg1->domeScale;
+    radius = sqrtf(sky->horizonR * sky->horizonR + sky->horizonY * sky->horizonY) * sky->domeScale;
 
-    dir.x = arg2->fwd.x;
+    dir.x = frame->fwd.x;
     dir.y = 0.0f;
-    dir.z = arg2->fwd.z;
+    dir.z = frame->fwd.z;
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     if (len < 0.5f) {
         return;
     }
 
     dir.x /= len;
-    dir.y = (arg1->horizonY / arg1->horizonR) / len;
+    dir.y = (sky->horizonY / sky->horizonR) / len;
     dir.z /= len;
     hal_VecNormalize(&dir);
     dir.x *= radius;
     dir.y *= radius;
     dir.z *= radius;
 
-    radius = F5_PTR_GET(arg0->view, HalView)->fovDeg * 0.008726646f;
+    radius = F5_PTR_GET(args->view, HalView)->fovDeg * 0.008726646f;
     len = __cosf(radius) / __sinf(radius);
 
     for (i = 0; i < 3; i++) {
         rot_matrix_angle_fill_b(&m, (i == 0) ? -25.0f : (i == 2) ? 25.0f : 0.0f);
-        vec3_add_inplace(&m, F5_PTR_GET(arg1->inst, InstNode)->t.x, F5_PTR_GET(arg1->inst, InstNode)->t.y, F5_PTR_GET(arg1->inst, InstNode)->t.z);
+        vec3_add_inplace(&m, F5_PTR_GET(sky->inst, InstNode)->t.x, F5_PTR_GET(sky->inst, InstNode)->t.y, F5_PTR_GET(sky->inst, InstNode)->t.z);
         hal_MtxTransformPoint(&m, &dir, &world);
-        hal_MtxTransformPoint(&F5_PTR_GET(arg0->view, HalView)->matrix, &world, &v);
+        hal_MtxTransformPoint(&F5_PTR_GET(args->view, HalView)->matrix, &world, &v);
         p[i].x = ((v.x * len) / v.z) * 0.75f;
         p[i].y = (v.y * len) / v.z;
         p[i].z = v.z;
     }
 
-    view = F5_PTR_GET(arg0->view, HalView);
-    r = &F5_PTR_GET(F5_PTR_GET(arg0->clear, ClearList)->rects, ClearRect)[F5_PTR_GET(arg0->clear, ClearList)->count];
+    view = F5_PTR_GET(args->view, HalView);
+    r = &F5_PTR_GET(F5_PTR_GET(args->clear, ClearList)->rects, ClearRect)[F5_PTR_GET(args->clear, ClearList)->count];
     w = view->width;
     h = view->height;
     halfW = w / 2;
@@ -867,7 +871,7 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
             CLAMP(right, top, bottom);
             left -= marginY;
             CLAMP(left, top, bottom);
-            marginY = bottom - F5_PTR_GET(arg0->view, HalView)->height / 10;
+            marginY = bottom - F5_PTR_GET(args->view, HalView)->height / 10;
             if (marginY < left) {
                 left = marginY;
             }
@@ -875,7 +879,7 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
                 right = marginY;
             }
             r[0].x0 = x;
-            r[0].x1 = F5_PTR_GET(arg0->view, HalView)->width - 1;
+            r[0].x1 = F5_PTR_GET(args->view, HalView)->width - 1;
             r[0].y0 = s_min(right, y);
             r[0].y1 = bottom - 1;
             r[1].x0 = 0;
@@ -889,7 +893,7 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
             CLAMP(right, top, bottom);
             left += marginY;
             CLAMP(left, top, bottom);
-            marginY = top + F5_PTR_GET(arg0->view, HalView)->height / 10;
+            marginY = top + F5_PTR_GET(args->view, HalView)->height / 10;
             if (left < marginY) {
                 left = marginY;
             }
@@ -897,7 +901,7 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
                 right = marginY;
             }
             r[0].x0 = x;
-            r[0].x1 = F5_PTR_GET(arg0->view, HalView)->width - 1;
+            r[0].x1 = F5_PTR_GET(args->view, HalView)->width - 1;
             r[0].y0 = top;
             r[0].y1 = s_max(right, y);
             r[1].x0 = 0;
@@ -913,9 +917,9 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
             x += marginY;
             CLAMP(x, 0, w);
             atTop += marginX;
-            CLAMP(atTop, 0, F5_PTR_GET(arg0->view, HalView)->width);
+            CLAMP(atTop, 0, F5_PTR_GET(args->view, HalView)->width);
             atBottom += marginX;
-            CLAMP(atBottom, 0, F5_PTR_GET(arg0->view, HalView)->width);
+            CLAMP(atBottom, 0, F5_PTR_GET(args->view, HalView)->width);
             if (x & 3) {
                 x = (x + 4) & 0xFFFC;
             }
@@ -936,23 +940,23 @@ void Sky_AddClearRects(DrawMsgArgs *arg0, SkyClearVars *arg1, SkyFwdFrame *arg2)
             x -= marginY;
             CLAMP(x, 0, w);
             atTop -= marginX;
-            CLAMP(atTop, 0, F5_PTR_GET(arg0->view, HalView)->width);
+            CLAMP(atTop, 0, F5_PTR_GET(args->view, HalView)->width);
             atBottom -= marginX;
-            CLAMP(atBottom, 0, F5_PTR_GET(arg0->view, HalView)->width);
+            CLAMP(atBottom, 0, F5_PTR_GET(args->view, HalView)->width);
             x &= 0xFFFC;
             atTop &= 0xFFFC;
             atBottom &= 0xFFFC;
             r[0].x0 = s_min(atTop, x);
-            r[0].x1 = F5_PTR_GET(arg0->view, HalView)->width - 1;
+            r[0].x1 = F5_PTR_GET(args->view, HalView)->width - 1;
             r[0].y0 = 0;
             r[0].y1 = y;
             r[1].x0 = s_min(atBottom, x);
-            r[1].x1 = F5_PTR_GET(arg0->view, HalView)->width - 1;
+            r[1].x1 = F5_PTR_GET(args->view, HalView)->width - 1;
             r[1].y0 = y + 1;
         }
-        r[1].y1 = F5_PTR_GET(arg0->view, HalView)->height - 1;
+        r[1].y1 = F5_PTR_GET(args->view, HalView)->height - 1;
     }
-    F5_PTR_GET(arg0->clear, ClearList)->count += 2;
+    F5_PTR_GET(args->clear, ClearList)->count += 2;
 }
 
 static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
@@ -972,16 +976,16 @@ static __inline__ void setup_sun(Vec3f *out, f32 div, f32 rx, f32 ry, f32 rz) {
     hal_MtxRotateVector(&mtx, &dir, out);
 }
 
-s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
-    SkyActorVars *sv = F5_PTR_GET(arg0->data, SkyActorVars);
+s32 sky_weather_actor_handler(GameObj *obj, u16 msgId, void *msgData) {
+    SkyActorVars *sv = F5_PTR_GET(obj->data, SkyActorVars);
     s32 i;
-    switch (arg1) {
+    switch (msgId) {
     case MSG_UPDATE:
         break;
     case MSG_CREATE: {
         char buf[40];
         sv = (SkyActorVars *)heap_alloc(sizeof(SkyActorVars), 0);
-        F5_PTR_SET(arg0->data, SkyActorVars, sv);
+        F5_PTR_SET(obj->data, SkyActorVars, sv);
         i = g_GameInfo.level;
         if (g_InFrontend != 0) {
             if (i == 0x13) {
@@ -1076,7 +1080,7 @@ s32 sky_weather_actor_handler(GameObj *arg0, u16 arg1, void *arg2) {
         break;
     }
     case MSG_DRAW: {
-        SkyDrawMsgArgs *msg = (SkyDrawMsgArgs *)arg2;
+        SkyDrawMsgArgs *msg = (SkyDrawMsgArgs *)msgData;
         Vec3f centre;
         SkyActorFrame cam;
         matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, ViewCam)->view);

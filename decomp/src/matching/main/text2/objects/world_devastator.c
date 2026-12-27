@@ -61,6 +61,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x112];
     u8 moveMode;
+    u8 pad113[0x94];
+    s8 healthIsValue;
 } AiSys;
 typedef struct {
     u8 pad0[0x10];
@@ -266,7 +268,7 @@ typedef struct {
 typedef struct {
     ObjBody body;
     F5_PTR_CELL(ModelInst) inst;
-    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(AiSys) ai;
     f32 radius;
     f32 scale;
     Mat34 onHull;
@@ -282,7 +284,7 @@ typedef struct {
 typedef struct {
     ObjBody body;
     f32 scale;
-    u8 pad34[0x10];
+    u8 healthCfg[0x10];
     u16 owner;
 } ShieldGenInit;
 typedef struct {
@@ -527,8 +529,8 @@ extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void weapon_hit_fx_spawn(void *);
-void Devastator_OnAiReset_A(ObjArg *arg0);
-void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2);
+void Devastator_OnAiReset_A(ObjArg *objArg);
+void Devastator_OnTurretAiReset(DevShieldGenObj *obj, s32 unused, ShieldGenInit *init);
 
 static __inline__ void Devastator_UpdateSpin(DevVars *wdev, f32 dt) {
     Mat34 m;
@@ -1456,46 +1458,41 @@ void Devastator_ResetLevel(void) {
     g_DevastatorLevelState = 0;
 }
 
-void Devastator_OnAiReset_A(ObjArg *arg0) {
-    DevVarsReset *s0 = F5_PTR_GET(arg0->inst, DevVarsReset);
-    DevActorResetInfo *s1;
-    s32 v;
+void Devastator_OnAiReset_A(ObjArg *objArg) {
+    DevVarsReset *vars = F5_PTR_GET(objArg->inst, DevVarsReset);
+    DevActorResetInfo *actorInfo;
+    s32 hp;
 
-    s1 = F5_PTR_GET(s0->actor, DevActorResetInfo);
-    s0->state = 0;
-    v = Ai_InitHealth(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, DevActorResetInfo)->healthRec, F5_PTR_GET(s0->actor, DevActorResetInfo));
-    s0->sectionHealth3 = v;
-    s0->sectionHealth2 = v;
-    s0->sectionHealth1 = v;
-    s0->sectionHealth0 = v;
-    s0->sectionsGone = 0;
-    s0->numGone = 0;
-    s0->shielded = 1;
-    s0->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
-    s0->hoverRate = s1->hoverRate;
-    s0->tilt = 0.0f;
-    s0->tiltPhase = 0.0f;
-    s0->tiltRate = 1.0f / s1->damageTiltTime;
-    s0->tiltAngle = s1->tiltAngle;
-    s0->firstGone = 0;
-    s0->breaksUp = 0;
-    s0->tiltBlend = 0.0f;
-    s0->smokeTimerBits = 0;
-    s0->pullCone = __cosf(F5_PTR(DevActorResetInfo, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(s1))->pullCone[0] * 0.017453292f);
-    {
-        DevActorResetInfo *p = F5_PTR(DevActorResetInfo, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(s1));
-        s0->pullRange = p->pullRange[0];
-        s0->pullForce = p->pullForce[0];
-    }
-    Ai_SetMode(F5_PTR_GET(s0->ai, void), F5_PTR_GET(s0->actor, DevActorResetInfo)->side);
+    actorInfo = F5_PTR_GET(vars->actor, DevActorResetInfo);
+    vars->state = 0;
+    hp = Ai_InitHealth(F5_PTR_GET(vars->ai, void), F5_PTR_GET(vars->actor, DevActorResetInfo)->healthRec, F5_PTR_GET(vars->actor, DevActorResetInfo));
+    vars->sectionHealth3 = hp;
+    vars->sectionHealth2 = hp;
+    vars->sectionHealth1 = hp;
+    vars->sectionHealth0 = hp;
+    vars->sectionsGone = 0;
+    vars->numGone = 0;
+    vars->shielded = 1;
+    vars->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
+    vars->hoverRate = actorInfo->hoverRate;
+    vars->tilt = 0.0f;
+    vars->tiltPhase = 0.0f;
+    vars->tiltRate = 1.0f / actorInfo->damageTiltTime;
+    vars->tiltAngle = actorInfo->tiltAngle;
+    vars->firstGone = 0;
+    vars->breaksUp = 0;
+    vars->tiltBlend = 0.0f;
+    vars->smokeTimerBits = 0;
+    vars->pullCone = __cosf(*(actorInfo->pullCone + g_Difficulty) * 0.017453292f);
+    vars->pullRange = *(actorInfo->pullRange + g_Difficulty);
+    vars->pullForce = *(actorInfo->pullForce + g_Difficulty);
+    Ai_SetMode(F5_PTR_GET(vars->ai, void), F5_PTR_GET(vars->actor, DevActorResetInfo)->side);
 }
 
-void Devastator_OnTurretAiReset(void *arg0, s32 arg1, s32 arg2) {
-    void *temp_s0;
-
-    temp_s0 = F5_PTR_LOAD((s8 *)(arg0) + (4), s32);
-    (*(s8 *)((s8 *)(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32)) + (0x1A7))) = 1;
-    Ai_InitHealth(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32), F5_PTR(void, arg2 + 0x34), 0);
-    Ai_SetMode(F5_PTR_LOAD((s8 *)(temp_s0) + (0x34), s32), 1);
-    (*(s16 *)((s8 *)(temp_s0) + (0x7C))) = 0;
+void Devastator_OnTurretAiReset(DevShieldGenObj *obj, s32 unused, ShieldGenInit *init) {
+    ShieldGenVars *wgen = F5_PTR_GET(obj->data, ShieldGenVars);
+    F5_PTR_GET(wgen->ai, AiSys)->healthIsValue = 1;
+    Ai_InitHealth(F5_PTR_GET(wgen->ai, AiSys), init->healthCfg, 0);
+    Ai_SetMode(F5_PTR_GET(wgen->ai, AiSys), 1);
+    wgen->destroyed = 0;
 }

@@ -227,130 +227,130 @@ static __inline__ void speeder_aim_dir(SpeederVars *vars, Mat3x4 *shot) {
     }
 }
 
-void camera_slerp_look_at_leveled(SpeederVars *arg0, CraftSlot *arg1, f32 arg2) {
+void camera_slerp_look_at_leveled(SpeederVars *vars, CraftSlot *craft, f32 dt) {
     Mat3x4 shot;
     Mat3x4 mtx;
     Vec3f mid;
 
-    if (F5_PTR_GET(g_Viewports[arg1->player].cam, CamMode)->mode == 3) {
-        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 0, &shot, &mtx, 0);
-        FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[0], arg1);
-        speeder_aim_dir(arg0, &shot);
-        weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
+    if (F5_PTR_GET(g_Viewports[craft->player].cam, CamMode)->mode == 3) {
+        hob_inst_get_hardpoint(F5_PTR_GET(craft->model, void), "ab", 0, &shot, &mtx, 0);
+        FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[0], craft);
+        speeder_aim_dir(vars, &shot);
+        weapon_fire_projectile(0, craft->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, craft->damage_scale);
         mid = shot.pos;
-        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 1, &shot, &mtx, 1);
-        FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[1], arg1);
-        speeder_aim_dir(arg0, &shot);
-        weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
+        hob_inst_get_hardpoint(F5_PTR_GET(craft->model, void), "ab", 1, &shot, &mtx, 1);
+        FF_PlayEffect(&shot, &g_speeder_cockpit_gun_offsets[1], craft);
+        speeder_aim_dir(vars, &shot);
+        weapon_fire_projectile(0, craft->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, craft->damage_scale);
     } else {
-        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 0, &shot, &mtx, 0);
-        weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
+        hob_inst_get_hardpoint(F5_PTR_GET(craft->model, void), "ab", 0, &shot, &mtx, 0);
+        weapon_fire_projectile(0, craft->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, craft->damage_scale);
         mid = shot.pos;
-        hob_inst_get_hardpoint(F5_PTR_GET(arg1->model, void), "ab", 1, &shot, &mtx, 1);
-        weapon_fire_projectile(0, arg1->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, arg1->damage_scale);
+        hob_inst_get_hardpoint(F5_PTR_GET(craft->model, void), "ab", 1, &shot, &mtx, 1);
+        weapon_fire_projectile(0, craft->obj_id, &shot, &g_speeder_laser_params, 1, 12.5f, craft->damage_scale);
     }
     mid.x = (shot.pos.x + mid.x) * 0.5f;
     mid.y = (shot.pos.y + mid.y) * 0.5f;
     mid.z = (shot.pos.z + mid.z) * 0.5f;
-    sndAddEmitter(NULL, &mid, &arg1->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
+    sndAddEmitter(NULL, &mid, &craft->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
 }
 
-void Speeder_Update(SpeederVars *arg0, f32 arg1) {
+void Speeder_Update(SpeederVars *vars, f32 dt) {
     Mat3x4 hook;
     TowMsg msg;
     f32 dist;
     u16 target;
-    CraftSlot *cv = &g_PlayerCraftVars[arg0->player];
+    CraftSlot *cv = &g_PlayerCraftVars[vars->player];
 
-    if ((*(u16 *)((u8 *)g_PlayerCraftVars + (u32)(cv->player * 0x2A0) + 0x180) & 1) != 0) {
+    if ((*(&g_PlayerCraftVars[cv->player].status_flags) & 1) != 0) {
         if (cv->refire_timer > 0.0f) {
-            cv->refire_timer -= arg1;
-        } else if ((g_PadStates[arg0->player].buttons & g_CtrlBindings[arg0->player][13]) != 0) {
+            cv->refire_timer -= dt;
+        } else if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][13]) != 0) {
             cv->refire_timer += cv->refire_delay;
-            camera_slerp_look_at_leveled(arg0, cv, cv->refire_delay);
+            camera_slerp_look_at_leveled(vars, cv, cv->refire_delay);
         }
         hob_inst_get_hardpoint(F5_PTR_GET(cv->model, void), "scnd", 0, &hook, 0, 0);
-        if (arg0->towing == 0 && g_WarningTimer <= 0.0f) {
-            arg0->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
-            if (arg0->leg_id != 0xFFFF) {
+        if (vars->towing == 0 && g_WarningTimer <= 0.0f) {
+            vars->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &vars->anchor, &vars->leg_corner);
+            if (vars->leg_id != 0xFFFF) {
                 Craft_SayOnce(g_GameInfo != 0xF ? 0x125 : 0x209, 9);
             } else {
                 Craft_ResetSayOnce(g_GameInfo != 0xF ? 0x125 : 0x209);
             }
         }
 
-        if ((g_PadStates[arg0->player].buttons & g_CtrlBindings[arg0->player][14]) != 0) {
-            if (arg0->secondary_latch == 0) {
-                arg0->secondary_latch = 1;
-                if (arg0->towing == 0 && TowCable_IsIdle() != 0) {
-                    if (arg0->cables_left != 0) {
-                        arg0->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &arg0->anchor, &arg0->leg_corner);
-                        if (arg0->leg_id != 0xFFFF && fabs((f64)(arg0->anchor.y - cv->pos.y)) <= 1.5) {
-                            TowCable_Attach(&hook, NULL, &arg0->cable_flags);
-                            arg0->towing = 1;
-                            arg0->slow = 1;
-                            arg0->wrap_said = 0;
-                            arg0->wrap_time = 0.0f;
-                            arg0->laps = 0;
-                            arg0->attach_pos = cv->pos;
-                            sndAddEmitter(NULL, &arg0->anchor, &arg0->anchor_vel, 20.0f, 0.2f, 0, 0x69, 0x78, 0x3C);
+        if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][14]) != 0) {
+            if (vars->secondary_latch == 0) {
+                vars->secondary_latch = 1;
+                if (vars->towing == 0 && TowCable_IsIdle() != 0) {
+                    if (vars->cables_left != 0) {
+                        vars->leg_id = TowCable_FindNearestLeg(2.5f, &dist, &vars->anchor, &vars->leg_corner);
+                        if (vars->leg_id != 0xFFFF && fabs((f64)(vars->anchor.y - cv->pos.y)) <= 1.5) {
+                            TowCable_Attach(&hook, NULL, &vars->cable_flags);
+                            vars->towing = 1;
+                            vars->slow = 1;
+                            vars->wrap_said = 0;
+                            vars->wrap_time = 0.0f;
+                            vars->laps = 0;
+                            vars->attach_pos = cv->pos;
+                            sndAddEmitter(NULL, &vars->anchor, &vars->anchor_vel, 20.0f, 0.2f, 0, 0x69, 0x78, 0x3C);
                             craft_play_force_effect(cv, 9);
-                            Camera_TrackObject(cv->player, arg0->leg_id);
+                            Camera_TrackObject(cv->player, vars->leg_id);
                             msg.kind = 0xC;
-                            actor_send_msg(arg0->leg_id, 9, &msg);
-                            if (arg0->cables_left != 0xFF) {
-                                arg0->cables_left--;
+                            actor_send_msg(vars->leg_id, 9, &msg);
+                            if (vars->cables_left != 0xFF) {
+                                vars->cables_left--;
                             }
                         } else {
-                            arg0->slow = 0;
+                            vars->slow = 0;
                         }
                     }
                     sndFXStart(0x66, 0x5A, 0xFF);
-                } else if (arg0->towing != 0) {
+                } else if (vars->towing != 0) {
                     goto release;
                 }
             }
         } else {
-            arg0->secondary_latch = 0;
+            vars->secondary_latch = 0;
         }
 
         if (0) {
         release:
-            if (arg0->slow != 0) {
+            if (vars->slow != 0) {
                 msg.kind = 0xD;
-                actor_send_msg(arg0->leg_id, 9, &msg);
+                actor_send_msg(vars->leg_id, 9, &msg);
                 craft_play_force_effect(cv, 0xA);
             }
             TowCable_Release();
-            arg0->towing = 0;
-            arg0->slow = 0;
+            vars->towing = 0;
+            vars->slow = 0;
             Camera_SetMode(cv->player, cv->camera_mode, 1);
             g_LoopFlags &= ~0x100;
         }
-        if (arg0->towing != 0) {
-            Camera_UpdateTowView(cv->player, arg1);
+        if (vars->towing != 0) {
+            Camera_UpdateTowView(cv->player, dt);
         }
-        TowCable_Update(&hook, &arg0->anchor, arg1);
-        if (arg0->slow != 0) {
-            if (TowCable_CheckWrap(&cv->pos, &arg0->cable_flags, &arg0->anchor, 3.2f, &arg0->laps) == 0 ||
-                fabs((f64)(arg0->attach_pos.y - cv->pos.y)) > (f64)2.6f) {
+        TowCable_Update(&hook, &vars->anchor, dt);
+        if (vars->slow != 0) {
+            if (TowCable_CheckWrap(&cv->pos, &vars->cable_flags, &vars->anchor, 3.2f, &vars->laps) == 0 ||
+                fabs((f64)(vars->attach_pos.y - cv->pos.y)) > (f64)2.6f) {
                 goto release;
             }
-            if (arg0->laps >= 3) {
-                arg0->wrap_time += arg1;
+            if (vars->laps >= 3) {
+                vars->wrap_time += dt;
             }
-            if (arg0->laps == 2 && arg0->wrap_said == 0) {
-                arg0->wrap_said = 1;
+            if (vars->laps == 2 && vars->wrap_said == 0) {
+                vars->wrap_said = 1;
                 Craft_SayWarning(g_GameInfo != 0xF ? 0x12A : 0x20E, 9);
             }
-            if (arg0->wrap_time > 0.5f) {
+            if (vars->wrap_time > 0.5f) {
                 msg.kind = 0xE;
                 msg.obj_id = cv->obj_id;
                 msg.serial = TowCable_GetSerial();
-                actor_send_msg(arg0->leg_id, 9, &msg);
+                actor_send_msg(vars->leg_id, 9, &msg);
                 TowCable_Wrap();
-                arg0->towing = 0;
-                arg0->slow = 0;
+                vars->towing = 0;
+                vars->slow = 0;
                 if ((Rand_Next() & 7) == 0) {
                     Craft_SayWarning(g_GameInfo != 0xF ? 0x128 : 0x20C, 9);
                 } else {
@@ -362,22 +362,22 @@ void Speeder_Update(SpeederVars *arg0, f32 arg1) {
             }
         }
     }
-    hud_target_update(0, arg1, &cv->pos, F5_PTR_GET(cv->model, void), 0, &target, cv->obj_id);
-    target = Craft_FindAimTargetW(&cv->pos, &arg0->aim_pos, arg0->aim_id, 10.0f, 0.987f, 12.5f);
+    hud_target_update(0, dt, &cv->pos, F5_PTR_GET(cv->model, void), 0, &target, cv->obj_id);
+    target = Craft_FindAimTargetW(&cv->pos, &vars->aim_pos, vars->aim_id, 10.0f, 0.987f, 12.5f);
     if (target != 0xFFFF) {
-        arg0->aim_id = target;
+        vars->aim_id = target;
     } else {
-        arg0->aim_id = 0xFFFF;
+        vars->aim_id = 0xFFFF;
     }
-    craft_contrail_update(0, arg1);
+    craft_contrail_update(0, dt);
 }
 
-s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
-    s32 *vars = F5_PTR_GET(arg0->vars, s32);
+s32 Speeder_Handler(GameObj *obj, u16 msg, void *param) {
+    s32 *vars = F5_PTR_GET(obj->vars, s32);
     PlayerCraftSlot *cv;
 
     if (g_CameraTracking != 0) {
-        switch (arg1) {
+        switch (msg) {
             case MSG_DESTROY:
                 cv = &g_Players[*vars].craft;
                 Craft_FreeAttached(cv);
@@ -391,41 +391,41 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
                 Mat3x4Flat mat;
                 cv = &g_Players[*vars].craft;
                 hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), "scnd", 0, &mat, 0, 0);
-                TowCable_Update(&mat, vars + 0xC, *(f32 *)arg2);
-                craft_contrail_update(0, *(f32 *)arg2);
+                TowCable_Update(&mat, vars + 0xC, *(f32 *)param);
+                craft_contrail_update(0, *(f32 *)param);
                 break;
             }
             case MSG_DRAW:
                 cv = &g_Players[*vars].craft;
                 hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
-                TowCable_Draw(arg2);
+                TowCable_Draw(param);
                 break;
             case MSG_NOTE:
-                if (((Msg9 *)arg2)->f18 == 14) {
-                    TowCable_CheckTarget(((Msg9 *)arg2)->f4);
+                if (((Msg9 *)param)->f18 == 14) {
+                    TowCable_CheckTarget(((Msg9 *)param)->f4);
                 }
                 break;
         }
     } else {
-        if (arg1 != 2 && (g_LoopFlags & 4) != 0) {
+        if (msg != 2 && (g_LoopFlags & 4) != 0) {
             return 1;
         }
-    switch (arg1) {
+    switch (msg) {
         case MSG_CREATE: {
             u16 sound_params[2];
             u16 status;
-            f32 *params = (f32 *)arg2;
+            f32 *params = (f32 *)param;
 
             vars = (s32 *)heap_alloc(0x120, 0);
-            F5_PTR_SET(arg0->vars, s32, vars);
+            F5_PTR_SET(obj->vars, s32, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(g_SpeederVars, SpeederVars, (SpeederVars *)vars);
             F5_PTR_SET(cv->inst, void, hob_inst_create("snowspeeder"));
-            cv->obj_id = arg0->id;
-            F5_PTR_SET(arg0->inst, void, F5_PTR_GET(cv->inst, void));
-            F5_PTR_SET(arg0->frame, void, cv->body);
+            cv->obj_id = obj->id;
+            F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
+            F5_PTR_SET(obj->frame, void, cv->body);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = arg0->id;
+                g_Players[(s32)params[0]].player_obj_id = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -436,13 +436,13 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             cv->secondary_type = hud_target_craft_state(0);
             TowCable_Create();
             Trails_Create(cv, 0, &g_speeder_trail_params);
-            actor_list_add(g_ObjListIds[1], arg0);
-            actor_list_add(g_ObjListIds[14], arg0);
+            actor_list_add(g_ObjListIds[1], obj);
+            actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 4));
-            sound_params[0] = arg0->id;
+            sound_params[0] = obj->id;
             sound_params[1] = cv->craft_type;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
-            actor_create(Glow_Handler, &arg0->id, 1, 100);
+            actor_create(Glow_Handler, &obj->id, 1, 100);
             break;
         }
         case MSG_RESET:
@@ -465,16 +465,16 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             TowCable_Free();
             break;
         case MSG_UPDATE:
-            Speeder_Control(vars, *(f32 *)arg2);
-            Speeder_Update(vars, *(f32 *)arg2);
+            Speeder_Control(vars, *(f32 *)param);
+            Speeder_Update(vars, *(f32 *)param);
             break;
         case MSG_NOTE:
-            if (((Msg9 *)arg2)->f18 == 14) {
-                TowCable_CheckTarget(((Msg9 *)arg2)->f4);
+            if (((Msg9 *)param)->f18 == 14) {
+                TowCable_CheckTarget(((Msg9 *)param)->f4);
             }
             break;
         case MSG_HIT: {
-            HitMsg *hit = (HitMsg *)arg2;
+            HitMsg *hit = (HitMsg *)param;
             Craft_OnHit(&g_Players[*vars].craft, hit);
             if (hit->source_id != 0xFFFF) {
                 actor_destroy(hit->source_id);
@@ -482,7 +482,7 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)arg2;
+            DrawArgs *da = (DrawArgs *)param;
             cv = &g_Players[*vars].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->status_flags & 0x100) == 0) {
@@ -503,10 +503,10 @@ s32 Speeder_Handler(GameObj *arg0, u16 arg1, void *arg2) {
 }
 
 void Speeder_NotifyCableCut(void) {
-    Msg20 sp10;
+    Msg20 msg;
 
     if (Player_GetCraftType(0) == 4 && F5_PTR_GET(g_SpeederVars, SpeederVars)->towing != 0 && F5_PTR_GET(g_SpeederVars, SpeederVars)->slow != 0) {
-        sp10.f18 = 0xD;
-        actor_send_msg(F5_PTR_GET(g_SpeederVars, SpeederVars)->leg_id, 9, &sp10);
+        msg.f18 = 0xD;
+        actor_send_msg(F5_PTR_GET(g_SpeederVars, SpeederVars)->leg_id, 9, &msg);
     }
 }

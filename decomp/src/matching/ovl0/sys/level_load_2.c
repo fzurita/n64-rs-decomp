@@ -5,7 +5,7 @@ typedef struct { f32 x, y, z; } Vec3;
 typedef struct { u8 pad[0x20]; f32 f20, f24, f28, f2C, f30; } Bounds_7990;
 typedef struct { u8 active; u8 pad[0x291]; s16 f292; s32 f294; u8 pad2[8]; } Player2A0;
 typedef struct { u8 pad[0x18]; s32 f18; } S_121710;
-typedef struct { s32 w[4]; s8 b; } Str17;
+typedef struct { u8 pad0[0x1A]; u16 fireBtn; u8 pad1C[8]; } CtrlBindings;
 
 extern F5_PTR_CELL(const char) g_CockpitModels[];
 extern F5_PTR_CELL(const char) g_CraftNames[];
@@ -24,7 +24,7 @@ extern f32 g_LoopTimer;
 extern s32 g_LoopFlags;
 extern u8 g_CurPlayer;
 extern s32 g_LoopMode;
-extern s32 g_CtrlBindings;
+extern CtrlBindings g_CtrlBindings[];
 extern u16 g_CtrlKeyLatch_ovl0;
 
 extern s32 sprintf(char *, const char *, ...);
@@ -65,7 +65,7 @@ extern s32 SongMgr_Restart(void);
 extern void SongMgr_FadeOutAll(f32);
 extern void sndVolume(s32, s32, s32);
 
-void GameLoop_CreatePlayerCraft(s32 *arg0) {
+void GameLoop_CreatePlayerCraft(s32 *craftTypes) {
     char buf[0x50];
     f32 id[8];
     s32 i;
@@ -86,7 +86,7 @@ void GameLoop_CreatePlayerCraft(s32 *arg0) {
     for (i = 0; i < 1; i++) {
         Player2A0 *p = &g_Players[i];
         if (p->active != 0) {
-            p->f294 = arg0[i];
+            p->f294 = craftTypes[i];
             if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->f294], const char))) {
                 sprintf(buf, "%s/%s", (p->f294 != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->f294], const char));
                 if (p->f294 == 3 && (g_GameInfo.f18 & 2)) {
@@ -131,7 +131,7 @@ void level_unload_cleanup(void) {
     actor_ai_pool_shutdown();
 }
 
-void GameLoop_ModeEndingLose(f32 arg0) {
+void GameLoop_ModeEndingLose(f32 dt) {
     if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
         g_MissionResult = 2;
         g_LoopEvents |= 1;
@@ -139,7 +139,7 @@ void GameLoop_ModeEndingLose(f32 arg0) {
     }
 }
 
-void GameLoop_ModeEndingWin(f32 arg0) {
+void GameLoop_ModeEndingWin(f32 dt) {
     if ((g_LoopSubState == 0) && (speech_is_idle() != 0)) {
         g_MissionResult = 1;
         g_LoopEvents |= 1;
@@ -147,28 +147,28 @@ void GameLoop_ModeEndingWin(f32 arg0) {
     }
 }
 
-void GameLoop_ModeNop(f32 arg0) {
+void GameLoop_ModeNop(f32 dt) {
 
 }
 
-void GameLoop_ModeQuitFade(f32 arg0) {
-    u8 sp10[4];
+void GameLoop_ModeQuitFade(f32 dt) {
+    u8 fadeColor[4];
 
-    mem_fill_byte_fast(sp10, 0, 4);
-    sp10[3] = 0xFF;
+    mem_fill_byte_fast(fadeColor, 0, 4);
+    fadeColor[3] = 0xFF;
     if (g_LoopTimer > 0.5f) {
-        if ((g_LoopTimer - arg0) <= 0.5f) {
-            hud_craft_color_set(sp10, 2.0f);
+        if ((g_LoopTimer - dt) <= 0.5f) {
+            hud_craft_color_set(fadeColor, 2.0f);
         }
     }
-    g_LoopTimer -= arg0;
+    g_LoopTimer -= dt;
     if (g_LoopTimer < 0.0f) {
         g_LoopFlags |= 0x40;
     }
 }
 
-void GameLoop_ModeDeath(f32 arg0) {
-    g_LoopTimer += arg0;
+void GameLoop_ModeDeath(f32 dt) {
+    g_LoopTimer += dt;
     if (g_LoopSubState == 0) {
         if (g_LoopTimer > 7.0f) { g_LoopSubState = 1; return; }
     }
@@ -185,21 +185,21 @@ void GameLoop_ModeDeath(f32 arg0) {
 }
 
 s32 GameLoop_OnQuitFade(void) {
-    u16 *var_a0;
-    s32 *var_a1;
-    s32 var_a2;
-    u16 temp_v1;
+    u16 *latch;
+    CtrlBindings *bindings;
+    s32 i;
+    u16 mask;
 
-    var_a2 = 0;
-    var_a0 = &g_CtrlKeyLatch_ovl0;
-    var_a1 = &g_CtrlBindings;
+    i = 0;
+    latch = &g_CtrlKeyLatch_ovl0;
+    bindings = g_CtrlBindings;
     do {
-        temp_v1 = (*(u16 *)((s8 *)(var_a1) + (0x1A)));
-        var_a1 += 9;
-        var_a2 += 1;
-        *var_a0 = (u16)(*var_a0 & ~temp_v1);
-        var_a0 += 1;
-    } while (var_a2 <= 0);
+        mask = bindings->fireBtn;
+        bindings += 1;
+        i += 1;
+        *latch = (u16)(*latch & ~mask);
+        latch += 1;
+    } while (i <= 0);
     if (g_LoopMode != 6) {
         g_LoopMode = 6;
         sndVolume(0, 0x3E8, 0xFF);

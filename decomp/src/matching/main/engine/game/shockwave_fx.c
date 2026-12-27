@@ -193,9 +193,28 @@ struct SfxGlow {
     } u;
 };
 typedef struct {
-    u8 pad00[0x08];
+    u8 pad00[0x18];
+    s32 glowFlags;
+} GlowModelMeta;
+typedef struct {
+    u8 pad00[0x10];
+    F5_PTR_CELL(GlowModelMeta) meta;
+} GlowModelDef;
+typedef struct {
+    F5_PTR_CELL(GlowModelDef) def;
+    u8 pad04[0x04];
     u16 flags;
 } GlowModelInst;
+typedef struct {
+    u8 pad00[0x04];
+    u16 mode;
+    u8 pad06[0x46];
+    Vec3 pos;
+} ViewCamera;
+typedef struct {
+    u8 pad00[0x0C];
+    F5_PTR_CELL(void) inst;
+} OwnerObj;
 typedef struct {
     u8 pad00[0x20];
     F5_PTR_CELL(SprPrim) prims;
@@ -212,7 +231,7 @@ extern F5_PTR_CELL(void) k_sfx_model_names[];
 extern u16 g_explo_texmat_ids[];
 extern u16 g_ion_exp_texmat_ids[];
 extern u16 g_PlayerStatusFlags;
-extern F5_PTR_CELL(void) g_ViewCamera;
+extern F5_PTR_CELL(ViewCamera) g_ViewCamera;
 extern s32 g_sfxTrailTemplate;
 extern s32 g_sfxTrailCount;
 extern f32 k_sfx_glow_sizes[];
@@ -243,7 +262,7 @@ extern u8 frustum_sphere_test(void *, void *, Vec3 *, f32, f32 *);
 extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
 extern f32 hal_VecNormalize(void *);
 extern void List_Free(u16);
-extern void *Obj_Get(s32);
+extern OwnerObj *Obj_Get(s32);
 extern ObjFrame *Obj_GetFrame(s32);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
@@ -442,19 +461,19 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
                         cast_walk_rec_init_triple(t->localMtx, t->origin.x, t->origin.y, t->origin.z);
                     }
                     if (t->partIdx >= 0) {
-                        void *owner;
+                        OwnerObj *owner;
                         void *inst;
                         do { owner = Obj_Get((t->ownerHandle != 0xFFFF) ? (s32)Ref_GetId(t->ownerHandle) : (s32)t->ownerId); } while (0);
-                        inst = F5_PTR_LOAD((u8 *)owner + 0xC, void);
+                        inst = F5_PTR_GET(owner->inst, void);
                         hob_inst_get_hardpoint_indexed(inst, 0, t->nodeIdx, &t->partIdx, pt, 0, 0);
                         hal_VecCross((Vec3 *)sideBuf, &pt[1], &pt[2]);
                         *(Vec3 *)posBuf = pt[0];
                     } else {
                         pose_to_mtx34_scaled(mtx, frame, 1.0f);
                         hal_MtxTransformPoint(mtx, &t->offset, (Vec3 *)posBuf);
-                        sideBuf[0] = posBuf[0] - *(f32 *)((u8 *)F5_PTR_GET(g_ViewCamera, void) + 0x4C);
-                        sideBuf[1] = posBuf[1] - *(f32 *)((u8 *)F5_PTR_GET(g_ViewCamera, void) + 0x50);
-                        sideBuf[2] = posBuf[2] - *(f32 *)((u8 *)F5_PTR_GET(g_ViewCamera, void) + 0x54);
+                        sideBuf[0] = posBuf[0] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.x;
+                        sideBuf[1] = posBuf[1] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.y;
+                        sideBuf[2] = posBuf[2] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.z;
                         hal_VecCross((Vec3 *)sideBuf, &frame->fwd, (Vec3 *)sideBuf);
                         hal_VecNormalize((Vec3 *)sideBuf);
                         if (sideBuf[0] > 0.0f) {
@@ -606,7 +625,7 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
                 {
                     s32 playerId = Player_GetObjId(0);
                     if ((t->ownerHandle != 0xFFFF ? (s32)Ref_GetId(t->ownerHandle) == playerId : (s32)t->ownerId == playerId)) {
-                        if ((g_PlayerStatusFlags & 0x100) || *(u16 *)((u8 *)F5_PTR_GET(g_ViewCamera, void) + 4) == 3) {
+                        if ((g_PlayerStatusFlags & 0x100) || F5_PTR_GET(g_ViewCamera, ViewCamera)->mode == 3) {
                             return 1;
                         }
                     }
@@ -628,24 +647,24 @@ s32 actor_ribbon_trail_handler(TrailGameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 sp18;
+s32 Sfx_AttachGlow(LightNode *node, void *inst, void *locatorName, s32 glowType, s32 subIdx, s32 phaseSeed) {
+    s32 hardpointIdx;
     s32 count;
     f32 val;
 
-    count = hob_inst_get_hardpoint_count(arg1, arg2, &sp18);
+    count = hob_inst_get_hardpoint_count(inst, locatorName, &hardpointIdx);
     if (count > 0) {
-        if ((count >= 2 || (arg3 & 0x80)) && arg4 < 0) {
+        if ((count >= 2 || (glowType & 0x80)) && subIdx < 0) {
             if (node->type == 0xFF) {
                 node->type = 0x80;
                 node->count = 0;
                 F5_PTR_SET(node->children, struct LightNode, (LightNode *)heap_alloc(0x2A0, 0));
             }
-            sp18 = 0;
-            while (node->count < 12 && sp18 < count) {
+            hardpointIdx = 0;
+            while (node->count < 12 && hardpointIdx < count) {
                 F5_PTR_GET(node->children, struct LightNode)[node->count].type = 0xFF;
-                Sfx_AttachGlow(&F5_PTR_GET(node->children, struct LightNode)[node->count], arg1, arg2, arg3 & ~0x80, sp18, arg5);
-                sp18++;
+                Sfx_AttachGlow(&F5_PTR_GET(node->children, struct LightNode)[node->count], inst, locatorName, glowType & ~0x80, hardpointIdx, phaseSeed);
+                hardpointIdx++;
                 node->count++;
             }
             return 1;
@@ -659,12 +678,12 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
             node = &F5_PTR_GET(node->children, struct LightNode)[node->count - 1];
         }
 
-        node->type = arg3;
+        node->type = glowType;
         node->animPhase = 0;
-        node->animCounter = arg5;
-        node->count = (u8)sp18;
-        if (arg4 >= 0) {
-            node->sub = (u8)arg4;
+        node->animCounter = phaseSeed;
+        node->count = (u8)hardpointIdx;
+        if (subIdx >= 0) {
+            node->sub = (u8)subIdx;
         } else {
             node->sub = 0;
         }
@@ -674,13 +693,13 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
         node->sprPivotX = node->sprPivotY = 0;
         node->sprAngle = 45.0f;
 
-        val = k_sfx_glow_sizes[arg3 & 0x1F];
+        val = k_sfx_glow_sizes[glowType & 0x1F];
         if (val <= 0.5f) {
             node->sprWidth = node->sprHeight = val * ((g_GameInfoFlags & 1) ? 1.1f : 1.3f);
         } else {
             node->sprWidth = node->sprHeight = val;
         }
-        node->sprRgba = k_sfx_glow_colors[arg3 & 0x1F];
+        node->sprRgba = k_sfx_glow_colors[glowType & 0x1F];
         node->sprMaterial = F5_PTR_GET(g_ParticleSprites, u16)[0x24 / 2];
     } else {
         node->type = 0xFF;
@@ -689,85 +708,85 @@ s32 Sfx_AttachGlow(LightNode *node, void *arg1, void *arg2, s32 arg3, s32 arg4, 
     return 0;
 }
 
-#define SFX_GLOW_FLAGS(inst) (*(s32 *)((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD((inst), void) + 0x10, s32) + 0x18))
+#define SFX_GLOW_FLAGS(inst) (F5_PTR_GET(F5_PTR_GET((inst)->def, GlowModelDef)->meta, GlowModelMeta)->glowFlags)
 
-s32 Sfx_AttachCraftGlows(u8 *arg0, void *arg1) {
-    s32 temp_a0;
-    s32 temp_s3;
-    s32 temp_v0;
-    s32 var_s1;
+s32 Sfx_AttachCraftGlows(u8 *glowRoot, GlowModelInst *inst) {
+    s32 glowFlags;
+    s32 phaseSeed;
+    s32 randVal;
+    s32 attached;
 
-    var_s1 = 0;
-    temp_v0 = Rand_Next();
-    *arg0 = 0xFF;
-    temp_a0 = SFX_GLOW_FLAGS(arg1);
-    temp_s3 = temp_v0 & 0x7FF;
-    if (temp_a0 & 0xFFFFF) {
-        if (temp_a0 & 1) {
-            var_s1 = Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0, -1, temp_s3) & 0xFF;
+    attached = 0;
+    randVal = Rand_Next();
+    *glowRoot = 0xFF;
+    glowFlags = SFX_GLOW_FLAGS(inst);
+    phaseSeed = randVal & 0x7FF;
+    if (glowFlags & 0xFFFFF) {
+        if (glowFlags & 1) {
+            attached = Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x200) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xB, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x200) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xB, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x20) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 5, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x20) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 5, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x4000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xF, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x4000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xF, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 2) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 3, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 2) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 3, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x400) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 0xC, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x400) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 0xC, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 4) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0x81, -1, temp_s3) & 0xFF;
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 0x81, -1, temp_s3) & 0xFF;
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwc", 0x81, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 4) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0x81, -1, phaseSeed) & 0xFF;
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 0x81, -1, phaseSeed) & 0xFF;
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwc", 0x81, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 8) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 4, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 8) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 4, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x10) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 6, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x10) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 6, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x40) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 7, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x40) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 7, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x80) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 0, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x80) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 0, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x100) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0x8A, -1, temp_s3) & 0xFF;
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 0xC9, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x100) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0x8A, -1, phaseSeed) & 0xFF;
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 0xC9, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x800) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xC, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x800) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xC, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x1000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xD, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x1000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xD, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x2000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xE, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x2000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xE, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x8000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0x50, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x8000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0x50, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x10000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 2, -1, temp_s3) & 0xFF;
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0xC, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x10000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 2, -1, phaseSeed) & 0xFF;
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0xC, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x20000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0x11, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x20000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0x11, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x40000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwa", 0x12, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x40000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwa", 0x12, -1, phaseSeed) & 0xFF;
         }
-        if (SFX_GLOW_FLAGS(arg1) & 0x80000) {
-            var_s1 |= Sfx_AttachGlow((LightNode *)arg0, arg1, "glwb", 0x12, -1, temp_s3) & 0xFF;
+        if (SFX_GLOW_FLAGS(inst) & 0x80000) {
+            attached |= Sfx_AttachGlow((LightNode *)glowRoot, inst, "glwb", 0x12, -1, phaseSeed) & 0xFF;
         }
-        return var_s1 > 0;
+        return attached > 0;
     }
     return 0;
 }

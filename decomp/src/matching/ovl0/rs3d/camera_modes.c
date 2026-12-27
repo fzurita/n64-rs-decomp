@@ -10,7 +10,6 @@ typedef struct {
     f32 m[3][3];
     Vec3f pos;
 } Mat3x4;
-typedef struct { f32 x, y, z; } Vec3;
 typedef struct {
     f32 s;
     f32 c;
@@ -111,17 +110,17 @@ static __inline__ void f5_sincosf(f32 a, f32 *s, f32 *c) {
     *s = __sinf(a);
 }
 
-void Mtx_FromPosEuler(Mat3x4 *arg0, Vec3f *arg1, Vec3f *arg2) {
+void Mtx_FromPosEuler(Mat3x4 *out, Vec3f *pos, Vec3f *euler) {
     f32 sx, cx, sy, cy, sz, cz;
     f32 ax, ay, az;
     f32 cxcz, cxsz, sxcz, sxsz;
 
-    arg0->pos.x = arg1->x;
-    arg0->pos.y = arg1->y;
-    arg0->pos.z = arg1->z;
-    ax = arg2->x * 0.017453292f;
-    ay = arg2->y * 0.017453292f;
-    az = arg2->z;
+    out->pos.x = pos->x;
+    out->pos.y = pos->y;
+    out->pos.z = pos->z;
+    ax = euler->x * 0.017453292f;
+    ay = euler->y * 0.017453292f;
+    az = euler->z;
     f5_sincosf(ax, &sx, &cx);
     f5_sincosf(ay, &sy, &cy);
     f5_sincosf(az * 0.017453292f, &sz, &cz);
@@ -129,19 +128,19 @@ void Mtx_FromPosEuler(Mat3x4 *arg0, Vec3f *arg1, Vec3f *arg2) {
     cxsz = cx * sz;
     sxcz = sx * cz;
     sxsz = sx * sz;
-    arg0->m[1][2] = sy;
-    arg0->m[0][0] = cxcz - sxsz * sy;
-    arg0->m[1][0] = -sz * cy;
+    out->m[1][2] = sy;
+    out->m[0][0] = cxcz - sxsz * sy;
+    out->m[1][0] = -sz * cy;
     {
         f32 p1 = cxsz * sy;
-        arg0->m[0][2] = -sx * cy;
-        arg0->m[2][2] = cx * cy;
+        out->m[0][2] = -sx * cy;
+        out->m[2][2] = cx * cy;
         {
             f32 p2 = sxcz * sy;
-            arg0->m[1][1] = cz * cy;
-            arg0->m[2][0] = sxcz + p1;
-            arg0->m[0][1] = cxsz + p2;
-            arg0->m[2][1] = sxsz - cxcz * sy;
+            out->m[1][1] = cz * cy;
+            out->m[2][0] = sxcz + p1;
+            out->m[0][1] = cxsz + p2;
+            out->m[2][1] = sxsz - cxcz * sy;
         }
     }
 }
@@ -177,33 +176,33 @@ static __inline__ f32 lerp_angle(f32 a, f32 b, f32 t) {
     return float_fmod_wrap(res + 180.0f, 360.0f) - 180.0f;
 }
 
-void Euler_Lerp(Vec3f *arg0, Vec3f *arg1, f32 arg2, Vec3f *arg3) {
-    arg3->x = lerp_angle(arg0->x, arg1->x, arg2);
-    arg3->y = lerp_angle(arg0->y, arg1->y, arg2);
-    arg3->z = lerp_angle(arg0->z, arg1->z, arg2);
+void Euler_Lerp(Vec3f *from, Vec3f *to, f32 t, Vec3f *out) {
+    out->x = lerp_angle(from->x, to->x, t);
+    out->y = lerp_angle(from->y, to->y, t);
+    out->z = lerp_angle(from->z, to->z, t);
 }
 
-void Vec_SafeNormalize(Vec3 *arg0) {
-    f32 temp_f0;
+void Vec_SafeNormalize(Vec3f *vec) {
+    f32 len;
 
-    temp_f0 = vec3_length(arg0);
-    if (temp_f0 >= 0.0001f) {
-        arg0->x /= temp_f0;
-        arg0->y /= temp_f0;
-        arg0->z /= temp_f0;
+    len = vec3_length(vec);
+    if (len >= 0.0001f) {
+        vec->x /= len;
+        vec->y /= len;
+        vec->z /= len;
     }
 }
 
-void Vec_Scale(void *arg0, f32 arg1, void *arg2) {
-    (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg2)) * arg1);
-    (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg2) + (4))) * arg1);
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg2) + (8))) * arg1);
+void Vec_Scale(Vec3f *out, f32 scale, Vec3f *in) {
+    out->x = in->x * scale;
+    out->y = in->y * scale;
+    out->z = in->z * scale;
 }
 
-void Vec_AddScaled(void *arg0, void *arg1, f32 arg2, void *arg3) {
-    (*(f32 *)(arg0)) = (f32) ((*(f32 *)(arg1)) + ((*(f32 *)(arg3)) * arg2));
-    (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)((s8 *)(arg1) + (4))) + ((*(f32 *)((s8 *)(arg3) + (4))) * arg2));
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg1) + (8))) + ((*(f32 *)((s8 *)(arg3) + (8))) * arg2));
+void Vec_AddScaled(Vec3f *out, Vec3f *base, f32 scale, Vec3f *delta) {
+    out->x = base->x + (delta->x * scale);
+    out->y = base->y + (delta->y * scale);
+    out->z = base->z + (delta->z * scale);
 }
 
 void Mtx_SetEulerRot(f32 *out, f32 rx, f32 ry, f32 rz) {
@@ -255,33 +254,33 @@ void Mtx_SetEulerRot(f32 *out, f32 rx, f32 ry, f32 rz) {
     out[7] = m7;
 }
 
-void mtx33_from_euler_deg(Mat3x4 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void mtx33_from_euler_deg(Mat3x4 *out, f32 rx, f32 ry, f32 rz) {
     f32 sx, cx, sy, cy, sz, cz;
     f32 cxcz, cxsz, sxcz, sxsz;
 
-    arg0->pos.x = 0.0f;
-    arg0->pos.y = 0.0f;
-    arg0->pos.z = 0.0f;
-    f5_sincosf(arg1 * 0.017453292f, &sx, &cx);
-    f5_sincosf(arg2 * 0.017453292f, &sy, &cy);
-    f5_sincosf(arg3 * 0.017453292f, &sz, &cz);
+    out->pos.x = 0.0f;
+    out->pos.y = 0.0f;
+    out->pos.z = 0.0f;
+    f5_sincosf(rx * 0.017453292f, &sx, &cx);
+    f5_sincosf(ry * 0.017453292f, &sy, &cy);
+    f5_sincosf(rz * 0.017453292f, &sz, &cz);
     cxcz = cx * cz;
     cxsz = cx * sz;
     sxcz = sx * cz;
     sxsz = sx * sz;
-    arg0->m[1][2] = sy;
-    arg0->m[0][0] = cxcz - sxsz * sy;
-    arg0->m[1][0] = -sz * cy;
+    out->m[1][2] = sy;
+    out->m[0][0] = cxcz - sxsz * sy;
+    out->m[1][0] = -sz * cy;
     {
         f32 p1 = cxsz * sy;
-        arg0->m[0][2] = -sx * cy;
-        arg0->m[2][2] = cx * cy;
+        out->m[0][2] = -sx * cy;
+        out->m[2][2] = cx * cy;
         {
             f32 p2 = sxcz * sy;
-            arg0->m[1][1] = cz * cy;
-            arg0->m[2][0] = sxcz + p1;
-            arg0->m[0][1] = cxsz + p2;
-            arg0->m[2][1] = sxsz - cxcz * sy;
+            out->m[1][1] = cz * cy;
+            out->m[2][0] = sxcz + p1;
+            out->m[0][1] = cxsz + p2;
+            out->m[2][1] = sxsz - cxcz * sy;
         }
     }
 }

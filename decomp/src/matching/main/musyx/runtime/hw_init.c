@@ -578,7 +578,7 @@ void hwInitStreamCache(u16 count) {
   F5_PTR(STREAM_BLK_N64, msx_strm_blk_tbl)[i - 1].next_u.next_h = 0;
 }
 
-HwStreamBlkNode *hwAllocStreamBlock(u32 arg0) {
+HwStreamBlkNode *hwAllocStreamBlock(u32 seg_tag) {
     HwStreamBlkNode *blk;
     if (ctrl_blk_alloc_cursor_pp != 0) {
         blk = F5_PTR(HwStreamBlkNode, ctrl_blk_alloc_cursor_pp);
@@ -1354,12 +1354,12 @@ void hwDisableIrq(void) {
 }
 
 void hwEnableIrq(void) {
-    s32 temp_v0;
+    s32 level;
 
     if (hwIrqLevel > 0) {
-        temp_v0 = hwIrqLevel - 1;
-        hwIrqLevel = temp_v0;
-        if (temp_v0 == 0) {
+        level = hwIrqLevel - 1;
+        hwIrqLevel = level;
+        if (level == 0) {
             osSendMesg(&global_crit_section_mutex, 0, 0);
         }
     }
@@ -1398,8 +1398,8 @@ s32 hwInitEx(u32 *frq, u16 voices, u16 flags, u32 mode) {
     return 0;
 }
 
-s32 hwIsActive(s32 arg0) {
-    return (*F5_PTR(u8, (arg0 * 0x68) + msx_hw_voice_tbl_pp)) != 0;
+s32 hwIsActive(s32 voice) {
+    return F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].active != 0;
 }
 
 s32 hwGlobalActivity(void) {
@@ -1432,40 +1432,39 @@ void hwSetADSR(u32 voice, ADSR_N64 *adsr) {
     v->rtime = adsr->rtime;
 }
 
-void hwStart(u16 arg0) {
-    void *temp_v1;
+void hwStart(u16 voice) {
+    HW_VOICE_RS *v;
 
-    temp_v1 = F5_PTR(void, msx_hw_voice_tbl_pp + (arg0 * 0x68));
-    (*(s8 *)((s8 *)(temp_v1) + (0x5C))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x50))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x58))) = 0;
-    (*(s32 *)((s8 *)(temp_v1) + (0x4C))) = 0;
-    (*(f32 *)((s8 *)(temp_v1) + (0x54))) = 1.0f;
-    (*(s8 *)(temp_v1)) = 1;
-    (*(u16 *)((s8 *)(temp_v1) + (0x48))) = (u16) (*(u16 *)((s8 *)(temp_v1) + (0x20)));
+    v = &F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice];
+    v->envState = 0;
+    v->envPos = 0;
+    v->envStart = 0.0f;
+    v->curLevel = 0.0f;
+    v->envTarget = 1.0f;
+    v->active = 1;
+    v->envTime = v->atime;
 }
 
-void hwKeyOff(s32 arg0) {
-    (*(s8 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (1))) = 0;
+void hwKeyOff(s32 voice) {
+    F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].keyOn = 0;
 }
 
 void hwSetPriority(void) {
 
 }
 
-void hwSetPitch(s32 arg0, s16 arg1) {
-    if ((u32) (arg1 & 0xFFFF) < 0x2001U) {
-        (*(s16 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (4))) = arg1;
+void hwSetPitch(s32 voice, s16 pitch) {
+    if ((u32)(pitch & 0xFFFF) < 0x2001U) {
+        F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].pitch = pitch;
         return;
     }
-    (*(s16 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (4))) = 0x2000;
+    F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].pitch = 0x2000;
 }
 
-void hwSetVolume(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 temp_a1;
+void hwSetVolume(s32 voice, s32 vol, s32 pan, s32 span, s32 auxVol) {
+    HW_VOICE_RS *v = &F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice];
 
-    temp_a1 = msx_hw_voice_tbl_pp + (arg0 * 0x68);
-    salCalcVolume(F5_PTR(s16, temp_a1 + 0x42), F5_PTR(s16, temp_a1 + 0x40), arg1, arg2, arg3, F5_PTR(s16, temp_a1 + 0x44), arg4, F5_PTR(s16, temp_a1 + 0x46));
+    salCalcVolume(&v->new[1], &v->new[0], vol, pan, span, &v->new[2], auxVol, &v->new[3]);
 }
 
 void hwBreak(u32 voice) {
@@ -1492,8 +1491,8 @@ void hwOff(u32 voice) {
     }
 }
 
-void hwDeactivateVoice(s32 arg0) {
-    (*F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp)) = 0;
+void hwDeactivateVoice(s32 voice) {
+    F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].active = 0;
 }
 
 void hwAddInput(STUDIO_IN_RS *in) {
@@ -1507,8 +1506,8 @@ void hwRemoveInput(void) {
     }
 }
 
-s32 hwGetPos(s32 arg0) {
-    return (*(s32 *)(F5_PTR(s8, (arg0 * 0x68) + msx_hw_voice_tbl_pp) + (0x14)));
+s32 hwGetPos(s32 voice) {
+    return F5_PTR(HW_VOICE_RS, msx_hw_voice_tbl_pp)[voice].startOff;
 }
 
 #pragma pack(2)
@@ -1549,16 +1548,16 @@ void hwCopyStreamVoiceState(u16 *src_ptr, int dstByteOffset)
   return;
 }
 
-void *hwTransAddr(void *arg0) {
-    u32 temp_v1;
-    void *var_a0;
+void *hwTransAddr(void *addr) {
+    u32 seg;
+    void *result;
 
-    var_a0 = arg0;
-    temp_v1 = F5_PTR_ADDR(var_a0) & 0xFF000000;
-    if ((temp_v1 != 0x80000000) && (temp_v1 != 0xB0000000)) {
-        var_a0 = F5_FPTR_GET(msx_hw_hooks_transAddr, MsxTransAddrFn)(var_a0);
+    result = addr;
+    seg = F5_PTR_ADDR(result) & 0xFF000000;
+    if ((seg != 0x80000000) && (seg != 0xB0000000)) {
+        result = F5_FPTR_GET(msx_hw_hooks_transAddr, MsxTransAddrFn)(result);
     }
-    return var_a0;
+    return result;
 }
 
 void hwInitSampleMem(void) {

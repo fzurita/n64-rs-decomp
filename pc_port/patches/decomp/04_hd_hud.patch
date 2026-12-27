@@ -490,11 +490,11 @@
          if (i % 3 == 2) {
              x0 += 0.0f;
              y0 += 1.0f;
-@@ -7251,6 +7297,7 @@
+@@ -7263,6 +7309,7 @@
  }
  
- void Star_Init(void *arg0, s32 arg1, void *arg2, void *arg3) {
+ void Star_Init(Star *star, s32 unused, StarBackdrop *shown, StarBackdrop *next) {
 +    g_pc_backdrop_wipe_seam_col = -1;
-     (*(s8 *)((s8 *)(arg0) + (0xC))) = (s8) (Rand_Next() & 1);
-     (*(s32 *)(arg0)) = 0;
-     F5_PTR_STORE((s8 *)(arg0) + 4, void, arg2);
+     star->mode = (u8) (Rand_Next() & 1);
+     star->time = 0.0f;
+     F5_PTR_SET(star->shown, StarBackdrop, shown);

@@ -161,10 +161,26 @@ typedef struct {
     f32 dimY;
     f32 dimZ;
 } WaterRingParams;
-typedef struct { u8 pad_0[0x4]; f32 m01; f32 m02; f32 m10; f32 m11; f32 m12; f32 m20; f32 m21; f32 m22; } ModelLocalMtx;
-typedef struct { F5_PTR_CELL(void) def; u8 pad_0[0x24]; f32 m00; } ModelInstBounds;
-typedef struct { u8 pad_0[0x5C]; f32 minX; u8 pad_1[0x8]; f32 maxX; } ModelDefBounds;
-typedef struct { u8 pad_0[0x4]; f32 y; f32 z; } BoundsYZ;
+typedef struct {
+    f32 m00, m01, m02;
+    f32 m10, m11, m12;
+    f32 m20, m21, m22;
+    Vec3 t;
+} ModelLocalMtx;
+typedef struct {
+    u8 pad_0[0x5C];
+    Vec3 minBounds;
+    Vec3 maxBounds;
+} ModelDefBounds;
+typedef struct {
+    F5_PTR_CELL(ModelDefBounds) def;
+    u8 pad_0[0x24];
+    ModelLocalMtx local;
+} ModelInstBounds;
+typedef struct {
+    u8 pad_0[0xC];
+    F5_PTR_CELL(ModelInstBounds) inst;
+} ObjInstRef;
 typedef struct {
     f32 m[3][4];
 } HalMatrix;
@@ -280,11 +296,11 @@ typedef struct {
     u8 pad_0[0x14];
     Vec3 cam_pos;
     u8 pad_1[0x24];
-    F5_PTR_CELL(void) overlay;
+    F5_PTR_CELL(HalObject) overlay;
 } GlowPulseDrawArgs;
 typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(SprPrim) next;
+    F5_PTR_CELL(SprPrim) prev;
     s16 sx;
     s16 sy;
     s16 sz;
@@ -457,7 +473,7 @@ typedef struct {
     u16 type;
 } WaterSplashParams;
 typedef struct {
-    F5_PTR_CELL(u8) frame;
+    F5_PTR_CELL(ObjBody) frame;
     F5_PTR_CELL(Vec3) vel;
     F5_PTR_CELL(u8) colA;
     F5_PTR_CELL(void) colB;
@@ -547,8 +563,8 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
 extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3 *);
 extern void shockwave_spawn_oriented(void *, void *, void *, f32, f32, f32);
-f32 fx_dist_to_camera(Vec3 *arg0);
-void spark_arc_spawn_tmp(u16 arg0, void *arg1, f32 arg2);
+f32 fx_dist_to_camera(Vec3 *pos);
+void spark_arc_spawn_tmp(u16 objId, void *outLocal, f32 scale);
 
 u16 dust_cloud_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rate, f32 count) {
     SfxEmitterParams p;
@@ -884,7 +900,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 arg2, f32 arg3) {
+void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 unusedA, f32 unusedB) {
     EmberParams prm;
     u8 colA[4] = { 0x80, 0x30, 0x30, 0xFF };
     u8 colB[4] = { 0x7C, 0x22, 0x06, 0xFF };
@@ -939,7 +955,7 @@ static inline void spawn_ring(Vec3 *pos, f32 r0, f32 r1, f32 life, f32 a, u16 id
     }
 }
 
-s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId, s32 arg3) {
+s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId, s32 unused) {
     s32 type;
     Vec3 p;
 
@@ -985,53 +1001,53 @@ s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *vel, u16 objId, s32 arg3) {
     return 1;
 }
 
-void actor_local_to_world_pos(u16 arg0, Vec3 *arg1, Vec3 *arg2) {
-    f32 sp10[12];
-    f32 sp40[12];
-    f32 sp70[3];
-    f32 sp80[3];
-    ModelLocalMtx *temp_s0;
-    BoundsYZ *temp_s3;
-    BoundsYZ *temp_s4;
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f2_3;
-    f32 temp_f4;
-    f32 temp_f4_2;
-    f32 temp_f4_3;
-    s32 temp_s7;
-    ModelInstBounds *temp_s1;
-    ModelDefBounds *temp_s2;
-    temp_s7 = arg0;
-    temp_s1 = (ModelInstBounds *)F5_PTR_LOAD((s8 *)(Obj_Get(temp_s7)) + 0xC, s32);
-    temp_s0 = (unsigned char *)(temp_s1) + 0x28;
-    temp_s2 = F5_PTR_GET(temp_s1->def, void);
-    temp_s4 = (unsigned char *)(temp_s2) + 0x5C;
-    hal_MtxTransformPoint(temp_s0, temp_s4, sp70);
-    temp_s3 = (unsigned char *)(temp_s2) + 0x68;
-    hal_MtxTransformPoint(temp_s0, temp_s3, sp80);
-    temp_f4 = temp_s1->m00;
-    temp_f0 = temp_s0->m10;
-    temp_f2 = temp_s0->m20;
-    arg1->x = (f32) ((temp_s2->maxX - temp_s2->minX) * sqrtf((temp_f4 * temp_f4) + (temp_f0 * temp_f0) + (temp_f2 * temp_f2)));
-    temp_f4_2 = temp_s0->m01;
-    temp_f0_2 = temp_s0->m11;
-    temp_f2_2 = temp_s0->m21;
-    arg1->y = (f32) ((temp_s3->y - temp_s4->y) * sqrtf((temp_f4_2 * temp_f4_2) + (temp_f0_2 * temp_f0_2) + (temp_f2_2 * temp_f2_2)));
-    temp_f4_3 = temp_s0->m02;
-    temp_f0_3 = temp_s0->m12;
-    temp_f2_3 = temp_s0->m22;
-    arg1->z = (f32) ((temp_s3->z - temp_s4->z) * sqrtf((temp_f4_3 * temp_f4_3) + (temp_f0_3 * temp_f0_3) + (temp_f2_3 * temp_f2_3)));
-    if (arg2 != NULL) {
-        arg2->x = sp70[0] + ((sp80[0] - sp70[0]) * 0.5f);
-        arg2->y = (f32) (sp70[1] + ((sp80[1] - sp70[1]) * 0.5f));
-        arg2->z = (f32) (sp70[2] + ((sp80[2] - sp70[2]) * 0.5f));
-        pose_to_mtx34_scaled(sp40, Obj_GetFrame(temp_s7), 1.0f);
-        hal_MtxInverse(sp10, sp40);
-        hal_MtxTransformPoint(sp10, arg2, arg2);
+void actor_local_to_world_pos(u16 objId, Vec3 *outDims, Vec3 *outCenter) {
+    f32 invMtx[12];
+    f32 frameMtx[12];
+    f32 worldMin[3];
+    f32 worldMax[3];
+    ModelLocalMtx *localMtx;
+    Vec3 *maxBounds;
+    Vec3 *minBounds;
+    f32 m10;
+    f32 m11;
+    f32 m12;
+    f32 m20;
+    f32 m21;
+    f32 m22;
+    f32 m00;
+    f32 m01;
+    f32 m02;
+    s32 id;
+    ModelInstBounds *inst;
+    ModelDefBounds *def;
+    id = objId;
+    inst = F5_PTR_GET(((ObjInstRef *)Obj_Get(id))->inst, ModelInstBounds);
+    localMtx = &inst->local;
+    def = F5_PTR_GET(inst->def, ModelDefBounds);
+    minBounds = &def->minBounds;
+    hal_MtxTransformPoint(localMtx, minBounds, worldMin);
+    maxBounds = &def->maxBounds;
+    hal_MtxTransformPoint(localMtx, maxBounds, worldMax);
+    m00 = inst->local.m00;
+    m10 = localMtx->m10;
+    m20 = localMtx->m20;
+    outDims->x = (f32) ((def->maxBounds.x - def->minBounds.x) * sqrtf((m00 * m00) + (m10 * m10) + (m20 * m20)));
+    m01 = localMtx->m01;
+    m11 = localMtx->m11;
+    m21 = localMtx->m21;
+    outDims->y = (f32) ((maxBounds->y - minBounds->y) * sqrtf((m01 * m01) + (m11 * m11) + (m21 * m21)));
+    m02 = localMtx->m02;
+    m12 = localMtx->m12;
+    m22 = localMtx->m22;
+    outDims->z = (f32) ((maxBounds->z - minBounds->z) * sqrtf((m02 * m02) + (m12 * m12) + (m22 * m22)));
+    if (outCenter != NULL) {
+        outCenter->x = worldMin[0] + ((worldMax[0] - worldMin[0]) * 0.5f);
+        outCenter->y = (f32) (worldMin[1] + ((worldMax[1] - worldMin[1]) * 0.5f));
+        outCenter->z = (f32) (worldMin[2] + ((worldMax[2] - worldMin[2]) * 0.5f));
+        pose_to_mtx34_scaled(frameMtx, Obj_GetFrame(id), 1.0f);
+        hal_MtxInverse(invMtx, frameMtx);
+        hal_MtxTransformPoint(invMtx, outCenter, outCenter);
     }
 }
 
@@ -1200,17 +1216,17 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
     }
 }
 
-void ground_shockwave_spawn(Vec3 *arg0, f32 arg1) {
+void ground_shockwave_spawn(Vec3 *pos, f32 scale) {
     Color4 col = {{0xE7, 0xFA, 0xFF, 0xFF}};
     DLightParams p;
     f32 h;
-    shockwave_spawn(3, arg0, NULL, &col, arg1 * 0.1f, arg1 * 0.7f, arg1 * 0.7f, arg1 * 0.37f);
-    shockwave_spawn(1, arg0, NULL, &col, arg1 * 0.15f, arg1 * 1.5f, arg1 * 0.5f, arg1 * 0.7f);
-    h = World_GetHeight(arg0->x, arg0->z, g_HeightCache, 0) - 2.0f;
-    if (h < arg0->y) {
-        p.pos.x = arg0->x;
+    shockwave_spawn(3, pos, NULL, &col, scale * 0.1f, scale * 0.7f, scale * 0.7f, scale * 0.37f);
+    shockwave_spawn(1, pos, NULL, &col, scale * 0.15f, scale * 1.5f, scale * 0.5f, scale * 0.7f);
+    h = World_GetHeight(pos->x, pos->z, g_HeightCache, 0) - 2.0f;
+    if (h < pos->y) {
+        p.pos.x = pos->x;
         p.pos.y = h;
-        p.pos.z = arg0->z;
+        p.pos.z = pos->z;
         p.palette = g_weapon_lights_pal;
         p.colour = 0x30;
         p.colour2 = 0x40;
@@ -1221,93 +1237,93 @@ void ground_shockwave_spawn(Vec3 *arg0, f32 arg1) {
     }
 }
 
-s32 actor_glow_pulse_handler(GlowPulseObj *arg0, u16 arg1, void *arg2) {
-    SfxSprite *s0 = (SfxSprite *)F5_PTR_GET(arg0->data, void);
+s32 actor_glow_pulse_handler(GlowPulseObj *obj, u16 msg, void *data) {
+    SfxSprite *spr = (SfxSprite *)F5_PTR_GET(obj->data, void);
 
-    switch (arg1) {
+    switch (msg) {
     case MSG_CREATE: {
-        SfxSpriteParams *init = (SfxSpriteParams *)arg2;
-        s0->flags = 0x301;
-        s0->r = 0xFF;
-        s0->g = 0xFF;
-        s0->b = 0xFF;
-        s0->a = 0xFF;
-        s0->sz = 0;
-        s0->sy = 0;
-        s0->sx = 0;
-        s0->pivotY = 0;
-        s0->pivotX = 0;
-        s0->angle = 0;
-        s0->size = init->size;
-        s0->speed = init->speed;
-        s0->material = F5_PTR_GET(g_ParticleSprites, u16)[0x10];
-        s0->sprWidth = 0.001f;
-        s0->sprHeight = 0.001f;
-        s0->pos = *F5_PTR_GET(init->pos, Vec3);
-        s0->age = 0.0f;
-        s0->rate = init->rate;
-        s0->width = 1.0f;
-        s0->height = 1.0f;
-        s0->growth = init->endSize - init->size;
-        s0->pull = init->pull;
-        s0->widthScale = init->width;
-        s0->heightScale = init->height;
-        s0->fadeLen = init->fadeLen;
-        if (s0->fadeLen == 0.0f) {
-            s0->fadeLen = 0.033333335f;
+        SfxSpriteParams *init = (SfxSpriteParams *)data;
+        spr->flags = 0x301;
+        spr->r = 0xFF;
+        spr->g = 0xFF;
+        spr->b = 0xFF;
+        spr->a = 0xFF;
+        spr->sz = 0;
+        spr->sy = 0;
+        spr->sx = 0;
+        spr->pivotY = 0;
+        spr->pivotX = 0;
+        spr->angle = 0;
+        spr->size = init->size;
+        spr->speed = init->speed;
+        spr->material = F5_PTR_GET(g_ParticleSprites, u16)[0x10];
+        spr->sprWidth = 0.001f;
+        spr->sprHeight = 0.001f;
+        spr->pos = *F5_PTR_GET(init->pos, Vec3);
+        spr->age = 0.0f;
+        spr->rate = init->rate;
+        spr->width = 1.0f;
+        spr->height = 1.0f;
+        spr->growth = init->endSize - init->size;
+        spr->pull = init->pull;
+        spr->widthScale = init->width;
+        spr->heightScale = init->height;
+        spr->fadeLen = init->fadeLen;
+        if (spr->fadeLen == 0.0f) {
+            spr->fadeLen = 0.033333335f;
         }
-        actor_list_add(g_ObjListMisc[0], arg0);
+        actor_list_add(g_ObjListMisc[0], obj);
         return 1;
     }
     case MSG_DESTROY:
         break;
     case MSG_UPDATE: {
-        f32 dt = *(f32 *)arg2;
-        s0->age += s0->rate * dt;
-        if (s0->age < 1.0f) {
-            s0->width = s0->size + ((1.0f - __cosf(s0->age * 3.1415927f * 0.5f)) * s0->growth * (s0->speed * 3.0f) * s0->widthScale);
-            s0->height = s0->size + ((1.0f - __cosf(s0->age * 3.1415927f * 0.5f)) * s0->growth * (s0->speed * 0.25f) * s0->heightScale);
-            s0->sprWidth = s0->width;
-            if (s0->sprWidth < 0.001f) {
-                s0->sprWidth = 0.001f;
+        f32 dt = *(f32 *)data;
+        spr->age += spr->rate * dt;
+        if (spr->age < 1.0f) {
+            spr->width = spr->size + ((1.0f - __cosf(spr->age * 3.1415927f * 0.5f)) * spr->growth * (spr->speed * 3.0f) * spr->widthScale);
+            spr->height = spr->size + ((1.0f - __cosf(spr->age * 3.1415927f * 0.5f)) * spr->growth * (spr->speed * 0.25f) * spr->heightScale);
+            spr->sprWidth = spr->width;
+            if (spr->sprWidth < 0.001f) {
+                spr->sprWidth = 0.001f;
             }
-            s0->sprHeight = s0->height;
-            if (s0->sprHeight < 0.001f) {
-                s0->sprHeight = 0.001f;
+            spr->sprHeight = spr->height;
+            if (spr->sprHeight < 0.001f) {
+                spr->sprHeight = 0.001f;
             }
-            if (s0->age > s0->fadeLen) {
-                s0->a = (u8)((1.0f - s0->age) * (1.0f / s0->fadeLen) * 255.0f);
+            if (spr->age > spr->fadeLen) {
+                spr->a = (u8)((1.0f - spr->age) * (1.0f / spr->fadeLen) * 255.0f);
             }
-            if (s0->pull > 0.0f) {
+            if (spr->pull > 0.0f) {
                 f32 diff[3];
                 Mat43 *sub = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
-                diff[0] = sub->t.x - s0->pos.x;
-                diff[1] = sub->t.y - s0->pos.y;
-                diff[2] = sub->t.z - s0->pos.z;
-                s0->pos.x += diff[0] * s0->pull * dt;
-                s0->pos.y += diff[1] * s0->pull * dt;
-                s0->pos.z += diff[2] * s0->pull * dt;
+                diff[0] = sub->t.x - spr->pos.x;
+                diff[1] = sub->t.y - spr->pos.y;
+                diff[2] = sub->t.z - spr->pos.z;
+                spr->pos.x += diff[0] * spr->pull * dt;
+                spr->pos.y += diff[1] * spr->pull * dt;
+                spr->pos.z += diff[2] * spr->pull * dt;
             }
         } else {
-            actor_destroy(arg0->id);
+            actor_destroy(obj->id);
             return 1;
         }
         break;
     }
     case MSG_DRAW: {
-        GlowPulseDrawArgs *draw = (GlowPulseDrawArgs *)arg2;
-        if (frustum_sphere_test(F5_PTR_GET(draw->cam, void), NULL, &s0->pos, (s0->width > s0->height) ? s0->width : s0->height, NULL)) {
-            void *head;
-            s0->sx = (s16)((s0->pos.x - draw->cam_pos.x) * 256.0f);
-            s0->sy = (s16)((s0->pos.y - draw->cam_pos.y) * 256.0f);
-            s0->sz = (s16)((s0->pos.z - draw->cam_pos.z) * 256.0f);
-            head = F5_PTR_LOAD((u8 *)F5_PTR_GET(draw->overlay, void) + 0x20, void);
-            F5_PTR_SET(s0->next, void, head);
+        GlowPulseDrawArgs *draw = (GlowPulseDrawArgs *)data;
+        if (frustum_sphere_test(F5_PTR_GET(draw->cam, void), NULL, &spr->pos, (spr->width > spr->height) ? spr->width : spr->height, NULL)) {
+            SprPrim *head;
+            spr->sx = (s16)((spr->pos.x - draw->cam_pos.x) * 256.0f);
+            spr->sy = (s16)((spr->pos.y - draw->cam_pos.y) * 256.0f);
+            spr->sz = (s16)((spr->pos.z - draw->cam_pos.z) * 256.0f);
+            head = F5_PTR_GET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim);
+            F5_PTR_SET(spr->next, SprPrim, head);
             if (head != NULL) {
-                F5_PTR_STORE((u8 *)head + 0x4, void, s0);
+                F5_PTR_SET(head->prev, SprPrim, (SprPrim *)spr);
             }
-            F5_PTR_SET(s0->prev, void, NULL);
-            F5_PTR_STORE((u8 *)F5_PTR_GET(draw->overlay, void) + 0x20, void, s0);
+            F5_PTR_SET(spr->prev, SprPrim, NULL);
+            F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim, (SprPrim *)spr);
             break;
         }
         return 1;
@@ -1383,33 +1399,33 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
     hal_MtxTransformPoint(&fm, &p, outWorld);
 }
 
-void spark_arc_spawn_between(u16 arg0, Vec3 *arg1, Vec3 *arg2, Vec3 *arg3, f32 arg4) {
-    f32 sp10[3];
-    f32 sp20[3];
-    f32 sp30[3];
-    f32 sp40[12];
-    s32 temp_s0;
-    temp_s0 = arg0;
-    pose_to_mtx34_scaled(sp40, Obj_GetFrame(temp_s0), 1.0f);
-    actor_local_to_world_pos(temp_s0, sp10, sp20);
-    sp30[0] = sp20[0] - (sp10[0] * 0.5f * arg4);
-    sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
-    sp30[2] = sp20[2] - (sp10[2] * 0.5f * arg4);
-    hal_MtxTransformPoint(sp40, sp30, arg1);
-    sp30[0] = sp20[0] + (sp10[0] * 0.5f * arg4);
-    sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
-    sp30[2] = sp20[2] - (sp10[2] * 0.5f * arg4);
-    hal_MtxTransformPoint(sp40, sp30, sp30);
-    arg2->x = (f32) (sp30[0] - arg1->x);
-    arg2->y = (f32) (sp30[1] - arg1->y);
-    arg2->z = (f32) (sp30[2] - arg1->z);
-    sp30[0] = sp20[0] - (sp10[0] * 0.5f * arg4);
-    sp30[1] = sp20[1] + (sp10[1] * 0.5f * arg4);
-    sp30[2] = sp20[2] + (sp10[2] * 0.5f * arg4);
-    hal_MtxTransformPoint(sp40, sp30, sp30);
-    arg3->x = (f32) (sp30[0] - arg1->x);
-    arg3->y = (f32) (sp30[1] - arg1->y);
-    arg3->z = (f32) (sp30[2] - arg1->z);
+void spark_arc_spawn_between(u16 objId, Vec3 *outOrigin, Vec3 *outEdgeX, Vec3 *outEdgeZ, f32 scale) {
+    f32 dims[3];
+    f32 center[3];
+    f32 corner[3];
+    f32 frameMtx[12];
+    s32 id;
+    id = objId;
+    pose_to_mtx34_scaled(frameMtx, Obj_GetFrame(id), 1.0f);
+    actor_local_to_world_pos(id, dims, center);
+    corner[0] = center[0] - (dims[0] * 0.5f * scale);
+    corner[1] = center[1] + (dims[1] * 0.5f * scale);
+    corner[2] = center[2] - (dims[2] * 0.5f * scale);
+    hal_MtxTransformPoint(frameMtx, corner, outOrigin);
+    corner[0] = center[0] + (dims[0] * 0.5f * scale);
+    corner[1] = center[1] + (dims[1] * 0.5f * scale);
+    corner[2] = center[2] - (dims[2] * 0.5f * scale);
+    hal_MtxTransformPoint(frameMtx, corner, corner);
+    outEdgeX->x = (f32) (corner[0] - outOrigin->x);
+    outEdgeX->y = (f32) (corner[1] - outOrigin->y);
+    outEdgeX->z = (f32) (corner[2] - outOrigin->z);
+    corner[0] = center[0] - (dims[0] * 0.5f * scale);
+    corner[1] = center[1] + (dims[1] * 0.5f * scale);
+    corner[2] = center[2] + (dims[2] * 0.5f * scale);
+    hal_MtxTransformPoint(frameMtx, corner, corner);
+    outEdgeZ->x = (f32) (corner[0] - outOrigin->x);
+    outEdgeZ->y = (f32) (corner[1] - outOrigin->y);
+    outEdgeZ->z = (f32) (corner[2] - outOrigin->z);
 }
 
 static inline void backtrack(HitPosVel *src, Vec3 *out, f32 dt) {
@@ -1418,8 +1434,8 @@ static inline void backtrack(HitPosVel *src, Vec3 *out, f32 dt) {
     out->z = src->z - src->vz * dt;
 }
 
-void weapon_hit_fx_spawn(WeaponHitInfo *arg0) {
-    HitPosVel *src = F5_PTR_GET(arg0->pos, HitPosVel);
+void weapon_hit_fx_spawn(WeaponHitInfo *hit) {
+    HitPosVel *src = F5_PTR_GET(hit->pos, HitPosVel);
     if (src != NULL) {
         Vec3 pos;
         Vec3 unused;
@@ -1428,7 +1444,7 @@ void weapon_hit_fx_spawn(WeaponHitInfo *arg0) {
         } else {
             *(Vec3i *)&pos = *(Vec3i *)src;
         }
-        switch (arg0->type) {
+        switch (hit->type) {
         case SHOT_BOMB:
         case SHOT_AI_BOMB:
             break;
@@ -1803,133 +1819,133 @@ void craft_wake_spawn_alt(u16 objId, ObjBody *pos, f32 size, f32 a, f32 b, f32 c
     }
 }
 
-void spark_arc_actor_spawn(void *arg0, s16 arg1, f32 arg2, u8 arg3) {
+void spark_arc_actor_spawn(void *pos, s16 objId, f32 size, u8 spawnArc) {
     SparkArcParams args;
-    if (arg0 != 0) {
-        ion_flash_spawn(arg0, arg2, arg2 + arg2, 0);
+    if (pos != 0) {
+        ion_flash_spawn(pos, size, size + size, 0);
     }
-    if (arg3 != 0) {
-        args.objId = arg1;
-        args.size = arg2;
+    if (spawnArc != 0) {
+        args.objId = objId;
+        args.size = size;
         args.surfaceScale = 0.6f;
         actor_create(actor_spark_arc_handler, &args, 4, 10);
     }
 }
 
-f32 fx_dist_to_camera(Vec3 *arg0) {
-    f32 sp10[3];
-    Mat43 *temp_v0;
-    temp_v0 = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
-    sp10[0] = arg0->x - temp_v0->t.x;
-    sp10[1] = arg0->y - temp_v0->t.y;
-    sp10[2] = arg0->z - temp_v0->t.z;
-    return vec3_length(sp10);
+f32 fx_dist_to_camera(Vec3 *pos) {
+    f32 diff[3];
+    Mat43 *camView;
+    camView = &F5_PTR_GET(g_ViewCamera, Viewport)->view;
+    diff[0] = pos->x - camView->t.x;
+    diff[1] = pos->y - camView->t.y;
+    diff[2] = pos->z - camView->t.z;
+    return vec3_length(diff);
 }
 
-static inline u16 helper(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+static inline u16 helper(Vec3 *pos, s16 parentId, f32 size, f32 endSize, f32 speed, f32 width, f32 height, f32 pull, f32 fadeLen, f32 life) {
     GlowPulseParams args;
-    F5_PTR_SET(args.pos, Vec3, arg0);
+    F5_PTR_SET(args.pos, Vec3, pos);
     args.rate = 1.0f;
-    if (arg9 > 0.0f) {
-        args.rate = 1.0f / arg9;
+    if (life > 0.0f) {
+        args.rate = 1.0f / life;
     }
-    args.speed = arg4;
-    args.pull = arg7;
-    args.size = arg2;
-    args.endSize = arg3;
-    args.width = arg5;
-    args.height = arg6;
-    args.fadeLen = arg8;
-    args.parentId = arg1;
+    args.speed = speed;
+    args.pull = pull;
+    args.size = size;
+    args.endSize = endSize;
+    args.width = width;
+    args.height = height;
+    args.fadeLen = fadeLen;
+    args.parentId = parentId;
     return actor_create(actor_glow_pulse_handler, &args, 1, 100);
 }
 
-u16 glow_pulse_spawn_simple(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4) {
-    return helper(arg0, arg1, arg2, arg3, 4.0f / 3.0f, 1.0f, 1.0f, 3.0f, 0.5f, arg4);
+u16 glow_pulse_spawn_simple(Vec3 *pos, s16 parentId, f32 size, f32 endSize, f32 life) {
+    return helper(pos, parentId, size, endSize, 4.0f / 3.0f, 1.0f, 1.0f, 3.0f, 0.5f, life);
 }
 
-u16 glow_pulse_spawn(Vec3 *arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
+u16 glow_pulse_spawn(Vec3 *pos, s16 parentId, f32 size, f32 endSize, f32 speed, f32 width, f32 height, f32 pull, f32 fadeLen, f32 life) {
     GlowPulseParams args;
-    F5_PTR_SET(args.pos, Vec3, arg0);
+    F5_PTR_SET(args.pos, Vec3, pos);
     args.rate = 1.0f;
-    if (arg9 > 0.0f) {
-        args.rate = 1.0f / arg9;
+    if (life > 0.0f) {
+        args.rate = 1.0f / life;
     }
-    args.speed = arg4;
-    args.width = arg5;
-    args.height = arg6;
-    args.pull = arg7;
-    args.fadeLen = arg8;
-    args.size = arg2;
-    args.endSize = arg3;
-    args.parentId = arg1;
+    args.speed = speed;
+    args.width = width;
+    args.height = height;
+    args.pull = pull;
+    args.fadeLen = fadeLen;
+    args.size = size;
+    args.endSize = endSize;
+    args.parentId = parentId;
     return actor_create(actor_glow_pulse_handler, &args, 1, 100);
 }
 
-void fx_predict_position(void *arg0, void *arg1, void *arg2, f32 arg3) {
-    (*(f32 *)(arg2)) = (f32) ((*(f32 *)(arg0)) - ((*(f32 *)((s8 *)(arg0) + (0xC))) * arg3));
-    (*(f32 *)((s8 *)(arg2) + (4))) = (f32) ((*(f32 *)((s8 *)(arg0) + (4))) - ((*(f32 *)((s8 *)(arg0) + (0x10))) * arg3));
-    (*(f32 *)((s8 *)(arg2) + (8))) = (f32) ((*(f32 *)((s8 *)(arg0) + (8))) - ((*(f32 *)((s8 *)(arg0) + (0x14))) * arg3));
+void fx_predict_position(HitPosVel *src, void *unused, Vec3 *out, f32 dt) {
+    out->x = src->x - src->vx * dt;
+    out->y = src->y - src->vy * dt;
+    out->z = src->z - src->vz * dt;
 }
 
-void spark_arc_spawn_simple(u16 arg0, Vec3 *arg1, f32 arg2) {
-    spark_arc_spawn(arg0, arg1, NULL, arg2);
+void spark_arc_spawn_simple(u16 objId, Vec3 *outWorld, f32 scale) {
+    spark_arc_spawn(objId, outWorld, NULL, scale);
 }
 
-u16 water_spray_spawn_at_actor(u16 arg0, void *arg1) {
+u16 water_spray_spawn_at_actor(u16 parentObj, void *dims) {
     WaterSprayAttachParams p;
     if (g_sfxWaterSpray != 0) {
-        p.parentObj = arg0;
-        F5_PTR_SET(p.dims, void, arg1);
+        p.parentObj = parentObj;
+        F5_PTR_SET(p.dims, void, dims);
         p.type = 0;
-        return actor_create(&actor_water_spray_handler, &p, 1, ((ActorPrioObj *)Obj_Get(arg0))->prio + 1);
+        return actor_create(&actor_water_spray_handler, &p, 1, ((ActorPrioObj *)Obj_Get(parentObj))->prio + 1);
     }
     return 0xFFFF;
 }
 
-void water_splash_spawn(Vec3 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+void water_splash_spawn(Vec3 *pos, f32 r0, f32 r1, f32 height, f32 extra, f32 life) {
     if (g_sfxWaterSpray != 0) {
         WaterSplashParams p;
         Vec3 v;
         p.parentObj = 0xFFFF;
-        v.y = arg3;
+        v.y = height;
         p.type = 2;
-        F5_PTR_SET(p.pos, Vec3, arg0);
-        v.x = arg1;
-        v.z = arg1;
+        F5_PTR_SET(p.pos, Vec3, pos);
+        v.x = r0;
+        v.z = r0;
         F5_PTR_SET(p.dims, Vec3, &v);
-        p.extra = arg4;
-        p.invLife = 1.0f / arg5;
-        p.grow = arg2 - arg1;
+        p.extra = extra;
+        p.invLife = 1.0f / life;
+        p.grow = r1 - r0;
         actor_create(&actor_water_spray_handler, &p, 1, 15);
-        ground_dust_burst_spawn(arg0, arg2 * 0.75f, arg4 * 0.4f);
-        v.x = arg0->x;
-        v.y = (arg0->y - g_WaterAmpY) - 0.05f;
-        v.z = arg0->z;
-        shockwave_spawn_oriented(&v, NULL, 0, arg1 * 0.3f, arg2 * 0.6f, arg5 * 2.2f);
+        ground_dust_burst_spawn(pos, r1 * 0.75f, extra * 0.4f);
+        v.x = pos->x;
+        v.y = (pos->y - g_WaterAmpY) - 0.05f;
+        v.z = pos->z;
+        shockwave_spawn_oriented(&v, NULL, 0, r0 * 0.3f, r1 * 0.6f, life * 2.2f);
     }
 }
 
-void craft_wake_spawn(s16 arg0, u8 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, Vec3 *arg7, f32 arg8) {
+void craft_wake_spawn(s16 objId, ObjBody *body, f32 size, f32 angleA, f32 angleB, f32 lengthScale, f32 life, Vec3 *vel, f32 scale) {
     CraftWakeSpawnParams args;
-    if (g_sfxWaterSpray != 0 && arg5 > 0.0f && vec3_length(arg1 + 0x24) > 0.0f) {
-        F5_PTR_SET(args.frame, u8, arg1);
-        args.c = arg5;
-        args.a = arg3;
-        args.objId = arg0;
+    if (g_sfxWaterSpray != 0 && lengthScale > 0.0f && vec3_length(&body->vel) > 0.0f) {
+        F5_PTR_SET(args.frame, ObjBody, body);
+        args.c = lengthScale;
+        args.a = angleA;
+        args.objId = objId;
         F5_PTR_SET(args.colB, void, NULL);
-        args.b = arg4;
-        args.invLife = 1.0f / arg6;
-        F5_PTR_SET(args.vel, Vec3, arg7);
-        args.halfSize = arg2 * 0.5f;
+        args.b = angleB;
+        args.invLife = 1.0f / life;
+        F5_PTR_SET(args.vel, Vec3, vel);
+        args.halfSize = size * 0.5f;
         args.k = 0.3f;
-        args.scale = arg8;
+        args.scale = scale;
         F5_PTR_SET(args.colA, u8, k_water_spray_white_rgba);
         actor_create(actor_craft_wake_handler, &args, 2, 15);
     }
 }
 
-void spark_arc_spawn_tmp(u16 arg0, void *arg1, f32 arg2) {
-    f32 sp10[3];
-    spark_arc_spawn(arg0, sp10, arg1, arg2);
+void spark_arc_spawn_tmp(u16 objId, void *outLocal, f32 scale) {
+    f32 worldPos[3];
+    spark_arc_spawn(objId, worldPos, outLocal, scale);
 }

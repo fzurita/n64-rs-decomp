@@ -17,21 +17,21 @@ typedef struct {
 typedef struct { u16 f0; u16 f2; s16 f4; u16 f6; s32 f8; u8 pad[4]; } MsgDmg;
 typedef struct { u16 f0; s16 f2; s32 f4; } MsgHealth;
 typedef struct {
-    u16 f0;
+    u16 baseType;
     u8 pad2[4];
-    u16 f6;
+    u16 objId;
     u8 pad8[0x64];
-    s32 f6C[1];
-    s32 f70;
-    s32 f74;
-    s32 f78;
-    s32 f7C;
-    s32 f80;
-    s32 f84;
+    s32 health[1];
+    s32 evt0;
+    s32 evt1;
+    s32 evt2;
+    s32 evt3;
+    s32 evt4;
+    s32 evt5;
 } ObjRef;
-typedef struct { u8 pad[6]; u16 f6; } ObjBase;
+typedef struct { u8 pad[6]; u16 objId; u8 pad8[0x64]; s32 health[1]; } ObjBase;
 typedef struct { u8 pad[0x4C]; f32 f4C; f32 f50; u8 pad2[0xBE]; u8 f112; } AiActor;
-typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) f10; u8 pad14[2]; u16 f16; } ObjWrap;
+typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) ai; u8 pad14[2]; u16 id; } ObjWrap;
 typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
 typedef struct {
     f32 x;
@@ -39,7 +39,7 @@ typedef struct {
     f32 z;
 } Vec3f;
 typedef struct { s32 f0; f32 f4; s32 f8; f32 fC; s8 f10; u8 pad[7]; s8 f18; u8 pad2[7]; } Msg20;
-typedef struct { u8 pad[2]; u8 f2; u8 pad3[3]; u16 f6; u8 pad8[0x64]; s32 f6C[4]; } ActorHealthRef;
+typedef struct { u8 pad[2]; u8 noHealth; u8 pad3[3]; u16 objId; u8 pad8[0x64]; s32 health[4]; } ActorHealthRef;
 
 extern s32 g_CurrentLevelId;
 extern s32 g_Difficulty;
@@ -92,43 +92,43 @@ void Level_CallEnd(void) {
     F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].f8, LevelVoidFn)();
 }
 
-void Level_CallUpdate(f32 arg0) {
-    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].fc, LevelUpdateFn)(arg0);
+void Level_CallUpdate(f32 dt) {
+    F5_FPTR_GET(g_LevelFuncs[g_CurrentLevelId].fc, LevelUpdateFn)(dt);
 }
 
-s32 Script_DamageActor(const char *arg0, s32 arg1) {
+s32 Script_DamageActor(const char *actorName, s32 damage) {
     s32 res = 0;
-    ObjBase *obj = Actor_Find(arg0);
+    ObjBase *obj = Actor_Find(actorName);
     if (obj != NULL) {
-        if (obj->f6 != 0xFFFF) {
+        if (obj->objId != 0xFFFF) {
             MsgDmg dmg;
             ObjWrap *w;
             dmg.f4 = 7;
             dmg.f0 = 0xFFFF;
             dmg.f2 = 0xFFFF;
-            dmg.f6 = (arg1 <= 0xFFFF) ? (u16)arg1 : 0xFFFF;
+            dmg.f6 = (damage <= 0xFFFF) ? (u16)damage : 0xFFFF;
             dmg.f8 = 0;
-            actor_send_msg(obj->f6, 5, &dmg);
-            w = Obj_Get(obj->f6);
-            if (F5_PTR_GET(w->f10, AiActor) != NULL) {
-                res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->f6)->f10, AiActor));
+            actor_send_msg(obj->objId, 5, &dmg);
+            w = Obj_Get(obj->objId);
+            if (F5_PTR_GET(w->ai, AiActor) != NULL) {
+                res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->objId)->ai, AiActor));
             } else {
                 MsgHealth h;
                 h.f0 = 0xFFFF;
                 h.f2 = -1;
-                actor_send_msg(w->f16, 0xB, &h);
+                actor_send_msg(w->id, 0xB, &h);
                 if (h.f2 != -1) {
                     res = h.f4;
                 } else {
-                    res = *(s32 *)((u8 *)obj + g_Difficulty * 4 + 0x6C);
+                    res = *(obj->health + g_Difficulty);
                 }
             }
         } else {
             ObjRef *a = F5_PTR(ObjRef, F5_PTR_ADDR(obj) | ((F5_PTR_ADDR(obj) << 1) & 1U));
-            *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C) -= arg1;
-            res = *(s32 *)((u8 *)a + g_Difficulty * 4 + 0x6C);
-            if (a->f0 == 0x14) {
-                Actor_ApplyFlags(a->f78, a->f7C, a->f70, a->f74, a->f80, a->f84);
+            *(a->health + g_Difficulty) -= damage;
+            res = *(a->health + g_Difficulty);
+            if (a->baseType == 0x14) {
+                Actor_ApplyFlags(a->evt2, a->evt3, a->evt0, a->evt1, a->evt4, a->evt5);
             }
         }
     }
@@ -147,85 +147,85 @@ void Script_GetCraftType(void) {
     Player_GetCraftType(0);
 }
 
-s32 Script_SetFlag(s32 arg0, u8 arg1) {
-    if (arg0 != 0) {
-        s32 old = g_ScriptFlags[arg0 - 1];
-        g_ScriptFlags[arg0 - 1] = arg1;
+s32 Script_SetFlag(s32 flagIdx, u8 value) {
+    if (flagIdx != 0) {
+        s32 old = g_ScriptFlags[flagIdx - 1];
+        g_ScriptFlags[flagIdx - 1] = value;
         return old;
     }
     return 1;
 }
 
-void Script_SetFlags(u8 *arg0, s8 arg1) {
-    while (*arg0 != 0) {
-        g_ScriptFlags[*arg0++ - 1] = arg1;
+void Script_SetFlags(u8 *flagList, s8 value) {
+    while (*flagList != 0) {
+        g_ScriptFlags[*flagList++ - 1] = value;
     }
 }
 
-s32 Script_GetFlag(s32 arg0) {
-    if (arg0 != 0) {
-        return g_ScriptFlags[arg0 - 1];
+s32 Script_GetFlag(s32 flagIdx) {
+    if (flagIdx != 0) {
+        return g_ScriptFlags[flagIdx - 1];
     }
     return 1;
 }
 
-s32 Script_SetCounter(s32 arg0, s32 arg1) {
-    if (arg0 != 0) {
-        s32 old = g_GameCounters[arg0 - 1];
-        g_GameCounters[arg0 - 1] = arg1;
+s32 Script_SetCounter(s32 counterIdx, s32 value) {
+    if (counterIdx != 0) {
+        s32 old = g_GameCounters[counterIdx - 1];
+        g_GameCounters[counterIdx - 1] = value;
         return old;
     }
     return 0;
 }
 
-s32 Script_AddCounter(s32 arg0, s32 arg1) {
-    if (arg0 != 0) {
-        g_GameCounters[arg0 - 1] += arg1;
-        return g_GameCounters[arg0 - 1];
+s32 Script_AddCounter(s32 counterIdx, s32 delta) {
+    if (counterIdx != 0) {
+        g_GameCounters[counterIdx - 1] += delta;
+        return g_GameCounters[counterIdx - 1];
     }
     return 0;
 }
 
-s32 Script_GetCounter(s32 arg0) {
-    if (arg0 != 0) {
-        return g_GameCounters[arg0 - 1];
+s32 Script_GetCounter(s32 counterIdx) {
+    if (counterIdx != 0) {
+        return g_GameCounters[counterIdx - 1];
     }
     return 0;
 }
 
-s32 Script_SetByte7041c0(s32 arg0, u8 arg1) {
-    s32 old = g_ScriptBytes[arg0];
-    g_ScriptBytes[arg0] = arg1;
+s32 Script_SetByte7041c0(s32 idx, u8 value) {
+    s32 old = g_ScriptBytes[idx];
+    g_ScriptBytes[idx] = value;
     return old;
 }
 
-void Script_SetObjectiveBit(s32 arg0, s32 arg1) {
+void Script_SetObjectiveBit(s32 enabled, s32 bitNum) {
 
-    if (arg1 >= 1 && arg1 <= 8) {
+    if (bitNum >= 1 && bitNum <= 8) {
         MissionGameState *p = &g_GameState;
-        if (arg0 != 0) {
-            p->objectiveBits |= 1 << (arg1 - 1);
+        if (enabled != 0) {
+            p->objectiveBits |= 1 << (bitNum - 1);
         } else {
-            p->objectiveBits &= ~(1 << (arg1 - 1));
+            p->objectiveBits &= ~(1 << (bitNum - 1));
         }
     }
 }
 
-void Script_SetBonusBit(s32 arg0) {
+void Script_SetBonusBit(s32 bitNum) {
 
-    u32 bit = arg0 - 1;
+    u32 bit = bitNum - 1;
     if (bit < 8U) {
         g_GameState.bonusBits |= (1 << bit);
     }
 }
 
-f32 Script_GetTimer(s32 arg0) {
-    return g_LevelTimers[arg0];
+f32 Script_GetTimer(s32 timerIdx) {
+    return g_LevelTimers[timerIdx];
 }
 
-f32 Script_SetTimer(s32 arg0, f32 arg1) {
-    f32 old = g_LevelTimers[arg0];
-    g_LevelTimers[arg0] = arg1;
+f32 Script_SetTimer(s32 timerIdx, f32 value) {
+    f32 old = g_LevelTimers[timerIdx];
+    g_LevelTimers[timerIdx] = value;
     return old;
 }
 
@@ -255,45 +255,45 @@ s32 Script_IsRetry(void) {
     return g_FirstAttempt == 0;
 }
 
-void Script_SetByte7041de(s32 arg0) {
-    s32 var_a0;
+void Script_SetByte7041de(s32 value) {
+    s32 clamped;
 
-    var_a0 = arg0;
-    if (var_a0 < 0) {
-        var_a0 = 0;
+    clamped = value;
+    if (clamped < 0) {
+        clamped = 0;
     }
-    if (var_a0 >= 0x100) {
-        var_a0 = 0xFF;
+    if (clamped >= 0x100) {
+        clamped = 0xFF;
     }
-    g_ScriptMissionByte = (u8) var_a0;
+    g_ScriptMissionByte = (u8) clamped;
 }
 
-s16 Script_Random(s32 arg0) {
-    return Rand_Next() % arg0;
+s16 Script_Random(s32 modulus) {
+    return Rand_Next() % modulus;
 }
 
-s32 Script_AddEvent(s32 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
-    return GameEvents_Add(arg0, arg1, arg2, arg3, arg4, 0) & 0xFF;
+s32 Script_AddEvent(s32 eventId, u8 flagA, u8 flagB, u8 flagC, s32 param) {
+    return GameEvents_Add(eventId, flagA, flagB, flagC, param, 0) & 0xFF;
 }
 
-s32 Script_AddDeferredCall(void *arg0, f32 arg1) {
-    return GameLoop_AddDeferredCall((s32)F5_PTR_ADDR(arg0), arg1) & 0xFF;
+s32 Script_AddDeferredCall(void *callback, f32 delay) {
+    return GameLoop_AddDeferredCall((s32)F5_PTR_ADDR(callback), delay) & 0xFF;
 }
 
-void Script_PlayCutscene(const char *arg0) {
-    F5_PTR_SET(cut_scene_camera_name, const char, arg0);
+void Script_PlayCutscene(const char *cameraName) {
+    F5_PTR_SET(cut_scene_camera_name, const char, cameraName);
     g_LoopEvents |= 0x40;
 }
 
-f32 Script_DistanceToActor(void *arg0) {
+f32 Script_DistanceToActor(void *actorName) {
     ObjBase *p;
     Vec3f *a;
     Vec3f *b;
     Vec3f d;
 
-    p = Actor_Find(arg0);
-    if (p != NULL && p->f6 != 0xFFFF) {
-        a = Obj_GetFrame(p->f6);
+    p = Actor_Find(actorName);
+    if (p != NULL && p->objId != 0xFFFF) {
+        a = Obj_GetFrame(p->objId);
         b = Obj_GetFrame((u16)Player_GetObjId(0));
         d.x = a->x - b->x;
         d.y = a->y - b->y;
@@ -307,52 +307,52 @@ f32 Script_GetPlayerHeight(void) {
     return Player_GetFrame(0)->y * 4.0f;
 }
 
-void Script_SendToActor(const char *arg0, f32 arg1, s8 arg2, f32 arg3) {
+void Script_SendToActor(const char *actorName, f32 paramA, s8 paramB, f32 paramC) {
     Msg20 msg;
-    ObjBase *obj = Actor_Find(arg0);
-    if (obj != NULL && obj->f6 != 0xFFFF) {
+    ObjBase *obj = Actor_Find(actorName);
+    if (obj != NULL && obj->objId != 0xFFFF) {
         msg.f18 = 5;
-        msg.f4 = arg1;
+        msg.f4 = paramA;
         msg.f8 = 0;
-        msg.fC = arg3;
-        msg.f10 = arg2;
-        actor_send_msg(obj->f6, 9, &msg);
+        msg.fC = paramC;
+        msg.f10 = paramB;
+        actor_send_msg(obj->objId, 9, &msg);
     }
 }
 
-s32 Script_ActorFollowPathA(s32 arg0, s32 arg1) {
-    f32 var_f2;
-    f32 var_f4;
-    AiActor *temp_a0;
-    ObjBase *temp_v0;
-    ObjBase *temp_v0_2;
+s32 Script_ActorFollowPathA(s32 actorNameAddr, s32 pathNameAddr) {
+    f32 pathSpeed;
+    f32 pathStart;
+    AiActor *ai;
+    ObjBase *pathObj;
+    ObjBase *actorObj;
 
-    temp_v0_2 = Actor_Find(F5_PTR(const void, arg0));
-    if (temp_v0_2 != NULL && temp_v0_2->f6 != 0xFFFF) {
-        temp_v0 = Actor_Find(F5_PTR(const void, arg1));
-        if (temp_v0 != NULL) {
-            temp_a0 = F5_PTR_GET(Obj_Get(temp_v0_2->f6)->f10, AiActor);
-            if (temp_a0 != NULL) {
-                if (temp_a0->f112 == 1) {
-                    var_f4 = temp_a0->f4C;
-                    var_f2 = temp_a0->f50;
+    actorObj = Actor_Find(F5_PTR(const void, actorNameAddr));
+    if (actorObj != NULL && actorObj->objId != 0xFFFF) {
+        pathObj = Actor_Find(F5_PTR(const void, pathNameAddr));
+        if (pathObj != NULL) {
+            ai = F5_PTR_GET(Obj_Get(actorObj->objId)->ai, AiActor);
+            if (ai != NULL) {
+                if (ai->f112 == 1) {
+                    pathStart = ai->f4C;
+                    pathSpeed = ai->f50;
                 } else {
-                    var_f2 = 0.0f;
-                    var_f4 = 0.0f;
+                    pathSpeed = 0.0f;
+                    pathStart = 0.0f;
                 }
-                return ai_path_attach_ex(temp_a0, temp_v0, var_f2, 0.0f, 0.0f, 0.0f, var_f4) & 0xFF;
+                return ai_path_attach_ex(ai, pathObj, pathSpeed, 0.0f, 0.0f, 0.0f, pathStart) & 0xFF;
             }
         }
     }
     return 0;
 }
 
-s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
-    ObjBase *a = Actor_Find(arg0);
-    if (a != NULL && a->f6 != 0xFFFF) {
-        ObjBase *b = Actor_Find(arg1);
+s32 Script_ActorFollowPathB(const char *actorName, const char *pathName) {
+    ObjBase *a = Actor_Find(actorName);
+    if (a != NULL && a->objId != 0xFFFF) {
+        ObjBase *b = Actor_Find(pathName);
         if (b != NULL) {
-            AiActor *p = F5_PTR_GET(Obj_Get(a->f6)->f10, AiActor);
+            AiActor *p = F5_PTR_GET(Obj_Get(a->objId)->ai, AiActor);
             if (p != NULL && p->f112 == 1) {
                 f32 t = p->f4C;
                 f32 s = p->f50;
@@ -363,34 +363,34 @@ s32 Script_ActorFollowPathB(const char *arg0, const char *arg1) {
     return 0;
 }
 
-s32 Script_GetActorHealth(const char *arg0) {
+s32 Script_GetActorHealth(const char *actorName) {
     MsgHealth msg;
-    ActorHealthRef *obj = Actor_Find(arg0);
+    ActorHealthRef *obj = Actor_Find(actorName);
     if (obj != NULL) {
-        if (obj->f6 != 0xFFFF) {
-            void *ai = F5_PTR_GET(Obj_Get(obj->f6)->f10, AiActor);
+        if (obj->objId != 0xFFFF) {
+            void *ai = F5_PTR_GET(Obj_Get(obj->objId)->ai, AiActor);
             if (ai != NULL) {
                 return ai_get_hp(ai);
             }
             msg.f0 = 0xFFFF;
             msg.f2 = -1;
-            actor_send_msg(obj->f6, 0xB, &msg);
+            actor_send_msg(obj->objId, 0xB, &msg);
             if (msg.f2 != -1) {
                 return msg.f4;
             }
             return 0x7FFFFFFF;
         }
-        if (obj->f2 == 0) {
-            return *(s32 *)((u8 *)obj + g_Difficulty * 4 + 0x6C);
+        if (obj->noHealth == 0) {
+            return *(obj->health + g_Difficulty);
         }
     }
     return 0x7FFFFFFF;
 }
 
-f32 Script_GetActorAiValue(s32 arg0) {
-    ObjBase *p = Actor_Find(F5_PTR(const void, arg0));
-    if (p != NULL && p->f6 != 0xFFFF) {
-        void *ai = F5_PTR_GET(Obj_Get(p->f6)->f10, AiActor);
+f32 Script_GetActorAiValue(s32 actorNameAddr) {
+    ObjBase *p = Actor_Find(F5_PTR(const void, actorNameAddr));
+    if (p != NULL && p->objId != 0xFFFF) {
+        void *ai = F5_PTR_GET(Obj_Get(p->objId)->ai, AiActor);
         if (ai != NULL) {
             return ai_get_hp_percent(ai);
         }
@@ -398,40 +398,40 @@ f32 Script_GetActorAiValue(s32 arg0) {
     return 100.0f;
 }
 
-void Script_SetActorMode(const char *arg0, s32 arg1) {
+void Script_SetActorMode(const char *actorName, s32 mode) {
     Msg20 msg;
-    ObjBase *obj = Actor_Find(arg0);
-    if (obj != NULL && obj->f6 != 0xFFFF && arg1 >= 0 && arg1 < 3) {
+    ObjBase *obj = Actor_Find(actorName);
+    if (obj != NULL && obj->objId != 0xFFFF && mode >= 0 && mode < 3) {
         msg.f18 = 8;
-        msg.f0 = arg1;
-        actor_send_msg(obj->f6, 9, &msg);
+        msg.f0 = mode;
+        actor_send_msg(obj->objId, 9, &msg);
     }
 }
 
-void Script_SetVar70406c(f32 arg0) {
-    g_ScriptValue = arg0;
+void Script_SetVar70406c(f32 value) {
+    g_ScriptValue = value;
 }
 
-void Script_Say(s32 arg0) {
-    Speech_Queue(arg0, 0x73, 0.0f, 0x43);
+void Script_Say(s32 speechId) {
+    Speech_Queue(speechId, 0x73, 0.0f, 0x43);
 }
 
-void Script_SayDelayed(s32 arg0, f32 arg1) {
-    Speech_Queue(arg0, 0x73, arg1, 0x43);
+void Script_SayDelayed(s32 speechId, f32 delay) {
+    Speech_Queue(speechId, 0x73, delay, 0x43);
 }
 
 void Script_StopSpeech(void) {
     speech_fade_out_and_lock();
 }
 
-void Script_QueueBoxSong(const char *arg0, s32 arg1) {
-    SongMgr_QueueBoxSong(arg0, arg1);
+void Script_QueueBoxSong(const char *songName, s32 param) {
+    SongMgr_QueueBoxSong(songName, param);
 }
 
-void Script_ForceBoxSong(const char *arg0, s32 arg1) {
-    SongMgr_ForceBoxSong(arg0, arg1);
+void Script_ForceBoxSong(const char *songName, s32 param) {
+    SongMgr_ForceBoxSong(songName, param);
 }
 
-void Script_PlayJingle(s32 arg0) {
-    SongMgr_PlayJingle(arg0);
+void Script_PlayJingle(s32 jingleId) {
+    SongMgr_PlayJingle(jingleId);
 }

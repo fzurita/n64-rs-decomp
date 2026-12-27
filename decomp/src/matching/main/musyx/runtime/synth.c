@@ -1059,26 +1059,22 @@ u32 synthIsFadeOutActive(u8 vGroup) {
   return 0;
 }
 
-s32 synthFXStart(u16 arg0, u8 arg1, u8 arg2) {
-    s32 var_s0;
-    u8 var_s1;
-    u8 var_s2;
-    void *temp_v0;
+s32 synthFXStart(u16 fid, u8 vol, u8 pan) {
+    s32 voiceId;
+    FX_TAB *fx;
 
-    var_s1 = arg1;
-    var_s2 = arg2;
-    var_s0 = -1;
-    temp_v0 = dataGetFX(arg0);
-    if (temp_v0 != NULL) {
-        if (var_s1 == 0xFF) {
-            var_s1 = (*(u8 *)((s8 *)(temp_v0) + (6)));
+    voiceId = -1;
+    fx = dataGetFX(fid);
+    if (fx != NULL) {
+        if (vol == 0xFF) {
+            vol = fx->volume;
         }
-        if (var_s2 == 0xFF) {
-            var_s2 = (*(u8 *)((s8 *)(temp_v0) + (7)));
+        if (pan == 0xFF) {
+            pan = fx->panning;
         }
-        var_s0 = synthStartSound(((*(u16 *)((s8 *)(temp_v0) + (2))) << 0x10) | ((*(u8 *)((s8 *)(temp_v0) + (5))) << 8) | (*(u8 *)((s8 *)(temp_v0) + (4))), (*(u8 *)((s8 *)(temp_v0) + (8))) | 0x80, var_s1, var_s2, 0xFF, 0xFF, 0, 0xFF, (s32) (*(u8 *)((s8 *)(temp_v0) + (9))), 0);
+        voiceId = synthStartSound(((u32)fx->macro << 16) | ((u32)fx->priority << 8) | fx->maxVoices, fx->key | 0x80, vol, pan, 0xFF, 0xFF, 0, 0xFF, (s32)fx->vGroup, 0);
     }
-    return var_s0;
+    return voiceId;
 }
 
 void synthHandle(void) {

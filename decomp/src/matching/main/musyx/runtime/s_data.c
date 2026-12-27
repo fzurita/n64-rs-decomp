@@ -13,11 +13,26 @@ typedef struct GroupRS {
     s32 layerList;
     s32 fxTable;
 } GroupRS;
+typedef struct PoolHeaderRS {
+    s32 macroOff;
+    s32 tableOff;
+    s32 keymapOff;
+    s32 layerOff;
+} PoolHeaderRS;
 typedef struct PoolObjRS {
     s32 size;
     u16 id;
     u16 pad;
+    u8 data[1];
 } PoolObjRS;
+typedef struct PoolLayerObjRS {
+    s32 size;
+    u16 id;
+    u16 pad06;
+    u16 pad08;
+    u16 count;
+    u8 data[1];
+} PoolLayerObjRS;
 typedef struct SdirEntryRS {
     u16 sampleId;
     u16 pad02;
@@ -90,11 +105,11 @@ static __inline__ u32 *sdir_Find(u16 id, void *sampBase, SdirEntryRS *sdir, void
 }
 
 static __inline__ void InsertMacros(u16 *ids, void *pool) {
-    void *o;
+    PoolObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[0]);
+        o = (PoolObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->macroOff);
         if (o != NULL) {
-            dataInsertMacro(*ids, (u8 *)o + 8);
+            dataInsertMacro(*ids, o->data);
         }
         ++ids;
     }
@@ -114,33 +129,33 @@ static __inline__ void InsertSDir(u16 *ids, void *samp, SdirEntryRS *sdir) {
 }
 
 static __inline__ void InsertTables(u16 *ids, void *pool) {
-    void *o;
+    PoolObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[1]);
+        o = (PoolObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->tableOff);
         if (o != NULL) {
-            dataInsertCurve(*ids, (u8 *)o + 8);
+            dataInsertCurve(*ids, o->data);
         }
         ++ids;
     }
 }
 
 static __inline__ void InsertKeymaps(u16 *ids, void *pool) {
-    void *o;
+    PoolObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[2]);
+        o = (PoolObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->keymapOff);
         if (o != NULL) {
-            dataInsertKeymap(*ids, (u8 *)o + 8);
+            dataInsertKeymap(*ids, o->data);
         }
         ++ids;
     }
 }
 
 static __inline__ void InsertLayers(u16 *ids, void *pool) {
-    void *o;
+    PoolLayerObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[3]);
+        o = (PoolLayerObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->layerOff);
         if (o != NULL) {
-            dataInsertLayer(*ids, (u8 *)o + 0xC, *(u16 *)((u8 *)o + 0xA));
+            dataInsertLayer(*ids, o->data, o->count);
         }
         ++ids;
     }
@@ -309,33 +324,33 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
 }
 
 void sndPushGroup_InsertTables(u16 *ids, void *pool) {
-    void *o;
+    PoolObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[1]);
+        o = (PoolObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->tableOff);
         if (o != NULL) {
-            dataInsertCurve(*ids, (u8 *)o + 8);
+            dataInsertCurve(*ids, o->data);
         }
         ++ids;
     }
 }
 
 void sndPushGroup_InsertKeymaps(u16 *ids, void *pool) {
-    void *o;
+    PoolObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[2]);
+        o = (PoolObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->keymapOff);
         if (o != NULL) {
-            dataInsertKeymap(*ids, (u8 *)o + 8);
+            dataInsertKeymap(*ids, o->data);
         }
         ++ids;
     }
 }
 
 void sndPushGroup_InsertLayers(u16 *ids, void *pool) {
-    void *o;
+    PoolLayerObjRS *o;
     while (*ids != 0xFFFF) {
-        o = PoolFindObject(*ids, (u8 *)pool + ((s32 *)pool)[3]);
+        o = (PoolLayerObjRS *)PoolFindObject(*ids, (u8 *)pool + ((PoolHeaderRS *)pool)->layerOff);
         if (o != NULL) {
-            dataInsertLayer(*ids, (u8 *)o + 0xC, *(u16 *)((u8 *)o + 0xA));
+            dataInsertLayer(*ids, o->data, o->count);
         }
         ++ids;
     }
@@ -355,10 +370,10 @@ void sndPushGroup_InsertSDir(u16 *ids, void *samp, SdirEntryRS *sdir) {
     }
 }
 
-void sndPushGroup_InsertFx(u16 arg0, u16 *arg1) {
-    dataInsertFX(arg0, arg1 + 2, *arg1);
+void sndPushGroup_InsertFx(u16 groupId, u16 *fxHeader) {
+    dataInsertFX(groupId, fxHeader + 2, *fxHeader);
 }
 
-void sndPopGroup_RemoveFx(u16 arg0) {
-    dataRemoveFX(arg0);
+void sndPopGroup_RemoveFx(u16 groupId) {
+    dataRemoveFX(groupId);
 }

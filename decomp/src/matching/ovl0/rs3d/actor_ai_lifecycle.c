@@ -49,7 +49,7 @@ typedef struct {
     s16 mode;
     s32 groupCount;
     s32 groupCount2;
-    s8 ownsObject;
+    u8 ownsObject;
     s8 applyFlags;
     s8 leftByPath;
     s8 healthIsValue;
@@ -166,9 +166,9 @@ found:
     return res;
 }
 
-void actor_ai_pool_free(AiVarsHdr *arg0) {
-    AiVarsPage *node = F5_PTR_GET(arg0->page, AiVarsPage);
-    s32 count = arg0->count;
+void actor_ai_pool_free(AiVarsHdr *hdr) {
+    AiVarsPage *node = F5_PTR_GET(hdr->page, AiVarsPage);
+    s32 count = hdr->count;
     s32 cur = node->freeCount;
     s32 i;
     u8 was_empty;
@@ -187,10 +187,10 @@ void actor_ai_pool_free(AiVarsHdr *arg0) {
         return;
     }
     was_empty = (cur == 0);
-    for (i = 0; i < arg0->count; i++) {
-        node->slotFree[arg0->slot + i] = 1;
+    for (i = 0; i < hdr->count; i++) {
+        node->slotFree[hdr->slot + i] = 1;
     }
-    node->freeCount += arg0->count;
+    node->freeCount += hdr->count;
     if (was_empty == 1) {
         if (F5_PTR_GET(node->prev, AiVarsPage) != NULL) {
             F5_PTR_SET(F5_PTR_GET(node->prev, AiVarsPage)->next, AiVarsPage, F5_PTR_GET(node->next, AiVarsPage));
@@ -223,43 +223,43 @@ void actor_ai_pool_init(void) {
 }
 
 void actor_ai_pool_shutdown(void) {
-    AiVarsPage *temp_a0;
-    AiVarsPage *temp_a0_2;
+    AiVarsPage *freePage;
+    AiVarsPage *fullPage;
 
     if (F5_PTR_GET(g_AiFreePages, AiVarsPage) != NULL) {
         do {
-            temp_a0 = F5_PTR_GET(g_AiFreePages, AiVarsPage);
-            F5_PTR_SET(g_AiFreePages, AiVarsPage, F5_PTR_GET(temp_a0->next, AiVarsPage));
-            heap_free(temp_a0);
+            freePage = F5_PTR_GET(g_AiFreePages, AiVarsPage);
+            F5_PTR_SET(g_AiFreePages, AiVarsPage, F5_PTR_GET(freePage->next, AiVarsPage));
+            heap_free(freePage);
         } while (F5_PTR_GET(g_AiFreePages, AiVarsPage) != NULL);
     }
     if (F5_PTR_GET(g_AiFullPages, AiVarsPage) != NULL) {
         do {
-            temp_a0_2 = F5_PTR_GET(g_AiFullPages, AiVarsPage);
-            F5_PTR_SET(g_AiFullPages, AiVarsPage, F5_PTR_GET(temp_a0_2->next, AiVarsPage));
-            heap_free(temp_a0_2);
+            fullPage = F5_PTR_GET(g_AiFullPages, AiVarsPage);
+            F5_PTR_SET(g_AiFullPages, AiVarsPage, F5_PTR_GET(fullPage->next, AiVarsPage));
+            heap_free(fullPage);
         } while (F5_PTR_GET(g_AiFullPages, AiVarsPage) != NULL);
     }
 }
 
-s32 actor_ai_create(F5_PTR_CELL(AiRec) *arg0, s32 arg1, AiGameObj *arg2, void (*arg3)(void *, void *, void *), AiSpawnParams *arg4) {
-    AiRec *obj = actor_ai_pool_alloc(arg1 + 0x1AC);
+s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, AiGameObj *actor, void (*initFn)(void *, void *, void *), AiSpawnParams *spawnParams) {
+    AiRec *obj = actor_ai_pool_alloc(varsSize + 0x1AC);
 
     if (obj != NULL) {
         u16 id;
-        F5_PTR_SET(*arg0, AiRec, obj);
-        id = arg2->id;
+        F5_PTR_SET(*outAi, AiRec, obj);
+        id = actor->id;
         obj->ownsObject = 0;
         obj->leftByPath = 0;
         obj->applyFlags = 0;
         obj->mode = 3;
         obj->myId = id;
-        if (arg4 == NULL) {
+        if (spawnParams == NULL) {
             obj->healthIsValue = 0;
         } else {
             obj->healthIsValue = 1;
-            obj->groupCount = arg4->alive;
-            obj->groupCount2 = arg4->killed;
+            obj->groupCount = spawnParams->alive;
+            obj->groupCount2 = spawnParams->killed;
         }
         obj->moveMode = 0;
         obj->moveFlags = 0;
@@ -268,27 +268,27 @@ s32 actor_ai_create(F5_PTR_CELL(AiRec) *arg0, s32 arg1, AiGameObj *arg2, void (*
         obj->targetActorName = 0;
         obj->targetMode1 = 6;
         obj->targetMode2 = 6;
-        obj->targetGroup = actor_list_alloc_node(arg2);
+        obj->targetGroup = actor_list_alloc_node(actor);
         obj->gun0Callback = 0;
         obj->gun1Callback = 0;
-        F5_PTR_SET(arg2->ai, void, obj);
+        F5_PTR_SET(actor->ai, void, obj);
         F5_PTR_SET(obj->vars, void, obj->varsData);
-        if (arg3 != NULL) {
-            arg3(arg2, obj->varsData, arg4);
+        if (initFn != NULL) {
+            initFn(actor, obj->varsData, spawnParams);
         }
         return 1;
     }
     return 0;
 }
 
-s32 actor_ai_destroy(F5_PTR_CELL(void) *arg0) {
-    ai_clear_target(F5_PTR_GET(*arg0, void));
-    actor_ai_pool_free(F5_PTR_GET(*arg0, AiVarsHdr));
+s32 actor_ai_destroy(F5_PTR_CELL(void) *aiPtr) {
+    ai_clear_target(F5_PTR_GET(*aiPtr, void));
+    actor_ai_pool_free(F5_PTR_GET(*aiPtr, AiVarsHdr));
     return 1;
 }
 
-void actor_ai_despawn_if_flagged(void *arg0) {
-    if ((*(u8 *)((s8 *)(arg0) + (0x1A4))) != 0) {
-        actor_destroy((*(u16 *)((s8 *)(arg0) + (0x198))));
+void actor_ai_despawn_if_flagged(AiRec *ai) {
+    if (ai->ownsObject != 0) {
+        actor_destroy(ai->myId);
     }
 }

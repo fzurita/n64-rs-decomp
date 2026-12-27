@@ -1,20 +1,32 @@
 #include "types.h"
 
-extern s32 g_ViewCamera;
-extern f32 g_listener_prev_pos;
-extern f32 g_listener_pos;
-void sound_listener_snap_to_camera(void) {
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
 
-    temp_f0 = (*(f32 *)(F5_PTR(s8, g_ViewCamera) + (0x4C)));
-    (*(f32 *)(&g_listener_prev_pos)) = temp_f0;
-    (*(f32 *)(&g_listener_pos)) = temp_f0;
-    temp_f0_2 = (*(f32 *)(F5_PTR(s8, g_ViewCamera) + (0x50)));
-    (*(f32 *)((s8 *)(&g_listener_prev_pos) + (4))) = temp_f0_2;
-    (*(f32 *)((s8 *)(&g_listener_pos) + (4))) = temp_f0_2;
-    temp_f0_3 = (*(f32 *)(F5_PTR(s8, g_ViewCamera) + (0x54)));
-    (*(f32 *)((s8 *)(&g_listener_prev_pos) + (8))) = temp_f0_3;
-    (*(f32 *)((s8 *)(&g_listener_pos) + (8))) = temp_f0_3;
+typedef struct {
+    u8 pad_00[0x4C];
+    Vec3f pos;
+} ListenerCam;
+
+extern F5_PTR_CELL(ListenerCam) g_ViewCamera;
+extern Vec3f g_listener_prev_pos;
+extern Vec3f g_listener_pos;
+
+void sound_listener_snap_to_camera(void) {
+    f32 x;
+    f32 y;
+    f32 z;
+
+    x = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.x;
+    g_listener_prev_pos.x = x;
+    g_listener_pos.x = x;
+    y = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.y;
+    g_listener_prev_pos.y = y;
+    g_listener_pos.y = y;
+    z = F5_PTR_GET(g_ViewCamera, ListenerCam)->pos.z;
+    g_listener_prev_pos.z = z;
+    g_listener_pos.z = z;
 }

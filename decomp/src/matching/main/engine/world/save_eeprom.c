@@ -374,6 +374,12 @@ typedef struct {
     s32 nabooKey;
 } SettingsBlockUnified;
 
+typedef struct {
+    SaveSlot slots[3];
+    u8 slotUsedMask;
+    u8 currentSlot;
+} SaveSlotsBlock;
+
 extern u8 g_HighScoreRank;
 extern u8 g_ProfileOwnerId;
 extern u8 g_SavedExpansionPak;
@@ -383,7 +389,7 @@ extern u8 g_SaveSlotUsedMask;
 extern u8 g_CurrentSaveSlot;
 extern SaveSlot g_SaveSlotScratch;
 extern s32 g_HighScoreTable;
-extern s32 g_SaveSlots;
+extern SaveSlotsBlock g_SaveSlots;
 extern u8 g_eeprom_async_busy;
 extern u8 g_eeprom_needs_format;
 extern u8 g_EepromSaveDisabled;
@@ -419,19 +425,19 @@ extern void mem_fill_byte_fast(void *, s32, s32);
 extern u8 *name_table_entry_walk(void *, void *);
 void save_options_commit(void);
 void Save_ResetLives(void);
-SaveSlot *save_slot_save(u8 arg0);
-void save_medals_pack(SaveSlotMedalPack *arg0, u8 *arg1);
+SaveSlot *save_slot_save(u8 slotIdx);
+void save_medals_pack(SaveSlotMedalPack *dst, u8 *medals);
 u8 save_alloc_slot_uid(void);
-void save_slot_write(SaveSlotWrite *arg0, u8 arg1);
+void save_slot_write(SaveSlotWrite *src, u8 slotIdx);
 void eeprom_write_save_ctl(void);
 void eeprom_async_request_write(void);
-void eeprom_async_task_main(s32 *arg0);
-void save_highscore_set_entry(u8 arg0, u16 arg1, u8 arg2);
-s32 save_highscore_weighted_score(u8 arg0);
-s32 save_medals_weighted_score(u16 arg0);
-s32 Craft_GetSecondaryAmmo(u8 arg0, u8 arg1);
+void eeprom_async_task_main(s32 *taskIdPtr);
+void save_highscore_set_entry(u8 entryIdx, u16 packedMedals, u8 mission);
+s32 save_highscore_weighted_score(u8 entryIdx);
+s32 save_medals_weighted_score(u16 packedMedals);
+s32 Craft_GetSecondaryAmmo(u8 craftType, u8 weaponType);
 
-void save_highscore_submit(u8 arg0) {
+void save_highscore_submit(u8 mission) {
     u8 counts[3];
     HighScoreEntry tmp;
     s32 i, j;
@@ -458,14 +464,14 @@ void save_highscore_submit(u8 arg0) {
     }
 
     if (idx != -1) {
-        save_highscore_set_entry((u8)idx, (u16)((counts[1] << 5) | counts[0] | (counts[2] << 10)), arg0);
+        save_highscore_set_entry((u8)idx, (u16)((counts[1] << 5) | counts[0] | (counts[2] << 10)), mission);
     } else {
         for (i = 0; i < 10; i++) {
             if (score >= save_highscore_weighted_score((u8)i)) {
                 for (j = 8; j >= i; j--) {
                     g_SettingsBlock.hs.raw[j + 1] = g_SettingsBlock.hs.raw[j];
                 }
-                save_highscore_set_entry((u8)i, (u16)((counts[1] << 5) | counts[0] | (counts[2] << 10)), arg0);
+                save_highscore_set_entry((u8)i, (u16)((counts[1] << 5) | counts[0] | (counts[2] << 10)), mission);
                 break;
             }
         }
@@ -561,10 +567,10 @@ void save_options_commit(void) {
     save_flush();
 }
 
-void save_unlock_flag_set(u8 arg0) {
+void save_unlock_flag_set(u8 bitIdx) {
     u8 buf[0x10];
-    if (((g_SettingsBlock.seenBits[arg0 / 8] >> (arg0 & 7)) & 1) == 0) {
-        g_SettingsBlock.seenBits[arg0 / 8] |= 1 << (arg0 & 7);
+    if (((g_SettingsBlock.seenBits[bitIdx / 8] >> (bitIdx & 7)) & 1) == 0) {
+        g_SettingsBlock.seenBits[bitIdx / 8] |= 1 << (bitIdx & 7);
         if (g_eeprom_async_task != -1) {
             engine_task_destroy(g_eeprom_async_task);
         }
@@ -667,24 +673,24 @@ u8 save_active_slot_idx_get(void) {
     return g_CurrentSaveSlot;
 }
 
-void save_slot_new_game(char *arg0, s8 arg1) {
+void save_slot_new_game(char *pilotName, s8 slotIdx) {
     u32 i;
     Save_ResetLives();
     for (i = 0; i < 1; i++) {
         g_GameState.rank[i] = 0;
-        name_table_entry_walk((u8 *)&g_GameInfo + 7 + i * 4, arg0);
+        name_table_entry_walk(&g_GameInfo.pilotName[i * 4], pilotName);
         g_GameInfo.cheatFlags[i] &= 0xFF8001FF;
     }
     g_GameState.missionsCompleted = 0;
     mem_fill_byte_fast(g_GameState.medals, 0, 0x13);
     g_GameInfo.level = 0;
-    g_GameInfo.saveSlot = arg1;
+    g_GameInfo.saveSlot = slotIdx;
     g_GameState.isNewGame = 1;
     if (g_GameInfo.progressFlags[0] & 0x01000000) {
         g_GameInfo.cheatFlags[0] |= 0x1FE00;
     }
     g_GameState.ownerId = save_alloc_slot_uid();
-    save_slot_save(arg1);
+    save_slot_save(slotIdx);
 }
 
 void Save_ResetMission(void) {
@@ -706,31 +712,31 @@ void Save_ResetLives(void) {
     }
 }
 
-SaveSlot *save_slot_save(u8 arg0) {
+SaveSlot *save_slot_save(u8 slotIdx) {
     name_table_entry_walk(&g_SaveSlotScratch, g_GameInfo.pilotName);
     g_SaveSlotScratch.rank = g_GameState.rank[0];
     g_SaveSlotScratch.missionsCompleted = g_GameState.missionsCompleted;
     g_SaveSlotScratch.progressFlags = g_GameInfo.cheatFlags[0] & 0x7FFE00;
     g_SaveSlotScratch.ownerId = g_GameState.ownerId;
     save_medals_pack((SaveSlotMedalPack *)&g_SaveSlotScratch, g_GameState.medals);
-    save_slot_write((SaveSlotWrite *)&g_SaveSlotScratch, arg0);
+    save_slot_write((SaveSlotWrite *)&g_SaveSlotScratch, slotIdx);
     return &g_SaveSlotScratch;
 }
 
-void save_medals_unpack(SaveSlotMedalUnpack *arg0, u8 *arg1) {
+void save_medals_unpack(SaveSlotMedalUnpack *src, u8 *medals) {
     u8 i;
     for (i = 0; i < 19; i++) {
-        arg1[i] = (arg0->bits[i >> 2] >> ((i & 3) * 2)) & 3;
+        medals[i] = (src->bits[i >> 2] >> ((i & 3) * 2)) & 3;
     }
 }
 
-void save_medals_pack(SaveSlotMedalPack *arg0, u8 *arg1) {
+void save_medals_pack(SaveSlotMedalPack *dst, u8 *medals) {
     u8 i;
     for (i = 0; i < 5; i++) {
-        arg0->medals[i] = 0;
+        dst->medals[i] = 0;
     }
     for (i = 0; i < 19; i++) {
-        arg0->medals[i >> 2] |= (arg1[i] & 3) << ((i & 3) << 1);
+        dst->medals[i >> 2] |= (medals[i] & 3) << ((i & 3) << 1);
     }
 }
 
@@ -794,8 +800,8 @@ void audio_options_reset_defaults(void) {
     p->opt.bits.noSubtitles = 1;
 }
 
-s32 save_unlock_flag_get(u32 arg0) {
-    return ((s32)g_SettingsBlock.seenBits[(arg0 & 0xFF) >> 3] >> (arg0 & 7)) & 1;
+s32 save_unlock_flag_get(u32 bitIdx) {
+    return ((s32)g_SettingsBlock.seenBits[(bitIdx & 0xFF) >> 3] >> (bitIdx & 7)) & 1;
 }
 
 void Cheat_SaveSessionFlags(void) {
@@ -810,54 +816,54 @@ void Cheat_RestoreSessionFlags(void) {
     g_GameInfo.cheatFlags[0] = a | (v & 0xFF8001FF);
 }
 
-void Cheat_NoteUnlock(u8 arg0) {
-    if (arg0 == 4) {
+void Cheat_NoteUnlock(u8 missionIdx) {
+    if (missionIdx == 4) {
         g_GameInfo.cheatFlags[0] |= 0x1000;
     }
-    if (arg0 == 9) {
+    if (missionIdx == 9) {
         g_GameInfo.cheatFlags[0] |= 0x400;
     }
 }
 
-void *save_slot_get_ptr(u8 arg0) {
-    void *temp_v1;
+void *save_slot_get_ptr(u8 slotIdx) {
+    SaveSlot *slot;
 
-    temp_v1 = (s32 *)((unsigned char *)&g_SaveSlots + (arg0 * 0x14));
-    if ((u8) (*(u8 *)((s8 *)(temp_v1) + (5))) >= 0x11U) {
-        (*(u8 *)((s8 *)(temp_v1) + (5))) = 0x10U;
+    slot = &g_SaveSlots.slots[slotIdx];
+    if (slot->missionsCompleted >= 0x11U) {
+        slot->missionsCompleted = 0x10U;
     }
-    return temp_v1;
+    return slot;
 }
 
-void save_slot_write(SaveSlotWrite *arg0, u8 arg1) {
-    if (arg0->missionsCompleted > 16) {
-        arg0->missionsCompleted = 16;
+void save_slot_write(SaveSlotWrite *src, u8 slotIdx) {
+    if (src->missionsCompleted > 16) {
+        src->missionsCompleted = 16;
     }
-    if (arg0 != (SaveSlotWrite *)&g_SettingsBlock.slots[arg1]) {
-        c_memcpy(&g_SettingsBlock.slots[arg1], arg0, sizeof(SaveSlotWrite));
+    if (src != (SaveSlotWrite *)&g_SettingsBlock.slots[slotIdx]) {
+        c_memcpy(&g_SettingsBlock.slots[slotIdx], src, sizeof(SaveSlotWrite));
     }
-    g_SettingsBlock.currentSlot = arg1;
-    g_SettingsBlock.slotUsedMask |= 1 << arg1;
+    g_SettingsBlock.currentSlot = slotIdx;
+    g_SettingsBlock.slotUsedMask |= 1 << slotIdx;
     eeprom_write_save_ctl();
 }
 
-void save_slot_delete(u8 arg0) {
-    s32 *temp_s0;
-    s32 temp_s1;
+void save_slot_delete(u8 slotIdx) {
+    SettingsBlockUnified *settings;
+    s32 idx;
 
-    temp_s1 = arg0;
-    mem_fill_byte_fast((s32 *)((unsigned char *)&g_SaveSlots + (temp_s1 * 0x14)), 0, 0x14);
-    temp_s0 = &g_SaveSlots - 5;
-    (*(u8 *)((s8 *)(temp_s0) + (0x50))) = (u8) ((*(u8 *)((s8 *)(temp_s0) + (0x50))) & ~(1 << temp_s1));
+    idx = slotIdx;
+    mem_fill_byte_fast(&g_SaveSlots.slots[idx], 0, sizeof(SaveSlot));
+    settings = (SettingsBlockUnified *)((SaveSlot *)&g_SaveSlots - 1);
+    settings->slotUsedMask &= ~(1 << idx);
     eeprom_write_save_ctl();
 }
 
-void eeprom_async_task_start(u8 arg0) {
-    s32 temp_v0;
+void eeprom_async_task_start(u8 priority) {
+    s32 taskId;
 
-    temp_v0 = engine_task_alloc(4, 0x800, arg0, &eeprom_async_task_main);
-    g_eeprom_async_task = temp_v0;
-    engine_task_start(temp_v0);
+    taskId = engine_task_alloc(4, 0x800, priority, &eeprom_async_task_main);
+    g_eeprom_async_task = taskId;
+    engine_task_start(taskId);
     g_eeprom_async_busy = 0;
 }
 
@@ -884,8 +890,8 @@ void Demo_NextIndex(void) {
     }
 }
 
-s32 eeprom_format_verify_cb(s32 arg0) {
-    switch (arg0) {
+s32 eeprom_format_verify_cb(s32 errCode) {
+    switch (errCode) {
     case PAK_SAVE_ERR_EXISTS:
     case PAK_SAVE_ERR_IO:
         return 1;
@@ -927,19 +933,19 @@ void eeprom_write_save_ctl(void) {
 }
 
 void eeprom_async_request_write(void) {
-    void *temp_v0;
+    void *reqBuf;
 
-    temp_v0 = heap_alloc(0x14, 0);
-    mem_fill_byte_fast(temp_v0, 0, 0x14);
-    drive_completion_release(g_GameThreadId, g_eeprom_async_task, temp_v0, 0);
+    reqBuf = heap_alloc(0x14, 0);
+    mem_fill_byte_fast(reqBuf, 0, 0x14);
+    drive_completion_release(g_GameThreadId, g_eeprom_async_task, reqBuf, 0);
 }
 
-void eeprom_async_task_main(s32 *arg0) {
+void eeprom_async_task_main(s32 *taskIdPtr) {
     u8 buf[0x10];
     void *msg;
     mem_fill_byte_fast(buf, 0, 0x10);
     while (1) {
-        msg = drive_sync_wait_result(*arg0);
+        msg = drive_sync_wait_result(*taskIdPtr);
         if (pak_workbuf_write_gated_dispatch(1, 0, 0, buf, &g_SettingsBlock, 0xB0) == 0) {
             g_GameInfo.eepromError = 1;
         }
@@ -954,64 +960,64 @@ s32 eeprom_save_magic_invalid(void) {
     return g_SaveMagicByte != 0x6C;
 }
 
-void save_highscore_set_entry(u8 arg0, u16 arg1, u8 arg2)
+void save_highscore_set_entry(u8 entryIdx, u16 packedMedals, u8 mission)
 {
   u8 t;
-  g_SettingsBlock.hs.entries[arg0 & 0xFF].name0 = g_GameInfo.pilotName[0];
-  g_SettingsBlock.hs.entries[arg0 & 0xFF].name1 = g_GameInfo.pilotName[1];
+  g_SettingsBlock.hs.entries[entryIdx & 0xFF].name0 = g_GameInfo.pilotName[0];
+  g_SettingsBlock.hs.entries[entryIdx & 0xFF].name1 = g_GameInfo.pilotName[1];
   t = g_GameInfo.pilotName[2];
-  g_SettingsBlock.hs.entries[arg0 & 0xFF].mission = arg2;
-  g_SettingsBlock.hs.entries[arg0 & 0xFF].packedScore = arg1;
- do { g_SettingsBlock.hs.entries[arg0 & 0xFF].name2 = t; } while (0);
-  g_SettingsBlock.hs.entries[arg0 & 0xFF].ownerId = g_ProfileOwnerId;
+  g_SettingsBlock.hs.entries[entryIdx & 0xFF].mission = mission;
+  g_SettingsBlock.hs.entries[entryIdx & 0xFF].packedScore = packedMedals;
+ do { g_SettingsBlock.hs.entries[entryIdx & 0xFF].name2 = t; } while (0);
+  g_SettingsBlock.hs.entries[entryIdx & 0xFF].ownerId = g_ProfileOwnerId;
 }
 
-s32 save_highscore_weighted_score(u8 arg0) {
-    s32 var_v0;
-    var_v0 = save_medals_weighted_score(g_SettingsBlock.hs.scores[arg0 & 0xFF].packedScore);
-    if (g_SettingsBlock.hs.scores[arg0 & 0xFF].ownerId == g_ProfileOwnerId) {
-        var_v0 += 1;
+s32 save_highscore_weighted_score(u8 entryIdx) {
+    s32 score;
+    score = save_medals_weighted_score(g_SettingsBlock.hs.scores[entryIdx & 0xFF].packedScore);
+    if (g_SettingsBlock.hs.scores[entryIdx & 0xFF].ownerId == g_ProfileOwnerId) {
+        score += 1;
     }
-    return var_v0;
+    return score;
 }
 
-s32 save_medals_weighted_score(u16 arg0) {
-    return ((arg0 & 0x1F) + (((arg0 & 0xFFFF) >> 4) & 0x3E) + (((arg0 & 0xFFFF) >> 8) & 0x7C)) * 2;
+s32 save_medals_weighted_score(u16 packedMedals) {
+    return ((packedMedals & 0x1F) + (((packedMedals & 0xFFFF) >> 4) & 0x3E) + (((packedMedals & 0xFFFF) >> 8) & 0x7C)) * 2;
 }
 
-s32 Craft_GetSecondaryAmmo(u8 arg0, u8 arg1) {
-    s32 var_a2;
-    u32 temp_v1;
+s32 Craft_GetSecondaryAmmo(u8 craftType, u8 weaponType) {
+    s32 ammo;
+    u32 craft;
 
-    temp_v1 = arg0;
-    var_a2 = 0;
-    switch (temp_v1) {
+    craft = craftType;
+    ammo = 0;
+    switch (craft) {
     case CRAFT_XWING:
-        var_a2 = 6;
-        if (arg1 != 1) {
+        ammo = 6;
+        if (weaponType != 1) {
             break;
         }
         /* fallthrough */
     case CRAFT_T16:
-        var_a2 = 0xFF;
+        ammo = 0xFF;
         break;
     case CRAFT_YWING:
-        var_a2 = 0x14;
+        ammo = 0x14;
         break;
     case CRAFT_VWING:
     case CRAFT_SPEEDER:
-        var_a2 = 6;
+        ammo = 6;
         break;
     case CRAFT_FALCON:
-        var_a2 = 0xF;
+        ammo = 0xF;
         break;
     case CRAFT_AWING:
     case CRAFT_TIE:
-        var_a2 = 8;
+        ammo = 8;
         break;
     case CRAFT_NABOO:
-        var_a2 = 0xA;
+        ammo = 0xA;
         break;
     }
-    return var_a2;
+    return ammo;
 }

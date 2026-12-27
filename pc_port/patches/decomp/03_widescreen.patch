@@ -46,12 +46,12 @@
                  s32 ret = 0;
 --- a/main/engine/terrain/sky_weather.c
 +++ b/main/engine/terrain/sky_weather.c
-@@ -751,7 +751,7 @@
+@@ -755,7 +755,7 @@
      s32 i, end, start;
-     SkySegNode *a = arg1->a;
+     SkySegNode *a = sky->a;
  
--    if (fabs((f64)(*(f32 *)((s8 *)arg0 + 0x10))) > 0.699999988079071) {
-+    if (fabs((f64)(*(f32 *)((s8 *)arg0 + 0x10))) > 0.699999988079071 || pc_widescreen_aspect_scale() > 1.01f) {
+-    if (fabs((f64)frame->fwd.y) > 0.699999988079071) {
++    if (fabs((f64)frame->fwd.y) > 0.699999988079071 || pc_widescreen_aspect_scale() > 1.01f) {
          start = 0;
          end = 7;
      } else {
@@ -146,7 +146,7 @@
 +    g_pc_cur_texrect_mode = 0;
  }
  
- void sprite_render_dispatch(Node *arg0, void *arg1, u8 arg2) {
+ void sprite_render_dispatch(Node *list, void *view, u8 isBack) {
 @@ -4441,6 +4450,16 @@
          gp->w1 = (((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->w * 4.0f) & 0xFFF) << 12) | ((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->h * 4.0f) & 0xFFF);
      }
@@ -216,13 +216,13 @@
                  sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
 --- a/ovl1/ui/ui_backdrop.c
 +++ b/ovl1/ui/ui_backdrop.c
-@@ -982,7 +982,8 @@
-         l->x = -((f32)arg1->width / 2.0f);
-         l->y = -((f32)arg1->height / 2.0f);
+@@ -987,7 +987,8 @@
+         l->x = -((f32)view->width / 2.0f);
+         l->y = -((f32)view->height / 2.0f);
          l->fog = -100.0f;
 -        l->flags |= 0x02400003;
 +        /* [widescreen] Tag fullscreen menu/scene fade wipe with TEXRECT_MODE_STRETCH (bit 30). */
 +        l->flags |= 0x42400003;
-         ui_layer_list_insert_sorted(arg0, l, 0);
-         LayerPool_SetVisible(arg0, l, 1);
+         ui_layer_list_insert_sorted(pool, l, 0);
+         LayerPool_SetVisible(pool, l, 1);
      }

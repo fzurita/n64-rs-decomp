@@ -89,7 +89,7 @@ void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *an
     turn = angles->z + turn * smooth; angles->z = turn * 0.9375f;
 }
 
-u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth, s32 arg5) {
+u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth, s32 unused) {
     Vec3 corners[8];
     Vec3 proj;
     Mat43 mv;
@@ -145,36 +145,36 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
     return 0;
 }
 
-void Spline_EvalOffset(void *arg0, Vec3f *arg1, Vec3f *arg2) {
-    hal_SplineEval(arg0, 0.0f, arg2);
-    arg2->x = arg2->x + arg1->x;
-    arg2->y = arg2->y + arg1->y;
-    arg2->z = arg2->z + arg1->z;
+void Spline_EvalOffset(void *spline, Vec3f *offset, Vec3f *outPos) {
+    hal_SplineEval(spline, 0.0f, outPos);
+    outPos->x = outPos->x + offset->x;
+    outPos->y = outPos->y + offset->y;
+    outPos->z = outPos->z + offset->z;
 }
 
-void Camera_SplineLookAt(void *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 arg4) {
-    Camera_SplineLookAtEx(arg0, arg1, arg2, arg3, 1.0f, 1.0f, arg4);
-    arg3->z = 0.0f;
+void Camera_SplineLookAt(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 t) {
+    Camera_SplineLookAtEx(spline, offset, outPos, angles, 1.0f, 1.0f, t);
+    angles->z = 0.0f;
 }
 
-f32 math_ease_in_out_quad(f32 arg0) {
-    if (arg0 < 0.0f) {
-        arg0 = 0.0f;
-    } else if (arg0 > 1.0f) {
-        arg0 = 1.0f;
+f32 math_ease_in_out_quad(f32 t) {
+    if (t < 0.0f) {
+        t = 0.0f;
+    } else if (t > 1.0f) {
+        t = 1.0f;
     }
-    if (!(arg0 <= 0.5f)) {
-        f32 t = 1.0f - arg0;
-        return 1.0f - (2.0f * t * t);
+    if (!(t <= 0.5f)) {
+        f32 inv = 1.0f - t;
+        return 1.0f - (2.0f * inv * inv);
     }
-    return 2.0f * arg0 * arg0;
+    return 2.0f * t * t;
 }
 
-void Vec3_Lerp(void *arg0, void *arg1, void *arg2, f32 arg3) {
-    f32 temp_f4;
+void Vec3_Lerp(Vec3f *out, Vec3f *a, Vec3f *b, f32 t) {
+    f32 invT;
 
-    temp_f4 = 1.0f - arg3;
-    (*(f32 *)(arg0)) = (f32) (((*(f32 *)(arg1)) * temp_f4) + ((*(f32 *)(arg2)) * arg3));
-    (*(f32 *)((s8 *)(arg0) + (4))) = (f32) (((*(f32 *)((s8 *)(arg1) + (4))) * temp_f4) + ((*(f32 *)((s8 *)(arg2) + (4))) * arg3));
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) (((*(f32 *)((s8 *)(arg1) + (8))) * temp_f4) + ((*(f32 *)((s8 *)(arg2) + (8))) * arg3));
+    invT = 1.0f - t;
+    out->x = (f32)((a->x * invT) + (b->x * t));
+    out->y = (f32)((a->y * invT) + (b->y * t));
+    out->z = (f32)((a->z * invT) + (b->z * t));
 }

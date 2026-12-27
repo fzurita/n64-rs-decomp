@@ -225,11 +225,14 @@ extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f *, s32);
 extern void *Cutscene_NoOp(void);
 extern void heap_free(void *);
-void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1);
-s32 L3d_InRange2D(void *arg0, void *arg1);
+typedef struct {
+    u16 sourceId;
+} HitMsg;
+void *Actor_FindIn(LevelActorLookup *lookup, const u8 *name);
+s32 L3d_InRange2D(Vec3f *posA, Vec3f *posB);
 
-void Map_AllocNode(void *arg0, Vec3f *arg1) {
-    s32 gx = (s32)((arg1->x - g_TrigGrid.minX) * 0.25f);
+void Map_AllocNode(void *def, Vec3f *pos) {
+    s32 gx = (s32)((pos->x - g_TrigGrid.minX) * 0.25f);
     s32 gz;
     s32 cell;
     u16 id;
@@ -239,7 +242,7 @@ void Map_AllocNode(void *arg0, Vec3f *arg1) {
     } else if (gx >= g_TrigGrid.w) {
         gx = g_TrigGrid.w - 1;
     }
-    gz = (s32)((arg1->z - g_TrigGrid.minZ) * 0.25f);
+    gz = (s32)((pos->z - g_TrigGrid.minZ) * 0.25f);
     if (gz < 0) {
         gz = 0;
     } else if (gz >= g_TrigGrid.h) {
@@ -260,7 +263,7 @@ void Map_AllocNode(void *arg0, Vec3f *arg1) {
         node->prev = 0xFFFF;
         node->cell = cell;
         node->kind = 3;
-        F5_PTR_SET(node->def, TriggerDef, (TriggerDef *)arg0);
+        F5_PTR_SET(node->def, TriggerDef, (TriggerDef *)def);
         F5_PTR_GET(g_TrigGrid.grid, u16)[cell] = id;
     }
 }
@@ -579,7 +582,7 @@ void *level_objects_load(const char *level) {
     return NULL;
 }
 
-void L3d_UpdateTriggersAt(Vec3f *arg0) {
+void L3d_UpdateTriggersAt(Vec3f *pos) {
     f32 gx;
     f32 gz;
     f32 r = 10.0f;
@@ -590,8 +593,8 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
     s32 z;
     s32 i;
 
-    gx = (arg0->x - g_TrigGrid.minX) * 0.25f;
-    gz = (arg0->z - g_TrigGrid.minZ) * 0.25f;
+    gx = (pos->x - g_TrigGrid.minX) * 0.25f;
+    gz = (pos->z - g_TrigGrid.minZ) * 0.25f;
 
     minX = (s32)(gx - r);
     if (minX < 0) {
@@ -634,13 +637,13 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
 
                 if (g_InFrontend == 0) {
                     fire = 0;
-                    if (F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].kind == 3 && L3d_InRange2D(arg0, &def->pos) != 0) {
+                    if (F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].kind == 3 && L3d_InRange2D(pos, &def->pos) != 0) {
                         fire = level_obj_check_spawn_cond(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef)) != 0;
                     }
                 } else {
                     fire = 0;
                     if (F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].kind == 3) {
-                        fire = L3d_InRange2D(arg0, &def->pos) != 0;
+                        fire = L3d_InRange2D(pos, &def->pos) != 0;
                     }
                 }
 
@@ -683,13 +686,13 @@ void L3d_UpdateTriggersAt(Vec3f *arg0) {
     }
 }
 
-s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
+s32 NonDestructible_Handler(GameObj *obj, u16 msg, void *data) {
     char nameBuf[16];
-    NonDestVars *vars = F5_PTR_GET(arg0->vars, NonDestVars);
+    NonDestVars *vars = F5_PTR_GET(obj->vars, NonDestVars);
 
-    switch (arg1) {
+    switch (msg) {
     case MSG_CREATE: {
-        ActorInit *init = (ActorInit *)arg2;
+        ActorInit *init = (ActorInit *)data;
         char *name = F5_PTR_GET(init->modelName, char);
         f32 maxScale;
 
@@ -698,7 +701,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         }
         F5_PTR_SET(vars->inst, ModelInst, hob_inst_create(name));
         if (F5_PTR_GET(vars->inst, ModelInst) == NULL) {
-            actor_destroy(arg0->id);
+            actor_destroy(obj->id);
             return 0;
         }
         F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x20;
@@ -710,9 +713,9 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         rot_matrix_angle_fill(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->rz);
         matrix_scale_mul(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->sx, init->sy, init->sz);
         vec3_add_inplace(F5_PTR_GET(vars->inst, ModelInst)->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
-        F5_PTR_SET(arg0->frame, void, &vars->pos);
-        F5_PTR_SET(arg0->inst, ModelInst, F5_PTR_GET(vars->inst, ModelInst));
-        actor_list_add(g_ObjListMisc[0], arg0);
+        F5_PTR_SET(obj->frame, void, &vars->pos);
+        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(vars->inst, ModelInst));
+        actor_list_add(g_ObjListMisc[0], obj);
         vars->missCount = 0;
         F5_PTR_SET(vars->init, ActorInit, init);
 
@@ -740,7 +743,7 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
             Sfx_FreeGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst));
             hob_inst_destroy(F5_PTR_GET(vars->inst, ModelInst));
         }
-        arg0->id = 0xFFFF;
+        obj->id = 0xFFFF;
         return 1;
     case MSG_UPDATE: {
         void *ref;
@@ -759,23 +762,25 @@ s32 NonDestructible_Handler(GameObj *arg0, u16 arg1, void *arg2) {
         } else {
             vars->missCount++;
             if (vars->missCount >= 21) {
-                actor_destroy(arg0->id);
+                actor_destroy(obj->id);
                 return 1;
             }
         }
         if (vars->anim[0] != 0xFF) {
-            Sfx_AnimateGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst), *(f32 *)arg2);
+            Sfx_AnimateGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst), *(f32 *)data);
         }
         return 1;
     }
-    case MSG_HIT:
-        if (*(u16 *)arg2 != 0xFFFF) {
-            *(u16 *)arg2 = 0xFFFF;
+    case MSG_HIT: {
+        HitMsg *hit = (HitMsg *)data;
+        if (hit->sourceId != 0xFFFF) {
+            hit->sourceId = 0xFFFF;
         }
         return 1;
+    }
     case MSG_DRAW:
-        if (Model_Draw(F5_PTR_LOAD(arg2, void), F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
-            model_flares_submit(vars->anim, F5_PTR_GET(vars->inst, ModelInst), arg2);
+        if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
+            model_flares_submit(vars->anim, F5_PTR_GET(vars->inst, ModelInst), data);
         }
         return 1;
     }
@@ -789,25 +794,25 @@ void level_objects_unload(void) {
     heap_free(F5_PTR_GET(g_TrigGrid.grid, u16));
 }
 
-void *Actor_Find(const char *arg0) {
-    return Actor_FindIn((LevelActorLookup *)F5_PTR_GET(g_TrigGrid.actors, LevelFile), (const u8 *)arg0);
+void *Actor_Find(const char *name) {
+    return Actor_FindIn((LevelActorLookup *)F5_PTR_GET(g_TrigGrid.actors, LevelFile), (const u8 *)name);
 }
 
-void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
+void *Actor_FindIn(LevelActorLookup *lookup, const u8 *name) {
     const u8 *p;
     u16 h = 0xFFFF;
     ActorNameBucket *e;
 
-    for (p = arg1; *p != 0; p++) {
+    for (p = name; *p != 0; p++) {
         h = h * 33 + *p;
     }
-    e = F5_PTR_IDX_LOAD(F5_PTR_GET(arg0->buckets, F5Ptr32), h & 0xFF, ActorNameBucket);
+    e = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->buckets, F5Ptr32), h & 0xFF, ActorNameBucket);
     if (e == NULL) {
         return NULL;
     }
     while (F5_PTR_GET(e->actor, void) != F5_PTR(void, -1)) {
         u8 *b = F5_PTR_GET(e->name, u8);
-        p = arg1;
+        p = name;
         while (*p == *b) {
             if (*p == 0) {
                 break;
@@ -823,22 +828,22 @@ void *Actor_FindIn(LevelActorLookup *arg0, const u8 *arg1) {
     return NULL;
 }
 
-void *level_spline_find_by_name(void *arg0, SplineOut *arg1, u8 *arg2) {
+void *level_spline_find_by_name(LevelActorLookup *lookup, SplineOut *out, u8 *name) {
     u8 *s;
     u16 hash = 0xFFFF;
     HashEntry *ent;
     PathHeader *res;
 
-    for (s = arg2; *s != 0; s++) {
+    for (s = name; *s != 0; s++) {
         hash = hash * 33 + *s;
     }
-    ent = F5_PTR_IDX_LOAD(F5_PTR_LOAD((u8 *)arg0 + 0x44, void), hash & 0xFF, HashEntry);
+    ent = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->buckets, F5Ptr32), hash & 0xFF, HashEntry);
     if (ent == NULL) {
         res = NULL;
     } else {
         while (F5_PTR_GET(ent->val, void) != F5_PTR(void, -1)) {
             u8 *p2 = F5_PTR_GET(ent->name, u8);
-            s = arg2;
+            s = name;
             while (*s == *p2 && *s != 0) {
                 s++;
                 p2++;
@@ -852,36 +857,36 @@ void *level_spline_find_by_name(void *arg0, SplineOut *arg1, u8 *arg2) {
         res = NULL;
     }
 found:
-    if (res != NULL && arg1 != NULL) {
-        arg1->numKeys = res->numKeys;
-        arg1->keys = res->keysOffset;
-        arg1->times = res->keysOffset + res->numKeys * 0xC;
+    if (res != NULL && out != NULL) {
+        out->numKeys = res->numKeys;
+        out->keys = res->keysOffset;
+        out->times = res->keysOffset + res->numKeys * 0xC;
     }
     return res;
 }
 
-s32 level_obj_in_despawn_range(void *arg0) {
-    void *var_a0;
+s32 level_obj_in_despawn_range(Vec3f *pos) {
+    Vec3f *refPos;
     if (g_InFrontend == 0) {
         if (!(g_LoopFlags & 8)) {
-            var_a0 = Player_GetFrame(0);
+            refPos = Player_GetFrame(0);
         } else {
-            var_a0 = &g_FixedCamPos;
+            refPos = (Vec3f *)&g_FixedCamPos;
         }
     } else {
-        var_a0 = Cutscene_NoOp();
+        refPos = Cutscene_NoOp();
     }
-    return L3d_InRange2D(var_a0, arg0);
+    return L3d_InRange2D(refPos, pos);
 }
 
-s32 L3d_InRange2D(void *arg0, void *arg1) {
-    f32 temp_f2 = ((*(f32 *)(arg0)) - (*(f32 *)(arg1))) * 0.25f;
-    f32 temp_f0 = ((*(f32 *)((s8 *)(arg0) + 8)) - (*(f32 *)((s8 *)(arg1) + 8))) * 0.25f;
-    if (((temp_f2 * temp_f2) + (temp_f0 * temp_f0)) > 144.0f) {
+s32 L3d_InRange2D(Vec3f *posA, Vec3f *posB) {
+    f32 dx = (posA->x - posB->x) * 0.25f;
+    f32 dz = (posA->z - posB->z) * 0.25f;
+    if (((dx * dx) + (dz * dz)) > 144.0f) {
         return 0;
     }
     if (g_CurrentLevelId == 0xA) {
-        if ((*(f32 *)((s8 *)(arg1) + 4)) > 55.0f) {
+        if (posB->y > 55.0f) {
             return 0;
         }
     }
@@ -889,11 +894,11 @@ s32 L3d_InRange2D(void *arg0, void *arg1) {
 }
 
 void L3d_UpdateTriggers(void) {
-    void *var_v0;
+    Vec3f *refPos;
     if (!(g_LoopFlags & 8)) {
-        var_v0 = Player_GetFrame(0);
+        refPos = Player_GetFrame(0);
     } else {
-        var_v0 = &g_FixedCamPos;
+        refPos = (Vec3f *)&g_FixedCamPos;
     }
-    L3d_UpdateTriggersAt(var_v0);
+    L3d_UpdateTriggersAt(refPos);
 }

@@ -1310,11 +1310,11 @@ void dl_parity_buffer_set_activate(void) {
     F5_PTR_SET(g_dl_cur_poly_chunk_head_ptr, F5Ptr32, (F5Ptr32 *)&g_dl_poly_chunk_heads[c->parity]);
 }
 
-static __inline__ void prepend_chain(DLChunk *arg0) {
+static __inline__ void prepend_chain(DLChunk *headChunk) {
     DLChunk *tail;
     DLChunk *head;
-    if (arg0 != NULL) {
-        tail = arg0;
+    if (headChunk != NULL) {
+        tail = headChunk;
         while (F5_PTR_GET(tail->next, DLChunk) != NULL) {
             tail = F5_PTR_GET(tail->next, DLChunk);
         }
@@ -1323,8 +1323,8 @@ static __inline__ void prepend_chain(DLChunk *arg0) {
         if (head != NULL) {
             F5_PTR_SET(head->prev, DLChunk, tail);
         }
-        F5_PTR_SET(dl_arena_freelist_pp, DLChunk, arg0);
-        F5_PTR_SET(arg0->prev, DLChunk, NULL);
+        F5_PTR_SET(dl_arena_freelist_pp, DLChunk, headChunk);
+        F5_PTR_SET(headChunk->prev, DLChunk, NULL);
     }
 }
 
@@ -1453,17 +1453,17 @@ void dl_inflight_batch_freelist_drain(void) {
     g_dl_uncache_slot_count = 0;
 }
 
-void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
-    if ((arg0->flags & 0x10) && (arg0->flags & 0x60)) {
+void dl_cached_obj_patch_buffers(CachedMeshObj *obj) {
+    if ((obj->flags & 0x10) && (obj->flags & 0x60)) {
         DataBlockNode *p2;
         DataBlockNode *p1;
         DataBlockNode *pt;
         s32 i;
 
-        arg0->flags &= ~0x60;
-        p2 = F5_PTR_GET(arg0->f44[(arg0->f2C & 0x80000000U) == 0], DataBlockNode);
-        pt = F5_PTR_GET(arg0->f58, DataBlockNode);
-        p1 = F5_PTR_GET(arg0->f4C[(arg0->f2C & 0x80000000U) == 0], DataBlockNode);
+        obj->flags &= ~0x60;
+        p2 = F5_PTR_GET(obj->f44[(obj->f2C & 0x80000000U) == 0], DataBlockNode);
+        pt = F5_PTR_GET(obj->f58, DataBlockNode);
+        p1 = F5_PTR_GET(obj->f4C[(obj->f2C & 0x80000000U) == 0], DataBlockNode);
         while (F5_PTR_GET(p2->next, DataBlockNode) != NULL) {
             p2 = F5_PTR_GET(p2->next, DataBlockNode);
         }
@@ -1495,13 +1495,13 @@ void dl_cached_obj_patch_buffers(CachedMeshObj *arg0) {
     }
 }
 
-static __inline__ GfxCmd *start_batch(GfxCmd *dl, s32 arg1) {
+static __inline__ GfxCmd *start_batch(GfxCmd *dl, s32 cacheFlags) {
     if (dl >= (GfxCmd *)F5_PTR_GET(dl_capacity_watermark, Gfx)) {
         dl->w0 = 0xB5000000;
         dl->w1 = 0;
         dl = dl_chunk_new();
     }
-    if (arg1 & 0x40000000) {
+    if (cacheFlags & 0x40000000) {
         if (g_dl_patch_batch.count >= 0x40) {
             F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
@@ -1515,7 +1515,7 @@ static __inline__ GfxCmd *start_batch(GfxCmd *dl, s32 arg1) {
     return dl;
 }
 
-GfxCmd *dl_vtx_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
+GfxCmd *dl_vtx_batch_flush_and_open(GfxCmd *dlCur, s32 cacheFlags) {
     GfxCmd *dl = F5_PTR_GET(((VtxBatch *)&g_dl_vtx_batch)->dl, GfxCmd);
     u8 n = ((VtxBatch *)&g_dl_vtx_batch)->count;
 
@@ -1525,7 +1525,7 @@ GfxCmd *dl_vtx_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
     if (vtx_cache_gen_w == 0) {
         vtx_cache_gen_w = 1;
     }
-    return start_batch(arg0, arg1);
+    return start_batch(dlCur, cacheFlags);
 }
 
 Gfx *dl_vertex_slot_hash_lookup(Gfx *dl, u32 *outOffs, u8 *outIdx, u8 count, u16 *vtxIds, s32 flags) {
@@ -2018,13 +2018,13 @@ s32 frame_post_seal_gc(void) {
     return 1;
 }
 
-static __inline__ GfxCmd *start_batch_u19(GfxCmd *dl, s32 arg1) {
+static __inline__ GfxCmd *start_batch_u19(GfxCmd *dl, s32 cacheFlags) {
     if (dl >= (GfxCmd *)F5_PTR_GET(dl_capacity_watermark, Gfx)) {
         dl->w0 = 0xB5000000;
         dl->w1 = 0;
         dl = dl_chunk_new();
     }
-    if (arg1 & 0x40000000) {
+    if (cacheFlags & 0x40000000) {
         if (g_dl_patch_batch.count >= 0x40) {
             F5_PTR_SET(g_dl_patch_batch.list, u32, dl_patch_chunk_alloc());
             g_dl_patch_batch.count = 0;
@@ -2038,12 +2038,12 @@ static __inline__ GfxCmd *start_batch_u19(GfxCmd *dl, s32 arg1) {
     return dl;
 }
 
-GfxCmd *dl_col_batch_flush_and_open(GfxCmd *arg0, s32 arg1) {
+GfxCmd *dl_col_batch_flush_and_open(GfxCmd *dlCur, s32 cacheFlags) {
     GfxCmd *dl = F5_PTR_GET(((BatchC028 *)&g_dl_col_batch)->dl, GfxCmd);
 
     dl->w0 = (((((((BatchC028 *)&g_dl_col_batch)->count * 4) + 15) & 0xFFF0) - 1) & 0xFFFF) | 0x02000000;
     dl->w1 = ((BatchC028 *)&g_dl_col_batch)->f4;
-    return start_batch_u19(arg0, arg1);
+    return start_batch_u19(dlCur, cacheFlags);
 }
 
 static inline Gfx *alloc_colors(Gfx *dl, u8 *colIdx, u32 **pColPtr, u8 count, u32 objFlags) {
@@ -2217,7 +2217,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, MeshObj *obj, u32 prevFlags, void *lightArg
     return flags;
 }
 
-void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *vtxSrc, void *arg5, MeshVertObj *obj, u8 mask, u8 count) {
+void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, Vec3s *vtxSrc, void *lightArg, MeshVertObj *obj, u8 mask, u8 count) {
     u32 offsets = prim->offsets;
     s32 i;
     u32 pflags = prim->flags;
@@ -2259,7 +2259,7 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
 
     if (obj->flags & 0x20) {
         if ((pflags & 0x40) && !(obj->flags & 0x100000)) {
-            hal_ShadePolyVertsAsm(colDst, indices, primCols, (u8 *)prim + ((prim->offsets & 0xFC0) >> 4), pflags, (F5_PTR_GET(g_dl_mat_props_table, u8) != NULL) ? (void *)(F5_PTR_GET(g_dl_mat_props_table, u8) + prim->matIdx * 0x10) : (void *)k_dl_default_mat_color, arg5, obj);
+            hal_ShadePolyVertsAsm(colDst, indices, primCols, (u8 *)prim + ((prim->offsets & 0xFC0) >> 4), pflags, (F5_PTR_GET(g_dl_mat_props_table, u8) != NULL) ? (void *)(F5_PTR_GET(g_dl_mat_props_table, u8) + prim->matIdx * 0x10) : (void *)k_dl_default_mat_color, lightArg, obj);
             return;
         }
         colDst[0] = primCols[0];
@@ -2288,42 +2288,42 @@ void dl_cached_prim_update(Prim *prim, u32 *colDst, u32 *colSrc, Vec3s *vtxDst, 
     }
 }
 
-void light_Transform(Light *arg0, void *arg1) {
-    f32 sp10[3];
-    f32 sp20[3];
-    switch (arg0->type) {
+void light_Transform(Light *light, void *invMtx) {
+    f32 radVec[3];
+    f32 xformRad[3];
+    switch (light->type) {
     case HALLIGHT_DIRECTIONAL:
-        hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
-        hal_VecNormalize(arg0->xform_dir);
+        hal_MtxRotateVector(invMtx, light->dir, light->xform_dir);
+        hal_VecNormalize(light->xform_dir);
         return;
     case HALLIGHT_POINT:
-        hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
-        if (arg0->radius != 0.0f) {
-            sp10[0] = arg0->radius;
-            sp10[2] = 0.0f;
-            sp10[1] = 0.0f;
-            hal_MtxRotateVector(arg1, sp10, sp20);
-            arg0->xform_radius = vec3_length(sp20);
+        hal_MtxTransformPoint(invMtx, light->pos, light->xform_pos);
+        if (light->radius != 0.0f) {
+            radVec[0] = light->radius;
+            radVec[2] = 0.0f;
+            radVec[1] = 0.0f;
+            hal_MtxRotateVector(invMtx, radVec, xformRad);
+            light->xform_radius = vec3_length(xformRad);
         }
         return;
     case HALLIGHT_SPOT:
-        hal_MtxTransformPoint(arg1, arg0->pos, arg0->xform_pos);
-        hal_MtxRotateVector(arg1, arg0->dir, arg0->xform_dir);
-        hal_VecNormalize(arg0->xform_dir);
-        if (arg0->radius != 0.0f) {
-            sp10[0] = arg0->radius;
-            sp10[2] = 0.0f;
-            sp10[1] = 0.0f;
-            hal_MtxRotateVector(arg1, sp10, sp20);
-            arg0->xform_radius = vec3_length(sp20);
+        hal_MtxTransformPoint(invMtx, light->pos, light->xform_pos);
+        hal_MtxRotateVector(invMtx, light->dir, light->xform_dir);
+        hal_VecNormalize(light->xform_dir);
+        if (light->radius != 0.0f) {
+            radVec[0] = light->radius;
+            radVec[2] = 0.0f;
+            radVec[1] = 0.0f;
+            hal_MtxRotateVector(invMtx, radVec, xformRad);
+            light->xform_radius = vec3_length(xformRad);
         }
-        arg0->cos_half_cone = __cosf(arg0->cone_angle * 0.017453292f * 0.5f);
+        light->cos_half_cone = __cosf(light->cone_angle * 0.017453292f * 0.5f);
         break;
     }
 }
 
 #define EMIT(p, a, b) do { Gfx *_g = (p)++; _g->w0 = (a); _g->w1 = (b); } while (0)
-Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *arg2, u8 *arg3) {
+Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *outBlend, u8 *outTexState) {
     u32 mode;
     u32 setGeo;
     u32 clrGeo;
@@ -2403,41 +2403,41 @@ Gfx *rsp_render_state_block_build(Gfx *dl, u32 flags, u8 *arg2, u8 *arg3) {
         ((HalState *)&coldtbl_ptr)->f29 = ((HalState *)&coldtbl_ptr)->f28;
     }
 
-    *arg3 = 0x7F;
-    *arg2 = 0xFF;
+    *outTexState = 0x7F;
+    *outBlend = 0xFF;
     return dl;
 }
 
-void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
+void bucket_dl_emit(u16 matId, s32 objFlags, s32 modeFlags, u8 *curTexState, u8 *curBlend) {
 #ifdef PC_PORT
     /* PC_PORT: Guard against out-of-range / 0xFFFF material indices before
-     * indexing texmat_table[arg0]; fall through to untextured branch if OOB. */
-    if (arg0 >= g_dl_mat_slot_capacity) {
-        pc_audit_note_oob_material("bucket_dl_emit", arg0, g_dl_mat_slot_capacity);
-        arg2 |= 8;
+     * indexing texmat_table[matId]; fall through to untextured branch if OOB. */
+    if (matId >= g_dl_mat_slot_capacity) {
+        pc_audit_note_oob_material("bucket_dl_emit", matId, g_dl_mat_slot_capacity);
+        modeFlags |= 8;
     }
-    if (!(arg2 & 8) && (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1)) {
+    if (!(modeFlags & 8) && (F5_PTR_GET(texmat_table, MatSlot)[matId].flags & 1)) {
 #else
-    if ((F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1) && !(arg2 & 8)) {
+    if ((F5_PTR_GET(texmat_table, MatSlot)[matId].flags & 1) && !(modeFlags & 8)) {
 #endif
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xE7000000, 0);
-        F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[arg0].idx, arg2));
-        if (*arg3 != tex_state_id_edc || *arg4 != dl_tex_blend_mode) {
-            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_cond_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), arg1, arg2));
-            *arg3 = tex_state_id_edc;
-            *arg4 = dl_tex_blend_mode;
+        F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[matId].idx, modeFlags));
+        if (*curTexState != tex_state_id_edc || *curBlend != dl_tex_blend_mode) {
+            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_cond_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, modeFlags));
+            *curTexState = tex_state_id_edc;
+            *curBlend = dl_tex_blend_mode;
         }
     } else {
         CHECK_DL_CUR();
         dl_tex_blend_mode = 0;
         EMIT_GFX_CUR(0xE7000000, 0);
-        if (*arg3 != tex_state_id_edc || *arg4 != dl_tex_blend_mode) {
+        if (*curTexState != tex_state_id_edc || *curBlend != dl_tex_blend_mode) {
             CHECK_DL_CUR();
             EMIT_GFX_CUR(0xB9000002, 0);
-            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_cond_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), arg1, arg2));
-            *arg3 = tex_state_id_edc;
-            *arg4 = dl_tex_blend_mode;
+            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_cond_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, modeFlags));
+            *curTexState = tex_state_id_edc;
+            *curBlend = dl_tex_blend_mode;
         }
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xFCFFFFFF, 0xFFFE793C);
@@ -2446,25 +2446,25 @@ void bucket_dl_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3, u8 *arg4) {
     }
 }
 
-void material_stamp_pair_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3) {
-    arg2 |= 1;
+void material_stamp_pair_emit(u16 matId, s32 objFlags, s32 modeFlags, u8 *curTexState) {
+    modeFlags |= 1;
 #ifdef PC_PORT
     /* PC_PORT: Guard against out-of-range / 0xFFFF material indices before
-     * indexing texmat_table[arg0]; fall through to untextured branch if OOB. */
-    if (arg0 >= g_dl_mat_slot_capacity) {
-        pc_audit_note_oob_material("material_stamp_pair_emit", arg0, g_dl_mat_slot_capacity);
-        arg2 |= 8;
+     * indexing texmat_table[matId]; fall through to untextured branch if OOB. */
+    if (matId >= g_dl_mat_slot_capacity) {
+        pc_audit_note_oob_material("material_stamp_pair_emit", matId, g_dl_mat_slot_capacity);
+        modeFlags |= 8;
     }
-    if (!(arg2 & 8) && (F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1)) {
+    if (!(modeFlags & 8) && (F5_PTR_GET(texmat_table, MatSlot)[matId].flags & 1)) {
 #else
-    if ((F5_PTR_GET(texmat_table, MatSlot)[arg0].flags & 1) && !(arg2 & 8)) {
+    if ((F5_PTR_GET(texmat_table, MatSlot)[matId].flags & 1) && !(modeFlags & 8)) {
 #endif
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xE7000000, 0);
-        F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[arg0].idx, arg2));
-        if (*arg3 != tex_state_id_edc) {
-            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_state_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), arg1, arg2));
-            *arg3 = tex_state_id_edc;
+        F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_instance_material_state_emit(F5_PTR_GET(dl_write_cursor_ptr, Gfx), F5_PTR_GET(texmat_table, MatSlot)[matId].idx, modeFlags));
+        if (*curTexState != tex_state_id_edc) {
+            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_state_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, modeFlags));
+            *curTexState = tex_state_id_edc;
         }
     } else {
         if (!(tex_state_id_edc & 0x80)) {
@@ -2472,14 +2472,14 @@ void material_stamp_pair_emit(u16 arg0, s32 arg1, s32 arg2, u8 *arg3) {
         }
         CHECK_DL_CUR();
         EMIT_GFX_CUR(0xB9000002, 0);
-        if (*arg3 != tex_state_id_edc) {
+        if (*curTexState != tex_state_id_edc) {
             CHECK_DL_CUR();
             EMIT_GFX_CUR(0xE7000000, 0);
-            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_state_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), arg1, arg2));
-            *arg3 = tex_state_id_edc;
+            F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_othermode_state_write(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, modeFlags));
+            *curTexState = tex_state_id_edc;
         }
         CHECK_DL_CUR();
-        if (!(arg1 & 0x10000) && g_coldtbl_tex_state_alt_flag != 0) {
+        if (!(objFlags & 0x10000) && g_coldtbl_tex_state_alt_flag != 0) {
             EMIT_GFX_CUR(0xFCFFFFFF, 0xFFFE7638);
         } else {
             EMIT_GFX_CUR(0xFCFFFFFF, 0xFFFE793C);
@@ -2509,7 +2509,7 @@ s32 *stamp_tag_sweep(void) {
     return &g_dl_stamp_sort_pool;
 }
 
-void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *arg2, u8 *arg3, u8 *arg4) {
+void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *viewToModel, u8 *outHasSolid, u8 *outHasTrans) {
     s32 i;
     NodeLink *n;
     SortEntry *pool;
@@ -2519,12 +2519,12 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *arg2, u8 *arg3, u8
         g_dl_light_slot_flags[i] = 0;
     }
     for (n = F5_PTR_GET(obj->list10, NodeLink); n != NULL; n = F5_PTR_GET(n->next, NodeLink)) {
-        light_Transform(n, arg2);
+        light_Transform(n, viewToModel);
     }
 
     pool = stamp_tag_sweep();
-    *arg3 = 0;
-    *arg4 = 0;
+    *outHasSolid = 0;
+    *outHasTrans = 0;
 
     for (g = F5_PTR_GET(obj->groups, Group20); g != NULL; g = F5_PTR_GET(g->next, Group20)) {
         PrimRef *p = F5_PTR_GET(g->prims, void);
@@ -2535,7 +2535,7 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *arg2, u8 *arg3, u8
                 if (p->flags & 2) {
                     u16 vIdx;
                     s32 z;
-                    *arg4 = 1;
+                    *outHasTrans = 1;
                     vIdx = *F5_PTR(u16, (p->u.off & 0xFC) + F5_PTR_ADDR(p));
                     if (obj->flags & 1) {
                         Vec3f *v = F5_PTR(Vec3f, (vIdx * 0xC) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)));
@@ -2563,7 +2563,7 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *arg2, u8 *arg3, u8
                     F5_PTR_SET(g_dl_depth_sort_buckets.heads[i], SortEntry, e);
                 } else {
                     MatSlotTex *ms;
-                    *arg3 = 1;
+                    *outHasSolid = 1;
                     i = p->matIdx;
                     ms = F5_PTR(MatSlotTex, (i * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
                     if ((ms->flags & 1) && (p->flags & 4)) {
@@ -2597,7 +2597,7 @@ void stamp_bucket_writer(MeshGroupObj *obj, Mat34 *mat, void *arg2, u8 *arg3, u8
 s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
     unsigned int _hti0;
     u8 nVerts = (prim->flags & 8) ? 4 : 3;
-    u8 *indices = (u8 *)prim + (prim->off & 0xFC);
+    u16 *indices = (u16 *)((u8 *)prim + (prim->off & 0xFC));
     u8 slots[4];
     u8 *sp_arr = slots;
     u8 misses = 0;
@@ -2606,7 +2606,8 @@ s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
     u8 j;
 
     for (i = 0; i < nVerts; i++) {
-        s32 v = *(u16 *)((u8 *)indices + (i << 1));
+        u16 *vp = &indices[i];
+        s32 v = *vp;
         u8 s = g_dl_vtx_slot_hash_tbl[v];
         if (dl_vertex_slot_hash_hash_entries[s].stamp == vtx_cache_gen_w && dl_vertex_slot_hash_hash_entries[s].idx == v) {
             sp_arr[i] = s;
@@ -2628,8 +2629,9 @@ s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
             vtx_cache_gen_w = 1;
         }
         for (j = 0; j < nVerts; j++) {
-            g_dl_vtx_slot_hash_tbl[*(u16 *)((u8 *)indices + (j << 1))] = j;
-            dl_vertex_slot_hash_hash_entries[j].idx = *(u16 *)((u8 *)indices + (j << 1));
+            u16 *vp = &indices[j];
+            g_dl_vtx_slot_hash_tbl[*vp] = j;
+            dl_vertex_slot_hash_hash_entries[j].idx = *vp;
             dl_vertex_slot_hash_hash_entries[j].stamp = vtx_cache_gen_w;
         }
         *mask = 0xF;
@@ -2639,8 +2641,9 @@ s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
         *mask = 0;
         for (j = 0, bit = 1; j < nVerts; j++) {
             if (slots[j] == 0xFF) {
-                g_dl_vtx_slot_hash_tbl[*(u16 *)((u8 *)indices + (j << 1))] = cachePos;
-                dl_vertex_slot_hash_hash_entries[cachePos].idx = *(u16 *)((u8 *)indices + (j << 1));
+                u16 *vp = &indices[j];
+                g_dl_vtx_slot_hash_tbl[*vp] = cachePos;
+                dl_vertex_slot_hash_hash_entries[cachePos].idx = *vp;
                 dl_vertex_slot_hash_hash_entries[cachePos++].stamp = vtx_cache_gen_w;
                 *mask |= bit;
             }
@@ -2650,7 +2653,7 @@ s32 dl_vtx_cache_miss_mask(PrimHdr *prim, u8 *mask, u8 cachePos) {
     }
 }
 
-u8 dl_cached_mesh_update(void *arg0, void *arg1, MeshChunkObj *obj, void *arg3) {
+u8 dl_cached_mesh_update(void *modelView, void *viewToModel, MeshChunkObj *obj, void *lightArg) {
     u8 mask;
     PolyBlock *blk;
     u8 *colBuf;
@@ -2671,7 +2674,7 @@ u8 dl_cached_mesh_update(void *arg0, void *arg1, MeshChunkObj *obj, void *arg3) 
     }
 
     for (node = F5_PTR_GET(obj->nodes, NodeLink); node != NULL; node = F5_PTR_GET(node->next, NodeLink)) {
-        light_Transform(node, arg1);
+        light_Transform(node, viewToModel);
     }
 
     bank = obj->f2C >> 31;
@@ -2729,7 +2732,7 @@ u8 dl_cached_mesh_update(void *arg0, void *arg1, MeshChunkObj *obj, void *arg3) 
                                           NULL,
                                           curVtx->data + vtxIdx * 8,
                                           NULL,
-                                          arg3, obj, mask, nVerts);
+                                          lightArg, obj, mask, nVerts);
                         }
                         colIdx += nColors;
                         vtxIdx += nVerts;
@@ -2790,7 +2793,7 @@ u8 dl_cached_mesh_update(void *arg0, void *arg1, MeshChunkObj *obj, void *arg3) 
                                       curCol->data + colIdx * 4,
                                       vtxBuf + vtxIdx * 8,
                                       curVtx->data + vtxIdx * 8,
-                                      arg3, obj, mask, nVerts);
+                                      lightArg, obj, mask, nVerts);
                         colIdx += nColors;
                         vtxIdx += nVerts;
                     } else {
@@ -2875,8 +2878,8 @@ static inline void end_col_batch(void) {
 s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, void *lightArg, u8 addToLists) {
     u8 hasSolid;
     u8 hasTrans;
-    u8 sp1A;
-    u8 sp1B;
+    u8 curBlend;
+    u8 curTexState;
     u32 objFlags;
     s32 prevMat;
     u32 prevFlags;
@@ -2922,7 +2925,7 @@ s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, vo
             F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, o1);
             dl_segment_count++;
         }
-        F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &sp1A, &sp1B));
+        F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &curBlend, &curTexState));
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, init_vtx_buf(F5_PTR_GET(dl_write_cursor_ptr, Gfx), o1->f2C));
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, init_col_buf(F5_PTR_GET(dl_write_cursor_ptr, Gfx), o1->f2C));
 
@@ -2933,7 +2936,7 @@ s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, vo
                 e = F5_PTR_GET(F5_PTR_GET(((SolidBuckets *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(PolySortEntry))[i], PolySortEntry);
                 mat = F5_PTR_GET(e->poly, PolyMatHdr)->matIdx;
                 if (mat != prevMat) {
-                    bucket_dl_emit(mat, objFlags, ((i & ~1) == 0) ? 8 : 0, &sp1B, &sp1A);
+                    bucket_dl_emit(mat, objFlags, ((i & ~1) == 0) ? 8 : 0, &curTexState, &curBlend);
                     prevMat = mat;
                 }
                 CHECK_DL_CUR();
@@ -2993,7 +2996,7 @@ s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, vo
             F5_PTR_SET(te->obj, void, o1);
             te->onlyTrans = (hasSolid == 0);
         }
-        F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &sp1A, &sp1B));
+        F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(F5_PTR_GET(dl_write_cursor_ptr, Gfx), objFlags, &curBlend, &curTexState));
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, init_vtx_buf(F5_PTR_GET(dl_write_cursor_ptr, Gfx), o1->f2C));
         F5_PTR_SET(dl_write_cursor_ptr, Gfx, init_col_buf(F5_PTR_GET(dl_write_cursor_ptr, Gfx), o1->f2C));
 
@@ -3008,7 +3011,7 @@ s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, vo
                     if ((s32)i != prevMat) {
                         CHECK_DL_CUR();
                         EMIT_GFX_CUR(0xE7000000, 0);
-                        material_stamp_pair_emit((u16)i, objFlags, ((F5_PTR_GET(e->poly, PolyMatHdr)->flags & 4) == 0) ? 8 : 0, &sp1B);
+                        material_stamp_pair_emit((u16)i, objFlags, ((F5_PTR_GET(e->poly, PolyMatHdr)->flags & 4) == 0) ? 8 : 0, &curTexState);
                         CHECK_DL_CUR();
                         if (b & 0x200) {
                             EMIT_GFX_CUR(0xB7000000, 0x200);
@@ -3069,9 +3072,9 @@ s32 tile_stream_emit(HalMatrix *modelView, void *viewToModel, MeshDlObj *obj, vo
     return 1;
 }
 
-s32 hal_BuildHeightmapDL(void *arg0, void *arg1, HmObj *obj, void *unused) {
-    u8 sp18;
-    u8 sp19;
+s32 hal_BuildHeightmapDL(void *modelView, void *viewToModel, HmObj *obj, void *unused) {
+    u8 curBlend;
+    u8 curTexState;
     u32 objFlags;
     u16 prevTex;
     u16 texSize;
@@ -3112,7 +3115,7 @@ s32 hal_BuildHeightmapDL(void *arg0, void *arg1, HmObj *obj, void *unused) {
     F5_PTR_SET(g_dl_seg_records[dl_segment_count].obj, void, obj);
     dl_segment_count++;
 
-    F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(dl, objFlags, &sp18, &sp19));
+    F5_PTR_SET(dl_write_cursor_ptr, Gfx, rsp_render_state_block_build(dl, objFlags, &curBlend, &curTexState));
     CHECK_DL_CUR();
     EMIT_GFX_CUR(0xB7000000, 0x2200);
 
@@ -3125,7 +3128,7 @@ s32 hal_BuildHeightmapDL(void *arg0, void *arg1, HmObj *obj, void *unused) {
             } else {
                 texSize = 0;
             }
-            bucket_dl_emit(tile->texIdx, objFlags, 0, &sp19, &sp18);
+            bucket_dl_emit(tile->texIdx, objFlags, 0, &curTexState, &curBlend);
             prevTex = tile->texIdx;
         }
         if (F5_PTR_GET(dl_write_cursor_ptr, Gfx) + 5 > F5_PTR_GET(dl_capacity_watermark, Gfx)) {
@@ -3196,7 +3199,7 @@ s32 hal_BuildHeightmapDL(void *arg0, void *arg1, HmObj *obj, void *unused) {
     return 1;
 }
 
-u8 hal_UpdateHeightmapDL(void *arg0, void *arg1, HmBlockObj *obj) {
+u8 hal_UpdateHeightmapDL(void *modelView, void *viewToModel, HmBlockObj *obj) {
     HmBlock *blk = F5_PTR_GET(obj->blocks, HmBlock);
     HmTile *tile;
     u16 prevTex;
@@ -3270,18 +3273,18 @@ u8 hal_UpdateHeightmapDL(void *arg0, void *arg1, HmBlockObj *obj) {
     return 1;
 }
 
-void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, u16 *arg6, u16 *arg7) {
+void walk_sprite_rec_chain(ObjArg *obj, Mat34 *mat, u8 *outSolidFlat, u8 *outSolidLit, u8 *outTransFlat, u8 *outTransLit, u16 *outMinBucket, u16 *outMaxBucket) {
     SortEntry *pool = stamp_tag_sweep();
     PrimItem *item;
 
-    *arg2 = 0;
-    *arg3 = 0;
-    *arg4 = 0;
-    *arg5 = 0;
-    *arg6 = 0xFFFF;
-    *arg7 = 0;
+    *outSolidFlat = 0;
+    *outSolidLit = 0;
+    *outTransFlat = 0;
+    *outTransLit = 0;
+    *outMinBucket = 0xFFFF;
+    *outMaxBucket = 0;
 
-    item = F5_PTR_GET(arg0->head, PrimItem);
+    item = F5_PTR_GET(obj->head, PrimItem);
     while (item != NULL) {
         u16 flags = item->flags;
         s32 idx;
@@ -3292,21 +3295,21 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
             s32 z;
 
             if ((flags & 3) != 0) {
-                *arg5 = 1;
+                *outTransLit = 1;
             } else {
-                *arg4 = 1;
+                *outTransFlat = 1;
             }
             pos.x = (f32)item->x * 0.00390625f;
             pos.y = (f32)item->y * 0.00390625f;
             pos.z = (f32)item->z * 0.00390625f;
-            z = (s32)(arg1->m[2][0] * pos.x + arg1->m[2][1] * pos.y + arg1->m[2][2] * pos.z + arg1->tz);
+            z = (s32)(mat->m[2][0] * pos.x + mat->m[2][1] * pos.y + mat->m[2][2] * pos.z + mat->tz);
             idx = (s32)(((f32)z * 256.0f) * 0.015625f);
             idx = (idx < 0) ? 0 : ((idx >= 0x200) ? 0x1FF : idx);
-            if (idx < *arg6) {
-                *arg6 = idx;
+            if (idx < *outMinBucket) {
+                *outMinBucket = idx;
             }
-            if (idx > *arg7) {
-                *arg7 = idx;
+            if (idx > *outMaxBucket) {
+                *outMaxBucket = idx;
             }
             e = pool++;
             F5_PTR_SET(e->item, void, item);
@@ -3318,17 +3321,17 @@ void walk_sprite_rec_chain(ObjArg *arg0, Mat34 *arg1, u8 *arg2, u8 *arg3, u8 *ar
             }
             headPtr = &g_dl_depth_sort_buckets.heads[idx];
         } else {
-            MatSlotTex *mat;
+            MatSlotTex *matSlot;
 
             if ((flags & 3) != 0) {
-                *arg3 = 1;
+                *outSolidLit = 1;
             } else {
-                *arg2 = 1;
+                *outSolidFlat = 1;
             }
             idx = item->matIdx;
-            mat = F5_PTR(MatSlotTex, (idx * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
-            if (mat->flags & 1) {
-                idx = (mat->texIdx + 1) * 2;
+            matSlot = F5_PTR(MatSlotTex, (idx * 4) + F5_PTR_ADDR(F5_PTR_GET(texmat_table, MatSlot)));
+            if (matSlot->flags & 1) {
+                idx = (matSlot->texIdx + 1) * 2;
             } else {
                 idx = 0;
             }
@@ -3838,24 +3841,24 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalObject *obj, void *unused2) 
     return 1;
 }
 
-u8 hal_BuildObjectDL(void *arg0, void *arg1, DrawObj *arg2, void *arg3) {
-    if (arg2->flags & 0x80000) {
+u8 hal_BuildObjectDL(void *modelView, void *viewToModel, DrawObj *obj, void *view) {
+    if (obj->flags & 0x80000) {
         f32 *p = &g_dl_prim_depth_word;
         f32 z;
-        if (arg2->z <= g_dl_cam_near_z) {
+        if (obj->z <= g_dl_cam_near_z) {
             z = g_dl_cam_near_z * 256.0f;
         } else {
-            z = arg2->z * 256.0f;
+            z = obj->z * 256.0f;
         }
         *p = (f32)(u16)(((((g_dl_persp_z_coef * z) + g_dl_persp_z_bias) / z) * 511.0f + 511.0f) * 32.0f);
     }
-    if (arg2->flags < 0) {
-        return hal_BuildHeightmapDL(arg0, arg1, arg2, arg3);
+    if (obj->flags < 0) {
+        return hal_BuildHeightmapDL(modelView, viewToModel, obj, view);
     }
-    if (arg2->flags & 0x40000000) {
-        return bucket_record_emit(arg0, arg1, arg2, arg3);
+    if (obj->flags & 0x40000000) {
+        return bucket_record_emit(modelView, viewToModel, obj, view);
     }
-    return tile_stream_emit(arg0, arg1, arg2, arg3, 1);
+    return tile_stream_emit(modelView, viewToModel, obj, view, 1);
 }
 
 static __inline__ void hal_SetFogDistance(f32 *out, f32 dist) {
@@ -4021,7 +4024,7 @@ u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_in
     return ok;
 }
 
-void dl_quad_emit(s32 arg0, s16 x0, s16 y0, s16 x1, s16 y1, u16 dsdx, u16 dtdy) {
+void dl_quad_emit(s32 unusedDl, s16 x0, s16 y0, s16 x1, s16 y1, u16 dsdx, u16 dtdy) {
     u32 s, t;
     if (y1 < 0 || x1 < 0) {
         return;
@@ -4344,24 +4347,24 @@ void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
     }
 }
 
-void sprite_render_dispatch(Node *arg0, void *arg1, u8 arg2) {
-    if (arg0 != NULL) {
-        if (arg2) {
+void sprite_render_dispatch(Node *list, void *view, u8 isBack) {
+    if (list != NULL) {
+        if (isBack) {
             dl_seg_record_table[frame_seg_counter].hook2Start = F5_BE_SUBWORD_U16(g_dl_renderer_table_cursor, g_dl_renderer_table_cursor_lo);
         } else {
             dl_seg_record_table[frame_seg_counter].hook1Start = F5_BE_SUBWORD_U16(g_dl_renderer_table_cursor, g_dl_renderer_table_cursor_lo);
         }
-        while (arg0 != NULL) {
-            sprite_layer_tile_dl_emit(arg0, arg1);
-            arg0 = F5_PTR_GET(arg0->next, Node);
+        while (list != NULL) {
+            sprite_layer_tile_dl_emit(list, view);
+            list = F5_PTR_GET(list->next, Node);
         }
-        if (arg2) {
+        if (isBack) {
             dl_seg_record_table[frame_seg_counter].hook2End = F5_BE_SUBWORD_U16(g_dl_renderer_table_cursor, g_dl_renderer_table_cursor_lo);
         } else {
             dl_seg_record_table[frame_seg_counter].hook1End = F5_BE_SUBWORD_U16(g_dl_renderer_table_cursor, g_dl_renderer_table_cursor_lo);
         }
     } else {
-        if (arg2) {
+        if (isBack) {
             dl_seg_record_table[frame_seg_counter].hook2Start = 0;
             dl_seg_record_table[frame_seg_counter].hook2End = 0;
         } else {
@@ -4628,7 +4631,7 @@ u8 dl_segment_begin(HalViewPass *view) {
     return 1;
 }
 
-u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *arg5, s32 arg6, DLChunkBuf *arg7, u32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+u8 coldtbl_init_caller(s16 width, s16 height, s16 padTop, s16 padBottom, s16 bpp, void *fbPtrs, s32 depthBuf, DLChunkBuf *chunkArena, u32 chunkArenaSize, s32 *ringPtrs, s32 mtxBufBase, s32 mtxBufSize, s32 fifoBase, s32 fifoSize, u32 flags, u8 swapMode, u16 maxMat, u16 maxTex) {
     MatTmpl tmpl;
     s32 i;
     u32 u;
@@ -4636,37 +4639,37 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     DLChunkBuf *prev;
     DLChunkBuf *end;
 
-    coldtbl_ptr.width = arg0;
-    coldtbl_ptr.height = arg1;
-    coldtbl_ptr.modeHeight = arg1 + arg2 + arg3;
-    coldtbl_ptr.bpp = arg4;
-    if (!(arg14 & 0x200)) {
-        coldtbl_ptr.f14 = arg6;
+    coldtbl_ptr.width = width;
+    coldtbl_ptr.height = height;
+    coldtbl_ptr.modeHeight = height + padTop + padBottom;
+    coldtbl_ptr.bpp = bpp;
+    if (!(flags & 0x200)) {
+        coldtbl_ptr.f14 = depthBuf;
     } else {
         coldtbl_ptr.f14 = 0;
     }
 
-    coldtbl_ptr.f28 = coldtbl_ptr.f29 = (arg14 & 1) ? 1 : ((arg14 & 2) ? 2 : 0);
+    coldtbl_ptr.f28 = coldtbl_ptr.f29 = (flags & 1) ? 1 : ((flags & 2) ? 2 : 0);
 
-    coldtbl_ptr.f2A = (arg14 >> 2) & 1;
-    coldtbl_ptr.f30 = (arg14 >> 5) & 1;
-    coldtbl_ptr.f2E = (arg14 >> 3) & 1;
-    coldtbl_ptr.f2F = (arg14 >> 4) & 1;
-    coldtbl_ptr.f2B = (arg14 >> 6) & 1;
-    coldtbl_ptr.f2C = (arg14 >> 7) & 1;
-    coldtbl_ptr.f2D = (arg14 >> 8) & 1;
-    coldtbl_ptr.f18 = arg10;
-    coldtbl_ptr.f1C = arg10 + arg11;
-    coldtbl_ptr.maxMat = arg16;
+    coldtbl_ptr.f2A = (flags >> 2) & 1;
+    coldtbl_ptr.f30 = (flags >> 5) & 1;
+    coldtbl_ptr.f2E = (flags >> 3) & 1;
+    coldtbl_ptr.f2F = (flags >> 4) & 1;
+    coldtbl_ptr.f2B = (flags >> 6) & 1;
+    coldtbl_ptr.f2C = (flags >> 7) & 1;
+    coldtbl_ptr.f2D = (flags >> 8) & 1;
+    coldtbl_ptr.f18 = mtxBufBase;
+    coldtbl_ptr.f1C = mtxBufBase + mtxBufSize;
+    coldtbl_ptr.maxMat = maxMat;
     coldtbl_ptr.aspect = 1.3333334f;
 
     F5_PTR_SET(texmat_table, MatSlot, heap_alloc(coldtbl_ptr.maxMat * 4, 0));
-    if (!(arg14 & 0x1000)) {
+    if (!(flags & 0x1000)) {
         F5_PTR_SET(g_dl_mat_props_table, u8, heap_alloc(coldtbl_ptr.maxMat * 0x10, 0));
     } else {
         F5_PTR_SET(g_dl_mat_props_table, u8, NULL);
     }
-    if (!(arg14 & 0x800)) {
+    if (!(flags & 0x800)) {
         F5_PTR_SET(g_dl_mat_name_table, void, heap_alloc(g_dl_mat_slot_capacity * 0x10, 0));
     } else {
         F5_PTR_SET(g_dl_mat_name_table, void, NULL);
@@ -4694,11 +4697,11 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     F5_PTR_SET(((TexBucketMem *)&g_dl_tex_sort_buckets)->stamps, u8, heap_alloc(coldtbl_ptr.texBuckets, 0));
 
     coldtbl_ptr.f61 = 0;
-    coldtbl_ptr.f88 = arg9[0];
+    coldtbl_ptr.f88 = ringPtrs[0];
     F5_PTR_SET(ushort_tbl_p, ClearRectList, NULL);
     ((StampGenTagView *)&g_dl_stamp_gen_tag)->tag = 1;
-    coldtbl_ptr.f8C = arg9[1];
-    coldtbl_ptr.f39 = ((arg14 >> 9) ^ 1) & 1;
+    coldtbl_ptr.f8C = ringPtrs[1];
+    coldtbl_ptr.f39 = ((flags >> 9) ^ 1) & 1;
     coldtbl_ptr.f3B = 0xFF;
     coldtbl_ptr.f3C = 0xFF;
     coldtbl_ptr.f3D = 0xFF;
@@ -4714,10 +4717,10 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     coldtbl_ptr.f60 = 0;
     coldtbl_ptr.f54 = 0;
     coldtbl_ptr.f24 = 0;
-    vi_latch_cfg_entries.f28 = arg12;
+    vi_latch_cfg_entries.f28 = fifoBase;
     coldtbl_ptr.f63 = coldtbl_ptr.f65;
     coldtbl_ptr.f66 = 0;
-    { s32 endBase = arg12 - 0x10; vi_latch_cfg_entries.f2C = endBase + arg13; }
+    { s32 endBase = fifoBase - 0x10; vi_latch_cfg_entries.f2C = endBase + fifoSize; }
     coldtbl_ptr.f64 = coldtbl_ptr.f66;
     coldtbl_ptr.f67 = 0;
 
@@ -4730,10 +4733,10 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     }
     if ((u << 1) & 1U) { stamp_tag_cursor_b = 1; }
     stamp_tag_cursor_b = 0;
-    coldtbl_init(arg17, arg17);
+    coldtbl_init(maxTex, maxTex);
 
-    chunk = arg7;
-    end = arg7 + (arg8 / sizeof(DLChunkBuf));
+    chunk = chunkArena;
+    end = chunkArena + (chunkArenaSize / sizeof(DLChunkBuf));
     prev = NULL;
     while (chunk < end) {
         F5_PTR_SET(chunk->prev, DLChunkBuf, prev);
@@ -4742,7 +4745,7 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
         chunk++;
     }
     F5_PTR_SET(chunk[-1].next, DLChunkBuf, NULL);
-    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, (DLChunk *)arg7);
+    F5_PTR_SET(dl_arena_freelist_pp, DLChunk, (DLChunk *)chunkArena);
 
     {
         u8 k;
@@ -4770,14 +4773,14 @@ u8 coldtbl_init_caller(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, void *a
     return 1;
 }
 
-s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
+s32 vi_mode_apply_with_coldtbl(s16 width, s16 height, u16 padTop, u16 padBottom, s16 bpp, void *fbPtrs, s32 depthBuf, s32 chunkArenaAddr, s32 chunkArenaSize, s32 *ringPtrs, s32 mtxBufBase, s32 mtxBufSize, s32 fifoBase, s32 fifoSize, u32 flags, u8 swapMode, u16 maxMat, u16 maxTex) {
     mix_tweak_word_pair_zero();
     vi_sealed_frame_clear();
-    vi_mode_record_setup(arg0, arg1, arg2, arg3, arg4,
-        (arg14 >> 2) & 1, (arg14 >> 3) & 1, (arg14 >> 4) & 1,
-        (arg14 >> 5) & 1, (arg14 >> 6) & 1, (arg14 >> 7) & 1,
-        (arg14 >> 8) & 1, arg4 >= 0x18, arg5, arg15, 0);
-    if (!coldtbl_init_caller(arg0, arg1, arg2, arg3, arg4, arg5, arg6, F5_PTR(DLChunkBuf, arg7), arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17)) {
+    vi_mode_record_setup(width, height, padTop, padBottom, bpp,
+        (flags >> 2) & 1, (flags >> 3) & 1, (flags >> 4) & 1,
+        (flags >> 5) & 1, (flags >> 6) & 1, (flags >> 7) & 1,
+        (flags >> 8) & 1, bpp >= 0x18, fbPtrs, swapMode, 0);
+    if (!coldtbl_init_caller(width, height, padTop, padBottom, bpp, fbPtrs, depthBuf, F5_PTR(DLChunkBuf, chunkArenaAddr), chunkArenaSize, ringPtrs, mtxBufBase, mtxBufSize, fifoBase, fifoSize, flags, swapMode, maxMat, maxTex)) {
         return 0;
     }
     coldtbl_node_pool_init();
@@ -4786,17 +4789,17 @@ s32 vi_mode_apply_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s16 arg4,
     return 1;
 }
 
-s32 vi_mode_reinit_with_coldtbl(s16 arg0, s16 arg1, u16 arg2, u16 arg3, s32 arg4, void *arg5, s32 arg6, s32 arg7, s32 arg8, s32 *arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u32 arg14, u8 arg15, u16 arg16, u16 arg17) {
-    s32 temp_s6;
+s32 vi_mode_reinit_with_coldtbl(s16 width, s16 height, u16 padTop, u16 padBottom, s32 bpp, void *fbPtrs, s32 depthBuf, s32 chunkArenaAddr, s32 chunkArenaSize, s32 *ringPtrs, s32 mtxBufBase, s32 mtxBufSize, s32 fifoBase, s32 fifoSize, u32 flags, u8 swapMode, u16 maxMat, u16 maxTex) {
+    s32 swapModeVal;
 
     present_barrier_and_frame_record_drain();
     fb_display_mode_reinit_cycle();
     dc0_lock_round();
     mix_tweak_word_pair_zero();
     vi_sealed_frame_clear();
-    temp_s6 = arg15;
-    vi_mode_record_setup(arg0, arg1, arg2, arg3, (s32) (s16) arg4, (arg14 >> 2) & 1, (arg14 >> 3) & 1, (arg14 >> 4) & 1, (arg14 >> 5) & 1, (arg14 >> 6) & 1, (arg14 >> 7) & 1, (arg14 >> 8) & 1, (s16) arg4 >= 0x18, arg5, temp_s6, 1);
-    if (coldtbl_init_caller(arg0, arg1, (s16)arg2, (s16)arg3, (s32) (s16) arg4, arg5, arg6, F5_PTR(DLChunkBuf, arg7), arg8, arg9, arg10, arg11, arg12, arg13, arg14, temp_s6, arg16, arg17) & 0xFF) {
+    swapModeVal = swapMode;
+    vi_mode_record_setup(width, height, padTop, padBottom, (s32) (s16) bpp, (flags >> 2) & 1, (flags >> 3) & 1, (flags >> 4) & 1, (flags >> 5) & 1, (flags >> 6) & 1, (flags >> 7) & 1, (flags >> 8) & 1, (s16) bpp >= 0x18, fbPtrs, swapModeVal, 1);
+    if (coldtbl_init_caller(width, height, (s16)padTop, (s16)padBottom, (s32) (s16) bpp, fbPtrs, depthBuf, F5_PTR(DLChunkBuf, chunkArenaAddr), chunkArenaSize, ringPtrs, mtxBufBase, mtxBufSize, fifoBase, fifoSize, flags, swapModeVal, maxMat, maxTex) & 0xFF) {
         if (coldtbl_cache_reset() & 0xFF) {
             debug_font_init(g_boot_debug_font_ctx);
             return 1;
@@ -4854,28 +4857,28 @@ static __inline__ UncacheSlotWords *alloc_slot(void) {
     return NULL;
 }
 
-s32 desc_chunk_list_append(HalObj *arg0) {
+s32 desc_chunk_list_append(HalObj *obj) {
     UncacheSlotWords *slot;
-    if (arg0->flags & 0x10) {
+    if (obj->flags & 0x10) {
         slot = alloc_slot();
         if (slot != NULL) {
-            slot->f0 = arg0->f3c;
-            slot->f4 = arg0->f44;
-            slot->f8 = arg0->f48;
-            slot->fc = arg0->f4c;
-            slot->f10 = arg0->f50;
-            slot->f14 = arg0->f54;
-            slot->f18 = arg0->f58;
-            arg0->flags &= ~0x18;
+            slot->f0 = obj->f3c;
+            slot->f4 = obj->f44;
+            slot->f8 = obj->f48;
+            slot->fc = obj->f4c;
+            slot->f10 = obj->f50;
+            slot->f14 = obj->f54;
+            slot->f18 = obj->f58;
+            obj->flags &= ~0x18;
             return 1;
         }
     }
     return 0;
 }
 
-s32 node_pending_pair_clear(void *arg0) {
-    (*(s32 *)((s8 *)(arg0) + (0x2C))) = 0;
-    (*(s32 *)((s8 *)(arg0) + (0x30))) = 0;
+s32 node_pending_pair_clear(HalObject *obj) {
+    obj->cacheFlags = 0;
+    obj->frame_id = 0;
     return 1;
 }
 
@@ -4884,69 +4887,69 @@ s32 dl_tex_cache_flush(void) {
     return 1;
 }
 
-s32 dl_color_store_and_coldtbl_gradient_set(s8 arg0, s8 arg1, s8 arg2, f32 arg3, f32 arg4) {
+s32 dl_color_store_and_coldtbl_gradient_set(s8 r, s8 g, s8 b, f32 fogNear, f32 fogDensity) {
     HalCtxFogRange *c = (HalCtxFogRange *)&coldtbl_ptr;
-    c->r = arg0;
-    c->g = arg1;
-    c->b = arg2;
-    c->f40 = arg3;
-    c->f44 = (32.0f / arg4) + arg3;
+    c->r = r;
+    c->g = g;
+    c->b = b;
+    c->f40 = fogNear;
+    c->f44 = (32.0f / fogDensity) + fogNear;
     return 1;
 }
 
-s32 dl_color_bytes_store(s8 arg0, s8 arg1, s8 arg2) {
+s32 dl_color_bytes_store(s8 r, s8 g, s8 b) {
     HalCtxFogColor *c = (HalCtxFogColor *)&coldtbl_ptr;
-    c->r = arg0;
-    c->g = arg1;
-    c->b = arg2;
+    c->r = r;
+    c->g = g;
+    c->b = b;
     return 1;
 }
 
-s32 tex_alt_state_flag_set(u8 arg0) {
-    g_coldtbl_tex_state_alt_flag = arg0;
+s32 tex_alt_state_flag_set(u8 enabled) {
+    g_coldtbl_tex_state_alt_flag = enabled;
     return 1;
 }
 
-s32 color_rgb_bytes_store(s8 arg0, s8 arg1, s8 arg2) {
+s32 color_rgb_bytes_store(s8 r, s8 g, s8 b) {
     HalCtxClearColor *c = (HalCtxClearColor *)&coldtbl_ptr;
-    c->r = arg0;
-    c->g = arg1;
-    c->b = arg2;
+    c->r = r;
+    c->g = g;
+    c->b = b;
     return 1;
 }
 
-s32 Model_InitSystem(u8 arg0) {
-    g_coldtbl_clear_pass_en_b2 = arg0;
+s32 Model_InitSystem(u8 clearPassEnable) {
+    g_coldtbl_clear_pass_en_b2 = clearPassEnable;
     return 1;
 }
 
-s32 dl_append_rect_arg_b_set(u8 arg0) {
-    dl_append_rect_arg_b = arg0;
+s32 dl_append_rect_arg_b_set(u8 clearDepth) {
+    dl_append_rect_arg_b = clearDepth;
     return 1;
 }
 
-s32 dl_append_rect_arg_a_set(u8 arg0) {
-    dl_append_rect_arg_a = arg0;
+s32 dl_append_rect_arg_a_set(u8 clearColor) {
+    dl_append_rect_arg_a = clearColor;
     return 1;
 }
 
-s32 dl_ushort_table_ptr_set(ClearRectList *arg0) {
-    F5_PTR_SET(ushort_tbl_p, ClearRectList, arg0);
+s32 dl_ushort_table_ptr_set(ClearRectList *rectList) {
+    F5_PTR_SET(ushort_tbl_p, ClearRectList, rectList);
     return 1;
 }
 
-s32 hal_SetClearRect(s8 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s8 arg5, s8 arg6, s8 arg7) {
+s32 hal_SetClearRect(s8 mode, s16 x0, s16 y0, s16 x1, s16 y1, s8 r, s8 g, s8 b) {
     HalCtxClipColor *c = (HalCtxClipColor *)&coldtbl_ptr;
     c->f54 = 1;
-    c->f48 = arg1;
-    c->f4a = arg2;
-    c->f4c = arg3;
-    c->f55 = arg0;
+    c->f48 = x0;
+    c->f4a = y0;
+    c->f4c = x1;
+    c->f55 = mode;
     c->f56 = 0;
-    c->f50 = arg5;
-    c->f51 = arg6;
-    c->f52 = arg7;
-    c->f4e = arg4;
+    c->f50 = r;
+    c->f51 = g;
+    c->f52 = b;
+    c->f4e = y1;
     return 1;
 }
 
@@ -4955,37 +4958,37 @@ s32 hal_ClearRectOff(void) {
     return 1;
 }
 
-s32 hal_SetDefaultRenderMode(s32 arg0) {
-    render_state_cmd_operand_a = render_state_operand_sel_tbl_a[(u8)arg0];
+s32 hal_SetDefaultRenderMode(s32 modeIdx) {
+    render_state_cmd_operand_a = render_state_operand_sel_tbl_a[(u8)modeIdx];
     return 1;
 }
 
-s32 hal_IsRenderReady(s32 arg0) {
-    render_state_cmd_operand_b = render_state_operand_sel_tbl_b[(u8)arg0];
+s32 hal_IsRenderReady(s32 modeIdx) {
+    render_state_cmd_operand_b = render_state_operand_sel_tbl_b[(u8)modeIdx];
     return 1;
 }
 
-void dl_aspect_ratio_set(f32 arg0) {
-    g_dl_aspect_ratio = arg0;
+void dl_aspect_ratio_set(f32 aspect) {
+    g_dl_aspect_ratio = aspect;
 }
 
-s32 audio_callback_slot_claim(void *arg0) {
+s32 audio_callback_slot_claim(void *cb) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
         if (F5_PTR_GET(c->arr[i], void) == NULL) {
-            F5_PTR_SET(c->arr[i], void, arg0);
+            F5_PTR_SET(c->arr[i], void, cb);
             return 1;
         }
     }
     return 0;
 }
 
-void coldtbl_f64_slots_zero_first_match(void *arg0) {
+void coldtbl_f64_slots_zero_first_match(void *cb) {
     HalCtxSlots *c = (HalCtxSlots *)&coldtbl_ptr;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (F5_PTR_GET(c->arr[i], void) == arg0) {
+        if (F5_PTR_GET(c->arr[i], void) == cb) {
             F5_PTR_SET(c->arr[i], void, NULL);
             return;
         }
@@ -5000,11 +5003,11 @@ void coldtbl_f64_slots_zero_all(void) {
     }
 }
 
-void free_list_pair_unlink(DLChunk *arg0) {
+void free_list_pair_unlink(DLChunk *headChunk) {
     DLChunk *tail;
     DLChunk *head;
-    if (arg0 != NULL) {
-        tail = arg0;
+    if (headChunk != NULL) {
+        tail = headChunk;
         while (F5_PTR_GET(tail->next, DLChunk) != NULL) {
             tail = F5_PTR_GET(tail->next, DLChunk);
         }
@@ -5013,8 +5016,8 @@ void free_list_pair_unlink(DLChunk *arg0) {
         if (head != NULL) {
             F5_PTR_SET(head->prev, DLChunk, tail);
         }
-        F5_PTR_SET(dl_arena_freelist_pp, DLChunk, arg0);
-        F5_PTR_SET(arg0->prev, DLChunk, NULL);
+        F5_PTR_SET(dl_arena_freelist_pp, DLChunk, headChunk);
+        F5_PTR_SET(headChunk->prev, DLChunk, NULL);
     }
 }
 
@@ -5041,24 +5044,24 @@ DLChunk *dl_chunk_pop(void) {
     return res;
 }
 
-void dl_patch_list_append(s32 arg0, s32 arg1, u8 arg2) {
-    if (arg1 & 0x40000000) {
+void dl_patch_list_append(s32 dlAddr, s32 cacheFlags, u8 patchKind) {
+    if (cacheFlags & 0x40000000) {
         if (((SegPool *)&g_dl_patch_batch)->cnt >= 0x40) {
             F5_PTR_SET(((SegPool *)&g_dl_patch_batch)->buf, s32, dl_patch_chunk_alloc());
             ((SegPool *)&g_dl_patch_batch)->cnt = 0;
         }
-        F5_PTR_GET(((SegPool *)&g_dl_patch_batch)->buf, s32)[((SegPool *)&g_dl_patch_batch)->cnt++] = (arg0 & 0xFFFFFF) | (arg2 << 0x18);
+        F5_PTR_GET(((SegPool *)&g_dl_patch_batch)->buf, s32)[((SegPool *)&g_dl_patch_batch)->cnt++] = (dlAddr & 0xFFFFFF) | (patchKind << 0x18);
     }
 }
 
-void dl_fb_and_scissor_patch(u32 arg0, u8 arg1) {
+void dl_fb_and_scissor_patch(u32 fbAddr, u8 isOddField) {
 
     s32 i;
     u32 mask;
     for (i = 0; i < g_dl_fb_patch_cmd_count; i++) {
-        F5_PTR_GET(g_dl_fb_patch_cmd_ptrs[i], Gfx)->w1 = arg0;
+        F5_PTR_GET(g_dl_fb_patch_cmd_ptrs[i], Gfx)->w1 = fbAddr;
     }
-    mask = arg1 ? 0x02000000 : 0x03000000;
+    mask = isOddField ? 0x02000000 : 0x03000000;
     for (i = 0; i < g_dl_segment_stack_count; i++) {
         F5_PTR_GET(dl_segment_addr_stack[i], Gfx)->w1 &= 0xFCFFFFFF;
         F5_PTR_GET(dl_segment_addr_stack[i], Gfx)->w1 |= mask;
@@ -5075,38 +5078,18 @@ void frame_time_delta_latch(void) {
     g_vi_prev_timestamp.f10 = g_vi_retrace_timestamp;
 }
 
-void dl_poly_queue_append(s32 arg0, s32 arg1) {
-    if (arg0 & 0x40000000) {
+void dl_poly_queue_append(s32 cacheFlags, s32 polyAddr) {
+    if (cacheFlags & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
             F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
         }
-        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = polyAddr;
     }
 }
 
-void dl_poly_queue_terminate(s32 arg0) {
-    if (arg0 & 0x40000000) {
-        if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
-            ((SegPool *)&g_dl_poly_batch)->cnt = 0;
-        }
-        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
-    }
-}
-
-void dl_tile_queue_append(s32 arg0, s32 arg1) {
-    if (arg0 & 0x40000000) {
-        if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
-            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
-            ((SegPool *)&g_dl_poly_batch)->cnt = 0;
-        }
-        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = arg1;
-    }
-}
-
-void dl_tile_queue_terminate(s32 arg0) {
-    if (arg0 & 0x40000000) {
+void dl_poly_queue_terminate(s32 cacheFlags) {
+    if (cacheFlags & 0x40000000) {
         if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
             F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
             ((SegPool *)&g_dl_poly_batch)->cnt = 0;
@@ -5115,30 +5098,50 @@ void dl_tile_queue_terminate(s32 arg0) {
     }
 }
 
-s32 dl_color_batch_alloc(s32 arg0, u8 *arg1, u8 arg2, s32 *arg3, s32 arg4) {
+void dl_tile_queue_append(s32 cacheFlags, s32 tileAddr) {
+    if (cacheFlags & 0x40000000) {
+        if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
+            ((SegPool *)&g_dl_poly_batch)->cnt = 0;
+        }
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = tileAddr;
+    }
+}
+
+void dl_tile_queue_terminate(s32 cacheFlags) {
+    if (cacheFlags & 0x40000000) {
+        if (((SegPool *)&g_dl_poly_batch)->cnt >= 0x40) {
+            F5_PTR_SET(((SegPool *)&g_dl_poly_batch)->buf, s32, dl_poly_chunk_alloc());
+            ((SegPool *)&g_dl_poly_batch)->cnt = 0;
+        }
+        F5_PTR_GET(((SegPool *)&g_dl_poly_batch)->buf, s32)[((SegPool *)&g_dl_poly_batch)->cnt++] = 0;
+    }
+}
+
+s32 dl_color_batch_alloc(s32 dlAddr, u8 *outColIdx, u8 count, s32 *outBufAddr, s32 cacheFlags) {
     u8 base;
 
-    if (((ColorBatchState *)&g_dl_col_batch)->count + arg2 >= 0x41) {
-        arg0 = (s32)F5_PTR_ADDR(dl_col_batch_flush_and_open(F5_PTR(GfxCmd, arg0), arg4));
+    if (((ColorBatchState *)&g_dl_col_batch)->count + count >= 0x41) {
+        dlAddr = (s32)F5_PTR_ADDR(dl_col_batch_flush_and_open(F5_PTR(GfxCmd, dlAddr), cacheFlags));
     }
     base = ((ColorBatchState *)&g_dl_col_batch)->count * 4;
-    arg1[1] = base;
-    if (arg2 == 1) {
-        arg1[0] = base;
-        arg1[3] = base;
-        arg1[2] = base;
+    outColIdx[1] = base;
+    if (count == 1) {
+        outColIdx[0] = base;
+        outColIdx[3] = base;
+        outColIdx[2] = base;
     } else {
-        arg1[2] = base + 4;
-        arg1[3] = base + 8;
-        if (arg2 == 3) {
-            arg1[0] = arg1[1];
+        outColIdx[2] = base + 4;
+        outColIdx[3] = base + 8;
+        if (count == 3) {
+            outColIdx[0] = outColIdx[1];
         } else {
-            arg1[0] = base + 0xC;
+            outColIdx[0] = base + 0xC;
         }
     }
-    *arg3 = ((ColorBatchState *)&g_dl_col_batch)->buf + (((ColorBatchState *)&g_dl_col_batch)->count * 4);
-    ((ColorBatchState *)&g_dl_col_batch)->count += arg2;
-    return arg0;
+    *outBufAddr = ((ColorBatchState *)&g_dl_col_batch)->buf + (((ColorBatchState *)&g_dl_col_batch)->count * 4);
+    ((ColorBatchState *)&g_dl_col_batch)->count += count;
+    return dlAddr;
 }
 
 void reset_stamp_table_heads_and_cursors(void) {

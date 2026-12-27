@@ -358,11 +358,11 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
     return 0;
 }
 
-f32 float_fmod_wrap(f32 arg0, f32 arg1) {
-    f32 temp_f0;
+f32 float_fmod_wrap(f32 x, f32 y) {
+    f32 q;
 
-    temp_f0 = arg0 / arg1;
-    return (temp_f0 - (f32) (s32) temp_f0) * arg1;
+    q = x / y;
+    return (q - (f32) (s32) q) * y;
 }
 
 f32 math_acos_via_asin_complement(f32 x) {
@@ -374,10 +374,10 @@ void hal_MtxIdentity(f32 *m) {
     m[6] = m[7] = m[11] = m[3] = m[5] = m[10] = m[1] = m[2] = m[9] = 0.0f;
 }
 
-void vec3_add_inplace(void *arg0, f32 arg1, f32 arg2, f32 arg3) {
-    (*(f32 *)((s8 *)(arg0) + (0x24))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x24))) + arg1);
-    (*(f32 *)((s8 *)(arg0) + (0x28))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x28))) + arg2);
-    (*(f32 *)((s8 *)(arg0) + (0x2C))) = (f32) ((*(f32 *)((s8 *)(arg0) + (0x2C))) + arg3);
+void vec3_add_inplace(Mtx34 *mtx, f32 x, f32 y, f32 z) {
+    mtx->t[0] = (f32) (mtx->t[0] + x);
+    mtx->t[1] = (f32) (mtx->t[1] + y);
+    mtx->t[2] = (f32) (mtx->t[2] + z);
 }
 
 void matrix_scale_mul(f32 *dst, f32 sx, f32 sy, f32 sz) {
@@ -519,16 +519,16 @@ void drive_trig_pair_step(f32 *q, f32 *axis, f32 angle) {
     }
 }
 
-void quat_from_unit_axis_angle(void *arg0, void *arg1, f32 arg2) {
-    f32 temp_f0;
-    f32 temp_f20;
+void quat_from_unit_axis_angle(f32 *q, f32 *axis, f32 deg) {
+    f32 s;
+    f32 half;
 
-    temp_f20 = arg2 * 0.008726646f;
-    (*(f32 *)(arg0)) = __cosf(temp_f20);
-    temp_f0 = __sinf(temp_f20);
-    (*(f32 *)((s8 *)(arg0) + (4))) = (f32) ((*(f32 *)(arg1)) * temp_f0);
-    (*(f32 *)((s8 *)(arg0) + (8))) = (f32) ((*(f32 *)((s8 *)(arg1) + (4))) * temp_f0);
-    (*(f32 *)((s8 *)(arg0) + (0xC))) = (f32) ((*(f32 *)((s8 *)(arg1) + (8))) * temp_f0);
+    half = deg * 0.008726646f;
+    q[0] = __cosf(half);
+    s = __sinf(half);
+    q[1] = (f32) (axis[0] * s);
+    q[2] = (f32) (axis[1] * s);
+    q[3] = (f32) (axis[2] * s);
 }
 
 void hal_QuatMul(f32 *a, f32 *b, f32 *out) {
@@ -590,15 +590,15 @@ void quat_to_matrix_convert_b(void *dst, f32 *q) {
     hal_MtxMul(&m, dst, dst);
 }
 
-f32 vec3_length(void *arg0) {
-    f32 temp_f0;
-    f32 temp_f2;
-    f32 temp_f4;
+f32 vec3_length(Vec3f *v) {
+    f32 x;
+    f32 z;
+    f32 y;
 
-    temp_f0 = (*(f32 *)(arg0));
-    temp_f4 = (*(f32 *)((s8 *)(arg0) + (4)));
-    temp_f2 = (*(f32 *)((s8 *)(arg0) + (8)));
-    return sqrtf((temp_f0 * temp_f0) + (temp_f4 * temp_f4) + (temp_f2 * temp_f2));
+    x = v->x;
+    y = v->y;
+    z = v->z;
+    return sqrtf((x * x) + (y * y) + (z * z));
 }
 
 f32 hal_VecNormalize(f32 *v) {
@@ -617,22 +617,20 @@ f32 hal_VecNormalizeTo(f32 *dst, f32 *src) {
     return len;
 }
 
-f32 three_component_dot_product(void *arg0, void *arg1) {
-    return ((*(f32 *)(arg0)) * (*(f32 *)(arg1))) + ((*(f32 *)((s8 *)(arg0) + (4))) * (*(f32 *)((s8 *)(arg1) + (4)))) + ((*(f32 *)((s8 *)(arg0) + (8))) * (*(f32 *)((s8 *)(arg1) + (8))));
+f32 three_component_dot_product(Vec3f *a, Vec3f *b) {
+    return (a->x * b->x) + (a->y * b->y) + (a->z * b->z);
 }
 
-f32 hal_VecCross2D(void *arg0, void *arg1) {
-    return ((*(f32 *)(arg0)) * (*(f32 *)((s8 *)(arg1) + (4)))) - ((*(f32 *)((s8 *)(arg0) + (4))) * (*(f32 *)(arg1)));
+f32 hal_VecCross2D(Vec3f *a, Vec3f *b) {
+    return (a->x * b->y) - (a->y * b->x);
 }
 
 void mtx34_to_fixed_rsp(MtxFixed *dst, Mat34 *src) {
     s32 row, col, v;
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 3; col++) {
-            s32 idx = col * 8 + row * 2;
-            v = (s32)(src->m[row][col] * 65536.0f);
-            *(s16 *)((u8 *)dst + idx) = v >> 16;
-            *(s16 *)((u8 *)dst + idx + 32) = v;
+            dst->i[col][row] = (v = (s32)(src->m[row][col] * 65536.0f)) >> 16;
+            dst->f[col][row] = v;
         }
         dst->i[3][row] = (v = (s32)(src->t[row] * 16777216.0f)) >> 16;
         dst->f[3][row] = v;

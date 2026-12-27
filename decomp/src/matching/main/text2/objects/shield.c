@@ -16,13 +16,31 @@ typedef struct {
     u8 pad_0x22[0x1a];
 } LightInfo;
 typedef struct {
+    u32 flags;
+    u32 layout;
+} ShieldPoly;
+typedef struct {
+    u8 pad_0x00[8];
+    F5_PTR_CELL(ShieldPoly) polys;
+    s32 numPolys;
+} ShieldSubMesh;
+typedef struct {
     u8 pad_0x00[0x0c];
     u32 flags;
     u8 pad_0x10[4];
     s32 numVerts;
-    u8 pad_0x18[0x0c];
+    u8 pad_0x18[0x08];
+    F5_PTR_CELL(ShieldSubMesh) subMesh;
     F5_PTR_CELL(Vec3s) normals;
 } MeshObj;
+typedef struct {
+    u8 pad_0x00[8];
+    F5_PTR_CELL(MeshObj) mesh;
+} ShieldDrawNode;
+typedef struct {
+    u8 pad_0x00[0x1C];
+    F5_PTR_CELL(ShieldDrawNode) drawNode;
+} ShieldInstHeader;
 typedef struct {
     F5_PTR_CELL(F5Ptr32) colorLists;
     F5_PTR_CELL(MeshObj) mesh;
@@ -281,57 +299,52 @@ extern void ion_flash_spawn(void *, f32, f32, void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void * asset_load_file(void *);
 
-void Shield_FxInit(void *arg0, void *arg1) {
-    F5_PTR_CELL(void) *var_t0;
-    u32 var_t1;
-    s32 var_a3;
-    s32 var_a0;
-    u16 *var_a2;
-    void *temp_s0;
-    void *temp_s1;
-    void *var_a0_2;
-    void *var_a1;
+void Shield_FxInit(LightCtx *ctx, ShieldInstHeader *inst) {
+    F5_PTR_CELL(void) *outColor;
+    u32 vertIdx;
+    s32 polyRem;
+    s32 corner;
+    u16 *vertIds;
+    MeshObj *mesh;
+    ShieldSubMesh *subMesh;
+    ShieldPoly *poly;
 
-    temp_s0 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(arg1) + 0x1C, s32) + 8, s32);
-    F5_PTR_STORE((s8 *)(arg0) + 4, s32, temp_s0);
-    temp_s1 = F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)F5_PTR_LOAD((s8 *)(arg1) + 0x1C, s32) + 8, s32) + 0x20, s32);
-    var_t0 = heap_alloc(((*(u32 *)((s8 *)(temp_s0) + (0x14))) + ((*(s32 *)((s8 *)(temp_s1) + (0xC))) * 4)) * 4, 0);
-    F5_PTR_STORE(arg0, void, var_t0);
-    var_t1 = 0;
-    if ((*(u32 *)((s8 *)(temp_s0) + (0x14))) != 0) {
+    mesh = F5_PTR_GET(F5_PTR_GET(inst->drawNode, ShieldDrawNode)->mesh, MeshObj);
+    F5_PTR_SET(ctx->mesh, MeshObj, mesh);
+    subMesh = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(inst->drawNode, ShieldDrawNode)->mesh, MeshObj)->subMesh, ShieldSubMesh);
+    outColor = heap_alloc((mesh->numVerts + subMesh->numPolys * 4) * 4, 0);
+    F5_PTR_SET(ctx->colorLists, F5Ptr32, (F5Ptr32 *)outColor);
+    vertIdx = 0;
+    if ((u32)mesh->numVerts != 0) {
         do {
-            var_a3 = (*(s32 *)((s8 *)(temp_s1) + (0xC)));
-            var_a1 = F5_PTR_LOAD((s8 *)(temp_s1) + 8, s32);
-            if (var_a3 > 0) {
+            polyRem = subMesh->numPolys;
+            poly = F5_PTR_GET(subMesh->polys, ShieldPoly);
+            if (polyRem > 0) {
                 do {
-                    if (((*(s32 *)(var_a1)) & 0x18) == 0x18) {
-                        var_a0 = 0;
-                        var_a2 = (u16 *)((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0xFC0000) >> 0x10));
+                    if ((poly->flags & 0x18) == 0x18) {
+                        corner = 0;
+                        vertIds = (u16 *)((u8 *)poly + ((poly->layout & 0xFC0000) >> 16));
                         do {
-                            if (*var_a2 == var_t1) {
-                                F5_PTR_SET(*var_t0, void, (unsigned char *)(((unsigned char *)(var_a1) + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000) >> 0xA))) + (var_a0 * 4));
-                                var_t0 += 1;
+                            if (*vertIds == vertIdx) {
+                                F5_PTR_SET(*outColor, void, (u8 *)poly + ((poly->layout & 0x3F000) >> 10) + corner * 4);
+                                outColor++;
                             }
-                            var_a0 += 1;
-                            var_a2 += 1;
-                        } while (var_a0 < 4);
+                            corner++;
+                            vertIds++;
+                        } while (corner < 4);
                     }
-                    var_a3 -= 1;
-                    var_a1 = (unsigned char *)var_a1 + ((u32) ((*(s32 *)((s8 *)(var_a1) + (4))) & 0x3F000000) >> 0x16);
-                } while (var_a3 > 0);
+                    polyRem--;
+                    poly = (ShieldPoly *)((u8 *)poly + ((poly->layout & 0x3F000000) >> 22));
+                } while (polyRem > 0);
             }
-            F5_PTR_SET(*var_t0++, void, NULL);
-            var_t1 += 1;
-        } while (var_t1 < (u32) (*(u32 *)((s8 *)(temp_s0) + (0x14))));
+            F5_PTR_SET(*outColor++, void, NULL);
+            vertIdx++;
+        } while (vertIdx < (u32)mesh->numVerts);
     }
-    var_a3 = 3;
-    var_a0_2 = (unsigned char *)(arg0) + 0xB4;
-    do {
-        (*(s16 *)((s8 *)(var_a0_2) + (0x28))) = 0;
-        var_a3 -= 1;
-        var_a0_2 -= 0x3C;
-    } while (var_a3 >= 0);
-    (*(s32 *)((s8 *)(temp_s0) + (0xC))) = (s32) ((*(s32 *)((s8 *)(temp_s0) + (0xC))) | 0x09010008);
+    for (polyRem = 3; polyRem >= 0; polyRem--) {
+        ctx->lights[polyRem].flags = 0;
+    }
+    mesh->flags |= 0x09010008;
 }
 
 void Shield_FxDraw(LightCtx *ctx) {
@@ -403,25 +416,25 @@ void Shield_FxDraw(LightCtx *ctx) {
     F5_PTR_GET(ctx->mesh, MeshObj)->flags &= ~0x180;
 }
 
-void Shield_FxUpdate(LightSet *arg0, f32 arg1) {
+void Shield_FxUpdate(LightSet *lightSet, f32 dt) {
     Mat43 m;
     Vec4 in_v;
     Vec4 out_v;
     s32 i;
-    Light *l = arg0->lights;
+    Light *l = lightSet->lights;
 
     for (i = 0; i < 4; l++, i++) {
         if (l->active != 0) {
-            l->t += l->dt * arg1;
+            l->t += l->dt * dt;
             if (l->t < 1.0f) {
                 f32 norm;
 
-                sincos_rotate_buffer_apply(&m, l->rx * arg1);
+                sincos_rotate_buffer_apply(&m, l->rx * dt);
                 if (l->ry != 0.0f) {
-                    rot_matrix_angle_neg_call(&m, l->ry * arg1);
+                    rot_matrix_angle_neg_call(&m, l->ry * dt);
                 }
                 if (l->rz != 0.0f) {
-                    rot_matrix_angle_fill(&m, l->rz * arg1);
+                    rot_matrix_angle_fill(&m, l->rz * dt);
                 }
                 in_v.x = (f32)l->dir[0];
                 in_v.y = (f32)l->dir[1];
