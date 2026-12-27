@@ -21,11 +21,13 @@
 #include <ucontext.h>
 #else
 #include <windows.h>
+#include <mmsystem.h>
 #endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "pc_config.h"
@@ -577,19 +579,80 @@ static void rs_poller_step(void)
     }
 }
 
+static uint64_t monotonic_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+
 static void *poller_thread_fn(void *arg)
 {
     (void)arg;
-    unsigned vi_us = 16667u;
     const char *env_us = getenv("RS_VI_USLEEP");
     if (env_us && env_us[0]) {
         int v = atoi(env_us);
-        if (v >= 500 && v <= 100000) vi_us = (unsigned)v;
+        unsigned vi_us = (v >= 500 && v <= 100000) ? (unsigned)v : 16667u;
+        while (!g_stop_poller) {
+            rs_poller_step();
+            usleep(vi_us); /* RS_VI_USLEEP override for fast headless soak */
+        }
+        return NULL;
     }
+#ifdef _WIN32
+    timeBeginPeriod(1);
+#endif
+    uint64_t next_ns = 0;
+    int prev_mult = 1;
     while (!g_stop_poller) {
-        rs_poller_step();
-        usleep(vi_us); /* ~60 Hz VI retrace (or RS_VI_USLEEP for fast soak) */
+#ifdef PC_PORT_INTERACTIVE
+        if (pc_interactive_paused()) {
+            pc_hle_timers_tick(0);
+            next_ns = 0;
+            usleep(4000);
+            continue;
+        }
+        int mult = pc_interactive_speed();
+#else
+        int mult = 1;
+#endif
+        if (mult == 0) {
+            /* Turbo: run fast without starving UI/GPU threads. */
+            next_ns = 0;
+            prev_mult = 0;
+            rs_poller_step();
+            usleep(1000);
+            continue;
+        }
+        if (mult < 1) mult = 1;
+        if (mult > 4) mult = 4;
+        uint64_t step_ns = 16666667ull / (uint64_t)mult;
+        uint64_t now_ns = monotonic_ns();
+        if (next_ns == 0 || mult != prev_mult) {
+            next_ns = now_ns;
+            prev_mult = mult;
+        }
+        if (now_ns > next_ns + 100000000ull) {
+            /* Clamp catch-up after an OS stall so gameplay never bursts wildly. */
+            next_ns = now_ns;
+        }
+        int steps = 0;
+        while (!g_stop_poller && now_ns >= next_ns && steps < mult) {
+            rs_poller_step();
+            next_ns += step_ns;
+            steps++;
+        }
+        now_ns = monotonic_ns();
+        if (next_ns > now_ns) {
+            uint64_t rem_us = (next_ns - now_ns) / 1000ull;
+            if (rem_us < 500ull) rem_us = 500ull;
+            if (rem_us > 16667ull) rem_us = 16667ull;
+            usleep((unsigned)rem_us);
+        }
     }
+#ifdef _WIN32
+    timeEndPeriod(1);
+#endif
     return NULL;
 }
 
@@ -839,6 +902,11 @@ int main(int argc, char **argv)
         return 1;
     fprintf(stderr, "[rs_boot] ROM loaded: %s (%zu bytes)\n", rom_path, g_rom_size);
 
+#ifdef PC_PORT_INTERACTIVE
+    /* Enable EEPROM persistence by default in interactive play (env
+     * IJIM_SAVES=0 or IJIM_EEPROM_PATH=off still overrides). */
+    pc_persist_set_interactive_default(1);
+#endif
     pc_persist_init_once();
 
     pc_loader_stats_t stats;

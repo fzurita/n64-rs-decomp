@@ -103,7 +103,9 @@ extern GuestOSDevMgr __osViDevMgr;
 extern uint32_t __osViCurr;
 extern uint32_t __osViNext;
 extern uint32_t __osTimerList;
+extern uint32_t __osBaseCounter;
 extern uint64_t __osCurrentTime;
+extern int osGetCount(void);
 extern uint32_t __osPiAccessQueue;
 extern uint32_t piEventQueue;
 extern uint32_t osMemSize;
@@ -148,6 +150,7 @@ static GuestOSTimer s_base_timer;
 void __osTimerServicesInit(void)
 {
     __osCurrentTime = 0;
+    __osBaseCounter = (uint32_t)osGetCount();
     s_base_timer.next = ptr_to_u32(&s_base_timer);
     s_base_timer.prev = ptr_to_u32(&s_base_timer);
     s_base_timer.interval = 0;
@@ -197,7 +200,8 @@ void pc_hle_timers_tick(uint64_t delta_counts)
 {
     pthread_mutex_lock(&s_timer_mtx);
     __osCurrentTime += delta_counts;
-    if (__osTimerList == 0) {
+    __osBaseCounter = (uint32_t)osGetCount();
+    if (delta_counts == 0 || __osTimerList == 0) {
         pthread_mutex_unlock(&s_timer_mtx);
         return;
     }
@@ -488,8 +492,11 @@ static void rs_eep_ensure_init(void)
     s_eep_mem_inited = 1;
     memset(s_eep_mem, 0, sizeof(s_eep_mem));
     if (pc_persist_eep_enabled()) {
-        for (int blk = 0; blk < 256; blk++) {
-            pc_persist_eep_read((uint8_t)blk, s_eep_mem + blk * 8);
+        uint32_t nblks = pc_persist_eep_size() / 8u;
+        if (nblks > 256u) nblks = 256u;
+        pc_persist_reset_busy();
+        for (uint32_t blk = 0; blk < nblks; blk++) {
+            pc_persist_eep_read((uint8_t)blk, s_eep_mem + blk * 8u);
         }
     }
 }
@@ -499,6 +506,13 @@ int32_t osEepromRead(void *mq, uint8_t address, uint8_t *buffer)
     (void)mq;
     if (!buffer) return -1;
     rs_eep_ensure_init();
+    if (pc_persist_eep_enabled()) {
+        pc_persist_reset_busy();
+        if (pc_persist_eep_read(address, buffer) == 0) {
+            memcpy(s_eep_mem + ((size_t)address * 8u), buffer, 8);
+            return 0;
+        }
+    }
     memcpy(buffer, s_eep_mem + ((size_t)address * 8u), 8);
     return 0;
 }
@@ -509,8 +523,13 @@ int32_t osEepromWrite(void *mq, uint8_t address, uint8_t *buffer)
     if (!buffer) return -1;
     rs_eep_ensure_init();
     memcpy(s_eep_mem + ((size_t)address * 8u), buffer, 8);
-    if (pc_persist_eep_enabled())
+    if (pc_persist_eep_enabled()) {
+        /* RS64 HLEs osEepromWrite directly without low-level PIF status polling;
+         * clear the synthetic PIF busy counter so multi-block osEepromLongWrite
+         * persists every block instead of dropping blocks 1..63 as "busy". */
+        pc_persist_reset_busy();
         pc_persist_eep_write(address, buffer);
+    }
     return 0;
 }
 

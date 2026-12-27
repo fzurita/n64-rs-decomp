@@ -2126,6 +2126,9 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
     const uint32_t cap = (spd != 1)
         ? (g_stream_rate * 4u * 120u / 1000u)
         : (g_stream_rate * 4u * 240u / 1000u);
+    const uint32_t need = (spd != 1)
+        ? (g_stream_rate * 4u * 40u / 1000u)
+        : (g_stream_rate * 4u * 120u / 1000u);
     const uint32_t resync_hi = g_stream_rate * 4u * 350u / 1000u;
     if (spd == 1 && queued > 0 && (uint32_t)queued > resync_hi) {
         SDL_PauseAudioStreamDevice(g_stream);
@@ -2135,6 +2138,11 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
         queued = 0;
     }
     if ((uint64_t)(queued > 0 ? queued : 0) + nb > cap) {
+        /* Never leave the device permanently paused when the queue hits cap. */
+        if (!g_stream_resumed && queued > 0) {
+            SDL_ResumeAudioStreamDevice(g_stream);
+            g_stream_resumed = true;
+        }
         g_qdrop += nb;
         return;
     }
@@ -2148,7 +2156,6 @@ void pc_interactive_audio_feed(uint32_t dram_phys, uint32_t len, uint32_t rate_h
     }
     if (!g_stream_resumed) {
         int q = SDL_GetAudioStreamQueued(g_stream);
-        uint32_t need = g_stream_rate * 4u * 120u / 1000u;
         uint64_t held_ms = (SDL_GetTicksNS() - g_open_ns) / NS_PER_MS;
         if ((q > 0 && (uint32_t)q >= need) || (held_ms >= 1000ull && q > 0)) {
             SDL_ResumeAudioStreamDevice(g_stream);
