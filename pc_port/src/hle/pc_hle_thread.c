@@ -1729,6 +1729,13 @@ void pc_hle_token_on_mesg_posted(void *mq, int is_send)
         tok_yield_point(self);
 }
 
+void pc_hle_token_note_io(void)
+{
+    reg_t *self = g_in_fiber_loop ? g_tok_owner : tok_self_reg();
+    if (self)
+        self->noblock_misses = 0;
+}
+
 /* Non-blocking osRecvMesg(..., OS_MESG_NOBLOCK) empty-queue poll hook:
  * prevents low-priority non-blocking polling workers (e.g. title_tile_streamer
  * polling tile_stream_obj when ctx==0) from spinning with virtual tick frozen. */
@@ -1749,9 +1756,11 @@ void pc_hle_token_on_noblock_miss(void)
         pthread_mutex_unlock(&g_tok_mu);
         pc_hle_pthread_exit();
     }
+    /* Threshold 128 avoids falsely yielding during active PI streaming bursts
+     * when first entering a level. */
     if (g_in_fiber_loop) {
         g_virt_tick += 8ull;
-        if (++self->noblock_misses >= 4 ||
+        if (++self->noblock_misses >= 128u ||
             (pc_virtual_service_due && pc_virtual_service_due())) {
             self->noblock_misses = 0;
             pc_hle_token_yield_for_event();
@@ -1759,7 +1768,7 @@ void pc_hle_token_on_noblock_miss(void)
         return;
     }
     __sync_fetch_and_add((volatile uint64_t *)&g_virt_tick, 8ull);
-    if (++self->noblock_misses >= 4 ||
+    if (++self->noblock_misses >= 128u ||
         (pc_virtual_service_due && pc_virtual_service_due())) {
         self->noblock_misses = 0;
         pc_hle_token_yield_for_event();

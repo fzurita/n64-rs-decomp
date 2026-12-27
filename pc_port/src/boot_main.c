@@ -103,6 +103,7 @@ extern void pc_hle_timers_tick(uint64_t delta_counts);
 
 /* Weak token-scheduler hooks from pc_hle_thread.c */
 extern void pc_hle_token_on_vi_field(void) __attribute__((weak));
+extern void pc_hle_token_note_io(void) __attribute__((weak));
 extern void pc_hle_token_set_poller_cb(void (*cb)(void)) __attribute__((weak));
 extern int pc_hle_token_enabled(void) __attribute__((weak));
 
@@ -138,6 +139,10 @@ void __wrap_overlay_load_by_id(int32_t ovl)
     fprintf(stderr, "[rs_boot] overlay_load_by_id(%d) (prev=%d)\n", ovl, g_current_overlay_id);
     if (pc_loader_load_overlay(ovl) == 0) {
         g_current_overlay_id = ovl;
+        /* Keep RT64's logical guest refresh rate locked across overlay transitions:
+         * frontend/cutscenes (ovl 1, 2) always run at 60 Hz; gameplay (ovl 0) runs
+         * at 60 Hz when physics_fps >= 60, or 30 Hz in 30 FPS mode. */
+        pc_gfx_set_game_refresh_rate((pc_physics_fps_mode() >= 60 || ovl != 0) ? 60u : 30u);
     } else {
         fprintf(stderr, "[rs_boot] FATAL: pc_loader_load_overlay(%d) failed!\n", ovl);
     }
@@ -187,6 +192,8 @@ void __wrap___osSpSetStatus(uint32_t status)
 /* 4. PI DMA synchronous ROM copy hook */
 static void service_pi_dma(int32_t dir, uint32_t dev_addr, void *dram_ptr, uint32_t size)
 {
+    if (pc_hle_token_note_io)
+        pc_hle_token_note_io();
     if (dir == 0 /* OS_READ: ROM -> RDRAM */ && g_rom_buf) {
         uint32_t rom_off = dev_addr & 0x0FFFFFFFu;
         uint32_t dram_va = (uint32_t)(uintptr_t)dram_ptr;
@@ -607,6 +614,45 @@ static uint64_t monotonic_ns(void)
     return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
 }
 
+static void poller_sleep_until_ns(uint64_t target_ns)
+{
+#ifdef _WIN32
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+    static HANDLE s_timer = NULL;
+    static int s_timer_init = 0;
+    if (!s_timer_init) {
+        s_timer_init = 1;
+        s_timer = CreateWaitableTimerExW(
+            NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+        if (!s_timer)
+            s_timer = CreateWaitableTimerW(NULL, TRUE, NULL);
+    }
+    for (;;) {
+        uint64_t now_ns = monotonic_ns();
+        if (now_ns >= target_ns)
+            return;
+        uint64_t rem_ns = target_ns - now_ns;
+        if (s_timer && rem_ns > 600000ull) {
+            LARGE_INTEGER due;
+            due.QuadPart = -(LONGLONG)((rem_ns - 500000ull) / 100ull);
+            if (due.QuadPart < 0 &&
+                SetWaitableTimer(s_timer, &due, 0, NULL, NULL, FALSE)) {
+                WaitForSingleObject(s_timer, INFINITE);
+                continue;
+            }
+        }
+        YieldProcessor();
+    }
+#else
+    struct timespec ts;
+    ts.tv_sec = (time_t)(target_ns / 1000000000ull);
+    ts.tv_nsec = (long)(target_ns % 1000000000ull);
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL);
+#endif
+}
+
 static void *poller_thread_fn(void *arg)
 {
     (void)arg;
@@ -692,10 +738,8 @@ static void *poller_thread_fn(void *arg)
         now_ns = monotonic_ns();
         uint64_t soonest = (next_vi_ns < next_ai_ns) ? next_vi_ns : next_ai_ns;
         if (soonest > now_ns) {
-            uint64_t rem_us = (soonest - now_ns) / 1000ull;
-            if (rem_us < 500ull) rem_us = 500ull;
-            if (rem_us > 8000ull) rem_us = 8000ull;
-            usleep((unsigned)rem_us);
+            uint64_t cap_ns = now_ns + 8000000ull;
+            poller_sleep_until_ns(soonest < cap_ns ? soonest : cap_ns);
         }
     }
 #ifdef _WIN32

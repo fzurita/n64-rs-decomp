@@ -234,6 +234,9 @@ fi
 if [ -f "$ROOT/patches/rt64_rogue_gbi.patch" ]; then
   patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_rogue_gbi.patch"
 fi
+if [ -f "$ROOT/patches/rt64_win32_timer.patch" ]; then
+  patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_win32_timer.patch"
+fi
 rm -f "$DEST/src/imgui/imgui_impl_sdl2_custom.cpp" \
       "$DEST/src/imgui/imgui_impl_sdl2_custom.h"
 

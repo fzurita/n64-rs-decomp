@@ -1448,6 +1448,10 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps)
         g_app->userConfig.refreshRateTarget = max_fps;
     }
     g_app->updateUserConfig(false);
+    /* Lock RT64's logical guest refresh rate explicitly so PresentQueue never
+     * relies on viHistory.logicalRateFromFactors(), which oscillates wildly
+     * across level-load pauses and first-frame Vulkan shader compiles. */
+    pc_gfx_set_game_refresh_rate(physics_fps <= 30 ? 30u : 60u);
     std::fprintf(stderr, "[pc_gfx] fps config: physics=%d max_fps=%d mode=%s target=%d display=%uHz\n",
                  physics_fps, max_fps,
                  (g_app->userConfig.refreshRate == RT64::UserConfiguration::RefreshRate::Manual) ? "Manual" : "Original",
