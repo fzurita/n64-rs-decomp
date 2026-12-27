@@ -34,14 +34,15 @@
              dt = 0.1f;
 --- a/main/gfx/dl_renderer.c
 +++ b/main/gfx/dl_renderer.c
-@@ -1825,7 +1825,142 @@
+@@ -1825,7 +1825,180 @@
      return 1;
  }
  
 +/* [60fps/120fps] RT64 split-transform interpolation + discontinuity detection:
 + * Separates camera (View * Proj) from per-node world Model matrices and tracks
-+ * world-space position jumps so 120+ FPS RT64 interpolates smooth motion without
-+ * smearing across cutscene camera cuts or pooled/looping actor teleports. */
++ * world-space position & orientation jumps so 120+ FPS RT64 interpolates smooth
++ * motion without smearing across cutscene camera cuts, 180-deg symmetric wraps,
++ * or pooled/looping actor teleports. */
 +typedef struct {
 +    u32 key;
 +    u32 frame_seq;
@@ -52,7 +53,9 @@
 +    f32 vx;
 +    f32 vy;
 +    f32 vz;
++    f32 rot[9];
 +    u8 has_vel;
++    u8 has_rot;
 +} PcXformHistEntry;
 +
 +#define PC_XFORM_HIST_SIZE 1024U
@@ -77,11 +80,20 @@
 +    return h;
 +}
 +
-+static u32 pc_xform_discontinuity_gen(u32 hist_key, f32 wx, f32 wy, f32 wz) {
++static u32 pc_xform_discontinuity_gen(u32 hist_key, f32 wx, f32 wy, f32 wz, const f32 *m33) {
 +    u32 fseq = g_pc_frame_tick;
 +    u32 idx = (hist_key ^ (hist_key >> 11) ^ (hist_key >> 22)) & PC_XFORM_HIST_MASK;
 +    u32 probe;
 +    PcXformHistEntry *slot = NULL;
++    s32 cur_has_rot = 0;
++    if (m33 != NULL) {
++        f32 l0 = m33[0] * m33[0] + m33[3] * m33[3] + m33[6] * m33[6];
++        f32 l1 = m33[1] * m33[1] + m33[4] * m33[4] + m33[7] * m33[7];
++        f32 l2 = m33[2] * m33[2] + m33[5] * m33[5] + m33[8] * m33[8];
++        if (l0 > 1e-10f && l1 > 1e-10f && l2 > 1e-10f) {
++            cur_has_rot = 1;
++        }
++    }
 +    for (probe = 0; probe < 8U; probe++) {
 +        PcXformHistEntry *e = &g_pc_xform_hist[(idx + probe) & PC_XFORM_HIST_MASK];
 +        if (e->key == hist_key) {
@@ -118,6 +130,18 @@
 +            } else if (dist_sq > (40.0f * 40.0f)) {
 +                jumped = 1;
 +            }
++            /* [120fps] Detect >90 deg single-frame orientation jumps (e.g. symmetric
++             * 180-deg wraps like the SELECT GAME spinning Rebel emblem or instant
++             * camera cuts) via scale-invariant basis dot products so RT64's slerp
++             * never whips backwards across the front face. */
++            if (!jumped && cur_has_rot && slot->has_rot) {
++                f32 d0 = m33[0] * slot->rot[0] + m33[3] * slot->rot[3] + m33[6] * slot->rot[6];
++                f32 d1 = m33[1] * slot->rot[1] + m33[4] * slot->rot[4] + m33[7] * slot->rot[7];
++                f32 d2 = m33[2] * slot->rot[2] + m33[5] * slot->rot[5] + m33[8] * slot->rot[8];
++                if (d0 < 0.0f || d1 < 0.0f || d2 < 0.0f) {
++                    jumped = 1;
++                }
++            }
 +            if (jumped) {
 +                slot->gen++;
 +                slot->has_vel = 0;
@@ -130,6 +154,13 @@
 +            slot->x = wx;
 +            slot->y = wy;
 +            slot->z = wz;
++            if (cur_has_rot) {
++                s32 k;
++                for (k = 0; k < 9; k++) slot->rot[k] = m33[k];
++                slot->has_rot = 1;
++            } else {
++                slot->has_rot = 0;
++            }
 +            slot->frame_seq = fseq;
 +        }
 +    } else {
@@ -143,6 +174,13 @@
 +        slot->vy = 0.0f;
 +        slot->vz = 0.0f;
 +        slot->has_vel = 0;
++        if (cur_has_rot) {
++            s32 k;
++            for (k = 0; k < 9; k++) slot->rot[k] = m33[k];
++            slot->has_rot = 1;
++        } else {
++            slot->has_rot = 0;
++        }
 +    }
 +    return slot->gen;
 +}
@@ -200,7 +238,7 @@
 +                f32 model16[16];
 +                s32 is_hm = (F5_PTR_GET(node->objs, DrawObj)->flags < 0) ? 1 : 0;
 +                u32 hist_key = pc_mix_rogue_id(g_pc_cam_pass_idx, F5_PTR_ADDR(node));
-+                u32 gen = pc_xform_discontinuity_gen(hist_key, is_hm ? 0.0f : cur_world.m[9], cur_world.m[10], is_hm ? 0.0f : cur_world.m[11]);
++                u32 gen = pc_xform_discontinuity_gen(hist_key, is_hm ? 0.0f : cur_world.m[9], cur_world.m[10], is_hm ? 0.0f : cur_world.m[11], cur_world.m);
 +                u32 mtx_id = pc_mix_rogue_id(hist_key, gen + 1U);
 +                pc_mat34_to_f16(cur_world.m, model16);
 +                pc_gfx_tag_matrix_split(F5_PTR_ADDR(F5_PTR_GET(ring_write_cursor, FixedMtx)),
@@ -241,7 +279,7 @@
 +        f32 cam_wz = -(vm[2] * vm[9] + vm[5] * vm[10] + vm[8] * vm[11]);
 +        u32 pass_idx = ++g_pc_cam_pass_idx;
 +        u32 cam_key = pc_mix_rogue_id(0xC0010000U | pass_idx, F5_PTR_ADDR(view));
-+        u32 cam_gen = pc_xform_discontinuity_gen(cam_key, cam_wx, cam_wy, cam_wz);
++        u32 cam_gen = pc_xform_discontinuity_gen(cam_key, cam_wx, cam_wy, cam_wz, vm);
 +        u32 cam_id = pc_mix_rogue_id(cam_key, cam_gen + 1U);
 +        pc_mat34_to_f16(vm, view16);
 +        pc_fixed_mtx_to_f16(F5_PTR_GET(ring_write_cursor, FixedMtx), proj16);
@@ -265,3 +303,23 @@
      }
  
      if (((u32)view << 1) & 1U) {
+--- a/ovl1/ui/title_frontend.c
++++ b/ovl1/ui/title_frontend.c
+@@ -3648,9 +3648,14 @@
+ 
+                     hal_MtxSetScale(mtx, sc, sc, sc);
+                     sincos_rotate_buffer_scaled(mtx, 180.0f);
+-                    s->rot += (s->f08 * 0.5f) + 2.0f;
+-                    ang = float_fmod_wrap(s->rot, 180.0f) - 90.0f;
+-                    s->rot += math_ease_in_out_quad((f32)(fabs((f64)ang) / 90.0)) * 3.5f;
++                    /* [60fps] Title_UpdateLogoFade uses fixed per-frame angle steps
++                     * tuned for 30 Hz; halve them at 60 Hz to keep retail spin speed. */
++                    {
++                        f32 rot_scale = (pc_physics_fps_mode() >= 60) ? 0.5f : 1.0f;
++                        s->rot += ((s->f08 * 0.5f) + 2.0f) * rot_scale;
++                        ang = float_fmod_wrap(s->rot, 180.0f) - 90.0f;
++                        s->rot += math_ease_in_out_quad((f32)(fabs((f64)ang) / 90.0)) * (3.5f * rot_scale);
++                    }
+                     rot_matrix_angle_neg_call(mtx, ang);
+                     rot_matrix_angle_fill(mtx, 180.0f);
+                     vec3_add_inplace(mtx, tx, ty, 15.0f);
