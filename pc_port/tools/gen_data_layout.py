@@ -160,6 +160,16 @@ def pat_song_table(count: int):
     return ([2] * 4 + [1] * 2) * count
 
 
+def pat_trail_defs(count: int):
+    # TrailDef (16 B): ptr node, u8 sub, u8 flags, u16 pad6, f32 width, f32 life
+    return ([4] * 4 + [1] * 4 + [4] * 8) * count
+
+
+def pat_trail_params():
+    # TrailParams (8 B): u8 count, u8 pad[3], ptr defs
+    return [1] * 4 + [4] * 4
+
+
 def is_printable_ascii(b: int) -> bool:
     return (0x20 <= b <= 0x7E) or b in (0x09, 0x0A, 0x0D)
 
@@ -372,6 +382,19 @@ def main() -> int:
         "g_VehicleShadowDefs": (len(pat_shadow_info(5)), pat_shadow_info(5)),
         "g_songTable": (len(pat_song_table(50)), pat_song_table(50)),
         "kLockMarkerAnchor": (12, 1),        # ovl0 6x MarkerAnchor {u8 ax, u8 ay} (0x800fcfe0)
+        "g_TrailBoostColour": (4, 1),        # ovl0 Rgba8 boost contrail color (0x800fd100)
+        "g_TrailColoursA": (16, 1),          # ovl0 4x Rgba8 thruster boost trail colors (0x800fd104)
+        "g_TrailColoursB": (16, 1),          # ovl0 4x Rgba8 S-foil/afterburner trail colors (0x800fd114)
+        "g_TrailGlowTuning": (9 * 36, 4),    # ovl0 9x TrailGlowTuning (9x f32 each, 0x800fd124..0x800fd268)
+        "g_speeder_trail_params": (8, pat_trail_params()),
+        "g_xwing_trail_params": (8, pat_trail_params()),
+        "g_awing_trail_params": (8, pat_trail_params()),
+        "g_ywing_trail_params": (8, pat_trail_params()),
+        "g_vwing_trail_params": (8, pat_trail_params()),
+        "g_falcon_trail_params": (8, pat_trail_params()),
+        "g_interceptor_trail_params": (8, pat_trail_params()),
+        "g_t16_trail_params": (8, pat_trail_params()),
+        "g_koelsch_trail_params": (8, pat_trail_params()),
     }
     # Dynamically add all 12 Font structs referenced by g_Fonts (0x80094FF0)
     # plus their u8 charList and widthTable arrays in .main.data2
@@ -470,6 +493,30 @@ def main() -> int:
                         for i, w in enumerate(pat):
                             if off + i < sec_sz:
                                 widths[off + i] = w
+        if sec_name == ".ovl0.data":
+            # Stamp every craft's TrailDef[count] array referenced by g_*_trail_params
+            for tnm in (
+                "g_speeder_trail_params",
+                "g_xwing_trail_params",
+                "g_awing_trail_params",
+                "g_ywing_trail_params",
+                "g_vwing_trail_params",
+                "g_falcon_trail_params",
+                "g_interceptor_trail_params",
+                "g_t16_trail_params",
+                "g_koelsch_trail_params",
+            ):
+                tva = sym_va.get(tnm)
+                if tva is not None and sec_va <= tva < sec_va + sec_sz - 7:
+                    toff = tva - sec_va
+                    cnt = raw[toff]
+                    defs_va = struct.unpack(">I", raw[toff + 4 : toff + 8])[0]
+                    if cnt > 0 and sec_va <= defs_va < sec_va + sec_sz:
+                        doff = defs_va - sec_va
+                        dpat = pat_trail_defs(cnt)
+                        for i, w in enumerate(dpat):
+                            if doff + i < sec_sz:
+                                widths[doff + i] = w
         for off, nm in sec_syms:
             if nm in explicit_blobs:
                 sz, pat = explicit_blobs[nm]
