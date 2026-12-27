@@ -1795,10 +1795,19 @@ int pc_interactive_poll(uint64_t vi_fields, uint32_t gfx_submits) {
                     if (SDL_Window *w = SDL_GetWindowFromID(wid)) {
                         const SDL_WindowFlags wf = SDL_GetWindowFlags(w);
                         if ((wf & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_MINIMIZED | SDL_WINDOW_MAXIMIZED)) == 0) {
+                            pc_config_t *mc = pc_config_mut();
+                            int ww = 0, wh = 0;
+                            if (SDL_GetWindowSize(w, &ww, &wh) &&
+                                ww >= 320 && ww <= 7680 && wh >= 240 && wh <= 4320) {
+                                if (mc->width != ww || mc->height != wh) {
+                                    mc->width = ww;
+                                    mc->height = wh;
+                                    g_win_size_dirty = true;
+                                }
+                            }
                             int wx = 0, wy = 0;
                             if (SDL_GetWindowPosition(w, &wx, &wy) &&
                                 wx > -16000 && wy > -16000 && wx < 32000 && wy < 32000) {
-                                pc_config_t *mc = pc_config_mut();
                                 if (mc->has_pos != 3 || mc->pos_x != wx || mc->pos_y != wy) {
                                     mc->pos_x = wx;
                                     mc->pos_y = wy;

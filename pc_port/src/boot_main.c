@@ -861,6 +861,24 @@ int main(int argc, char **argv)
         fprintf(stderr, "[rs_boot] pc_gfx_init failed\n");
         return 1;
     }
+#ifdef PC_PORT_INTERACTIVE
+    {
+        /* Restore saved host window size & position from rs_pc.cfg (guest VI untouched). */
+        const pc_config_t *cfg2 = pc_config_get();
+        int ww = cfg2->width, wh = cfg2->height;
+        if ((ww <= 0 || wh <= 0) && cfg2->widescreen) {
+            ww = 1280;
+            wh = 720;
+        }
+        if (ww > 0 && wh > 0 && pc_gfx_set_window_size(ww, wh) != 0) {
+            fprintf(stderr, "[rs_boot] config window size %dx%d not applied\n", ww, wh);
+        }
+        if (cfg2->has_pos == 3) {
+            pc_gfx_set_window_pos(cfg2->pos_x, cfg2->pos_y);
+        }
+        pc_gfx_apply_widescreen_config(cfg2->widescreen);
+    }
+#endif
 
     if (pc_hle_token_set_poller_cb)
         pc_hle_token_set_poller_cb(rs_poller_step);
