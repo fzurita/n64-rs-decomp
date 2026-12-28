@@ -14,7 +14,7 @@ Contributions are welcome across all areas of the repository:
 
 2. **`pc_port/` (Native Source-Level PC Port):**
    - Keep `decomp/src/matching/` 100% byte-exact on N64 whenever adding PC host fixes or enhancements.
-   - Keep RT64 changes synchronized with `pc_port/patches/rt64_rogue_gbi.patch` so `pc_port/tools/vendor_rt64.sh` reproduces the renderer cleanly.
+   - Submit RT64 changes to the shared [`fzurita/rt64`](https://github.com/fzurita/rt64/tree/f5-pc-port) (`f5-pc-port`) fork and bump the pinned `RT64_SHA` in `pc_port/tools/vendor_rt64.sh`.
    - Test Linux (`build_stub`, `build_offline`, `build_interactive`) and Windows MinGW (`build_win`) builds when modifying host/runtime code.
 
 3. **`tools/` (Toolchain & Matching Kit):**
