@@ -526,6 +526,7 @@ uint8_t *mirror_phys_base()
 
 int pc_gfx_init(void)
 {
+    RT64::GBI_F5ROGUE::resetSideband();
 #ifdef PC_PORT_RT64_OFFLINE
     /* rt64Offline: force a non-display SDL video driver BEFORE any SDL
      * video init (RT64's ApplicationWindow calls SDL_InitSubSystem).
@@ -1279,6 +1280,7 @@ void pc_gfx_shutdown(void)
 {
     g_gfx_closing.store(true);
     std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    RT64::GBI_F5ROGUE::resetSideband();
     if (g_app) {
         g_app->end(); // stop workers before destroying queues/device
         g_app.reset();
@@ -1562,6 +1564,12 @@ void pc_gfx_tag_texrect_stretch(uint32_t dl_phys, int stretch)
 {
     RT64::GBI_F5NABOO::setTexRectStretch(dl_phys, stretch != 0);
     RT64::GBI_F5ROGUE::setTexRectMode(dl_phys, stretch ? 1u : 0u);
+}
+
+void pc_gfx_reset_sideband(void)
+{
+    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    RT64::GBI_F5ROGUE::resetSideband();
 }
 
 /* [ws2Window] Weak no-op for the inspector overlay callback: the

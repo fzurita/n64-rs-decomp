@@ -226,3 +226,13 @@
          ui_layer_list_insert_sorted(pool, l, 0);
          LayerPool_SetVisible(pool, l, 1);
      }
+--- a/main/sys/engine_boot.c
++++ b/main/sys/engine_boot.c
+@@ -188,6 +188,7 @@
+                     dl->w1 = 0;
+                     dl = dl_chunk_new();
+                 }
++                pc_gfx_tag_texrect_mode(F5_PTR_ADDR(dl), 0);
+                 dl[0].w0 = 0xE4000000 | ((((dc->x + 7) * 4) & 0xFFF) << 12) | (((dc->y + 6) * 4) & 0xFFF);
+                 dl[0].w1 = (((dc->x * 4) & 0xFFF) << 12) | ((dc->y * 4) & 0xFFF);
+                 dl[1].w0 = ((u32)col << 24) | ((ty << 5) & 0xFFFF);

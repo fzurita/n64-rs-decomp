@@ -139,6 +139,7 @@ void __wrap_overlay_load_by_id(int32_t ovl)
     fprintf(stderr, "[rs_boot] overlay_load_by_id(%d) (prev=%d)\n", ovl, g_current_overlay_id);
     if (pc_loader_load_overlay(ovl) == 0) {
         g_current_overlay_id = ovl;
+        pc_gfx_reset_sideband();
         /* Keep RT64's logical guest refresh rate locked across overlay transitions:
          * frontend/cutscenes (ovl 1, 2) always run at 60 Hz; gameplay (ovl 0) runs
          * at 60 Hz when physics_fps >= 60, or 30 Hz in 30 FPS mode. */

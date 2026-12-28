@@ -71,6 +71,9 @@ void pc_gfx_tag_matrix_split(uint32_t phys, uint32_t matrix_id, uint32_t cam_slo
  * (0=normal 4:3, 1=stretch, 2=anchor left edge, 3=anchor right edge). */
 void pc_gfx_tag_texrect_mode(uint32_t dl_phys, int mode);
 void pc_gfx_tag_texrect_stretch(uint32_t dl_phys, int stretch);
+/* Clear GBI sideband tables (texRectModeBits, matrix split tags, camera slots)
+ * on reset, overlay/level transitions, and savestate load. */
+void pc_gfx_reset_sideband(void);
 
 #ifdef __cplusplus
 }

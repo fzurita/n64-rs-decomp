@@ -72,7 +72,7 @@
                  break;
 --- a/src/gbi/rt64_gbi_rogue.h
 +++ b/src/gbi/rt64_gbi_rogue.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +//
 +// RT64
 +//
@@ -91,11 +91,12 @@
 +        void setMatrixTag(uint32_t phys, uint32_t matrixId);
 +        void setMatrixSplit(uint32_t phys, uint32_t matrixId, uint32_t camSlot,
 +                            const float *model16, bool isWorldOffset);
++        void resetSideband();
 +    };
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1168 @@
+@@ -0,0 +1,1199 @@
 +//
 +// RT64
 +//
@@ -330,26 +331,37 @@
 +            lastRawProj = hlslpp::float4x4::identity();
 +            for (auto &v : rogueVerts) v.valid = false;
 +            memset(rogueColors, 0xFF, sizeof(rogueColors));
-+            if (state != nullptr && state->rsp != nullptr) {
-+                RSP *rsp = state->rsp.get();
-+                setRogueViewProjGroupId(rsp, G_EX_ID_AUTO);
-+                setRogueModelGroupId(rsp, G_EX_ID_AUTO);
-+            }
 +            rogueTexScaleU = 31u << 9;
 +            rogueTexScaleV = 31u << 9;
 +
-+            state->rsp->otherModeStack[0].H = 0;
-+            state->rsp->otherModeStack[0].L = 0;
-+            state->rdp->setOtherMode(0, 0);
-+            state->rsp->geometryModeStack[0] = 0u;
-+            state->rsp->modelMatrixStack[0] = hlslpp::float4x4::identity();
-+            state->rsp->viewMatrixStack[0] = hlslpp::float4x4::identity();
-+            state->rsp->projMatrixStack[0] = hlslpp::float4x4::identity();
-+            state->rsp->viewProjMatrixStack[0] = hlslpp::float4x4::identity();
-+            state->rsp->invViewProjMatrixStack[0] = hlslpp::float4x4::identity();
-+            state->rsp->projectionMatrixChanged = true;
-+            state->rsp->projectionMatrixInversed = true;
-+            state->rsp->modelViewProjChanged = true;
++            if (state != nullptr && state->rsp != nullptr) {
++                RSP *rsp = state->rsp.get();
++                rsp->modelMatrixStackSize = 1;
++                rsp->projectionMatrixStackSize = 1;
++                rsp->viewportStackSize = 1;
++                rsp->geometryModeStackSize = 1;
++                rsp->otherModeStackSize = 1;
++                rsp->extended.viewProjMatrixIdStackSize = 1;
++                rsp->extended.modelMatrixIdStackSize = 1;
++                setRogueViewProjGroupId(rsp, G_EX_ID_AUTO);
++                setRogueModelGroupId(rsp, G_EX_ID_AUTO);
++
++                rsp->otherModeStack[0].H = 0;
++                rsp->otherModeStack[0].L = 0;
++                state->rdp->setOtherMode(0, 0);
++                rsp->geometryModeStack[0] = 0u;
++                rsp->modelMatrixStack[0] = hlslpp::float4x4::identity();
++                rsp->viewMatrixStack[0] = hlslpp::float4x4::identity();
++                rsp->projMatrixStack[0] = hlslpp::float4x4::identity();
++                rsp->viewProjMatrixStack[0] = hlslpp::float4x4::identity();
++                rsp->invViewProjMatrixStack[0] = hlslpp::float4x4::identity();
++                rsp->projectionMatrixChanged = true;
++                rsp->projectionMatrixInversed = true;
++                rsp->modelViewProjChanged = true;
++                rsp->setFog(0x0100, 0x0000);
++                rsp->fogChanged = true;
++                rsp->textureState = RSP::TextureState();
++            }
 +
 +            f5dlStack[0].retDl = nullptr;
 +            enterChunk(state, startPhys, dl, false);
@@ -1210,10 +1222,18 @@
 +
 +        static GBIReset f3dReset = nullptr;
 +
++        void resetSideband() {
++            memset(texRectModeBits, 0, sizeof(texRectModeBits));
++            memset(rogueMtxTags, 0, sizeof(rogueMtxTags));
++            memset(rogueCams, 0, sizeof(rogueCams));
++            rogueCamNextSeq = 1u;
++        }
++
 +        static void rogueReset(State *state) {
 +            if (f3dReset != nullptr) {
 +                f3dReset(state);
 +            }
++            resetSideband();
 +            f5dlDepth = 0;
 +            curSplitActive = false;
 +            curSplitCamSlot = 0u;
@@ -1224,10 +1244,22 @@
 +            lastRawProj = hlslpp::float4x4::identity();
 +            for (auto &v : rogueVerts) v.valid = false;
 +            memset(rogueColors, 0xFF, sizeof(rogueColors));
++            rogueTexScaleU = 31u << 9;
++            rogueTexScaleV = 31u << 9;
 +            if (state != nullptr && state->rsp != nullptr) {
 +                RSP *rsp = state->rsp.get();
++                rsp->modelMatrixStackSize = 1;
++                rsp->projectionMatrixStackSize = 1;
++                rsp->viewportStackSize = 1;
++                rsp->geometryModeStackSize = 1;
++                rsp->otherModeStackSize = 1;
++                rsp->extended.viewProjMatrixIdStackSize = 1;
++                rsp->extended.modelMatrixIdStackSize = 1;
 +                setRogueViewProjGroupId(rsp, G_EX_ID_AUTO);
 +                setRogueModelGroupId(rsp, G_EX_ID_AUTO);
++                rsp->setFog(0x0100, 0x0000);
++                rsp->fogChanged = true;
++                rsp->textureState = RSP::TextureState();
 +            }
 +        }
 +

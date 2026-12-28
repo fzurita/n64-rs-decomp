@@ -134,6 +134,8 @@ void pc_gfx_tag_texrect_stretch(uint32_t dl_phys, int stretch) {
     (void)dl_phys;
     (void)stretch;
 }
+void pc_gfx_reset_sideband(void) {
+}
 
 void pc_gfx_shutdown(void) {
 }
