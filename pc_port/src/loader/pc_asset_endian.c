@@ -998,6 +998,7 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             size_t lpos = 0;
             switch (bt) {
             case 0x0C: lpos = 0xE4;  break; /* TIE Fighter path link */
+            case 0x0E: lpos = 0xC8;  break; /* Probe Droid links */
             case 0x0F: lpos = 0xE0;  break; /* AT-AT path link */
             case 0x12: lpos = 0xE4;  break; /* TIE Interceptor path link */
             case 0x13: lpos = 0xF4;  break; /* TIE Bomber path link */
@@ -1019,7 +1020,7 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             }
         }
     }
-    /* 2. Points */
+    /* 2. Points (bt=0x09 cam points have +0x1C..+0x23; bt=0x51 lava geysers have +0x1C) */
     if (num_points && points_off && points_off + num_points * 4 <= sz) {
         swap32_span(buf, sz, points_off, num_points);
         for (uint32_t i = 0; i < num_points; i++) {
@@ -1027,7 +1028,15 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             size_t a = (size_t)points_off + rel;
             if (a + 0x1C > sz || vis[a]) continue;
             vis[a] = 1;
+            uint32_t rec_sz   = rd32be(raw + a + 0x08);
+            uint32_t name_rel = rd32be(raw + a + 0x0C);
             swap_actor_rec_hdr(buf, sz, a);
+            size_t lim = sz - a;
+            if (rec_sz >= 0x1C && rec_sz < lim) lim = rec_sz;
+            if (name_rel >= 0x1C && name_rel < lim) lim = name_rel;
+            if (lim > 0x1C) {
+                swap32_span(buf, sz, a + 0x1C, (lim - 0x1C) / 4);
+            }
         }
     }
     /* 3. Paths (bt=0x03 PathActor: 0xDC B + ActorLinks + points/times + 8B PathEvents;
@@ -1082,7 +1091,7 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             }
         }
     }
-    /* 4. Areas (AreaRec 0x3C B; SoundBoxActor 0x10 is 0xAC B with u8 interruptLoops at +0x74 + ActorLinks at +0xA4) */
+    /* 4. Areas (AreaRec 0x3C B; SoundBoxActor 0x10 is 0xAC B with s32 interruptLoops at +0x74 + ActorLinks at +0xA4) */
     if (num_areas && areas_off && areas_off + num_areas * 4 <= sz) {
         swap32_span(buf, sz, areas_off, num_areas);
         for (uint32_t i = 0; i < num_areas; i++) {
@@ -1090,14 +1099,15 @@ static void swap_level_dat(uint8_t *buf, size_t sz)
             size_t a = (size_t)areas_off + rel;
             if (a + 0x38 > sz || vis[a]) continue;
             vis[a] = 1;
-            uint16_t bt     = rd16be(raw + a + 0x00);
-            uint32_t rec_sz = rd32be(raw + a + 0x08);
+            uint16_t bt       = rd16be(raw + a + 0x00);
+            uint32_t rec_sz   = rd32be(raw + a + 0x08);
+            uint32_t name_rel = rd32be(raw + a + 0x0C);
             swap_actor_rec_hdr(buf, sz, a);
-            swap32_span(buf, sz, a + 0x1C, 7); /* unk_1c[3], size[3], flags */
+            size_t base_words = (a + 0x3C <= sz && (rec_sz == 0 || rec_sz >= 0x3C) &&
+                                 (name_rel == 0 || name_rel >= 0x3C)) ? 8 : 7;
+            swap32_span(buf, sz, a + 0x1C, base_words); /* unk_1c[3], size[3], flags, pad38 */
             if (bt == 0x10 && rec_sz >= 0xAC && a + 0xAC <= sz) {
-                swap32_span(buf, sz, a + 0x38, 15); /* unk_38 .. cooldown (+0x70) */
-                /* +0x74: u8 interruptLoops; u8 pad[3] — raw bytes */
-                swap32_span(buf, sz, a + 0x78, 13); /* choiceDelay .. links (+0xA4..+0xAB) */
+                swap32_span(buf, sz, a + 0x3C, 28); /* enterMusic (+0x3C) .. links (+0xA4..+0xAB), incl. s32 interruptLoops (+0x74) */
                 swap_actor_links(raw, buf, vis, sz, a + 0xA4);
             }
         }

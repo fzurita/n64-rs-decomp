@@ -38,8 +38,16 @@ typedef struct {
     u16 type;
     u16 pad_0x02[2];
     u16 id;
+#ifdef PC_PORT
+    /* Level DAT DestroyableActor.side (+0x88) is stored and byte-swapped as a 32-bit s32:
+     * on N64 BE its low halfword sits at +0x8A, whereas on little-endian PC hosts it sits at +0x88. */
+    u8 pad_0x08[0x80];
+    u16 side;
+    u16 pad_0x8A;
+#else
     u8 pad_0x08[0x82];
     u16 side;
+#endif
 } ActorVars;
 typedef struct {
     u16 baseType;

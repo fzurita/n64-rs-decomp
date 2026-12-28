@@ -87,8 +87,15 @@ typedef struct {
     s32 ev80;
     s32 ev84;
     s32 removeWhenFar;
+#ifdef PC_PORT
+    /* Level DAT VehicleActor.kind (+0x8C) is stored and byte-swapped as a 32-bit s32:
+     * on N64 BE its low halfword sits at +0x8E, whereas on little-endian PC hosts it sits at +0x8C. */
+    u16 kind;
+    u8 pad8E[2];
+#else
     u8 pad8C[2];
     u16 kind;
+#endif
     s32 pathNameOfs;
     f32 splineSpeed;
     f32 liftDist;
