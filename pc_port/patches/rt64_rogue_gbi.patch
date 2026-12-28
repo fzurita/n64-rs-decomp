@@ -96,7 +96,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1199 @@
+@@ -0,0 +1,1205 @@
 +//
 +// RT64
 +//
@@ -288,7 +288,7 @@
 +
 +        static bool enterChunk(State *state, uint32_t targetPhys, DisplayList **dl, bool forHandler) {
 +            targetPhys &= RDRAM_ADDR_MASK;
-+            if (targetPhys == 0 || targetPhys + 8u > RDRAMSize) {
++            if (targetPhys == 0 || targetPhys + 0x108u > RDRAMSize) {
 +                *dl = nullptr;
 +                return false;
 +            }
@@ -909,7 +909,13 @@
 +            const float perspMul = (state->rdp->otherMode.textPersp() != 0) ? 1.0f : 2.0f;
 +            const float scaleS = float(rogueTexScaleU) * (perspMul / 2097152.0f);
 +            const float scaleT = float(rogueTexScaleV) * (perspMul / 2097152.0f);
-+            const uint32_t uvWords[4] = { gp[2].w0, gp[2].w1, gp[3].w0, gp[3].w1 };
++            uint32_t uvWords[4] = {};
++            if (useTex) {
++                uvWords[0] = gp[2].w0;
++                uvWords[1] = gp[2].w1;
++                uvWords[2] = gp[3].w0;
++                uvWords[3] = gp[3].w1;
++            }
 +            // All poly/HOB/CPU-built/sprite UVs are stored as host-LE { s16 u, s16 v }
 +            // (lo16 = u, hi16 = v) so ROM meshes, CPU-built meshes, and sprites match.
 +            uint32_t gIdx[4] = {};

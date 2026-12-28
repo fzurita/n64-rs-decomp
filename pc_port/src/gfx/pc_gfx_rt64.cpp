@@ -35,7 +35,6 @@
 #include "gbi/rt64_gbi_f3dzex2.h"
 #include "gbi/rt64_gbi_naboo.h"
 #include "gbi/rt64_gbi_rogue.h"
-#include "gbi/rt64_gbi_rogue.h"
 #include "gbi/rt64_gbi_rdp.h"
 
 /* [pcWinDeploy] X11 capture + system zlib are Linux-only surface: the
@@ -1086,19 +1085,22 @@ int pc_gfx_capture_png(const char *prefix, unsigned seq)
             uint32_t pixBytes = ((viStatus & VI_STATUS_TYPE_MASK) == VI_STATUS_TYPE_32BPP) ? 4u : 2u;
             uint32_t rowBytes = viWidth * pixBytes;
             if (viOrigin >= rowBytes && rowBytes > 0) {
-                uint32_t fbAddr = viOrigin - rowBytes;
-                const uint32_t dumpBytes = SMOKE_FB_DUMP_BYTES;
-                char rpath[1024];
-                snprintf(rpath, sizeof(rpath), "%s_%03u.rawfb", prefix, seq);
-                FILE *rf = fopen(rpath, "wb");
-                if (rf) {
-                    const uint8_t *src = (const uint8_t *)pc_guest_cptr(KSEG0_BASE + fbAddr);
-                    fwrite(src, 1, dumpBytes, rf);
-                    fclose(rf);
+                const uint32_t fbAddr = (viOrigin - rowBytes) & KSEG_PHYS_MASK;
+                if (fbAddr < RDRAM_8MB_LIMIT) {
+                    const uint32_t avail = RDRAM_8MB_LIMIT - fbAddr;
+                    const uint32_t dumpBytes = (avail < SMOKE_FB_DUMP_BYTES) ? avail : SMOKE_FB_DUMP_BYTES;
+                    char rpath[1024];
+                    snprintf(rpath, sizeof(rpath), "%s_%03u.rawfb", prefix, seq);
+                    FILE *rf = fopen(rpath, "wb");
+                    if (rf) {
+                        const uint8_t *src = (const uint8_t *)pc_guest_cptr(KSEG0_BASE + fbAddr);
+                        fwrite(src, 1, dumpBytes, rf);
+                        fclose(rf);
+                    }
+                    std::fprintf(stderr,
+                                 "[fbraw] seq=%u VI(origin=0x%08x width=%u status=0x%x) fbAddr=0x%x dump=%s (%u bytes)\n",
+                                 seq, viOrigin, viWidth, viStatus, fbAddr, rpath, dumpBytes);
                 }
-                std::fprintf(stderr,
-                             "[fbraw] seq=%u VI(origin=0x%08x width=%u status=0x%x) fbAddr=0x%x dump=%s (%u bytes)\n",
-                             seq, viOrigin, viWidth, viStatus, fbAddr, rpath, dumpBytes);
             }
         }
         std::vector<uint8_t> rgb((size_t)w * h * 3);
@@ -1183,7 +1185,12 @@ int pc_gfx_capture_png(const char *prefix, unsigned seq)
 #endif
     // Phase 2b present seam test: updateScreen drives plume's present
     // queue (Phase 2a abort: vkQueueSubmit Invalid queue on dzn).
-    g_app->updateScreen();
+    {
+        std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+        if (g_gfx_closing.load() || !g_app)
+            return -1;
+        g_app->updateScreen();
+    }
 
 #ifdef _WIN32
     /* [pcWinDeploy] The X11 root-window grab below has no Windows
@@ -1219,11 +1226,11 @@ int pc_gfx_capture_png(const char *prefix, unsigned seq)
             if (!XGetWindowAttributes(dpy, w, &attr) || attr.width < 50 ||
                 attr.height < 50 || attr.map_state != IsViewable)
                 continue;
-            // Prefer RT64's SDL window (title "RT64", set in
-            // rt64_application.cpp setup); raise it above other apps.
+            // Prefer RS64's SDL window ("RS64 — ..." or default "RT64");
+            // raise it above other apps.
             char *wname = nullptr;
             XFetchName(dpy, w, &wname);
-            bool is_rt64 = wname && strcmp(wname, "RT64") == 0;
+            bool is_rt64 = wname && (strcmp(wname, "RT64") == 0 || strncmp(wname, "RS64", 4) == 0);
             if (wname)
                 XFree(wname);
             long area = (long)attr.width * attr.height;
@@ -1416,7 +1423,9 @@ int pc_gfx_set_window_pos(int x, int y)
 
 int pc_gfx_readback_fb_to_rdram(uint32_t fb_front_addr, uint32_t fb_back_addr, uint16_t w, uint16_t h)
 {
-    if (!g_app || !fb_front_addr || w == 0 || h == 0) return 0;
+    if (g_gfx_closing.load() || !fb_front_addr || w == 0 || h == 0) return 0;
+    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    if (g_gfx_closing.load() || !g_app) return 0;
     const uint32_t fb_front_phys = fb_front_addr & KSEG_PHYS_MASK;
     const uint32_t fb_back_phys = fb_back_addr ? (fb_back_addr & KSEG_PHYS_MASK) : 0u;
     const uint64_t bytes = uint64_t(w) * uint64_t(h) * 2u;
