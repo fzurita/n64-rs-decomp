@@ -45,7 +45,7 @@ SEC_SPECS = [
 
 SYM_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x([0-9a-fA-F]+)\s*;")
 EXT_RE = re.compile(
-    r"^\s*extern\s+(?:const\s+)?(?:volatile\s+)?([A-Za-z0-9_\s\*]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(\[[^\]]*\])?\s*;",
+    r"^\s*extern\s+(?:const\s+)?(?:volatile\s+)?([A-Za-z0-9_\s\*]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*((?:\[[^\]]*\])*)\s*;",
     re.M,
 )
 
@@ -361,6 +361,7 @@ def main() -> int:
         "g_TitleBlack": (0x30, 1),           # ovl1 12x RGBA8 title colors (0x800bdc60..0x800bdc90)
         "k_subtitle_text_color": (4, 1),     # RgbaColor u8[4] (0x80031ec0)
         "k_font_default_material": (36, [2] * 4 + [4] * 16 + [1] * 16), # HalMaterialDef (0x80034c0c)
+        "k_shadow_quad_template": (len(pat_quad_face(4)), pat_quad_face(4)),
         "k_sfx_glow_colors": (76, 1),        # 19x Col4 u8[4] (0x80093d38)
         "g_FxGlyphOffset": (24, 2),          # 6x Offset2 {s16 x, s16 y} (0x80094170)
         "k_CsSongMapTable": (376, 2),        # ovl2 94x Pair16 {u16 key, u16 val} (0x800a0794)
@@ -372,6 +373,7 @@ def main() -> int:
         "g_TitleControlButtonIds": (len(pat_key_maps(14)), pat_key_maps(14)),
         "g_JukeboxSongGroups": (376, 2),     # ovl1 94x SongGroup {u16 song, u16 group} (0x800be420)
         "g_EngineSoundDefs": (len(pat_engine_defs(18)), pat_engine_defs(18)),
+        "g_LevelGoalSpeech": (0x54, 1),      # ovl0 u8[21][4] level goal speech IDs (0x800fb970..0x800fb9c4)
         "g_hud_menu_main": (0x50, 2),        # ovl0 HudMenuItem {u16 flags, s16 text, s16 arg}
         "g_hud_menu_options": (0x44, 2),     # ovl0 HudMenuItem
         "g_HudMenuAudio": (0x84, 2),         # ovl0 HudMenuItem
