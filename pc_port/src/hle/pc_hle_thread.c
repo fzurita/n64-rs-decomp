@@ -1756,11 +1756,11 @@ void pc_hle_token_on_noblock_miss(void)
         pthread_mutex_unlock(&g_tok_mu);
         pc_hle_pthread_exit();
     }
-    /* Threshold 128 avoids falsely yielding during active PI streaming bursts
-     * when first entering a level. */
+    /* Threshold 1024 avoids falsely yielding during heavy mission-entry PI
+     * streaming bursts (2,000+ DMAs across the first seconds of a level). */
     if (g_in_fiber_loop) {
         g_virt_tick += 8ull;
-        if (++self->noblock_misses >= 128u ||
+        if (++self->noblock_misses >= 1024u ||
             (pc_virtual_service_due && pc_virtual_service_due())) {
             self->noblock_misses = 0;
             pc_hle_token_yield_for_event();
@@ -1768,7 +1768,7 @@ void pc_hle_token_on_noblock_miss(void)
         return;
     }
     __sync_fetch_and_add((volatile uint64_t *)&g_virt_tick, 8ull);
-    if (++self->noblock_misses >= 128u ||
+    if (++self->noblock_misses >= 1024u ||
         (pc_virtual_service_due && pc_virtual_service_due())) {
         self->noblock_misses = 0;
         pc_hle_token_yield_for_event();

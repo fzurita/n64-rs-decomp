@@ -1,0 +1,50 @@
+--- a/src/hle/rt64_present_queue.cpp
++++ b/src/hle/rt64_present_queue.cpp
+@@ -623,9 +623,12 @@
+             // cycling (no acquire) there is no image to release --
+             // vkQueuePresentKHR to a FIFO headless surface stalls.
+             if (!ext.offline && presentFrame && swapChainValid) {
++                const std::chrono::nanoseconds presentPeriod = (targetRate > 0) ? std::chrono::nanoseconds(1'000'000'000 / targetRate) : std::chrono::nanoseconds(0);
++                Timestamp scheduledTarget = Timestamp();
+                 // Wait until the approximate time the next present should be at the current intended rate.
+                 if ((presentTimestamp != Timestamp()) && (targetRate > 0) && (targetRate > viOriginalRate)) {
+-                    Timer::preciseSleepUntil(presentTimestamp + std::chrono::nanoseconds(1'000'000'000 / targetRate));
++                    scheduledTarget = presentTimestamp + presentPeriod;
++                    Timer::preciseSleepUntil(scheduledTarget);
+                 }
+ 
+                 if (ext.swapChainPresentWaitEnabled) {
+@@ -633,7 +636,16 @@
+                 }
+ 
+                 RenderCommandSemaphore *waitSemaphore = drawSemaphores[swapChainIndex].get();
+-                presentTimestamp = Timer::current();
++                // Phase-lock presentTimestamp to the scheduled cadence whenever we stayed within
++                // one period so sub-millisecond wake jitter and swapChain->wait() overhead never
++                // accumulate into monotonic drift against the 60 Hz guest VI clock.
++                const Timestamp now = Timer::current();
++                if ((scheduledTarget != Timestamp()) && (now < (scheduledTarget + presentPeriod))) {
++                    presentTimestamp = scheduledTarget;
++                }
++                else {
++                    presentTimestamp = now;
++                }
+                 swapChainValid = ext.swapChain->present(swapChainIndex, &waitSemaphore, 1);
+                 if (swapChainValid) {
+                     presentCount.fetch_add(1, std::memory_order_relaxed);
+--- a/src/hle/rt64_workload_queue.cpp
++++ b/src/hle/rt64_workload_queue.cpp
+@@ -1186,6 +1186,13 @@
+                     }
+                 }
+                 
++                // Drain asynchronously queued texture uploads before measuring the
++                // per-frame render budget so one-time mission-entry texture streaming
++                // never inflates frame 0's measuredFrameMicro and falsely skips
++                // interpolated sub-frames (frame 1+).
++                ext.textureCache->waitForGPUUploads();
++                workloadTimer.reset();
++
+                 const int64_t originalTimeMicro = (workload.viOriginalRate > 0) ? (1000000 / workload.viOriginalRate) : 0;
+                 const int64_t setupTimeMicro = workloadTimer.elapsedMicroseconds();
+                 const int64_t adjustedTimeWindowMicro = originalTimeMicro - setupTimeMicro;

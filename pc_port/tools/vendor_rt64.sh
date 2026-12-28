@@ -249,6 +249,13 @@ fi
 if [ -f "$ROOT/patches/rt64_inspector_event_queue.patch" ]; then
   patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_inspector_event_queue.patch"
 fi
+# Apply the present/workload pacing patch (phase-locked presentTimestamp to
+# prevent monotonic sub-ms drift against 60 Hz guest VI, and drain async
+# texture uploads before workloadTimer frame-budget measurement so mission-entry
+# texture streaming does not skip interpolated sub-frames).
+if [ -f "$ROOT/patches/rt64_present_pacing.patch" ]; then
+  patch -d "$DEST" -p1 --fuzz=0 < "$ROOT/patches/rt64_present_pacing.patch"
+fi
 rm -f "$DEST/src/imgui/imgui_impl_sdl2_custom.cpp" \
       "$DEST/src/imgui/imgui_impl_sdl2_custom.h"
 

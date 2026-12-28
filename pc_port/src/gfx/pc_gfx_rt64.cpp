@@ -48,6 +48,7 @@
 #endif
 
 extern "C" int pc_spdma_task_snapshot(int, uint32_t *, uint32_t *, uint32_t *);
+extern "C" int pc_loader_active_overlay(void);
 
 /* [pcWinDeploy] MinGW has no setenv declaration (probe-verified);
  * _putenv("NAME=value") is the CRT spelling. Only reached in offline
@@ -219,6 +220,7 @@ void maybe_sync_offline_vi()
 unsigned g_submitted = 0;
 unsigned g_dl_walked = 0;
 unsigned g_dl_skipped_null_gbi = 0;
+std::atomic<uint16_t> g_game_refresh_hz{60u};
 
 /* Phase 2b hleGBI seam: processDisplayLists (HLE) asserts a GBI selected
  * by matching the RSP ucode CRC. Our direct submit bypasses the RSP task
@@ -949,6 +951,19 @@ static void submit_span(const uint32_t *census_words, uint8_t *memory_base,
             uint32_t end_off = (dram_len > 0) ? (start_off + (uint32_t)dram_len) : 0u;
 #ifdef PC_PORT_RT64_OFFLINE
             maybe_sync_offline_vi();
+#else
+            /* RT64::State::fullSync() calls clearExtended() at the end of every
+             * frame, resetting extended.refreshRate to UINT16_MAX. Re-assert the
+             * locked guest refresh rate before every display list so RT64 never
+             * falls back to viHistory.logicalRateFromFactors() (which drops to 0
+             * or 30/20 Hz across mission-entry loads, resolution switches, and
+             * blank frames). */
+            {
+                const uint16_t locked_hz = g_game_refresh_hz.load(std::memory_order_relaxed);
+                if (locked_hz > 0 && g_app->state) {
+                    g_app->state->setRefreshRate(locked_hz);
+                }
+            }
 #endif
             g_app->processDisplayLists(memory_base, start_off, end_off, true);
             if (door_diag) {
@@ -1416,15 +1431,16 @@ int pc_gfx_readback_fb_to_rdram(uint32_t fb_front_addr, uint32_t fb_back_addr, u
 void pc_gfx_set_game_refresh_rate(unsigned hz)
 {
 #ifndef PC_PORT_RT64_OFFLINE
-    static std::atomic<unsigned> s_last_hz{0};
     if (hz == 0) return;
-    if (s_last_hz.load(std::memory_order_relaxed) == hz) return;
+    const uint16_t hz16 = static_cast<uint16_t>(hz);
+    const uint16_t prev = g_game_refresh_hz.exchange(hz16, std::memory_order_relaxed);
     if (g_gfx_closing.load()) return;
     std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
     if (g_gfx_closing.load() || !g_app || !g_app->state) return;
-    g_app->state->setRefreshRate(static_cast<uint16_t>(hz));
-    s_last_hz.store(hz, std::memory_order_relaxed);
-    std::fprintf(stderr, "[pc_gfx] guest logical refresh rate -> %u Hz\n", hz);
+    g_app->state->setRefreshRate(hz16);
+    if (prev != hz16) {
+        std::fprintf(stderr, "[pc_gfx] guest logical refresh rate -> %u Hz\n", hz);
+    }
 #else
     (void)hz;
 #endif
@@ -1450,8 +1466,10 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps)
     g_app->updateUserConfig(false);
     /* Lock RT64's logical guest refresh rate explicitly so PresentQueue never
      * relies on viHistory.logicalRateFromFactors(), which oscillates wildly
-     * across level-load pauses and first-frame Vulkan shader compiles. */
-    pc_gfx_set_game_refresh_rate(physics_fps <= 30 ? 30u : 60u);
+     * across level-load pauses and first-frame Vulkan shader compiles. Menus
+     * and cutscenes (ovl != 0) always run at 60 Hz. */
+    const unsigned guest_hz = (physics_fps <= 30 && pc_loader_active_overlay() == 0) ? 30u : 60u;
+    pc_gfx_set_game_refresh_rate(guest_hz);
     std::fprintf(stderr, "[pc_gfx] fps config: physics=%d max_fps=%d mode=%s target=%d display=%uHz\n",
                  physics_fps, max_fps,
                  (g_app->userConfig.refreshRate == RT64::UserConfiguration::RefreshRate::Manual) ? "Manual" : "Original",
