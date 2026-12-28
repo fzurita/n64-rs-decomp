@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1151 @@
+@@ -0,0 +1,1150 @@
 +//
 +// RT64
 +//
@@ -110,7 +110,7 @@
 +//   - 0x05 Inline 5-pair Heightmap terrain tile (flat LOD-2 & subdivided s8/RGBA grid).
 +//   - 0xB4 Quad (2 tris) & 0xBF Tri1 (1 tri), optional textured bit (w0 & 2) with
 +//     inline 0.12 fixed-point UVs scaled by 0x03820000.
-+//   - 0xB6/0xB7 Clear/SetGeometryMode (preserving smooth shading, mapping CULL_BACK=0x2000).
++//   - 0xB6/0xB7 Clear/SetGeometryMode (mapping G_SHADING_SMOOTH=0x0200, CULL_BACK=0x2000).
 +//   - 0xB9/0xBA Standard F3D SetOtherMode_L / SetOtherMode_H.
 +//   - 0xBB Standard F3D G_TEXTURE.
 +//   - 0xBC G_MOVEWORD (0x08 fog mul, 0x0A fog offset, 0x0E perspNorm).
@@ -132,10 +132,9 @@
 +namespace RT64 {
 +    namespace GBI_F5ROGUE {
 +        static constexpr uint32_t RDRAM_ADDR_MASK     = 0x00FFFFFFu;
-+        static constexpr uint32_t ROGUE_SMOOTH_BIT    = 0x40000000u;
++        static constexpr uint32_t ROGUE_SMOOTH_BIT    = 0x00000200u;
 +        static constexpr uint32_t ROGUE_CULL_FRONT    = 0x80000000u;
 +        static constexpr uint32_t ROGUE_CULL_BACK     = 0x00002000u;
-+        static constexpr uint32_t ROGUE_GEOM_MASK     = 0x3FFFFFFFu;
 +
 +        static constexpr int F5DL_MAX_DEPTH = 64;
 +        struct F5DlFrame {
@@ -341,7 +340,7 @@
 +            state->rsp->otherModeStack[0].H = 0;
 +            state->rsp->otherModeStack[0].L = 0;
 +            state->rdp->setOtherMode(0, 0);
-+            state->rsp->geometryModeStack[0] = ROGUE_SMOOTH_BIT;
++            state->rsp->geometryModeStack[0] = 0u;
 +            state->rsp->modelMatrixStack[0] = hlslpp::float4x4::identity();
 +            state->rsp->viewMatrixStack[0] = hlslpp::float4x4::identity();
 +            state->rsp->projMatrixStack[0] = hlslpp::float4x4::identity();
@@ -932,11 +931,11 @@
 +
 +        // ---- 0xB6 / 0xB7: Clear/SetGeometryMode ----
 +        static void rogueClearGeometryMode(State *state, DisplayList **dl) {
-+            state->rsp->clearGeometryMode((*dl)->w1 & ROGUE_GEOM_MASK);
++            state->rsp->clearGeometryMode((*dl)->w1);
 +        }
 +
 +        static void rogueSetGeometryMode(State *state, DisplayList **dl) {
-+            state->rsp->setGeometryMode((*dl)->w1 & ROGUE_GEOM_MASK);
++            state->rsp->setGeometryMode((*dl)->w1);
 +        }
 +
 +        // ---- 0xBC: G_MOVEWORD (fog mul/off, perspNorm) ----
