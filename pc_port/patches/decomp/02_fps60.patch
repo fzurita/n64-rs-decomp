@@ -229,7 +229,7 @@
              } else {
                  dt += vi_time_ratio_sample() * 0.001f;
              }
-@@ -3967,19 +4072,53 @@
+@@ -3967,19 +4072,58 @@
  u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_inv, ViewCtx *view) {
      Mat34Flat cur_mtx;
      Mat34Flat cur_inv;
@@ -257,10 +257,15 @@
 +                 * node translating by camPos; fold camPos into float32 vertices so 120 FPS
 +                 * interpolation never jitters billboard positions against static vertices. */
 +                if (!is_world_off && (obj_flags & 0x40000000) != 0 &&
-+                    cur_world.m[0] > 0.999f && cur_world.m[4] > 0.999f && cur_world.m[8] > 0.999f &&
++                    cur_world.m[0] > 0.999f && cur_world.m[0] < 1.001f &&
++                    cur_world.m[4] > 0.999f && cur_world.m[4] < 1.001f &&
++                    cur_world.m[8] > 0.999f && cur_world.m[8] < 1.001f &&
 +                    cur_world.m[1] > -0.001f && cur_world.m[1] < 0.001f &&
 +                    cur_world.m[2] > -0.001f && cur_world.m[2] < 0.001f &&
-+                    cur_world.m[3] > -0.001f && cur_world.m[3] < 0.001f) {
++                    cur_world.m[3] > -0.001f && cur_world.m[3] < 0.001f &&
++                    cur_world.m[5] > -0.001f && cur_world.m[5] < 0.001f &&
++                    cur_world.m[6] > -0.001f && cur_world.m[6] < 0.001f &&
++                    cur_world.m[7] > -0.001f && cur_world.m[7] < 0.001f) {
 +                    is_world_off = 1;
 +                }
 +                u32 hist_key = pc_mix_rogue_id(g_pc_cam_pass_idx, F5_PTR_ADDR(node));

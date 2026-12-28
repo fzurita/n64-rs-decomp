@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1109 @@
+@@ -0,0 +1,1116 @@
 +//
 +// RT64
 +//
@@ -525,11 +525,18 @@
 +                        float staticModel[16];
 +                        memcpy(staticModel, e->model, sizeof(staticModel));
 +                        curSplitWorldOffX = staticModel[12];
-+                        curSplitWorldOffY = staticModel[13];
 +                        curSplitWorldOffZ = staticModel[14];
 +                        staticModel[12] = 0.0f;
-+                        staticModel[13] = 0.0f;
 +                        staticModel[14] = 0.0f;
++                        // Heightmaps scale Y by world_hmap.heightScale * 0.0625f (!= 1.0f) and
++                        // hold static world_hmap.origin.y in staticModel[13]; keep staticModel[13]
++                        // intact unless Y scale is unit (camera-relative sprite lists or 1:1 Y).
++                        if (std::fabs(staticModel[5] - 1.0f) < 1e-3f) {
++                            curSplitWorldOffY = staticModel[13];
++                            staticModel[13] = 0.0f;
++                        } else {
++                            curSplitWorldOffY = 0.0f;
++                        }
 +                        rsp->matrixCommon(float16ToMatrix(staticModel), phys, params);
 +                    } else {
 +                        curSplitWorldOffX = 0.0f;
@@ -633,7 +640,7 @@
 +            // unconditionally splits along the (i00, i11) diagonal.
 +            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
 +            const float bx = float(static_cast<int16_t>(cmd[8] >> 16)) + curSplitWorldOffX;
-+            const float by = float(static_cast<int16_t>(cmd[8] & 0xFFFFu));
++            const float by = float(static_cast<int16_t>((cmd[8] & 0xFFFFu) << 4)) + curSplitWorldOffY;
 +            const float bz = float(static_cast<int16_t>(cmd[9] >> 16)) + curSplitWorldOffZ;
 +
 +            if ((cmd[0] & 0x0200u) != 0) {
