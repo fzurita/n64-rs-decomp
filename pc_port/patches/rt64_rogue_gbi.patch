@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1116 @@
+@@ -0,0 +1,1141 @@
 +//
 +// RT64
 +//
@@ -677,13 +677,15 @@
 +            } else {
 +                // Subdivided grid with LOD edge stitching (cmd[1]) and geomorphing (cmd[5..7])
 +                const uint32_t gs = (cmd[0] >> 16) & 0xFFu;
++                const uint32_t stepShift = (cmd[0] >> 12) & 0x0Fu;
 +                const uint32_t lod = cmd[0] & 0x0Fu;
 +                const uint32_t step = 1u << lod;
 +                if (gs < 2u || gs > 33u || step == 0 || step >= gs) return;
 +
++                const uint32_t colGridW = ((gs - 1u) >> stepShift) + 1u;
 +                const uint32_t hPhys = cmd[2] & RDRAM_ADDR_MASK;
 +                const uint32_t cPhys = cmd[3] & RDRAM_ADDR_MASK;
-+                if (hPhys + gs * gs > RDRAMSize || cPhys + gs * gs * 4u > RDRAMSize) return;
++                if (hPhys + gs * gs > RDRAMSize || cPhys + colGridW * colGridW * 4u > RDRAMSize) return;
 +
 +                const int8_t *heights = reinterpret_cast<const int8_t *>(state->fromRDRAM(hPhys));
 +                const uint8_t *colors = reinterpret_cast<const uint8_t *>(state->fromRDRAM(cPhys));
@@ -710,21 +712,44 @@
 +                    float((cmd[7] >> 16) & 0xFFFFu) * (1.0f / 65535.0f)
 +                };
 +
-+                // Populate base heights & RGBA per grid vertex so edge stitching / geomorphing
-+                // can blend odd vertices smoothly onto their coarse-LOD neighbor midpoints.
++                // Populate base heights & RGBA per grid vertex (honoring stepShift color-grid
++                // subsampling/upsampling from retail RSP off=0x10cc-0x1208) so edge stitching
++                // and geomorphing blend odd vertices smoothly onto coarse-LOD neighbor midpoints.
 +                float gridH[17][17];
 +                float gridC[17][17][4];
++                const bool colUpsample = (stepShift >= lod);
++                const uint32_t colShift = colUpsample ? (stepShift - lod) : (lod - stepShift);
++                const uint32_t colFracMask = (colUpsample && colShift < 31u) ? ((1u << colShift) - 1u) : 0u;
 +                for (uint32_t ri = 0; ri <= cells; ++ri) {
 +                    const uint32_t r = ri * step;
 +                    for (uint32_t ci = 0; ci <= cells; ++ci) {
 +                        const uint32_t c = ci * step;
-+                        const uint32_t idx = r * gs + c;
-+                        gridH[ri][ci] = float(int16_t(heights[idx]) << 4);
-+                        const uint8_t *cp = colors + idx * 4u;
-+                        gridC[ri][ci][0] = float(cp[0]);
-+                        gridC[ri][ci][1] = float(cp[1]);
-+                        gridC[ri][ci][2] = float(cp[2]);
-+                        gridC[ri][ci][3] = float(cp[3]);
++                        const uint32_t hIdx = r * gs + c;
++                        gridH[ri][ci] = float(int16_t(heights[hIdx]) << 4);
++                        uint32_t cr0, cc0;
++                        bool fracR = false, fracC = false;
++                        if (colUpsample) {
++                            cr0 = (colShift < 31u) ? std::min(ri >> colShift, colGridW - 1u) : 0u;
++                            cc0 = (colShift < 31u) ? std::min(ci >> colShift, colGridW - 1u) : 0u;
++                            fracR = (ri & colFracMask) != 0u;
++                            fracC = (ci & colFracMask) != 0u;
++                        } else {
++                            cr0 = std::min(ri << colShift, colGridW - 1u);
++                            cc0 = std::min(ci << colShift, colGridW - 1u);
++                        }
++                        const uint8_t *cp0 = colors + (cr0 * colGridW + cc0) * 4u;
++                        if (fracR || fracC) {
++                            const uint32_t cr1 = std::min(cr0 + (fracR ? 1u : 0u), colGridW - 1u);
++                            const uint32_t cc1 = std::min(cc0 + (fracC ? 1u : 0u), colGridW - 1u);
++                            const uint8_t *cp1 = colors + (cr1 * colGridW + cc1) * 4u;
++                            for (int k = 0; k < 4; ++k) {
++                                gridC[ri][ci][k] = 0.5f * (float(cp0[k]) + float(cp1[k]));
++                            }
++                        } else {
++                            for (int k = 0; k < 4; ++k) {
++                                gridC[ri][ci][k] = float(cp0[k]);
++                            }
++                        }
 +                    }
 +                }
 +
