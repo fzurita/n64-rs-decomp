@@ -30,9 +30,9 @@
  #include "rt64_gbi_s2dex2.h"
 @@ -156,6 +157,7 @@
      const GBIInstance   ZSORTP_0_33               = { "ZSortp 0.33",                               GBIUCode::Unknown,     { false,  false,  false,  false,  false } }; // Needs confirmation.
-     const GBIInstance   F5_NABOO_IJ               = { "Factor5 Naboo (Indiana Jones)",             GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // IJIM pc_port: gspF5Indi_Naboo_ucode @0x400371b0, data @0x40047610.
-     const GBIInstance   F5_NABOO_BFN              = { "Factor5 Naboo (Battle for Naboo)",          GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // BFN pc_port: gspF5Indi_Naboo_ucode @0x4003A8C0, data @0x4004E8E0.
-+    const GBIInstance   F5_ROGUE_RS               = { "Factor5 Rogue (Rogue Squadron)",            GBIUCode::F5ROGUE,     { false,  false,  false,  false,  false } }; // RS64 pc_port: gspF5Rogue text @0x8001EBE0, data @0x8002FC90.
+     const GBIInstance   F5_NABOO_IJ               = { "Factor5 Naboo (IJIM)",                      GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // IJIM pc_port: gspF5Indi_Naboo_ucode @0x400371b0, data @0x40047610.
+     const GBIInstance   F5_NABOO_BFN              = { "Factor5 Naboo (BFN64)",                     GBIUCode::F5NABOO,     { false,  false,  false,  false,  false } }; // BFN pc_port: gspF5Indi_Naboo_ucode @0x4003A8C0, data @0x4004E8E0.
++    const GBIInstance   F5_ROGUE_RS               = { "Factor5 Rogue (RS64)",                      GBIUCode::F5ROGUE,     { false,  false,  false,  false,  false } }; // RS64 pc_port: gspF5Rogue text @0x8001EBE0, data @0x8002FC90.
      
      // ****************************************************************************************
      // * Database of known UCode text and data segments.                                      *
@@ -1247,3 +1247,21 @@
              }
              if (ijimWalkDispatchCap && ++ijimDispatches > ijimWalkDispatchCap) {
                  ijimWalkTripped = true;
+--- a/src/hle/rt64_framebuffer.cpp
++++ b/src/hle/rt64_framebuffer.cpp
+@@ -117,7 +117,14 @@
+ 
+         uint32_t rowBytes = imageRowBytes(width);
+         const FramebufferStorage::Handle *storageHandle = fbStorage.get(maxFbPairIndex, addressStart + rowBytes * rowStart);
+-        if (storageHandle != nullptr) {
++        if (storageHandle != nullptr && rowBytes > 0) {
++            const uint32_t maxRows = storageHandle->size / rowBytes;
++            if (rowCount > maxRows) {
++                rowCount = maxRows;
++            }
++            if (rowCount == 0) {
++                return nullptr;
++            }
+             const uint8_t *RDRAM = fbStorage.getRDRAM(*storageHandle);
+             return readChangeFromBytes(worker, fbChangePool, type, fmt, RDRAM, rowStart, rowCount, shaderLibrary);
+         }
