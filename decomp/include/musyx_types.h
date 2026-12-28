@@ -12,7 +12,13 @@
 
 #include "types.h"
 
+#ifdef PC_PORT
+/* On LLP64 (Win64), unsigned long is 32-bit and would truncate 64-bit host pointers
+ * in pointer-width arithmetic (e.g. sndBSearch). Use compiler pointer-width types on PC. */
+typedef __SIZE_TYPE__ size_t;
+#else
 typedef unsigned long size_t;
+#endif
 typedef unsigned char bool8;
 typedef unsigned int bool;
 typedef u32 SND_SEQID;
@@ -27,7 +33,11 @@ typedef short int16_t;
 typedef unsigned short uint16_t;
 typedef int int32_t;
 typedef unsigned int uint32_t;
+#ifdef PC_PORT
+typedef __UINTPTR_TYPE__ uintptr_t;
+#else
 typedef unsigned long uintptr_t;
+#endif
 struct ADSR_INFO;
 struct ADSR_N64;
 struct ADSR_VARS;
