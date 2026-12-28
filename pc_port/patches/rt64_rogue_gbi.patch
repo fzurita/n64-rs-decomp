@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1150 @@
+@@ -0,0 +1,1165 @@
 +//
 +// RT64
 +//
@@ -114,6 +114,7 @@
 +//   - 0xB9/0xBA Standard F3D SetOtherMode_L / SetOtherMode_H.
 +//   - 0xBB Standard F3D G_TEXTURE.
 +//   - 0xBC G_MOVEWORD (0x08 fog mul, 0x0A fog offset, 0x0E perspNorm).
++//   - 0xB3 Inline 2-pair Masked SetOtherMode_L: L = (L & dl[1].w0) | dl[0].w1.
 +//   - 0xBE Inline 2-pair Masked SetOtherMode_H: H = (H & dl[1].w0) | dl[0].w1.
 +
 +#include "rt64_gbi_rogue.h"
@@ -1084,6 +1085,19 @@
 +            }
 +        }
 +
++        // ---- 0xB3: 2-pair Masked SetOtherMode_L ----
++        static void rogueMaskedOtherModeL(State *state, DisplayList **dl) {
++            const DisplayList *gp = *dl;
++            const uint32_t val = gp[0].w1;
++            const uint32_t mask = gp[1].w0;
++            *dl = *dl + 1;
++            RSP *rsp = state->rsp.get();
++            const uint32_t omH = rsp->otherModeStack[rsp->otherModeStackSize - 1].H;
++            uint32_t &omL = rsp->otherModeStack[rsp->otherModeStackSize - 1].L;
++            omL = (omL & mask) | val;
++            state->rdp->setOtherMode(omH, omL);
++        }
++
 +        // ---- 0xBE: 2-pair Masked SetOtherMode_H ----
 +        static void rogueMaskedOtherModeH(State *state, DisplayList **dl) {
 +            const DisplayList *gp = *dl;
@@ -1231,6 +1245,7 @@
 +            gbi->map[0x05] = &rogueHeightmap;
 +            gbi->map[0x06] = &rogueRunDl;
 +            gbi->map[0x07] = &rogueBranchDl;
++            gbi->map[0xB3] = &rogueMaskedOtherModeL;
 +            gbi->map[0xB4] = &rogueQuad;
 +            gbi->map[0xB5] = &rogueJumpDl;
 +            gbi->map[0xB6] = &rogueClearGeometryMode;
