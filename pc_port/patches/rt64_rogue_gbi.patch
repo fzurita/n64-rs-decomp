@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1165 @@
+@@ -0,0 +1,1168 @@
 +//
 +// RT64
 +//
@@ -397,6 +397,9 @@
 +
 +            if ((rsp->projectionIndex < 0) || rsp->projectionMatrixChanged ||
 +                rsp->viewportChanged || drawData.viewTransforms.empty()) {
++                if (drawData.viewTransforms.empty()) {
++                    rsp->projectionMatrixChanged = true;
++                }
 +                state->flush();
 +                rsp->addCurrentProjection(rsp->getCurrentProjectionType());
 +            }
