@@ -95,7 +95,7 @@
 +};
 --- a/src/gbi/rt64_gbi_rogue.cpp
 +++ b/src/gbi/rt64_gbi_rogue.cpp
-@@ -0,0 +1,1119 @@
+@@ -0,0 +1,1109 @@
 +//
 +// RT64
 +//
@@ -628,7 +628,9 @@
 +            Workload &workload = state->ext.workloadQueue->workloads[workloadCursor];
 +            DrawData &dd = workload.drawData;
 +
-+            const bool diagFlip = (cmd[0] & 0x0100u) != 0;
++            // Note: cmd[0] & 0x0100 (tile->flags & 1) only inverts painter's Z-sort
++            // order in retail gspF5Rogue; every flat LOD-2 and subdivided quad
++            // unconditionally splits along the (i00, i11) diagonal.
 +            const float uvDiv = (state->rdp->otherMode.textPersp() != 0) ? 32.0f : 16.0f;
 +            const float bx = float(static_cast<int16_t>(cmd[8] >> 16)) + curSplitWorldOffX;
 +            const float by = float(static_cast<int16_t>(cmd[8] & 0xFFFFu));
@@ -663,13 +665,8 @@
 +                        uint8_t(c >> 24), uint8_t(c >> 16), uint8_t(c >> 8), uint8_t(c),
 +                        uv[i][0], uv[i][1], fogIdx);
 +                }
-+                if (diagFlip) {
-+                    state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[3], true);
-+                    state->rsp->drawIndexedTri(gIdx[0], gIdx[3], gIdx[2], true);
-+                } else {
-+                    state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[2], true);
-+                    state->rsp->drawIndexedTri(gIdx[1], gIdx[3], gIdx[2], true);
-+                }
++                state->rsp->drawIndexedTri(gIdx[0], gIdx[1], gIdx[3], true);
++                state->rsp->drawIndexedTri(gIdx[0], gIdx[3], gIdx[2], true);
 +            } else {
 +                // Subdivided grid with LOD edge stitching (cmd[1]) and geomorphing (cmd[5..7])
 +                const uint32_t gs = (cmd[0] >> 16) & 0xFFu;
@@ -761,10 +758,8 @@
 +                                rA = ri - 1u; cA = ci; rB = ri + 1u; cB = ci;
 +                            } else if (!oddR && oddC) {
 +                                rA = ri; cA = ci - 1u; rB = ri; cB = ci + 1u;
-+                            } else if (diagFlip) {
-+                                rA = ri - 1u; cA = ci - 1u; rB = ri + 1u; cB = ci + 1u;
 +                            } else {
-+                                rA = ri - 1u; cA = ci + 1u; rB = ri + 1u; cB = ci - 1u;
++                                rA = ri - 1u; cA = ci - 1u; rB = ri + 1u; cB = ci + 1u;
 +                            }
 +                            gridH[ri][ci] += t * (0.5f * (gridH[rA][cA] + gridH[rB][cB]) - gridH[ri][ci]);
 +                            for (int k = 0; k < 4; ++k) {
@@ -796,13 +791,8 @@
 +                        const uint32_t i10 = gridIdx[ri][ci + 1];
 +                        const uint32_t i01 = gridIdx[ri + 1][ci];
 +                        const uint32_t i11 = gridIdx[ri + 1][ci + 1];
-+                        if (diagFlip) {
-+                            state->rsp->drawIndexedTri(i00, i10, i11, true);
-+                            state->rsp->drawIndexedTri(i00, i11, i01, true);
-+                        } else {
-+                            state->rsp->drawIndexedTri(i00, i10, i01, true);
-+                            state->rsp->drawIndexedTri(i10, i11, i01, true);
-+                        }
++                        state->rsp->drawIndexedTri(i00, i10, i11, true);
++                        state->rsp->drawIndexedTri(i00, i11, i01, true);
 +                    }
 +                }
 +            }
