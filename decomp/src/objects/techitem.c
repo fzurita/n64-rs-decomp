@@ -1,5 +1,6 @@
 /* @rodata_f32 0x3e800000=k_techitem_rise_amp_scale,k_techitem_bob_amp_scale 0x3f800000=k_techitem_rise_t_max,k_techitem_bob_phase_max,k_techitem_hover_period 0x40490fdb=k_techitem_rise_pi,k_techitem_bob_pi,k_techitem_hover_pi 0x3f000000=k_techitem_rise_half,k_techitem_pickup_snd_min_dist,k_techitem_collect_shrink_scale,k_techitem_hover_bob_height 0x40000000=k_techitem_bob_phase_wrap 0x42b40000=k_techitem_spin_deg_per_sec 0x43b40000=k_techitem_spin_wrap_deg */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum TechItemKind {
@@ -12,39 +13,6 @@ typedef enum TechItemKind {
     TECH_ADV_TORPEDOES    = 6,
     TECH_ADV_BOMBS        = 7
 } TechItemKind;
-
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-} ObjFrame;
-
-typedef struct {
-    ObjFrame frame;
-    Vec3f vel;
-} ObjBody;
-
-typedef struct {
-    u8 pad0[0x44];
-    f32 sphereScale;
-} ModelDef;
-
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[0x04];
-    u16 flags;
-    u8 padA[0x1E];
-    u8 mtx[0x30];
-} ModelInst;
-
-typedef struct {
-    u8 pad0[0x1C];
-    u8 local[0x30];
-} ModelNode;
 
 typedef struct {
     u8 pad0[0x4C];
@@ -79,7 +47,7 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(TechActor) actor;
-    ObjBody body;
+    ObjFrame body;
     F5_PTR_CELL(ModelNode) tnode;
     F5_PTR_CELL(ModelNodeInfo) nodeInfo;
     f32 cullRadius;
@@ -96,21 +64,6 @@ typedef struct {
     s8 unseen;
     u8 collected;
 } TechVars;
-
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(TechVars) data;
-    F5_PTR_CELL(ObjFrame) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[4];
-    u16 flags;
-    u16 id;
-} GameObj;
-
-typedef struct {
-    u8 pad0[0x0C];
-    s32 cheatFlags;
-} GameInfo;
 
 typedef struct {
     u8 pad0[0x0F];
@@ -153,11 +106,11 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         f32 largest;
 
         obj->flags |= 0x110;
-        F5_PTR_SET(obj->frame, ObjFrame, &item->body.frame);
-        pose_set_euler(&item->body.frame, a->rot[0], a->rot[1], a->rot[2]);
-        item->body.frame.pos.x = a->pos[0];
-        item->body.frame.pos.y = a->pos[1];
-        item->body.frame.pos.z = a->pos[2];
+        F5_PTR_SET(obj->frame, ObjFrame, &item->body);
+        pose_set_euler(&item->body, a->rot[0], a->rot[1], a->rot[2]);
+        item->body.pos.x = a->pos[0];
+        item->body.pos.y = a->pos[1];
+        item->body.pos.z = a->pos[2];
         item->body.vel.x = item->body.vel.y = item->body.vel.z = 0.0f;
         item->unseen = 0;
         F5_PTR_SET(item->actor, TechActor, a);
@@ -172,7 +125,7 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         item->spin = 0.0f;
         item->hoverT = 0.0f;
         item->collected = 0;
-        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
+        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->local, &item->body, item->scale);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(item->inst, ModelInst));
 
         if (F5_PTR_GET(item->actor, TechActor)->scale[1] > F5_PTR_GET(item->actor, TechActor)->scale[0]) {
@@ -189,7 +142,7 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         } else {
             largest = F5_PTR_GET(item->actor, TechActor)->scale[0];
         }
-        item->cullRadius = F5_PTR_GET(F5_PTR_GET(item->inst, ModelInst)->def, ModelDef)->sphereScale * largest;
+        item->cullRadius = F5_PTR_GET(F5_PTR_GET(item->inst, ModelInst)->def, ModelDef)->boundRadius * largest;
         actor_list_add(g_ObjListIds[10], obj);
         F5_PTR_SET(item->tnode, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(item->inst, ModelInst), k_techitem_node_rot_a, &item->nodeInfo));
         break;
@@ -223,14 +176,14 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
                 item->bobPhase -= 2.0f;
             }
             lift += __sinf(item->bobPhase * 3.1415927f) * (F5_PTR_GET(item->actor, TechActor)->bobAmplitude * 0.25f);
-            item->body.frame.pos.y = F5_PTR_GET(item->actor, TechActor)->pos[1] - lift;
+            item->body.pos.y = F5_PTR_GET(item->actor, TechActor)->pos[1] - lift;
             pf = Player_GetFrame(0);
-            diff.x = pf->pos.x - item->body.frame.pos.x;
-            diff.y = pf->pos.y - item->body.frame.pos.y;
-            diff.z = pf->pos.z - item->body.frame.pos.z;
+            diff.x = pf->pos.x - item->body.pos.x;
+            diff.y = pf->pos.y - item->body.pos.y;
+            diff.z = pf->pos.z - item->body.pos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z <= item->cullRadius * item->cullRadius) {
                 g_MissionStats.techPickups++;
-                sndAddEmitter(0, &item->body.frame.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
+                sndAddEmitter(0, &item->body.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
                 switch (F5_PTR_GET(item->actor, TechActor)->kind) {
                 case TECH_ADV_BLASTERS:
                     g_GameInfo.cheatFlags |= 0x200;
@@ -274,7 +227,7 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         if (item->hoverT >= 1.0f) {
             item->hoverT = 0.0f;
         }
-        if (level_obj_in_despawn_range(&item->body.frame.pos) != 0) {
+        if (level_obj_in_despawn_range(&item->body.pos) != 0) {
             item->unseen = 0;
         } else {
             item->unseen++;
@@ -308,8 +261,8 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         } else if (info->flags & 1) {
             vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
         }
-        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->mtx, &item->body.frame, item->scale);
-        Model_Draw(F5_PTR_LOAD(msg_data, void), F5_PTR_GET(item->inst, ModelInst), &item->body.frame, item->cullRadius);
+        pose_to_mtx34_scaled(F5_PTR_GET(item->inst, ModelInst)->local, &item->body, item->scale);
+        Model_Draw(F5_PTR_LOAD(msg_data, void), F5_PTR_GET(item->inst, ModelInst), &item->body, item->cullRadius);
         break;
     }
     }

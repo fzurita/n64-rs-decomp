@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/game/craft_thruster_fx (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 enum ContrailState {
@@ -8,11 +9,6 @@ enum ContrailState {
     CONTRAIL_DISABLED = 2
 };
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} HalVec3;
 typedef struct {
     f32 x;
     f32 y;
@@ -62,16 +58,6 @@ typedef struct {
     f32 maxAccel;
 } TrailGlowTuning;
 typedef struct {
-    F5_PTR_CELL(void) inst;
-    u8 pad4[0x18];
-    HalVec3 up;
-    u8 pad28[0x8C];
-    u16 craftType;
-    u16 objId;
-    u8 padB8[0x30];
-    f32 speed;
-} CraftVars;
-typedef struct {
     F5_PTR_CELL(void) node;
     u8 sub;
     u8 flags;
@@ -94,17 +80,17 @@ typedef struct {
 } TrailSet;
 
 extern TrailGlowTuning g_TrailGlowTuning[];
-extern HalVec3 g_TrailWorldUp;
+extern Vec3f g_TrailWorldUp;
 extern u32 g_TrailBoostColour;
 extern u32 g_TrailColoursA[];
 extern u32 g_TrailColoursB[];
 extern u32 g_CurrentLevelId;
 
 extern void * hob_inst_find_tag_by_name(void *, void *);
-extern void hal_VecCross(HalVec3 *, HalVec3 *, HalVec3 *);
+extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern void quat_rotate_vector(void *, void *, void *);
-extern void drive_trig_pair_step(HalQuat *, HalVec3 *, f32);
-extern f32 three_component_dot_product(HalVec3 *, HalVec3 *);
+extern void drive_trig_pair_step(HalQuat *, Vec3f *, f32);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern u16 *heap_alloc(s32, s32);
 extern F5_RET_ABI(u16, s32) ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
 extern void ribbon_trail_stop(u16);
@@ -180,8 +166,8 @@ void Trails_SetupGlow(CraftVars *cv) {
 void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
 
     HalQuat rot;
-    HalVec3 off[4];
-    HalVec3 vec;
+    Vec3f off[4];
+    Vec3f vec;
     TrailGlowTuning *k;
     f32 base;
     f32 target;

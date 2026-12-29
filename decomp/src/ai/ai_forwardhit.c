@@ -1,10 +1,10 @@
 #include "types.h"
+#include "rs_types.h"
 
-typedef struct { u16 sourceId; u16 shooterId; s16 type; u16 damage; s32 pos; } MsgDmg;
 typedef struct { u16 flags; u16 targetId; s32 kind; F5_PTR_CELL(u16) damagePtr; } HitForwardMsg;
 extern s32 actor_send_msg(u16, u32, void *);
 s32 Ai_ForwardHit(void *unused, HitForwardMsg *msg) {
-    MsgDmg m;
+    HitMsg m;
     u16 *p;
     if (msg->kind != 1) {
         return 0;
@@ -13,7 +13,7 @@ s32 Ai_ForwardHit(void *unused, HitForwardMsg *msg) {
     m.sourceId = 0xFFFF;
     m.type = 7;
     m.damage = *p;
-    m.pos = 0;
+    F5_PTR_SET(m.pos, void, NULL);
     actor_send_msg(msg->targetId, 5, &m);
     return 1;
 }

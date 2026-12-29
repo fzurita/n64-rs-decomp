@@ -1,75 +1,12 @@
 /* Merged Pure-C TU: ovl0/craft/ywing (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
-    F5_PTR_CELL(void) inst;
-    u8 body[0xB0];
-    s16 craftType;
-    u16 objId;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    f32 health;
-    f32 maxHealth;
-    f32 crashGrace;
-    f32 yaw;
-    f32 pitch;
-    f32 roll;
-    f32 yawRate;
-    f32 pitchRate;
-    f32 rollRate;
-    f32 flipPitchRate;
-    f32 speed;
-    f32 targetSpeed;
-    f32 accelStep;
-    f32 decelStep;
-    f32 turnScale;
-    f32 bankTurnGain;
-    f32 altitude;
-    f32 maxClimbParam;
-    f32 hoverHeight;
-    f32 groundHoverParam;
-    f32 rollGain;
-    f32 pitchGain;
-    f32 yawGain;
-    f32 unusedGain;
-    f32 bankLimit;
-    f32 pitchLimit;
-    f32 deadzoneX;
-    f32 deadzoneY;
-    f32 pitchRecoverRate;
-    f32 levelRate;
-    f32 hitRollKick;
-    f32 rollImpulse;
-    f32 rollImpulseDecay;
-    f32 rollImpulseLimit;
-    f32 hitPitchKick;
-    f32 pitchImpulse;
-    f32 pitchImpulseDecay;
-    f32 pitchImpulseLimit;
-    s16 gunIndex;
-    s32 fireMode;
-    f32 refireTimer;
-    f32 refireDelay;
-    f32 refireDelayMulti;
-    f32 damageScale;
-    f32 secondaryRefireTimer;
-    f32 secondaryRefireDelay;
-    s32 secondaryType;
-    f32 secondaryCooldown;
-    u16 statusFlags;
-    u16 pad182;
-    u8 pad184[0x2A0 - 0x184];
-} CraftVars;
-typedef struct { u8 pad[0x2A0]; } Craft2A0;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
+    CraftVars craft;
+    u32 nextHeader;
+} PlayerCraftSlot;
 typedef struct {
     u8 pad0[0x4C];
     s32 flags;
@@ -79,103 +16,27 @@ typedef struct {
     Vec3f trans;
 } NodeAnimInfo;
 typedef struct {
-    u8 pad0[0x1C];
-    Mat3x4 mat;
-} AnimNode;
-typedef struct {
     s32 player;
     u16 target_id;
     f32 target_yaw;
     f32 cur_yaw;
     F5_PTR_CELL(NodeAnimInfo) node_info;
-    F5_PTR_CELL(AnimNode) node;
+    F5_PTR_CELL(ModelNode) node;
 } TurretVars;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} CamMode;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(CamMode) cam;
-    u8 pad8[0x13C];
-} PlayerView;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f right;
-} HardpointFrame;
-typedef struct {
-    F5_PTR_CELL(void) inst;
-    Vec3f pos;
-    u8 pad10[0x28 - 0x10];
-    Vec3f vel;
-    u8 pad34[0xB4 - 0x34];
-    u16 craft_type;
-    u16 obj_id;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    u8 padC0[0x158 - 0xC0];
-    u16 gun_idx;
-    s32 fire_mode;
-    f32 refire_timer;
-    f32 refire_delay;
-    f32 refire_delay_multi;
-    f32 damage_scale;
-    u8 pad170[8];
-    s32 secondary_type;
-    s32 pad17C;
-    u16 status_flags;
-    f32 invuln_timer;
-    u8 pad188[0x28E - 0x188];
-    u16 cockpit_id;
-    u8 pad290[0x29C - 0x290];
-} CraftSlot;
-typedef struct {
-    u16 pad0;
-    u16 player_obj_id;
-    CraftSlot craft;
-} PlayerEntry;
 typedef struct {
     u8 pad0[0x14];
     f32 hideTimer;
 } CockpitVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(CockpitVars) vars;
-} CockpitObj;
-typedef struct {
-    u16 buttons;
-    u8 stickX;
-    u8 stickY;
-    u16 status;
-} PadState;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(s32) vars;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(void) inst;
-    u8 pad10[6];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    s32 pad4;
-    F5_PTR_CELL(void) draw_list;
-} DrawArgs;
-typedef struct {
-    u16 source_id;
-} HitMsg;
 typedef struct { s32 x; s32 y; s32 z; } Vec3Raw;
 extern s32 g_GameProgressFlags;
-extern Craft2A0 g_PlayerOrientMtx[];
+extern u8 g_PlayerOrientMtx[][0x2A0];
 extern Vec3f kYwingRight;
 extern s32 kYwingTurretCockpit;
 extern s32 g_ywing_laser_params;
 extern s32 g_ywing_trail_params;
 extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
-extern CraftVars g_PlayerCraftVars[];
+extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PadState g_PadStates[];
 extern PlayerView g_Viewports[];
 extern u16 g_CtrlBindings[][18];
@@ -203,7 +64,7 @@ extern f32 hal_VecNormalize(Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void pose_to_mtx34_scaled(Mat3x4 *, void *, f32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
-extern CockpitObj *Obj_Get(u16);
+extern GameObj *Obj_Get(u16);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u8 hud_target_update(s32, f32, void *, void *, u8, u16 *, u16);
 extern void hud_target_fire(s32, u16, void *, void *, s32, u16, u16);
@@ -220,17 +81,17 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(CraftSlot *, void *);
-extern void Craft_OnHit(CraftSlot *, void *);
-extern void Craft_StopForceEffects(CraftSlot *);
-extern void Craft_FreeAttached(CraftSlot *);
+extern void Craft_PlaceAtStart(CraftVars *, void *);
+extern void Craft_OnHit(CraftVars *, void *);
+extern void Craft_StopForceEffects(CraftVars *);
+extern void Craft_FreeAttached(CraftVars *);
 extern s32 EngineSound_Handler(void *, u16, void *);
 extern u8 hud_target_entry_init(s32, s32, s32, s32);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftSlot *, s32, void *);
+extern void Trails_Create(CraftVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 extern s32 hob_inst_get_hardpoint(void *, const char *, s32, void *, void *, s32);
@@ -242,7 +103,7 @@ void Ywing_Init(TurretVars *vars, s32 player, s16 status_flags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[player];
+    cv = &g_PlayerCraftVars[player].craft;
     cv->statusFlags = status_flags;
     vars->player = player;
     cv->craftType = 1;
@@ -255,7 +116,7 @@ void Ywing_Init(TurretVars *vars, s32 player, s16 status_flags) {
     cv->maxHealth = health;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->unusedGain = 0.0f;
+    cv->yawImpulse = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
@@ -265,7 +126,7 @@ void Ywing_Init(TurretVars *vars, s32 player, s16 status_flags) {
     cv->decelStep = 0.112500004f;
     cv->turnScale = 1.3f;
     cv->bankTurnGain = 2.0f;
-    cv->maxClimbParam = 15.0f;
+    cv->altCeiling = 15.0f;
     cv->hoverHeight = 10.0f;
     cv->rollGain = -40.0f;
     cv->pitchGain = -35.0f;
@@ -286,12 +147,12 @@ void Ywing_Init(TurretVars *vars, s32 player, s16 status_flags) {
     cv->refireTimer = 0.0f;
     cv->refireDelay = 0.25f;
     cv->refireDelayMulti = 0.5f;
-    cv->secondaryRefireTimer = 0.0f;
-    cv->secondaryRefireDelay = 0.25f;
+    cv->secRefireTimer = 0.0f;
+    cv->secRefireDelay = 0.25f;
     vars->target_id = 0xFFFF;
     vars->target_yaw = 0.0f;
     vars->cur_yaw = 0.0f;
-    F5_PTR_SET(vars->node, AnimNode, (AnimNode *)hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), "tpgn_trn", &vars->node_info));
+    F5_PTR_SET(vars->node, ModelNode, (ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), "tpgn_trn", &vars->node_info));
 }
 
 void Ywing_Control(s32 *player_ptr, f32 dt) {
@@ -305,8 +166,8 @@ void Ywing_Control(s32 *player_ptr, f32 dt) {
     CraftVars *cv;
 
     player = *player_ptr;
-    cv = &g_PlayerCraftVars[player];
-    if (*(&g_PlayerCraftVars[cv->player].statusFlags) & 1) {
+    cv = &g_PlayerCraftVars[player].craft;
+    if (*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) {
         buttons = g_PadStates[player].buttons;
         targetSpeed = cv->targetSpeed;
         if ((buttons & g_CtrlBindings[player][9]) && !(buttons & g_CtrlBindings[player][12])) {
@@ -351,7 +212,7 @@ void Ywing_Control(s32 *player_ptr, f32 dt) {
 
 static const char s_ro_a[] = "a";
 
-void Ywing_AimTurret(s32 *craft, TurretVars *vars, f32 dt) {
+void Ywing_AimTurret(CraftVars *craft, TurretVars *vars, f32 dt) {
     Mat3x4 m1;
     Mat3x4 inv;
     Vec3f dir;
@@ -363,14 +224,14 @@ void Ywing_AimTurret(s32 *craft, TurretVars *vars, f32 dt) {
     NodeAnimInfo *info;
     Mat3x4 *nm;
 
-    tid = Craft_FindAimTargetW(craft + 1, &aim_pos, vars->target_id, 11.0f, 0.965f, 10.0f);
+    tid = Craft_FindAimTargetW(&craft->pos, &aim_pos, vars->target_id, 11.0f, 0.965f, 10.0f);
     if (tid != 0xFFFF) {
         f32 y;
         f32 len;
         vars->target_id = tid;
-        pose_to_mtx34_scaled(&m1, craft + 1, 1.0f);
+        pose_to_mtx34_scaled(&m1, &craft->pos, 1.0f);
         hal_MtxInverse(&inv, &m1);
-        hob_inst_get_hardpoint(F5_PTR(void, *craft), "scnd", 0, &gun_mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(craft->inst, void), "scnd", 0, &gun_mat, 0, 0);
         if (F5_PTR_GET(g_Viewports[vars->player].cam, CamMode)->mode == 3) {
             FF_PlayEffect(&gun_mat, &kYwingTurretCockpit, craft);
         }
@@ -410,7 +271,7 @@ void Ywing_AimTurret(s32 *craft, TurretVars *vars, f32 dt) {
     }
 
     info = F5_PTR_GET(vars->node_info, NodeAnimInfo);
-    nm = &F5_PTR_GET(vars->node, AnimNode)->mat;
+    nm = (Mat3x4 *)F5_PTR_GET(vars->node, ModelNode)->local;
     {
         f32 yaw = vars->cur_yaw;
         hal_MtxIdentity(nm);
@@ -436,51 +297,51 @@ void Ywing_AimTurret(s32 *craft, TurretVars *vars, f32 dt) {
 }
 
 static __inline__ void ywing_fire_laser(s32 *player_ptr, s32 gun, Vec3f *out_pos) {
-    HardpointFrame mat;
-    CraftSlot *c = &g_Players[*player_ptr].craft;
+    ObjFrame mat;
+    CraftVars *c = &g_Players[*player_ptr].craft;
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), s_ro_a, gun & 1, &mat, 0, 0);
     if (F5_PTR_GET(g_Viewports[*player_ptr].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&mat, &g_ywing_cockpit_gun_offsets[gun & 1], c);
     }
-    weapon_fire_projectile(0, c->obj_id, &mat, &g_ywing_laser_params, 1, 12.5f, c->damage_scale);
+    weapon_fire_projectile(0, c->objId, &mat, &g_ywing_laser_params, 1, 12.5f, c->damageScale);
     *out_pos = mat.pos;
 }
 
-void Ywing_Update(s32 *vars, f32 dt) {
+void Ywing_Update(TurretVars *vars, f32 dt) {
     Vec3f muzzle;
     u16 target;
-    CraftSlot *cv = &g_Players[*vars].craft;
-    CockpitVars *cockpit = F5_PTR_GET(Obj_Get(g_Players[cv->player].craft.cockpit_id)->vars, CockpitVars);
+    CraftVars *cv = &g_Players[vars->player].craft;
+    CockpitVars *cockpit = F5_PTR_GET(Obj_Get(g_Players[cv->player].craft.cockpitId)->data, CockpitVars);
 
-    if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
-        if (cv->refire_timer > 0.0f) {
-            cv->refire_timer -= dt;
-        } else if ((g_PadStates[*vars].buttons & g_CtrlBindings[*vars][13]) != 0) {
-            if (g_Players[*vars].craft.fire_mode == 1) {
-                cv->refire_timer += cv->refire_delay_multi;
-                ywing_fire_laser(vars, cv->gun_idx, &muzzle);
-                ywing_fire_laser(vars, cv->gun_idx + 1, &muzzle);
-                cv->gun_idx ^= 2;
+    if ((g_Players[cv->player].craft.statusFlags & 1) != 0) {
+        if (cv->refireTimer > 0.0f) {
+            cv->refireTimer -= dt;
+        } else if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][13]) != 0) {
+            if (g_Players[vars->player].craft.fireMode == 1) {
+                cv->refireTimer += cv->refireDelayMulti;
+                ywing_fire_laser(&vars->player, cv->gunIndex, &muzzle);
+                ywing_fire_laser(&vars->player, cv->gunIndex + 1, &muzzle);
+                cv->gunIndex ^= 2;
             } else {
-                cv->refire_timer += cv->refire_delay;
-                ywing_fire_laser(vars, cv->gun_idx, &muzzle);
-                cv->gun_idx = (cv->gun_idx + 1) & 1;
+                cv->refireTimer += cv->refireDelay;
+                ywing_fire_laser(&vars->player, cv->gunIndex, &muzzle);
+                cv->gunIndex = (cv->gunIndex + 1) & 1;
             }
             sndAddEmitter(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
         }
-        if (hud_target_update(0, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[*vars].buttons & g_CtrlBindings[*vars][14], &target, cv->obj_id) != 0) {
-            hud_target_fire(0, cv->obj_id, &cv->pos, F5_PTR_GET(cv->inst, void), cv->secondary_type, cv->gun_idx, target);
+        if (hud_target_update(0, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][14], &target, cv->objId) != 0) {
+            hud_target_fire(0, cv->objId, &cv->pos, F5_PTR_GET(cv->inst, void), cv->secondaryType, cv->gunIndex, target);
             if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode == 3) {
                 cockpit->hideTimer = 2.0f;
             }
         }
-        if (hud_target_update(1, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[*vars].buttons & g_CtrlBindings[*vars][17], &target, cv->obj_id) != 0) {
-            hud_target_fire(1, cv->obj_id, &cv->pos, F5_PTR_GET(cv->inst, void), 1, cv->gun_idx, target);
+        if (hud_target_update(1, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][17], &target, cv->objId) != 0) {
+            hud_target_fire(1, cv->objId, &cv->pos, F5_PTR_GET(cv->inst, void), 1, cv->gunIndex, target);
         }
-        if ((g_PadStates[*vars].buttons & g_CtrlBindings[*vars][15]) != 0) {
-            cv->gun_idx = 0;
-            cv->fire_mode ^= 1;
+        if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][15]) != 0) {
+            cv->gunIndex = 0;
+            cv->fireMode ^= 1;
         }
     }
     Ywing_AimTurret(cv, vars, dt);
@@ -488,8 +349,8 @@ void Ywing_Update(s32 *vars, f32 dt) {
 }
 
 s32 Ywing_Handler(GameObj *obj, u16 msg, void *msg_data) {
-    s32 *vars = F5_PTR_GET(obj->vars, s32);
-    CraftSlot *cv;
+    TurretVars *vars = F5_PTR_GET(obj->data, TurretVars);
+    CraftVars *cv;
 
     if (msg != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
@@ -500,15 +361,15 @@ s32 Ywing_Handler(GameObj *obj, u16 msg, void *msg_data) {
             u16 status;
             f32 *params = (f32 *)msg_data;
 
-            vars = (s32 *)heap_alloc(0x18, 0);
-            F5_PTR_SET(obj->vars, s32, vars);
+            vars = (TurretVars *)heap_alloc(0x18, 0);
+            F5_PTR_SET(obj->data, TurretVars, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(cv->inst, void, hob_inst_create("ywing"));
-            cv->obj_id = obj->id;
+            cv->objId = obj->id;
             F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
             F5_PTR_SET(obj->frame, void, &cv->pos);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = obj->id;
+                g_Players[(s32)params[0]].playerObjId = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -517,28 +378,28 @@ s32 Ywing_Handler(GameObj *obj, u16 msg, void *msg_data) {
             Craft_PlaceAtStart(cv, NULL);
             Ywing_Init(vars, (s32)params[0], status);
             hud_target_entry_init(1, 1, 0xFF, 0);
-            cv->secondary_type = hud_target_craft_state(0);
+            cv->secondaryType = hud_target_craft_state(0);
             Trails_Create(cv, 0, &g_ywing_trail_params);
             actor_list_add(g_ObjListIds[1], obj);
             actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.15f, 0.3f, 3));
             sound_params[0] = obj->id;
-            sound_params[1] = cv->craft_type;
+            sound_params[1] = cv->craftType;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
             actor_create(Glow_Handler, &obj->id, 1, 100);
             break;
         }
         case MSG_RESET:
-            cv = &g_Players[*vars].craft;
-            cv->invuln_timer = 2.0f;
-            cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
+            cv = &g_Players[vars->player].craft;
+            cv->invulnTimer = 2.0f;
+            cv->statusFlags = (cv->statusFlags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, &cv->pos);
             Ywing_Init(vars, cv->player, 0x40);
             hud_target_entry_reset();
             craft_contrail_reset(0);
             break;
         case MSG_DESTROY:
-            cv = &g_Players[*vars].craft;
+            cv = &g_Players[vars->player].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
             heap_free(F5_PTR_GET(cv->shadow, void));
@@ -547,26 +408,26 @@ s32 Ywing_Handler(GameObj *obj, u16 msg, void *msg_data) {
             craft_contrail_free(0);
             break;
         case MSG_UPDATE:
-            Ywing_Control(vars, *(f32 *)msg_data);
+            Ywing_Control(&vars->player, *(f32 *)msg_data);
             Ywing_Update(vars, *(f32 *)msg_data);
             break;
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)msg_data;
-            Craft_OnHit(&g_Players[*vars].craft, hit);
-            if (hit->source_id != 0xFFFF) {
-                actor_destroy(hit->source_id);
+            Craft_OnHit(&g_Players[vars->player].craft, hit);
+            if (hit->sourceId != 0xFFFF) {
+                actor_destroy(hit->sourceId);
             }
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)msg_data;
-            cv = &g_Players[*vars].craft;
+            DrawMsgArgs *da = (DrawMsgArgs *)msg_data;
+            cv = &g_Players[vars->player].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
-            if ((cv->status_flags & 0x100) == 0) {
+            if ((cv->statusFlags & 0x100) == 0) {
                 if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode != 3) {
                     Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), &cv->pos, 1.0f);
-                    if ((cv->status_flags & 0x80) == 0) {
-                        shadow_mesh_submit(F5_PTR_GET(da->draw_list, void), F5_PTR_GET(da->view, void), &cv->pos, F5_PTR_GET(cv->shadow, void));
+                    if ((cv->statusFlags & 0x80) == 0) {
+                        shadow_mesh_submit(F5_PTR_GET(da->drawList[1], void), F5_PTR_GET(da->view, void), &cv->pos, F5_PTR_GET(cv->shadow, void));
                     }
                 }
                 hud_target_reticle_update(0, da, &cv->pos);
@@ -579,14 +440,14 @@ s32 Ywing_Handler(GameObj *obj, u16 msg, void *msg_data) {
 
 void Ywing_FireLasers(s32 *player_ptr, s32 gun, Vec3Raw *out_pos) {
 #ifdef PC_PORT
-    /* PC_PORT: hob_inst_get_hardpoint writes a full 48-byte HardpointFrame;
+    /* PC_PORT: hob_inst_get_hardpoint writes a full 48-byte ObjFrame;
      * on N64 the adjacent unused[8] happened to provide stack backing, but a
      * modern compiler can eliminate or reorder unused[] causing stack overflow. */
     union {
-        HardpointFrame frame;
+        ObjFrame frame;
         Vec3Raw pos;
     } hp;
-    CraftVars *cv = &g_PlayerCraftVars[*player_ptr];
+    CraftVars *cv = &g_PlayerCraftVars[*player_ptr].craft;
     hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), s_ro_a, gun & 1, &hp.frame, 0, 0);
     if (F5_PTR_GET(g_Viewports[*player_ptr].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&hp.frame, &g_ywing_cockpit_gun_offsets[gun & 1], cv);
@@ -597,7 +458,7 @@ void Ywing_FireLasers(s32 *player_ptr, s32 gun, Vec3Raw *out_pos) {
     Vec3Raw hp_pos;
     f32 unused[8];
     CraftVars *cv;
-    cv = &g_PlayerCraftVars[*player_ptr];
+    cv = &g_PlayerCraftVars[*player_ptr].craft;
     hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), s_ro_a, gun & 1, &hp_pos, 0, 0);
     if (F5_PTR_GET(g_Viewports[*player_ptr].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&hp_pos, &g_ywing_cockpit_gun_offsets[gun & 1], cv);

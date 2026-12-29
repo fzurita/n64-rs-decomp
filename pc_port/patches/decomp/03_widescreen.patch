@@ -181,18 +181,18 @@
      {
 --- a/hud/hud_craft_overlay.c
 +++ b/hud/hud_craft_overlay.c
-@@ -1227,6 +1227,10 @@
-                 if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
+@@ -915,6 +915,10 @@
+                 if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3) {
                      if (!inCockpit) {
-                         DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
+                         ModelNode *node = F5_PTR_GET(sv->radarNode, ModelNode);
 +                        /* [widescreen] Track the right-anchored 2D radar ring in 3D view space
 +                         * (z=0.9, fov=65 deg -> half_w_43 = 0.9 * tan(32.5 deg) * 4/3 = 0.76448). */
-+                        *(f32 *)((u8 *)&((RadarState *)F5_PTR_GET(sv->radar, void))->screenMtx + 0x24) =
++                        F5_PTR_GET(sv->radar, RadarState)->screenMtx.m[9] =
 +                            0.55f + (pc_widescreen_rt64_aspect_scale() - 1.0f) * 0.76448f;
-                         if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode)) != NULL) {
-                             F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
+                         if (F5_PTR_SET(node->next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
+                             F5_PTR_SET(F5_PTR_GET(node->next, ModelNode)->prev, ModelNode, node);
                          }
-@@ -1265,10 +1269,13 @@
+@@ -953,10 +957,13 @@
                                  break;
                          }
                          if (slot >= 0) {
@@ -206,7 +206,7 @@
                              if (F5_PTR_SET(sv->spr[slot].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite)) != NULL) {
                                  F5_PTR_SET(F5_PTR_GET(sv->spr[slot].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[slot]);
                              }
-@@ -1324,6 +1331,7 @@
+@@ -1012,6 +1019,7 @@
              }
              if (sv->wipe > 0.0f) {
                  sv->spr[0].rgba = g_WipeColour;
@@ -216,7 +216,7 @@
                  sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
 --- a/frontend/ui_backdrop.c
 +++ b/frontend/ui_backdrop.c
-@@ -987,7 +987,8 @@
+@@ -736,7 +736,8 @@
          l->x = -((f32)view->width / 2.0f);
          l->y = -((f32)view->height / 2.0f);
          l->fog = -100.0f;

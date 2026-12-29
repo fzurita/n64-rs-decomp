@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/shuttle (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 enum ShuttleKind {
@@ -30,57 +31,6 @@ enum ShuttleTrailKind {
 };
 
 typedef struct {
-    u8 pad0[0x6C];
-    u8 healthData[0x50];
-    s32 side;
-    u8 padC0[8];
-    f32 coneDeg;
-    f32 coneRange;
-    f32 gunPeriod;
-    f32 gunPause;
-    f32 gunShots;
-    f32 gunVariance;
-    f32 bossGunVariance;
-    u8 padE4[0xF0 - 0xE4];
-    f32 secGunPeriod;
-    f32 secGunPause;
-    f32 secGunShots;
-    f32 secGunVariance;
-} Cfg;
-typedef struct {
-    u8 pad0[0x34];
-    F5_PTR_CELL(Cfg) cfg;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x5C - 0x3C];
-    s16 barrel;
-    s16 state;
-    u8 pad60[0xC5 - 0x60];
-    u8 type;
-} EnemyData;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(EnemyData) data;
-} GameObj;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
-typedef struct {
-    u8 pad0[0x24];
-    f32 vel[3];
-    F5_PTR_CELL(void) model;
-    F5_PTR_CELL(void) cfg;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x5C - 0x3C];
-    s16 barrel;
-    f32 wingAngle;
-    u8 pad64[0xC5 - 0x64];
-    u8 kind;
-} ShuttleAimObj;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(ShuttleAimObj) obj;
-} ShuttleAimWrap;
-typedef struct {
     s16 kind;
     s16 targetId;
     f32 steerInterval;
@@ -91,65 +41,12 @@ typedef struct {
     u8 pad15[0x0B];
 } Msg58;
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjFrame;
-typedef struct {
     u8 pad0[0x198];
     u16 obj_id;
 } ObjAI;
 typedef struct {
-    Vec3f pos;
-    u8 padC[0x2C];
-    F5_PTR_CELL(ObjAI) ai;
-    u8 pad3C[0x10];
-    f32 radius;
-    u8 pad50[0xE];
-    s16 state;
-    u8 pad60[0x10];
-    Vec3f spin_axis;
-    f32 spin_speed;
-    u8 pad80[0xC5 - 0x80];
-    u8 kind;
-} ShipObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    s32 flags;
-    s32 drawList;
-} DrawArg;
-typedef struct {
     f32 q[4];
 } Quat;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjBody;
-typedef struct {
-    u8 pad0[0x34];
-    f32 radius;
-    u8 pad38[0xC];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(void) lodDist;
-    u16 flags;
-    u8 padA[0x28 - 0xA];
-    Mat3x4 mat;
-} ModelInst;
-typedef struct {
-    u8 pad0[0x1C];
-    Mat3x4 mat;
-} ModelNode;
 typedef struct {
     u8 pad0[0x4C];
     s32 flags;
@@ -164,7 +61,8 @@ typedef struct {
     Vec3f pos;
     Vec3f rot;
     Vec3f scale;
-    u8 zones[0x70 - 0x34];
+    u8 zones[0x38];
+    s32 health;
     s32 destroyed[6];
     s32 removeWhenFar;
     s32 path_off;
@@ -182,10 +80,23 @@ typedef struct {
     s32 side;
     s32 in_radar;
     s32 targetMode;
-    s32 targetMode2;
-    u8 padCC[0xE8 - 0xCC];
-    f32 shellRange[1];
-    f32 shellCone[1];
+    union {
+        s32 targetMode2;
+        f32 coneDeg;
+    } uC8;
+    f32 coneRange;
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
+    f32 gunVariance;
+    f32 bossGunVariance;
+    f32 unkE4;
+    f32 shellRange;
+    f32 shellCone;
+    f32 secGunPeriod;
+    f32 secGunPause;
+    f32 secGunShots;
+    f32 secGunVariance;
 } ShuttleActor;
 typedef struct {
     u8 pad0[2];
@@ -197,13 +108,6 @@ typedef struct {
     F5_PTR_CELL(Vec3f) appearPos;
     F5_PTR_CELL(ShuttleActor) cloneParam;
 } SpawnAltParams;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(Vec3f) pos;
-} HitMsg;
 typedef struct {
     union {
         s32 i;
@@ -230,10 +134,10 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 typedef struct {
-    ObjBody body;
+    ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(ShuttleActor) actor;
-    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(ObjAI) ai;
     F5_PTR_CELL(ModelNode) tnode_Wing1;
     F5_PTR_CELL(ModelNode) tnode_Wing2;
     F5_PTR_CELL(NodeInfo) wing1Info;
@@ -244,7 +148,7 @@ typedef struct {
     u16 targetNode;
     u16 sideNode;
     u16 radarNode;
-    u16 pad5C;
+    s16 barrel;
     s16 state;
     f32 wingAngle;
     f32 wingPhase;
@@ -259,15 +163,6 @@ typedef struct {
     u8 padC6[2];
     u8 glows;
 } ShuttleVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(ShuttleVars) data;
-    F5_PTR_CELL(ShuttleVars) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[4];
-    u16 flags;
-    u16 id;
-} ShuttleGameObj;
 
 extern s32 g_Difficulty;
 extern s32 g_shuttle_gun_a_spread;
@@ -299,17 +194,17 @@ extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
 extern u16 smoke_trail_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern f32 __cosf(f32);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
+extern void hal_MtxIdentity(void *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
-extern u16 actor_list_add(u16, ShuttleGameObj *);
-extern void actor_list_remove(u16, ShuttleGameObj *);
+extern void quat_to_matrix_convert_b(void *, f32 *);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
 extern void actor_destroy(u16);
 extern Vec3f *Obj_GetFrame(u16);
 extern void *Actor_Find(u8 *);
@@ -318,7 +213,7 @@ extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ShuttleVars *, f32);
+extern void pose_to_mtx34_scaled(void *, ShuttleVars *, f32);
 extern void pose_set_euler(ShuttleVars *, f32, f32, f32);
 extern void explosion_spawn_tiny(Vec3f *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -346,9 +241,9 @@ extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(void *);
 extern s32 ai_sub_hp(void *, s32);
 extern F5_RET_ABI(s16, s32) ai_get_faction(void *);
-extern void actor_entry_mark_dead(ShuttleGameObj *);
+extern void actor_entry_mark_dead(GameObj *);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Ai_CountMode1(ShuttleGameObj *);
+extern void Ai_CountMode1(GameObj *);
 extern s32 AiMove_StartFollow(void *, const u8 *, f32, f32, s32);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern void AiMove_Update(void *, f32);
@@ -365,33 +260,33 @@ extern s16 Rand_Next(void);
 extern void ion_spark_spawn(void *, f32);
 extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
 extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
-s32 Shuttle_AimGun_A(ShuttleAimWrap *wrap, s32 barrelStep);
-s32 Shuttle_AimGun_B(ShuttleAimWrap *wrap, s32 barrelStep);
-s32 Shuttle_AimGun_C(ShuttleAimWrap *wrap);
+s32 Shuttle_AimGun_A(GameObj *wrap, s32 barrelStep);
+s32 Shuttle_AimGun_B(GameObj *wrap, s32 barrelStep);
+s32 Shuttle_AimGun_C(GameObj *wrap);
 
 void Shuttle_OnAiReset(GameObj *obj) {
-    EnemyData *s = F5_PTR_GET(obj->data, EnemyData);
-    Cfg *cfg = F5_PTR_GET(s->cfg, Cfg);
-    Cfg *dcfg;
+    ShuttleVars *s = F5_PTR_GET(obj->data, ShuttleVars);
+    ShuttleActor *cfg = F5_PTR_GET(s->actor, ShuttleActor);
+    ShuttleActor *dcfg;
 
     s->state = 0;
     s->barrel = 0;
-    Ai_InitHealth(F5_PTR_GET(s->ai, void), cfg->healthData, cfg);
-    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->side);
+    Ai_InitHealth(F5_PTR_GET(s->ai, void), &cfg->health, cfg);
+    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->actor, ShuttleActor)->side);
 
-    switch (s->type) {
+    switch (s->kind) {
         case SHUTTLE_KIND_IMPERIAL:
-            dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
-            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneDeg, dcfg->coneRange, dcfg->coneDeg, dcfg->coneRange);
+            dcfg = F5_PTR(ShuttleActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
+            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->uC8.coneDeg, dcfg->coneRange, dcfg->uC8.coneDeg, dcfg->coneRange);
             ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Shuttle_AimGun_A, 0, 10.0f, 15.0f, 0.0f);
             break;
         case SHUTTLE_KIND_HEAVY:
-            dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
-            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneDeg, dcfg->coneRange, dcfg->coneDeg, dcfg->coneRange);
+            dcfg = F5_PTR(ShuttleActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
+            ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->uC8.coneDeg, dcfg->coneRange, dcfg->uC8.coneDeg, dcfg->coneRange);
             ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
             break;
         case SHUTTLE_KIND_BOSS:
-            dcfg = F5_PTR(Cfg, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
+            dcfg = F5_PTR(ShuttleActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(cfg));
             ai_target_cone_init(F5_PTR_GET(s->ai, void), dcfg->coneRange, dcfg->gunPeriod, dcfg->coneRange, dcfg->gunPeriod);
             ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPause, cfg->gunShots, cfg->gunVariance, cfg->bossGunVariance, Shuttle_AimGun_B, 0, 10.0f, 15.0f, 0.0f);
             ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->secGunPeriod, cfg->secGunPause, cfg->secGunShots, cfg->secGunVariance, Shuttle_AimGun_C, 1, 5.0f, 50.0f, 0.0f);
@@ -399,10 +294,10 @@ void Shuttle_OnAiReset(GameObj *obj) {
     }
 }
 
-s32 Shuttle_AimGun_A(ShuttleAimWrap *wrap, s32 barrelStep) {
+s32 Shuttle_AimGun_A(GameObj *wrap, s32 barrelStep) {
     Mat3x4 mat;
     f32 spd;
-    ShuttleAimObj *obj = F5_PTR_GET(wrap->obj, ShuttleAimObj);
+    ShuttleVars *obj = F5_PTR_GET(wrap->data, ShuttleVars);
     f32 val;
 
     if (obj->wingAngle < 90.0f) {
@@ -410,37 +305,37 @@ s32 Shuttle_AimGun_A(ShuttleAimWrap *wrap, s32 barrelStep) {
     }
     if (obj->barrel == 0) {
         if (barrelStep == 0) {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_c", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a_c", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_c", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a_c", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     } else {
         if (barrelStep == 0) {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b_d", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "b_d", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "b_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "b_d", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     }
-    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xE0);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, void)) + 0xE0);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, 10.0f, val);
     }
     if ((u8)ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_shuttle_gun_a_spread, 1, 10.0f, spd);
-        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
+        sndAddEmitter(NULL, obj, &obj->body.vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
     }
     return 0;
 }
 
-s32 Shuttle_AimGun_B(ShuttleAimWrap *wrap, s32 barrelStep) {
+s32 Shuttle_AimGun_B(GameObj *wrap, s32 barrelStep) {
     Mat3x4 mat;
     f32 spd;
-    ShuttleAimObj *obj = F5_PTR_GET(wrap->obj, ShuttleAimObj);
+    ShuttleVars *obj = F5_PTR_GET(wrap->data, ShuttleVars);
     f32 val;
 
     if (obj->wingAngle < 70.0f) {
@@ -448,51 +343,51 @@ s32 Shuttle_AimGun_B(ShuttleAimWrap *wrap, s32 barrelStep) {
     }
     if (obj->barrel == 0) {
         if (barrelStep == 0) {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a_b", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a_b", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     } else {
         if (barrelStep == 0) {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "c_d", 0, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "c_d", 0, &mat, 0, 0);
             ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 6.0f, 0);
         } else {
-            hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "c_d", 1, &mat, 0, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "c_d", 1, &mat, 0, 0);
             obj->barrel ^= 1;
         }
     }
     if (obj->kind == 1) {
-        val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0xE0);
+        val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, void)) + 0xE0);
     } else {
-        val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0x100);
+        val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, void)) + 0x100);
     }
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, 10.0f, val);
     }
     if ((u8)ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_shuttle_gun_b_spread, 1, 10.0f, spd);
-        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
+        sndAddEmitter(NULL, obj, &obj->body.vel, 18.0f, 0.3f, 0, 0x47, 0x6E, 0x28);
         return 0;
     }
     return 0;
 }
 
-s32 Shuttle_AimGun_C(ShuttleAimWrap *wrap) {
+s32 Shuttle_AimGun_C(GameObj *wrap) {
     Mat3x4 mat;
     Msg58 msg;
     f32 spd;
-    ShuttleAimObj *obj = F5_PTR_GET(wrap->obj, ShuttleAimObj);
+    ShuttleVars *obj = F5_PTR_GET(wrap->data, ShuttleVars);
     f32 val;
     u16 id;
 
     if (obj->wingAngle < 70.0f) {
         return 0;
     }
-    hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "scnd", obj->barrel, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "scnd", obj->barrel, &mat, 0, 0);
     obj->barrel ^= 1;
-    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->cfg, void)) + 0x100);
+    val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, void)) + 0x100);
     if (val != 0.0f) {
         ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, 5.0f, val);
     }
@@ -506,12 +401,12 @@ s32 Shuttle_AimGun_C(ShuttleAimWrap *wrap) {
         msg.turnRate = -1.0f;
         msg.targetId = ai_get_target_id(F5_PTR_GET(obj->ai, void));
         actor_send_msg(id, 10, &msg);
-        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.3f, 0, 0x2F, 0x78, 0x50);
+        sndAddEmitter(NULL, obj, &obj->body.vel, 18.0f, 0.3f, 0, 0x2F, 0x78, 0x50);
     }
     return 0;
 }
 
-void Shuttle_SpawnEffects(ShipObj *ship, s32 sourceId, s32 shooterId, s32 hitType) {
+void Shuttle_SpawnEffects(ShuttleVars *ship, s32 sourceId, s32 shooterId, s32 hitType) {
     Vec3f v;
     Vec3f p;
     ObjFrame frame;
@@ -543,9 +438,9 @@ void Shuttle_SpawnEffects(ShipObj *ship, s32 sourceId, s32 shooterId, s32 hitTyp
                 f32 b;
                 f32 c;
                 random_cone_dir(&p, &v, ship->radius * 0.5f, 0x87, 0, 0);
-                p.x += ship->pos.x;
-                p.y += ship->pos.y;
-                p.z += ship->pos.z;
+                p.x += ship->body.pos.x;
+                p.y += ship->body.pos.y;
+                p.z += ship->body.pos.z;
                 vec3_scale_random_range(&v, 3.0f, 4.0f);
                 a = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.03125f * 5.0f)) + 40.0);
                 b = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 128.0f)) + 1.0);
@@ -574,12 +469,12 @@ void Shuttle_SpawnEffects(ShipObj *ship, s32 sourceId, s32 shooterId, s32 hitTyp
         break;
     }
     do {
-        ship->spin_axis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-        ship->spin_axis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-        ship->spin_axis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-    } while (vec3_length(&ship->spin_axis) == 0.0f);
-    hal_VecNormalize(&ship->spin_axis);
-    ship->spin_speed = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0625f)) + 4.0);
+        ship->tumbleAxis.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        ship->tumbleAxis.y = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+        ship->tumbleAxis.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+    } while (vec3_length(&ship->tumbleAxis) == 0.0f);
+    hal_VecNormalize(&ship->tumbleAxis);
+    ship->tumbleRate = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.0625f)) + 4.0);
 }
 
 static __inline__ void update_wings(ShuttleVars *shuttle, f32 dt) {
@@ -600,7 +495,7 @@ static __inline__ void update_wings(ShuttleVars *shuttle, f32 dt) {
     }
 }
 
-static __inline__ void node_mtx_begin(Mat3x4 *m, NodeInfo *info) {
+static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -613,7 +508,7 @@ static __inline__ void node_mtx_begin(Mat3x4 *m, NodeInfo *info) {
     }
 }
 
-static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
+static __inline__ void node_mtx_end(f32 *m, NodeInfo *info) {
     if ((info->flags & 9) == 9) {
         vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
@@ -623,7 +518,7 @@ static __inline__ void node_mtx_end(Mat3x4 *m, NodeInfo *info) {
     }
 }
 
-s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
+s32 Shuttle_Handler(GameObj *obj, u16 msg, void *param) {
     ShuttleVars *shuttle = F5_PTR_GET(obj->data, ShuttleVars);
     union {
         Quat q;
@@ -633,7 +528,7 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
         Vec3f v;
         HitMsg hit;
     } u38;
-    ObjBody frame;
+    ObjFrame frame;
 
     switch (msg) {
     case MSG_CREATE:
@@ -688,13 +583,13 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
         shuttle->kind = kind;
         pose_set_euler(shuttle, a->rot.x, a->rot.y, a->rot.z);
         shuttle->body.vel.x = shuttle->body.vel.y = shuttle->body.vel.z = 0.0001f;
-        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(shuttle->inst, ModelInst)->def, ModelDef)->radius;
+        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(shuttle->inst, ModelInst)->def, ModelDef)->boundingRadius;
         shuttle->scale = inv * a->scale.x;
-        hal_MtxSetScale(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, a->rot.x);
-        rot_matrix_angle_neg_call(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, a->rot.y);
-        rot_matrix_angle_fill(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, a->rot.z);
-        vec3_add_inplace(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, shuttle->body.pos.x, shuttle->body.pos.y, shuttle->body.pos.z);
+        hal_MtxSetScale(F5_PTR_GET(shuttle->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(shuttle->inst, ModelInst)->local, a->rot.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(shuttle->inst, ModelInst)->local, a->rot.y);
+        rot_matrix_angle_fill(F5_PTR_GET(shuttle->inst, ModelInst)->local, a->rot.z);
+        vec3_add_inplace(F5_PTR_GET(shuttle->inst, ModelInst)->local, shuttle->body.pos.x, shuttle->body.pos.y, shuttle->body.pos.z);
         if (shuttle->kind != 3) {
             F5_PTR_SET(shuttle->tnode_Wing1, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(shuttle->inst, ModelInst), "wngrot_a", &shuttle->wing1Info));
             F5_PTR_SET(shuttle->tnode_Wing2, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(shuttle->inst, ModelInst), "wngrot_b", &shuttle->wing2Info));
@@ -709,7 +604,7 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
         } else {
             shuttle->radarNode = 0xFFFF;
         }
-        shuttle->radius = F5_PTR_GET(F5_PTR_GET(shuttle->inst, ModelInst)->def, ModelDef)->sphereScale * F5_PTR_GET(shuttle->actor, ShuttleActor)->scale.x;
+        shuttle->radius = F5_PTR_GET(F5_PTR_GET(shuttle->inst, ModelInst)->def, ModelDef)->boundRadius * F5_PTR_GET(shuttle->actor, ShuttleActor)->scale.x;
         actor_ai_create(&shuttle->ai, 0, obj, Shuttle_OnAiReset, (msg != 1) ? (void *)alt : NULL);
         if (pathName[0] == '+') {
             u16 flags = 0;
@@ -785,7 +680,7 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
                 break;
             case SHUTTLE_KIND_BOSS: {
                 ShuttleActor *a = F5_PTR_GET(shuttle->actor, ShuttleActor);
-                ai_acquire_target(F5_PTR_GET(shuttle->ai, void), a->targetMode, a->targetMode2, dt);
+                ai_acquire_target(F5_PTR_GET(shuttle->ai, void), a->targetMode, a->uC8.targetMode2, dt);
                 if ((u8)ai_is_target_in_alt_cone(F5_PTR_GET(shuttle->ai, void)) == 1) {
                     ai_update_weapon(F5_PTR_GET(shuttle->ai, void), dt, 0.0f, 0);
                 }
@@ -889,21 +784,21 @@ s32 Shuttle_Handler(ShuttleGameObj *obj, u16 msg, void *param) {
         break;
     }
     case MSG_DRAW: {
-        DrawArg *args = (DrawArg *)param;
+        DrawMsgArgs *args = (DrawMsgArgs *)param;
         if (shuttle->kind != 3) {
-            Mat3x4 *m = &F5_PTR_GET(shuttle->tnode_Wing1, ModelNode)->mat;
+            f32 *m = F5_PTR_GET(shuttle->tnode_Wing1, ModelNode)->local;
             NodeInfo *info = F5_PTR_GET(shuttle->wing1Info, NodeInfo);
             node_mtx_begin(m, info);
             rot_matrix_angle_fill(m, shuttle->wingAngle);
             node_mtx_end(m, info);
 
-            m = &F5_PTR_GET(shuttle->tnode_Wing2, ModelNode)->mat;
+            m = F5_PTR_GET(shuttle->tnode_Wing2, ModelNode)->local;
             info = F5_PTR_GET(shuttle->wing2Info, NodeInfo);
             node_mtx_begin(m, info);
             rot_matrix_angle_fill(m, -shuttle->wingAngle);
             node_mtx_end(m, info);
         }
-        pose_to_mtx34_scaled(&F5_PTR_GET(shuttle->inst, ModelInst)->mat, shuttle, shuttle->scale);
+        pose_to_mtx34_scaled(F5_PTR_GET(shuttle->inst, ModelInst)->local, shuttle, shuttle->scale);
         if (Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(shuttle->inst, ModelInst), shuttle, shuttle->radius) != 0 && shuttle->glows != 0xFF) {
             model_flares_submit(&shuttle->glows, F5_PTR_GET(shuttle->inst, ModelInst), args);
         }

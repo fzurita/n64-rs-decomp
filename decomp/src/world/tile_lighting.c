@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/terrain/tile_lighting (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
@@ -7,17 +8,6 @@ enum {
     DLIGHT_MSG_SET = 0x1000
 };
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color4;
 typedef struct {
     u16 anim;
     u8 flags;
@@ -39,10 +29,15 @@ typedef struct {
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(TileRec) recs;
     F5_PTR_CELL(u16) cellHeads;
-    u32 tcache;
+    F5_PTR_CELL(u16) tcache;
     f32 heightScale;
     Vec3f origin;
-    u8 pad20[0x18];
+    f32 minX;
+    f32 sizeX;
+    f32 maxX;
+    f32 minZ;
+    f32 sizeZ;
+    f32 maxZ;
     u16 width;
     u16 height;
     f32 ambR;
@@ -72,33 +67,32 @@ typedef struct {
     u16 mapNode;
     u8 pad20[0x10];
     u8 lod;
-    u8 pad31[0x13];
+    u8 edgeLod[4];
+    s8 colorShift;
+    s16 morph[5];
+    s16 samplesPerSide;
+    s16 patchSize;
     F5_PTR_CELL(s8) heights;
     F5_PTR_CELL(Color4) colorPtr;
-    u8 pad4C[8];
+    u16 material;
+    s16 sortFlags;
+    f32 midY;
     Color4 colors[25];
 } CachedTile;
 typedef struct {
     Vec3f pos;
     f32 radius;
     u16 flags;
-    u16 pad12;
     union {
         F5_PTR_CELL(Color4) palette;
         Color4 color;
     } c;
     u8 startIdx;
     u8 endIdx;
-    u16 pad1A;
     f32 speed;
 } LightParams;
 typedef struct {
-    Vec3f color;
-    u8 type;
-    u8 padD;
-    u8 isBox;
-    Vec3f pos;
-    f32 radius;
+    TileLight light;
     u16 nodes[64];
     u32 flags;
     F5_PTR_CELL(Color4) palette;
@@ -107,12 +101,6 @@ typedef struct {
     f32 speed;
     f32 frame;
 } LightVars;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(LightVars) vars;
-    u8 pad8[0xE];
-    u16 id;
-} GameObj;
 
 typedef Color4 TileColorRow[25];
 
@@ -1080,7 +1068,7 @@ void DLight_AddToMap(TileLight *light, u16 *outNodes) {
 }
 
 s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
-    LightVars *vars = F5_PTR_GET(obj->vars, LightVars);
+    LightVars *vars = F5_PTR_GET(obj->data, LightVars);
     u16 msg = (u16)msgId;
     s32 i;
     s32 idx;
@@ -1092,8 +1080,8 @@ s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
             actor_list_add(g_ObjListLights, obj);
             vars->flags = 0;
             vars->nodes[0] = 0xFFFF;
-            vars->type = 1;
-            vars->isBox = 0;
+            vars->light.type = 1;
+            vars->light.isBox = 0;
             if (param != NULL) {
                 LightParams *p = (LightParams *)param;
                 p->flags |= 3;
@@ -1107,10 +1095,10 @@ s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
             if (param != NULL) {
                 LightParams *p = (LightParams *)param;
                 if (p->flags & 1) {
-                    vars->pos.x = (p->pos.x - world_hmap.origin.x) * 0.5f;
-                    vars->pos.y = (p->pos.y - world_hmap.origin.y) * 0.5f;
-                    vars->pos.z = (p->pos.z - world_hmap.origin.z) * 0.5f;
-                    vars->radius = p->radius * 0.5f;
+                    vars->light.pos.x = (p->pos.x - world_hmap.origin.x) * 0.5f;
+                    vars->light.pos.y = (p->pos.y - world_hmap.origin.y) * 0.5f;
+                    vars->light.pos.z = (p->pos.z - world_hmap.origin.z) * 0.5f;
+                    vars->light.radius = p->radius * 0.5f;
                     vars->flags |= 1;
                 }
                 if (p->flags & 2) {
@@ -1120,14 +1108,14 @@ s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
                         vars->endIdx = p->endIdx;
                         vars->speed = p->speed;
                         vars->frame = (f32)vars->startIdx;
-                        vars->color.x = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].r;
-                        vars->color.y = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].g;
-                        vars->color.z = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].b;
+                        vars->light.r = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].r;
+                        vars->light.g = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].g;
+                        vars->light.b = (f32)F5_PTR_GET(vars->palette, Color4)[vars->startIdx].b;
                         vars->flags |= (p->flags & 0x300);
                     } else {
-                        vars->color.x = (f32)p->c.color.r;
-                        vars->color.y = (f32)p->c.color.g;
-                        vars->color.z = (f32)p->c.color.b;
+                        vars->light.r = (f32)p->c.color.r;
+                        vars->light.g = (f32)p->c.color.g;
+                        vars->light.b = (f32)p->c.color.b;
                     }
                 }
             }
@@ -1172,9 +1160,9 @@ s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
                     vars->frame = (vars->frame - (f32)i) + (f32)vars->startIdx;
                     i = (s32)vars->frame;
                 }
-                vars->color.x = (f32)F5_PTR_GET(vars->palette, Color4)[i].r;
-                vars->color.y = (f32)F5_PTR_GET(vars->palette, Color4)[i].g;
-                vars->color.z = (f32)F5_PTR_GET(vars->palette, Color4)[i].b;
+                vars->light.r = (f32)F5_PTR_GET(vars->palette, Color4)[i].r;
+                vars->light.g = (f32)F5_PTR_GET(vars->palette, Color4)[i].g;
+                vars->light.b = (f32)F5_PTR_GET(vars->palette, Color4)[i].b;
             }
             if (vars->flags & 1) {
                 vars->flags &= ~1;
@@ -1200,7 +1188,7 @@ s32 DLight_Handler(GameObj *obj, u32 msgId, void *param) {
                     g_MapNodeFree = idx;
                 }
                 F5_PTR_GET(map_nodes_pool, MapNode)[g_MapNodeFree].prev = 0xFFFF;
-                DLight_AddToMap((TileLight *)vars, vars->nodes);
+                DLight_AddToMap(&vars->light, vars->nodes);
             }
             break;
 

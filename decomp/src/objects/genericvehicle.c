@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/genericvehicle (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum VehicleKind {
@@ -17,41 +18,9 @@ typedef enum VehicleState {
 } VehicleState;
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
-    Vec3 pos;
-    Vec3 dir;
-    Vec3 up;
-    Vec3 vel;
-} ObjBody;
-typedef struct {
     u8 pad0[0x198];
     u16 myId;
 } VehicleAi;
-typedef struct {
-    ObjBody body;
-    F5_PTR_CELL(void) inst;
-    u8 pad34[4];
-    F5_PTR_CELL(VehicleAi) ai;
-    s16 kind;
-    f32 radius;
-    f32 scale;
-} VehicleFxVars;
-typedef struct {
-    f32 m[12];
-} Mat34;
-typedef struct {
-    u8 pad0[0x44];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[0x24];
-    Mat34 local;
-} ModelInst;
 typedef struct {
     u8 pad0[0x4];
     f32 offsFwd;
@@ -106,12 +75,10 @@ typedef struct {
     s32 inRadarList;
 } VehicleActor;
 typedef struct {
-    Vec3 pos;
-    u8 padC[0x18];
-    Vec3 vel;
+    ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(VehicleActor) actor;
-    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(VehicleAi) ai;
     s16 kind;
     s16 state;
     f32 radius;
@@ -129,24 +96,6 @@ typedef struct {
     u8 engineVolume;
     u16 farTicks;
 } GenvVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(GenvVars) data;
-    F5_PTR_CELL(GenvVars) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[6];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    u8 pad4[4];
-    F5_PTR_CELL(void) drawList;
-} DrawMsgArgs;
-typedef struct {
-    u16 sourceId;
-    u8 pad2[4];
-    u16 damage;
-} HitMsg;
 typedef struct {
     union {
         struct {
@@ -184,12 +133,12 @@ extern void Sfx_SpawnDebris(void *, void *, f32, f32, f32);
 extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
 extern void actor_local_to_world_pos(u16, void *, void *);
 extern void heap_free(void *);
-extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
-extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
-extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-extern void rot_matrix_angle_fill(Mat34 *, f32);
-extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3 *, Vec3 *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern f32 __sinf(f32);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
@@ -199,7 +148,7 @@ extern s32 level_obj_in_despawn_range(GenvVars *);
 extern void * hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(Mat34 *, GenvVars *, f32);
+extern void pose_to_mtx34_scaled(void *, GenvVars *, f32);
 extern void pose_set_euler(GenvVars *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
@@ -230,8 +179,8 @@ extern void ai_path_set_speed(void *, f32, f32, f32, u8);
 extern s32 Ai_InitHealth(void *, void *, void *);
 void Vehicle_InitVars(GameObj *obj);
 
-void Vehicle_SpawnEffects(VehicleFxVars *fx) {
-    ObjBody b;
+void Vehicle_SpawnEffects(GenvVars *fx) {
+    ObjFrame b;
     Vec3 hitDir;
     Vec3 center;
     Vec3 p;
@@ -264,7 +213,7 @@ void Vehicle_SpawnEffects(VehicleFxVars *fx) {
         break;
     case VEHICLE_HEAVY:
         b.up = fx->body.up;
-        b.dir = fx->body.dir;
+        b.fwd = fx->body.fwd;
         b.vel = hitDir;
         b.pos = center;
         shockwave_spawn_raw(2, &b, 0, 0.8f, 1.2f, 0.6f);
@@ -310,20 +259,20 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             F5_PTR_SET(genv->actor, VehicleActor, a);
             F5_PTR_SET(genv->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->modelName, void)));
             genv->kind = a->kind;
-            genv->pos.x = a->pos.x;
-            genv->pos.y = a->pos.y;
-            genv->pos.z = a->pos.z;
+            genv->body.pos.x = a->pos.x;
+            genv->body.pos.y = a->pos.y;
+            genv->body.pos.z = a->pos.z;
             pose_set_euler(genv, a->euler.x, a->euler.y, a->euler.z);
-            genv->vel.x = genv->vel.y = genv->vel.z = 0.0f;
+            genv->body.vel.x = genv->body.vel.y = genv->body.vel.z = 0.0f;
             genv->scale = a->scale.x;
-            hal_MtxSetScale(&F5_PTR_GET(genv->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-            sincos_rotate_buffer_scaled(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(&F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.z);
-            vec3_add_inplace(&F5_PTR_GET(genv->inst, ModelInst)->local, genv->pos.x, genv->pos.y, genv->pos.z);
-            genv->radius = F5_PTR_GET(F5_PTR_GET(genv->inst, ModelInst)->def, ModelDef)->sphereScale * genv->scale;
-            F5_PTR_SET(obj->frame, GenvVars, genv);
-            F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(genv->inst, ModelInst));
+            hal_MtxSetScale(F5_PTR_GET(genv->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.z);
+            vec3_add_inplace(F5_PTR_GET(genv->inst, ModelInst)->local, genv->body.pos.x, genv->body.pos.y, genv->body.pos.z);
+            genv->radius = F5_PTR_GET(F5_PTR_GET(genv->inst, ModelInst)->def, ModelDef)->boundRadius * genv->scale;
+            F5_PTR_SET(obj->frame, void, genv);
+            F5_PTR_SET(obj->inst, void, F5_PTR_GET(genv->inst, ModelInst));
             genv->farTicks = 0;
             genv->hoverPhase = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.064064f;
             genv->hoverRate = 1.0f;
@@ -355,22 +304,22 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     case VEHICLE_LIGHT:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x78;
-                        sndAddEmitterEx(genv->engine, genv, &genv->vel, 9.0f, 0.6f, 0xF, 0x51, 1, 0x78, 0);
+                        sndAddEmitterEx(genv->engine, genv, &genv->body.vel, 9.0f, 0.6f, 0xF, 0x51, 1, 0x78, 0);
                         break;
                     case VEHICLE_HEAVY:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x7D;
-                        sndAddEmitterEx(genv->engine, genv, &genv->vel, 18.0f, 0.8f, 0xF, 0x3C, 1, 0x7D, 0);
+                        sndAddEmitterEx(genv->engine, genv, &genv->body.vel, 18.0f, 0.8f, 0xF, 0x3C, 1, 0x7D, 0);
                         break;
                     case VEHICLE_MEDIUM:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x78;
-                        sndAddEmitterEx(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6A, 1, 0x78, 0);
+                        sndAddEmitterEx(genv->engine, genv, &genv->body.vel, 15.0f, 0.6f, 0xF, 0x6A, 1, 0x78, 0);
                         break;
                     case VEHICLE_HOVER:
                         genv->engineOn = 1;
                         genv->engineVolume = 0x7C;
-                        sndAddEmitterEx(genv->engine, genv, &genv->vel, 15.0f, 0.6f, 0xF, 0x6B, 1, 0x7C, 0);
+                        sndAddEmitterEx(genv->engine, genv, &genv->body.vel, 15.0f, 0.6f, 0xF, 0x6B, 1, 0x7C, 0);
                         break;
                     default:
                         break;
@@ -407,13 +356,13 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                 case VEHICLE_NEW:
                     genv->state = 1;
                 case VEHICLE_MOVING: {
-                    Mat34 m;
+                    Mat3x4 m;
                     Vec3 ofs;
                     Vec3 out;
 
                     L3d_CheckZone(genv, dt, F5_PTR_GET(genv->actor, VehicleActor)->zones);
                     AiMove_Update(F5_PTR_GET(genv->ai, void), dt);
-                    pose_to_mtx34_scaled(&F5_PTR_GET(genv->inst, ModelInst)->local, genv, genv->scale);
+                    pose_to_mtx34_scaled(F5_PTR_GET(genv->inst, ModelInst)->local, genv, genv->scale);
                     genv->hoverPhase += dt * genv->hoverRate;
                     if (genv->hoverPhase > 1.0f) {
                         genv->hoverPhase -= 2.0f;
@@ -426,28 +375,28 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                     ofs.x = 0.0f;
                     ofs.y = __sinf(genv->hoverPhase * 3.1415927f) * F5_PTR_GET(genv->actor, VehicleActor)->hoverHeight * 0.25f;
                     hal_MtxTransformPoint(&m, &ofs, &out);
-                    genv->pos.x += out.x;
-                    genv->pos.y += out.y;
-                    genv->pos.z += out.z;
+                    genv->body.pos.x += out.x;
+                    genv->body.pos.y += out.y;
+                    genv->body.pos.z += out.z;
                     break;
                 }
                 case VEHICLE_DYING:
                     Vehicle_SpawnEffects(genv);
                     switch (genv->kind) {
                         case VEHICLE_LIGHT:
-                            sndAddEmitter(0, genv, &genv->vel, 20.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
+                            sndAddEmitter(0, genv, &genv->body.vel, 20.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
                             break;
                         case VEHICLE_HEAVY:
-                            sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x22, 0x7F, 0x50);
+                            sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.8f, 0, 0x22, 0x7F, 0x50);
                             break;
                         case VEHICLE_MEDIUM:
-                            sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
+                            sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.8f, 0, 0x21, 0x7F, 0x50);
                             break;
                         case VEHICLE_HOVER:
-                            sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
+                            sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.8f, 0, 0x20, 0x7F, 0x50);
                             break;
                         case VEHICLE_LARGE:
-                            sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.8f, 0, 0x23, 0x7F, 0x50);
+                            sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.8f, 0, 0x23, 0x7F, 0x50);
                             break;
                         default:
                             break;
@@ -472,11 +421,11 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
         case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             if (genv->engineOn != 0) {
-                sndUpdateEmitter(genv->engine, genv, &genv->vel, genv->engineVolume);
+                sndUpdateEmitter(genv->engine, genv, &genv->body.vel, genv->engineVolume);
             }
             Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(genv->inst, ModelInst), genv, genv->radius);
             if (F5_PTR_GET(genv->shadow, Shadow) != NULL) {
-                shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), genv, F5_PTR_GET(genv->shadow, Shadow));
+                shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), genv, F5_PTR_GET(genv->shadow, Shadow));
             }
             break;
         }
@@ -486,15 +435,15 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
                 weapon_hit_fx_spawn(data);
                 switch (genv->kind) {
                     case VEHICLE_HEAVY:
-                        sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
+                        sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.5f, 0, 0x29, 0x7D, 0x50);
                         break;
                     case VEHICLE_HOVER:
-                        sndAddEmitter(0, genv, &genv->vel, 12.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
+                        sndAddEmitter(0, genv, &genv->body.vel, 12.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
                         break;
                     case VEHICLE_LIGHT:
                     case VEHICLE_MEDIUM:
                     case VEHICLE_LARGE:
-                        sndAddEmitter(0, genv, &genv->vel, 24.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
+                        sndAddEmitter(0, genv, &genv->body.vel, 24.0f, 0.5f, 0, 0x29, 0x6E, 0x50);
                         break;
                     default:
                         break;

@@ -1,11 +1,8 @@
 /* Merged Pure-C TU: ovl0/sys/level_load_2 (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
-typedef struct { f32 x, y, z; } Vec3;
-typedef struct { u8 pad[0x20]; f32 boxMinX, boxMaxX, pad28, boxMinZ, boxMaxZ; } WorldHmap;
-typedef struct { u8 active; u8 pad[0x291]; s16 cockpitObjId; s32 craftType; u8 pad2[8]; } Player2A0;
-typedef struct { u8 pad[0x18]; s32 unlockFlags; } GameInfo;
-typedef struct { u8 pad0[0x1A]; u16 fireBtn; u8 pad1C[8]; } CtrlBindings;
+typedef struct { u8 pad[0x20]; f32 boxMinX, boxMaxX, boxY, boxMinZ, boxMaxZ; } WorldHmap;
 
 extern F5_PTR_CELL(const char) g_CockpitModels[];
 extern F5_PTR_CELL(const char) g_CraftNames[];
@@ -14,7 +11,7 @@ extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
 extern WorldHmap world_hmap;
 extern Vec3 g_LevelCentre;
-extern Player2A0 g_Players[];
+extern PlayerEntry g_Players[];
 extern u32 g_MissionStats;
 extern f32 g_MissionTime;
 extern s32 g_LoopEvents;
@@ -24,7 +21,7 @@ extern f32 g_LoopTimer;
 extern s32 g_LoopFlags;
 extern u8 g_CurPlayer;
 extern s32 g_LoopMode;
-extern CtrlBindings g_CtrlBindings[];
+extern u16 g_CtrlBindings[][18];
 extern u16 g_CtrlKeyLatch_ovl0;
 
 extern s32 sprintf(char *, const char *, ...);
@@ -73,34 +70,34 @@ void GameLoop_CreatePlayerCraft(s32 *craftTypes) {
     g_LevelCentre.x = world_hmap.boxMinX + (world_hmap.boxMaxX - world_hmap.boxMinX) * 0.5f;
     g_LevelCentre.z = world_hmap.boxMinZ + (world_hmap.boxMaxZ - world_hmap.boxMinZ) * 0.5f;
     if (g_CurrentLevelId == 0x14) {
-        g_Players[0].craftType = 0;
+        g_Players[0].craft.craftSel = 0;
         sprintf(buf, "imp_stuff/atst_hi");
         hob_model_load(buf, 0, 0, 0);
         id[0] = 0.0f;
         actor_create((void *)&PlayerAtst_Handler, id, 2, 0x64);
         sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[0], const char));
         hob_model_load(buf, 0, 0, 0);
-        g_Players[0].cockpitObjId = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
+        g_Players[0].craft.cockpitId = (u16)actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         return;
     }
     for (i = 0; i < 1; i++) {
-        Player2A0 *p = &g_Players[i];
+        PlayerEntry *p = &g_Players[i];
         if (p->active != 0) {
-            p->craftType = craftTypes[i];
-            if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->craftType], const char))) {
-                sprintf(buf, "%s/%s", (p->craftType != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->craftType], const char));
-                if (p->craftType == 3 && (g_GameInfo.unlockFlags & 2)) {
+            p->craft.craftSel = craftTypes[i];
+            if (!Model_Exists(F5_PTR_GET(g_CraftNames[p->craft.craftSel], const char))) {
+                sprintf(buf, "%s/%s", (p->craft.craftSel != 6) ? "pl_crafts" : "imp_stuff", F5_PTR_GET(g_CraftNames[p->craft.craftSel], const char));
+                if (p->craft.craftSel == 3 && (g_GameInfo.progressFlags[0] & 2)) {
                     __builtin_memcpy(buf, "pl_crafts/rmobil", 17);
                 }
                 hob_model_load(buf, 0, 1, 0x10000);
             }
             id[0] = (f32)i;
-            actor_create(F5_PTR_GET(g_CraftCreateFns[p->craftType], void), id, 4, 0x64);
-            if (!Model_Exists(F5_PTR_GET(g_CockpitModels[p->craftType], const char))) {
-                sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[p->craftType], const char));
+            actor_create(F5_PTR_GET(g_CraftCreateFns[p->craft.craftSel], void), id, 4, 0x64);
+            if (!Model_Exists(F5_PTR_GET(g_CockpitModels[p->craft.craftSel], const char))) {
+                sprintf(buf, "pl_crafts/%s", F5_PTR_GET(g_CockpitModels[p->craft.craftSel], const char));
                 hob_model_load(buf, 0, 1, 0x10000);
             }
-            p->cockpitObjId = actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
+            p->craft.cockpitId = (u16)actor_create((void *)&Cockpit_Handler, id, 4, 0x64);
         }
     }
 }
@@ -186,7 +183,7 @@ void GameLoop_ModeDeath(f32 dt) {
 
 s32 GameLoop_OnQuitFade(void) {
     u16 *latch;
-    CtrlBindings *bindings;
+    u16 (*bindings)[18];
     s32 i;
     u16 mask;
 
@@ -194,7 +191,7 @@ s32 GameLoop_OnQuitFade(void) {
     latch = &g_CtrlKeyLatch_ovl0;
     bindings = g_CtrlBindings;
     do {
-        mask = bindings->fireBtn;
+        mask = (*bindings)[13];
         bindings += 1;
         i += 1;
         *latch = (u16)(*latch & ~mask);

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/yachts (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum YachtState {
@@ -10,23 +11,6 @@ typedef enum YachtState {
 } YachtState;
 
 typedef struct { f32 x, y, z, w; } Quat;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
-typedef struct {
-    u8 pad0[0x44];
-    f32 bound_radius;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[0x24];
-    Mat3x4 mat;
-} ModelInst;
 typedef struct {
     u8 pad0[0x10];
     Vec3f pos;
@@ -62,13 +46,6 @@ typedef struct {
     F5_PTR_CELL(YachtActor) cloneParam;
 } SpawnAltParams;
 typedef struct {
-    u16 sourceId;
-    u16 pad2;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(Vec3f) pos;
-} HitMsg;
-typedef struct {
     union {
         s32 i;
         f32 f;
@@ -81,10 +58,7 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(YachtActor) actor;
     F5_PTR_CELL(void) ai;
@@ -112,15 +86,6 @@ typedef struct {
     u8 glows;
     u8 padCD[0x104 - 0xCD];
 } YachtVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(YachtVars) data;
-    F5_PTR_CELL(YachtVars) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[4];
-    u16 flags;
-    u16 id;
-} GameObj;
 
 extern s32 g_Difficulty;
 extern u8 g_InFrontend;
@@ -134,11 +99,11 @@ extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern f32 __sinf(f32);
 extern f64 fabs(f64);
 extern void *heap_alloc(s32, s32);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
+extern void vec3_add_inplace(f32 *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(f32 *, f32);
+extern void rot_matrix_angle_neg_call(f32 *, f32);
+extern void rot_matrix_angle_fill(f32 *, f32);
+extern void hal_MtxSetScale(f32 *, f32, f32, f32);
 extern f32 vec3_length(Vec3f *);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
@@ -149,7 +114,7 @@ extern s32 level_obj_in_despawn_range(YachtVars *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_vec_scale(Mat3x4 *, YachtVars *, Vec3f *);
+extern void pose_to_mtx34_vec_scale(f32 *, YachtVars *, Vec3f *);
 extern void pose_set_euler(YachtVars *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3f *, f32);
 extern void explosion_spawn_tiny(Vec3f *, f32);
@@ -231,8 +196,8 @@ void Yacht_OnAiReset(GameObj *obj, s32 unused, SpawnAltParams *alt) {
     r2 = (f32)(Rand_Next() & 0x7F) - 64.0f;
     vars->bobAmount = 0.0f;
     vars->bobRateZ = __builtin_fabsf(r2 / 320.0f);
-    vars->restFwd = vars->fwd;
-    vars->restUp = vars->up;
+    vars->restFwd = vars->frame.fwd;
+    vars->restUp = vars->frame.up;
     vars->engineOn = 0;
 }
 
@@ -263,9 +228,9 @@ void Yacht_UpdateBob(YachtVars *yacht, f32 dt) {
     quat_from_cardinal_axis_angle(&qRoll, 2, __sinf(yacht->bobPhaseZ * 3.1415927f) * yacht->bobAmount);
     hal_QuatMul(&qRoll, &qPitch, &qRot);
     quat_rotate_vector(&qRot, &yacht->restFwd, &rotated);
-    yacht->fwd = rotated;
+    yacht->frame.fwd = rotated;
     quat_rotate_vector(&qRot, &yacht->restUp, &rotated);
-    yacht->up = rotated;
+    yacht->frame.up = rotated;
 }
 
 s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
@@ -285,31 +250,31 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(obj->data, YachtVars, yacht);
         if ((obj->flags & 0x20) == 0) {
             F5_PTR_SET(yacht->actor, YachtActor, a);
-            yacht->pos.x = a->pos.x;
-            yacht->pos.y = a->pos.y;
-            yacht->pos.z = a->pos.z;
+            yacht->frame.pos.x = a->pos.x;
+            yacht->frame.pos.y = a->pos.y;
+            yacht->frame.pos.z = a->pos.z;
             pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
         } else {
             a = F5_PTR_GET(alt->cloneParam, YachtActor);
             F5_PTR_SET(yacht->actor, YachtActor, a);
             if (F5_PTR_GET(alt->appearObj, AppearObj)->noHealth == 3) {
-                yacht->pos = *F5_PTR_GET(alt->appearPos, Vec3f);
+                yacht->frame.pos = *F5_PTR_GET(alt->appearPos, Vec3f);
                 pathName = (u8 *)F5_PTR_GET(alt->name, const char);
             } else {
-                yacht->pos.x = 0.0f;
-                yacht->pos.y = 0.0f;
-                yacht->pos.z = 0.0f;
+                yacht->frame.pos.x = 0.0f;
+                yacht->frame.pos.y = 0.0f;
+                yacht->frame.pos.z = 0.0f;
                 pathName = (u8 *)"-";
             }
         }
         F5_PTR_SET(yacht->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->model_name, const char)));
         pose_set_euler(yacht, a->rot.x, a->rot.y, a->rot.z);
-        yacht->vel.x = yacht->vel.y = yacht->vel.z = 0.0f;
-        hal_MtxSetScale(&F5_PTR_GET(yacht->inst, ModelInst)->mat, a->scale.x, a->scale.y, a->scale.z);
-        sincos_rotate_buffer_scaled(&F5_PTR_GET(yacht->inst, ModelInst)->mat, a->rot.x);
-        rot_matrix_angle_neg_call(&F5_PTR_GET(yacht->inst, ModelInst)->mat, a->rot.y);
-        rot_matrix_angle_fill(&F5_PTR_GET(yacht->inst, ModelInst)->mat, a->rot.z);
-        vec3_add_inplace(&F5_PTR_GET(yacht->inst, ModelInst)->mat, yacht->pos.x, yacht->pos.y, yacht->pos.z);
+        yacht->frame.vel.x = yacht->frame.vel.y = yacht->frame.vel.z = 0.0f;
+        hal_MtxSetScale(F5_PTR_GET(yacht->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.y);
+        rot_matrix_angle_fill(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.z);
+        vec3_add_inplace(F5_PTR_GET(yacht->inst, ModelInst)->local, yacht->frame.pos.x, yacht->frame.pos.y, yacht->frame.pos.z);
         F5_PTR_SET(obj->frame, YachtVars, yacht);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(yacht->inst, ModelInst));
         yacht->objNode = actor_list_add(g_ObjListIds[0x1C / 2], obj);
@@ -320,7 +285,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         } else {
             yacht->radarNode = 0xFFFF;
         }
-        yacht->radius = F5_PTR_GET(F5_PTR_GET(yacht->inst, ModelInst)->def, ModelDef)->bound_radius * F5_PTR_GET(yacht->actor, YachtActor)->scale.x * 1.25f;
+        yacht->radius = F5_PTR_GET(F5_PTR_GET(yacht->inst, ModelInst)->def, ModelDef)->boundRadius * F5_PTR_GET(yacht->actor, YachtActor)->scale.x * 1.25f;
         actor_ai_create(&yacht->ai, 0, obj, Yacht_OnAiReset, (msg != 1) ? (void *)alt : NULL);
         if (yacht->state != 2 && pathName[0] != '-') {
             void *spline = Actor_Find(pathName);
@@ -333,7 +298,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 ai_path_trigger_pitch_up(F5_PTR_GET(yacht->ai, void));
             }
             yacht->engineOn = 1;
-            sndAddEmitterEx(&yacht->engine, &yacht->pos, &yacht->vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
+            sndAddEmitterEx(&yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
         }
         yacht->farTicks = 0;
         yacht->reserved48 = 0;
@@ -371,18 +336,18 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 f32 life;
                 f32 scale;
                 random_cone_dir(&p, &v, yacht->radius * 0.5f, 0x5A, 0, 0);
-                p.x += yacht->pos.x;
-                p.y += yacht->pos.y;
-                p.z += yacht->pos.z;
+                p.x += yacht->frame.pos.x;
+                p.y += yacht->frame.pos.y;
+                p.z += yacht->frame.pos.z;
                 vec3_scale_random_range(&v, 2.0f, 4.0f);
                 spin = (f32)(fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 32.0f) * 5.0f)) + 20.0);
                 life = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 25.6f)) + 2.0);
                 scale = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 213.33333f)) + 0.3f);
                 Sfx_SpawnDebris(&p, &v, spin, life, scale);
             }
-            shockwave_spawn_flat(&yacht->pos, 0, 0, 2.5f, 1.0f);
-            ion_spark_spawn(&yacht->pos, yacht->radius * 3.0f);
-            sndAddEmitter(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x22, 0x7D, 0x50);
+            shockwave_spawn_flat(&yacht->frame.pos, 0, 0, 2.5f, 1.0f);
+            ion_spark_spawn(&yacht->frame.pos, yacht->radius * 3.0f);
+            sndAddEmitter(0, &yacht->frame.pos, &yacht->frame.vel, 24.0f, 0.8f, 0, 0x22, 0x7D, 0x50);
             actor_destroy(obj->id);
             return 1;
         }
@@ -408,12 +373,12 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_DRAW:
-        pose_to_mtx34_vec_scale(&F5_PTR_GET(yacht->inst, ModelInst)->mat, yacht, &F5_PTR_GET(yacht->actor, YachtActor)->scale);
+        pose_to_mtx34_vec_scale(F5_PTR_GET(yacht->inst, ModelInst)->local, yacht, &F5_PTR_GET(yacht->actor, YachtActor)->scale);
         if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(yacht->inst, ModelInst), yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
             model_flares_submit(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), data);
         }
         if (yacht->engineOn == 1) {
-            sndUpdateEmitter(&yacht->engine, &yacht->pos, &yacht->vel, 0x6E);
+            sndUpdateEmitter(&yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 0x6E);
         }
         break;
     case MSG_CONTACT: {
@@ -421,9 +386,9 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         if (*who != 0xFFFF) {
             Vec3f *other = Obj_GetFrame(*who);
             f32 len;
-            p.x = yacht->pos.x - other->x;
-            p.y = yacht->pos.y - other->y;
-            p.z = yacht->pos.z - other->z;
+            p.x = yacht->frame.pos.x - other->x;
+            p.y = yacht->frame.pos.y - other->y;
+            p.z = yacht->frame.pos.z - other->z;
             len = vec3_length(&p);
             if (len > 0.0f) {
                 p.x = (p.x / len) * 0.2f;
@@ -442,7 +407,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 explosion_spawn_tiny(&p, 0.4f);
             }
             if (yacht->hitPoints > 0) {
-                sndAddEmitter(0, &yacht->pos, &yacht->vel, 20.0f, 0.3f, 0, 0x34, 0x7D, 0x50);
+                sndAddEmitter(0, &yacht->frame.pos, &yacht->frame.vel, 20.0f, 0.3f, 0, 0x34, 0x7D, 0x50);
                 if (ai_get_faction(F5_PTR_GET(yacht->ai, void)) == 1 && g_InFrontend == 0) {
                     Speech_Stub(0x1F4);
                 }
@@ -454,7 +419,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                         F5_PTR(YachtActor, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(yacht->actor, YachtActor)))->hitPoints[0] = 0;
                         Ai_SaveState(F5_PTR_GET(yacht->ai, void), F5_PTR_GET(yacht->actor, YachtActor));
                     }
-                    sndAddEmitter(0, &yacht->pos, &yacht->vel, 24.0f, 0.8f, 0, 0x43, 0x7E, 0x5A);
+                    sndAddEmitter(0, &yacht->frame.pos, &yacht->frame.vel, 24.0f, 0.8f, 0, 0x43, 0x7E, 0x5A);
                     Actor_ApplyFlags(F5_PTR_GET(yacht->actor, YachtActor)->burnt[2], F5_PTR_GET(yacht->actor, YachtActor)->burnt[3], F5_PTR_GET(yacht->actor, YachtActor)->burnt[0],
                                   F5_PTR_GET(yacht->actor, YachtActor)->burnt[1], F5_PTR_GET(yacht->actor, YachtActor)->burnt[4], F5_PTR_GET(yacht->actor, YachtActor)->burnt[5]);
                     for (i = 0; i < 6; i++) {
@@ -466,7 +431,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
             }
         } else if (ai_get_hp(F5_PTR_GET(yacht->ai, void)) > 0) {
             weapon_hit_fx_spawn(hit);
-            sndAddEmitter(0, &yacht->pos, &yacht->vel, 18.0f, 0.3f, 0, 0x4E, 0x78, 0x28);
+            sndAddEmitter(0, &yacht->frame.pos, &yacht->frame.vel, 18.0f, 0.3f, 0, 0x4E, 0x78, 0x28);
             if (ai_get_faction(F5_PTR_GET(yacht->ai, void)) == 1 && g_InFrontend == 0) {
                 Speech_Stub(0x1F4);
             }
@@ -500,8 +465,8 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
             if (note->u.f == 0.0f) {
                 ai_movement_stop(F5_PTR_GET(yacht->ai, void));
                 yacht->state = 2;
-                yacht->restFwd = yacht->fwd;
-                yacht->restUp = yacht->up;
+                yacht->restFwd = yacht->frame.fwd;
+                yacht->restUp = yacht->frame.up;
             }
             break;
         case NOTE_SIDE:

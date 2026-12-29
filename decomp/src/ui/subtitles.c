@@ -1,7 +1,8 @@
 /* Merged Pure-C TU: main/text2/main/subtitles (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { u8 b[4]; } RgbaColor;
+#include "rs_types.h"
+
 typedef struct FontLayer {
     F5_PTR_CELL(struct FontLayer) next;
     F5_PTR_CELL(struct FontLayer) prev;
@@ -15,20 +16,6 @@ typedef struct FontLayer {
     f32 scaleX;
     f32 scaleY;
 } FontLayer;
-typedef struct { u8 pad_0[0x8]; F5_PTR_CELL(FontLayer) bitmaps; u8 pad_1[0x4]; s32 width; s32 height; } HalView;
-typedef struct {
-    u8 pad0[0x10];
-    u32 flags10;
-    u8 pad14[2];
-    u8 flag16;
-} GlobalFlags;
-typedef union {
-    s16 val;
-    struct {
-        u8 hi;
-        u8 lo;
-    } be;
-} GlyphCoord;
 typedef struct {
     u16 textIndex;
     u8 laidOut;
@@ -46,19 +33,19 @@ typedef struct {
     f32 duration;
 } SubtitleState;
 
-extern RgbaColor k_subtitle_text_color;
+extern Color4 k_subtitle_text_color;
 extern s32 k_str_subtitle_measure_sample;
 extern s32 k_str_voice_txt;
 extern s32 g_GameInfoFlags;
 extern u16 g_subtitleWindow;
-extern GlobalFlags g_GameInfo;
+extern GameInfo g_GameInfo;
 extern F5_PTR_CELL(SubtitleState) g_subtitle;
 
 extern void *heap_alloc(u32, s32);
 extern s32 TextRes_LoadSay(void *);
 extern void Font_Load(void *, u16, u16, u16);
 extern void Font_SetLayoutMode(s32, s32, s32);
-extern void Font_SetLayerColour(u16, s32, RgbaColor *);
+extern void Font_SetLayerColour(u16, s32, Color4 *);
 extern u8 *TextRes_GetSayString(u16);
 extern u8 *Font_GetCharMap(u8);
 extern f32 speech_player_get_progress(s32, f32 *);
@@ -72,7 +59,7 @@ extern void TextRes_DecodeSay(s32);
 void Subtitles_SetPosition(s16 x, s16 y);
 
 void Subtitles_Init(void) {
-    RgbaColor color = k_subtitle_text_color;
+    Color4 color = k_subtitle_text_color;
     u16 h;
     FontLayer *layer;
     F5_PTR_SET(g_subtitle, SubtitleState, (SubtitleState *)heap_alloc(0x20, 0));
@@ -128,7 +115,7 @@ void Subtitles_Update(f32 dt) {
     FontLayer *layer;
     s32 lineY;
 
-    if (g_GameInfo.flag16 != 0) {
+    if (g_GameInfo.inputLocked != 0) {
         if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0x222) {
             F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0x222;
             TextRes_DecodeSay(0x222);
@@ -136,7 +123,7 @@ void Subtitles_Update(f32 dt) {
             F5_PTR_GET(g_subtitle, SubtitleState)->page = 0;
             F5_PTR_GET(g_subtitle, SubtitleState)->laidOut = 0;
         }
-    } else if (g_GameInfo.flags10 & 0x20) {
+    } else if (g_GameInfo.flags & 0x20) {
         if (F5_PTR_GET(g_subtitle, SubtitleState)->textIndex != 0x223) {
             F5_PTR_GET(g_subtitle, SubtitleState)->textIndex = 0x223;
             TextRes_DecodeSay(0x223);

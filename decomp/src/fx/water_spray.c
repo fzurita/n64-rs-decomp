@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/game/quad_particles (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum SfxSprayType {
@@ -9,7 +10,15 @@ typedef enum SfxSprayType {
     SFX_SPRAY_COLUMN   = 3
 } SfxSprayType;
 
-typedef struct { u8 pad0[0xC]; s32 accelX; f32 accelY; s32 accelZ; u8 pad18[8]; u8 isPoint; u8 pad21[0xF]; } ParticleForce;
+typedef struct {
+    Vec3f pos;
+    s32 accelX;
+    f32 accelY;
+    s32 accelZ;
+    f32 radiusSq;
+    f32 strength;
+    u8 isPoint;
+} ParticleForce;
 typedef struct {
     s16 flags;
     f32 scaleU;
@@ -18,31 +27,8 @@ typedef struct {
     u8 active;
     u32 name[4];
 } HalMaterialDesc;
-typedef struct { u8 pad[8]; F5_PTR_CELL(void) obj; } ModelNode;
-typedef struct { u8 pad[0x1C]; F5_PTR_CELL(ModelNode) node; } ModelInstRoot;
 typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
-    u8 c[4];
-} Color4;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} SfxFrame;
-typedef struct {
-    u8 pad00[0x44];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad04[0x24];
-    u32 local;
-} ModelInst;
-typedef struct {
-    SfxFrame frame;
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     Vec3f size;
     Color4 tint;
@@ -70,15 +56,6 @@ typedef struct {
     u16 parentObj;
     u16 type;
 } SfxSprayParams;
-typedef struct {
-    u32 handler;
-    F5_PTR_CELL(SfxSpray) data;
-    u8 pad08[0x0E];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-} DrawMsgArgs;
 
 extern char k_str_gnrc_wtrspray[];
 extern char k_str_wtrspray[];
@@ -115,14 +92,14 @@ extern f32 __sinf(f32);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void List_Free(u16);
-extern SfxFrame *Obj_GetFrame(u16);
+extern ObjFrame *Obj_GetFrame(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
 extern ModelInst *hob_inst_create_cloned_mesh(char *);
 extern void hob_inst_tint_vertex_colors(ModelInst *, Color4 *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
-extern void pose_to_mtx34_vec_scale(void *, SfxFrame *, Vec3f *);
+extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3f *);
 extern f32 World_GetHeight(f32, f32, void *, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern void shockwave_spawn_oriented(Vec3f *, void *, void *, f32, f32, f32);
@@ -131,7 +108,7 @@ extern void hob_inst_destroy(void *);
 
 void quad_particle_palettes_init(void) {
     HalMaterialDesc desc;
-    ModelInstRoot *inst;
+    ModelInst *inst;
     u16 mat, newMat;
     u8 *data;
     g_lastDecalTime = 0.0f;
@@ -161,7 +138,7 @@ void quad_particle_palettes_init(void) {
     tex_hdr_relocate(data + 4, data + 4);
     newMat = hal_MaterialCreateAuto(&desc, data + 4, 0);
     heap_free(data);
-    hob_mesh_replace_material(F5_PTR_GET(F5_PTR_GET(inst->node, ModelNode)->obj, void), mat, newMat);
+    hob_mesh_replace_material(F5_PTR_IDX_LOAD(F5_PTR_IDX_LOAD(inst, 7, void), 2, void), mat, newMat);
     hob_inst_destroy(inst);
     TexAnim_Play(TexAnim_Load(&k_str_waterwhite_1, k_str_gnrc_wtrspray_anm), 12.0f, 0);
     g_sfxWaterSpray = 1;
@@ -202,7 +179,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
                 actor_destroy(obj->id);
                 return 1;
             }
-            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->sphereScale * big;
+            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->boundRadius * big;
             water->arc = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
             water->arcSpeed = water->size.y;
             water->arcHeight = (f32)fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) * 0.015625f));
@@ -228,14 +205,14 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             if (water->type == 3) {
                 water->tint = *F5_PTR_GET(p->dir, Color4);
             } else {
-                water->tint.c[0] = 0xFF;
-                water->tint.c[1] = 0xFF;
-                water->tint.c[2] = 0xFF;
-                water->tint.c[3] = 0xFF;
+                water->tint.r = 0xFF;
+                water->tint.g = 0xFF;
+                water->tint.b = 0xFF;
+                water->tint.a = 0xFF;
             }
             hob_inst_tint_vertex_colors(F5_PTR_GET(water->inst, ModelInst), &water->tint);
             water->ref = 0xFFFF;
-            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->sphereScale * big;
+            water->radius = F5_PTR_GET(F5_PTR_GET(water->inst, ModelInst)->def, ModelDef)->boundRadius * big;
             if (water->type == 2 || water->type == 3) {
                 water->arcHeight = p->extra;
                 water->arc = math_scalar_util(water->size.y / water->arcHeight);
@@ -314,7 +291,7 @@ s32 actor_water_spray_handler(GameObj *obj, u16 msg, void *data) {
             if (water->age < 1.0f) {
                 water->size.x += water->growth * water->rate * dt;
                 water->size.z += water->growth * water->rate * dt;
-                water->tint.c[3] = (u8)(255.0f - water->age * 255.0f);
+                water->tint.a = (u8)(255.0f - water->age * 255.0f);
                 hob_inst_tint_vertex_colors(F5_PTR_GET(water->inst, ModelInst), &water->tint);
                 if (water->type == 2 || water->type == 3) {
                     water->arc += water->arcSpeed * water->rate * dt;

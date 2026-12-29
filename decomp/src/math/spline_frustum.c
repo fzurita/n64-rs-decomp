@@ -1,15 +1,10 @@
 /* Merged Pure-C TU: main/engine/fx/frame_timer (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
+#include "rs_math.h"
 typedef struct {
     f32 m[3][4];
 } HalMatrix;
-typedef struct {
-    f32 x, y, z;
-} Vec3;
 typedef struct {
     f32 m[4][3];
 } Mat43;

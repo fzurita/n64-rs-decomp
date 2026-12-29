@@ -1,20 +1,14 @@
 /* Merged Pure-C TU: ovl0/objects/soundboxes (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjFrame;
-typedef struct {
     u8 pad0[4];
     u16 index;
-    u8 pad6[0x22];
+    u8 pad6[0x0A];
+    Vec3f pos;
+    u8 pad1C[0x0C];
     f32 sizeX;
     f32 sizeY;
     f32 sizeZ;
@@ -35,14 +29,20 @@ typedef struct {
     f32 cooldown;
     s32 interruptLoops;
     f32 choiceDelay;
-    u8 pad7C[0x18];
+    u8 pad7C[8];
+    s32 flagIdx;
+    s32 flagVal;
+    s32 cntIdx;
+    s32 cntVal;
     s32 condFlag;
     s32 condFlagValue;
     s32 condCounter;
     s32 condCounterValue;
+    s32 linkCount;
+    s32 linkOffset;
 } SoundBoxActor;
 typedef struct {
-    u8 pad0[4];
+    s32 state;
     F5_PTR_CELL(SoundBoxActor) actor;
     Vec3f pos;
     u8 pad14[0x24];
@@ -86,13 +86,9 @@ typedef struct {
 } ObjListIter;
 typedef struct {
     u8 pad0[0x10];
-    f32 posX;
-    u8 pad14[4];
-    f32 posZ;
+    Vec3f pos;
     u8 pad1C[0xC];
-    f32 scaleX;
-    u8 pad2C[4];
-    f32 scaleZ;
+    Vec3f scale;
 } SoundBoxArea;
 typedef struct {
     u8 pad0[0x34];
@@ -102,43 +98,6 @@ typedef struct {
     u16 cat;
     u16 actor;
 } ActorLink;
-typedef struct {
-    u8 pad0[0x10];
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad1C[0x68];
-    s32 flagIdx;
-    s32 flagVal;
-    s32 cntIdx;
-    s32 cntVal;
-    u8 pad94[0x10];
-    s32 linkCount;
-    s32 linkOffset;
-} SoundBoxDef;
-typedef struct {
-    s32 state;
-    F5_PTR_CELL(SoundBoxDef) def;
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad14[0x24];
-    f32 innerLeft;
-    f32 innerBottom;
-    f32 innerRight;
-    f32 innerTop;
-    s32 timerBits;
-    s8 timerActive;
-    s8 inside;
-    s8 hasInner;
-} SoundBoxInst;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(SoundBoxInst) vars;
-    F5_PTR_CELL(void) frame;
-    u8 padC[0xA];
-    u16 id;
-} SoundBoxObj;
 
 extern u16 g_ObjListIds[];
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
@@ -272,28 +231,28 @@ u8 SoundBox_UpdateTrigger(SoundBoxVars *boxVars, f32 dt) {
     return ret;
 }
 
-s32 SoundBox_Handler(SoundBoxObj *obj, u16 msg, void *param) {
-    SoundBoxInst *gen = F5_PTR_GET(obj->vars, SoundBoxInst);
+s32 SoundBox_Handler(GameObj *obj, u16 msg, void *param) {
+    SoundBoxVars *gen = F5_PTR_GET(obj->data, SoundBoxVars);
 
     switch (msg) {
     case MSG_CREATE: {
-        SoundBoxDef *def = (SoundBoxDef *)param;
-        F5_PTR_SET(obj->frame, void, &gen->x);
-        F5_PTR_SET(gen->def, SoundBoxDef, def);
-        gen->x = def->x;
-        gen->y = def->y;
-        gen->z = def->z;
+        SoundBoxActor *def = (SoundBoxActor *)param;
+        F5_PTR_SET(obj->frame, void, &gen->pos);
+        F5_PTR_SET(gen->actor, SoundBoxActor, def);
+        gen->pos.x = def->pos.x;
+        gen->pos.y = def->pos.y;
+        gen->pos.z = def->pos.z;
         gen->inside = 0;
-        gen->timerBits = 0;
+        gen->timer = 0.0f;
         gen->timerActive = 0;
         gen->state = 0;
-        if (F5_PTR_GET(gen->def, SoundBoxDef)->linkCount != 0) {
-            ActorLink *ref = F5_PTR(ActorLink, (u32)F5_PTR_GET(gen->def, SoundBoxDef)->linkOffset + F5_PTR_ADDR(F5_PTR_GET(gen->def, SoundBoxDef)) + 0xA4);
+        if (F5_PTR_GET(gen->actor, SoundBoxActor)->linkCount != 0) {
+            ActorLink *ref = F5_PTR(ActorLink, (u32)F5_PTR_GET(gen->actor, SoundBoxActor)->linkOffset + F5_PTR_ADDR(F5_PTR_GET(gen->actor, SoundBoxActor)) + 0xA4);
             SoundBoxArea *box = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->areas, F5Ptr32), ref->actor, SoundBoxArea);
-            gen->innerLeft = box->posX;
-            gen->innerBottom = box->posZ;
-            gen->innerRight = gen->innerLeft + box->scaleX;
-            gen->innerTop = gen->innerBottom + box->scaleZ;
+            gen->innerLeft = box->pos.x;
+            gen->innerBottom = box->pos.z;
+            gen->innerRight = gen->innerLeft + box->scale.x;
+            gen->innerTop = gen->innerBottom + box->scale.z;
             gen->hasInner = 1;
         } else {
             gen->hasInner = 0;
@@ -304,7 +263,7 @@ s32 SoundBox_Handler(SoundBoxObj *obj, u16 msg, void *param) {
     case MSG_DESTROY:
         break;
     case MSG_UPDATE: {
-        SoundBoxDef *def = F5_PTR_GET(gen->def, SoundBoxDef);
+        SoundBoxActor *def = F5_PTR_GET(gen->actor, SoundBoxActor);
         f32 dt = *(f32 *)param;
         if ((def->flagIdx == 0 || g_ScriptFlags[def->flagIdx - 1] == def->flagVal) &&
             (def->cntIdx == 0 || g_GameCounters[def->cntIdx - 1] >= def->cntVal)) {
@@ -316,7 +275,7 @@ s32 SoundBox_Handler(SoundBoxObj *obj, u16 msg, void *param) {
     }
     case MSG_RESET:
         gen->inside = 0;
-        gen->timerBits = 0;
+        gen->timer = 0.0f;
         gen->timerActive = 0;
         break;
     default:

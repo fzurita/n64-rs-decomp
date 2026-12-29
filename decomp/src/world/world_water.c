@@ -1,8 +1,9 @@
 /* Merged Pure-C TU: main/text2/world/world_water (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct {
-    u8 pad0[2];
+    u16 anim;
     u8 flags;
     s8 minY;
     s8 maxY;
@@ -11,13 +12,23 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(u16) grid;
     F5_PTR_CELL(TileRec) tiles;
-    s32 cellHeads;
+    F5_PTR_CELL(u16) cellHeads;
     F5_PTR_CELL(u16) codes;
     f32 scaleY;
-    u8 pad14[0x24];
+    Vec3f origin;
+    f32 minX;
+    f32 sizeX;
+    f32 maxX;
+    f32 minZ;
+    f32 sizeZ;
+    f32 maxZ;
     u16 width;
     u16 height;
-    u8 pad3C[0x1C];
+    f32 ambR;
+    f32 ambG;
+    f32 ambB;
+    F5_PTR_CELL(void) sun;
+    u8 pad4C[0x0C];
 } WorldMap;
 typedef struct {
     u8 pad0[0x60];
@@ -27,61 +38,32 @@ typedef struct {
     f32 waveSpeed;
 } WaterObj;
 typedef struct {
-    u8 pad0[0xA];
-    s16 norm0;
-    s16 norm1;
-    s16 norm2;
-    s16 norm3;
-    s16 norm4;
-    s16 flags;
-    u8 pad16[2];
-    s16 x;
-    s16 z;
-    u8 pad1C[2];
-    u16 mapNode;
-    u8 pad20[0x10];
-    s8 patchFlag;
-    u8 pad31[0x87];
-} WaterQuad;
-typedef struct {
-    u8 r, g, b, a;
-} ColorRGBA;
-typedef struct {
-    u8 pad0[0xA];
-    u16 items[5];
+    u16 prev;
+    u16 next;
+    u16 prevCopy;
+    u16 nextCopy;
+    u16 owner;
+    u16 norm[5];
     u16 flags;
-    u16 pad16;
+    u16 index;
     s16 tx;
     s16 tz;
-    u16 pad1C;
+    u16 anim;
     u16 mapNode;
     u8 pad20[0x10];
-    s8 patchFlag;
-    u8 pad31[0x13];
+    u8 lod;
+    u8 edgeLod[4];
+    s8 colorShift;
+    s16 morph[5];
+    s16 samplesPerSide;
+    s16 patchSize;
     F5_PTR_CELL(s8) heights;
-    u8 pad48[0xC];
-    ColorRGBA data[25];
+    F5_PTR_CELL(Color4) colorPtr;
+    u16 material;
+    s16 sortFlags;
+    f32 midY;
+    Color4 colors[25];
 } CachedTile;
-typedef struct {
-    u8 pad0[0xA];
-    u16 items[5];
-    u16 flags;
-    u16 pad16;
-    s16 tx;
-    s16 tz;
-    u8 pad1C[0x28];
-    F5_PTR_CELL(u8) heights;
-    u8 pad48[0xB8 - 0x48];
-} WaterTileDraw;
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-    u16 pad16;
-    u16 tx;
-    u16 tz;
-    u8 pad1C[0x38];
-    ColorRGBA data[25];
-} WaterTileBake;
 typedef struct {
     u16 code;
     u16 pad2;
@@ -100,22 +82,9 @@ typedef struct {
     f32 speed;
 } AnimTrack;
 typedef struct {
-    u16 recLo;
-    u16 recHi;
-    u16 first;
-    u16 count;
-    u16 code;
-    f32 phase;
-    f32 rate;
-} TexAnimState;
-typedef struct {
     u16 code;
     u16 material;
 } TileCodePair;
-typedef struct {
-    u8 pad[0xC];
-    F5_PTR_CELL(TileCodePair) tiles;
-} WorldCodeMap;
 
 extern f32 g_WaterAmpY;
 extern u8 g_WaterOn;
@@ -202,17 +171,17 @@ void Water_Init(WorldMap *map, s32 numTiles) {
             g_WaterMap.height = 4;
             g_WaterMap.width = 4;
             F5_PTR_SET(g_WaterMap.tiles, TileRec, g_WaterRecs[0]);
-            g_WaterMap.cellHeads = 0;
+            F5_PTR_SET(g_WaterMap.cellHeads, u16, NULL);
 
             for (i = 0; i < 4; i++) {
                 g_WaterTemplates[i].tx = (i % 2) + 1;
                 g_WaterTemplates[i].tz = (i / 2) + 1;
-                g_WaterTemplates[i].patchFlag = 0;
-                g_WaterTemplates[i].items[4] = 0;
-                g_WaterTemplates[i].items[3] = 0;
-                g_WaterTemplates[i].items[2] = 0;
-                g_WaterTemplates[i].items[1] = 0;
-                g_WaterTemplates[i].items[0] = 0;
+                g_WaterTemplates[i].lod = 0;
+                g_WaterTemplates[i].norm[4] = 0;
+                g_WaterTemplates[i].norm[3] = 0;
+                g_WaterTemplates[i].norm[2] = 0;
+                g_WaterTemplates[i].norm[1] = 0;
+                g_WaterTemplates[i].norm[0] = 0;
                 g_WaterTemplates[i].flags = 0;
                 g_WaterTemplates[i].mapNode = 0xFFFF;
             }
@@ -315,11 +284,11 @@ void Water_Update(f32 dt) {
         TileNorm_Middles(&g_WaterTemplates[j], &g_WaterMap);
         TileNorm_Rest(&g_WaterTemplates[j], &g_WaterMap);
         TileLight_Bake(&g_WaterTemplates[j]);
-        g_WaterTemplates[j].data[0].a = 1;
+        g_WaterTemplates[j].colors[0].a = 1;
     }
 }
 
-void Water_DrawTile(WaterTileDraw *tile) {
+void Water_DrawTile(CachedTile *tile) {
     s32 i;
     u8 *dst;
     s8 *src;
@@ -327,12 +296,12 @@ void Water_DrawTile(WaterTileDraw *tile) {
 
     if (tile->flags & 0x40) {
         s32 idx = (tile->tz & 1) * 2 + (tile->tx & 1);
-        F5_PTR_SET(tile->heights, u8, (u8 *)g_WaterRecs[g_WaterFrame][idx].h);
-        tile->items[0] = g_WaterTemplates[idx].items[0];
-        tile->items[1] = g_WaterTemplates[idx].items[1];
-        tile->items[2] = g_WaterTemplates[idx].items[2];
-        tile->items[3] = g_WaterTemplates[idx].items[3];
-        tile->items[4] = g_WaterTemplates[idx].items[4];
+        F5_PTR_SET(tile->heights, s8, g_WaterRecs[g_WaterFrame][idx].h);
+        tile->norm[0] = g_WaterTemplates[idx].norm[0];
+        tile->norm[1] = g_WaterTemplates[idx].norm[1];
+        tile->norm[2] = g_WaterTemplates[idx].norm[2];
+        tile->norm[3] = g_WaterTemplates[idx].norm[3];
+        tile->norm[4] = g_WaterTemplates[idx].norm[4];
         return;
     }
     dst = F5_PTR_GET(hmap_buffer_t[g_WaterFrame], u8) + g_WaterBufUsed * 25;
@@ -341,17 +310,17 @@ void Water_DrawTile(WaterTileDraw *tile) {
     for (i = 0; i < 25; i++) {
         dst[i] = (src[i] >= g_WaterSampleLevel) ? ov[i] : src[i];
     }
-    F5_PTR_SET(tile->heights, u8, dst);
+    F5_PTR_SET(tile->heights, s8, (s8 *)dst);
     g_WaterBufUsed++;
     if (g_WaterBufMax < g_WaterBufUsed) {
         g_WaterBufMax = g_WaterBufUsed;
     }
 }
 
-ColorRGBA *Water_TileLevel(WaterTileBake *tile) {
-    u16 tz = tile->tz;
-    u16 tx = tile->tx;
-    ColorRGBA *src = g_WaterTemplates[(tz & 1) * 2 + (tx & 1)].data;
+Color4 *Water_TileLevel(CachedTile *tile) {
+    u16 tz = (u16)tile->tz;
+    u16 tx = (u16)tile->tx;
+    Color4 *src = g_WaterTemplates[(tz & 1) * 2 + (tx & 1)].colors;
     s8 *mask;
     s32 i;
 
@@ -361,11 +330,11 @@ ColorRGBA *Water_TileLevel(WaterTileBake *tile) {
     mask = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[(s16)tx + (s16)tz * world_hmap.width] & 0x1FFF].h;
     for (i = 0; i < 25; i++) {
         if (mask[i] >= g_WaterSampleLevel) {
-            tile->data[i] = src[i];
+            tile->colors[i] = src[i];
         }
     }
-    tile->data[0].a = 1;
-    return tile->data;
+    tile->colors[0].a = 1;
+    return tile->colors;
 }
 
 void World_InitTexAnims(s32 baseCode) {

@@ -1,6 +1,7 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: main/engine/game/water_spray_fx_2 (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 enum DevTurretKind {
@@ -34,27 +35,8 @@ enum DevSectionMask {
 };
 
 typedef struct {
-    f32 x, y, z;
-} Vec3;
-typedef struct {
     f32 x, y, z, w;
 } Quat;
-typedef struct {
-    f32 m[4][3];
-} Mat43;
-typedef struct {
-    f32 m[3][4];
-} Mat34;
-typedef struct {
-    f32 m[3][3];
-    Vec3 t;
-} Mtx;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    Vec3 vel;
-} ObjBody;
 typedef struct {
     u8 pad_0x00[0x198];
     u16 actorId;
@@ -83,7 +65,7 @@ typedef struct {
     s32 fireCount;
 } DevTurretActor;
 typedef struct {
-    ObjBody body;
+    ObjFrame body;
     F5_PTR_CELL(void) model;
     F5_PTR_CELL(DevTurretActor) vars;
     F5_PTR_CELL(AiState) ai;
@@ -102,55 +84,16 @@ typedef struct {
     s16 barrel;
 } DevTurretObj;
 typedef struct {
-    u8 pad_0[0x24];
-    u8 vel[0xc];
-    F5_PTR_CELL(void) model;
-    u8 pad_34[4];
-    F5_PTR_CELL(void) ai;
-    u8 pad_3c[0x5c];
-    s32 flashZero;
-    u8 pad_9c[8];
-    s16 weaponType;
-} DevTurretFireObj;
-typedef struct {
-    u32 pad_0x00;
-    F5_PTR_CELL(DevTurretObj) obj;
-} DevTurretArg;
-typedef struct {
-    u8 pad_0[4];
-    F5_PTR_CELL(DevTurretFireObj) obj;
-} DevTurretFireArg;
-typedef struct {
     u8 pad_0x00[0x0c];
     Vec3 offset;
-    u8 pad_0x18[0x0c];
+    f32 projParams[3];
     f32 shotSpeed;
     f32 minYaw;
     f32 maxYaw;
     f32 minPitch;
     f32 maxPitch;
-    u8 pad_0x38[4];
+    f32 recoilDist;
 } DevKindInfo;
-typedef struct {
-    u8 pad_0x00[0x0c];
-    Vec3 offset;
-    u8 pad_0x18[0x0c];
-    f32 speed;
-    f32 minYaw;
-    f32 maxYaw;
-    f32 minPitch;
-    f32 maxPitch;
-    u8 pad_0x38[4];
-} DevTurretSpec;
-typedef struct {
-    u8 pad_0[0xc];
-    f32 shotSpeed;
-    u8 pad_10[0x2c];
-} DevKindProjSlice;
-typedef struct {
-    u8 pad_0[0x18];
-    DevKindProjSlice items[16];
-} DevKindProjTable;
 typedef struct {
     s16 type;
     s16 id;
@@ -178,10 +121,7 @@ typedef struct {
     u8 isPoint;
 } ParticleForce;
 typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    Vec3 vel;
+    ObjFrame body;
     F5_PTR_CELL(void) model;
     F5_PTR_CELL(DevActor) vars;
     F5_PTR_CELL(AiState) ai;
@@ -221,117 +161,40 @@ typedef struct {
 } DevVars;
 typedef struct {
     F5_PTR_CELL(void) hpData;
-    Mat43 mtx;
+    Mat3x4 mtx;
     f32 scale;
     u16 parentId;
     s16 type;
 } HardpointArg;
 typedef struct {
-    Mat43 mtx;
+    Mat3x4 mtx;
     f32 scale;
     u8 cfg[0x10];
     u16 parentId;
 } ShieldArg;
 typedef struct {
-    u8 pad_0x00[0x19];
-    u8 prio;
-} ActorInfo;
-typedef struct {
-    Mat43 mtx;
+    Mat3x4 mtx;
     Vec3 scale;
     u16 parentId;
     s16 idx;
     F5_PTR_CELL(void) model;
 } EngArg;
 typedef struct {
-    Mat43 mtx;
+    Mat3x4 mtx;
     Vec3 scale;
     u16 parentId;
     F5_PTR_CELL(char) name;
     u32 pad_0x44;
 } ShldArg;
-typedef struct {
-    f32 radius;
-    Vec3 pos;
-    Vec3 vel;
-    f32 speedVar;
-    Vec3 dir;
-    Vec3 side;
-    f32 spawnRadius;
-    s16 spreadDir;
-    s16 spreadSide;
-    f32 rate;
-    s32 rateVarBits;
-    s32 rateDecayBits;
-    f32 life;
-    s32 lifeVarBits;
-    f32 drag;
-    f32 alphaScale;
-    s32 alphaVarBits;
-    s32 childHandlerBits;
-    F5_PTR_CELL(void) frames;
-    F5_PTR_CELL(void) colors;
-    u8 numFrames;
-    u8 numColors;
-    u16 pad6e;
-    u16 sizeStart;
-    u16 sizeEnd;
-    u16 maxParticles;
-    u32 meshFlags;
-    u16 flags;
-} SfxEmitterParams;
 typedef struct { f32 x, y, z; f32 pad; } Vec4;
 typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    s32 pos;
-} ObjHitMsg;
-typedef struct {
-    u8 pad_0x00[0x28];
-    u8 mtx[0x30];
-} ModelInst;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    u8 pad_0x24[0x0c];
+    ObjFrame body;
     F5_PTR_CELL(ModelInst) model;
     f32 size;
     f32 sizeRate;
     Vec3 rotAxis;
     f32 rotSpeed;
 } DebrisObj;
-typedef struct {
-    u32 pad_0x00;
-    F5_PTR_CELL(DebrisObj) obj;
-} ActorArg;
-typedef struct {
-    u8 pad_0x00[4];
-    Vec3 pos;
-    u8 pad_0x10[0x60];
-    u16 sizeStart;
-    u16 sizeEnd;
-} EmitterInfo;
-typedef struct {
-    u8 pad_0x00[4];
-    Vec3 offset;
-    u8 pad_0x10[0x0c];
-    f32 life;
-} PartInfo;
-typedef struct {
-    F5_PTR_CELL(EmitterInfo) em;
-    F5_PTR_CELL(PartInfo) pt;
-    f32 dt;
-    F5_PTR_CELL(F5Ptr32) view;
-} DebrisMsg;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    Vec3 right;
-} ObjFrame;
 typedef struct {
     f32 radius;
     Vec3 pos;
@@ -362,9 +225,21 @@ typedef struct {
     u32 meshFlags;
     u16 flags;
 } EmitterParams;
+typedef struct {
+    u8 pad_0x00[4];
+    Vec3 offset;
+    u8 pad_0x10[0x0c];
+    f32 life;
+} PartInfo;
+typedef struct {
+    F5_PTR_CELL(EmitterParams) em;
+    F5_PTR_CELL(PartInfo) pt;
+    f32 dt;
+    F5_PTR_CELL(F5Ptr32) view;
+} DebrisMsg;
 
 extern s32 g_Difficulty;
-extern DevKindProjSlice k_devastator_gun_proj_params[];
+extern DevKindInfo k_devastator_gun_proj_params[];
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 extern Vec3 k_devastator_gun_fwd_axis;
@@ -399,9 +274,9 @@ extern s16 Rand_Next(void);
 extern s16 ai_get_target_id(void *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_neg_call(Mtx *, f32);
-extern void sincos_rotate_buffer_apply(Mtx *, f32);
-extern void rot_matrix_angle_fill_b(Mtx *, f32);
+extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
+extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 extern u8 ai_has_valid_target(void *);
@@ -410,7 +285,7 @@ extern void ai_clear_target(void *);
 extern void ai_predict_target_pos(DevTurretObj *, void *, f32, Vec3 *);
 extern void *Actor_Find(void *);
 extern u8 hob_hardpoint_iter_begin(void *, char *);
-extern ActorInfo *Obj_Get(u16);
+extern GameObj *Obj_Get(u16);
 extern u16 actor_create(void *, void *, s32, u8);
 extern u8 hob_hardpoint_iter_next(char *);
 extern void c_memcpy(void *, void *, s32);
@@ -430,18 +305,18 @@ extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern void particle_emitter_add_force_field(u16, ParticleForce *);
 extern f64 fabs(f64);
-s32 Devastator_AimGun_A(DevTurretFireArg *fireArg);
-s32 Devastator_AimGun_B(DevTurretFireArg *fireArg);
-s32 Devastator_AimGun_C(DevTurretFireArg *fireArg, s32 barrelIdx);
-s32 Devastator_AimGun_D(DevTurretFireArg *fireArg, s32 barrelIdx);
-s32 Devastator_AimGun_E(DevTurretArg *turretArg);
+s32 Devastator_AimGun_A(GameObj *fireArg);
+s32 Devastator_AimGun_B(GameObj *fireArg);
+s32 Devastator_AimGun_C(GameObj *fireArg, s32 barrelIdx);
+s32 Devastator_AimGun_D(GameObj *fireArg, s32 barrelIdx);
+s32 Devastator_AimGun_E(GameObj *turretArg);
 
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern f32 vec3_length(Vec3 *);
 extern void basis_orthonormalize(DevVars *);
 
-void Devastator_OnAiReset_B(DevTurretArg *turretArg) {
-    DevTurretObj *obj = F5_PTR_GET(turretArg->obj, DevTurretObj);
+void Devastator_OnAiReset_B(GameObj *turretArg) {
+    DevTurretObj *obj = F5_PTR_GET(turretArg->data, DevTurretObj);
     DevTurretActor *vars = F5_PTR_GET(obj->vars, DevTurretActor);
     f32 b, a, c, d;
     void *fn;
@@ -494,48 +369,48 @@ void Devastator_OnAiReset_B(DevTurretArg *turretArg) {
     Ai_SetMode(F5_PTR_GET(obj->ai, AiState), 1);
 }
 
-s32 Devastator_AimGun_A(DevTurretFireArg *fireArg) {
-    Mat43 muzzleA;
-    Mat43 muzzleB;
-    Mat43 hardpointScratch;
+s32 Devastator_AimGun_A(GameObj *fireArg) {
+    Mat3x4 muzzleA;
+    Mat3x4 muzzleB;
+    Mat3x4 hardpointScratch;
     f32 distA;
     f32 distB;
-    DevTurretFireObj *obj = F5_PTR_GET(fireArg->obj, DevTurretFireObj);
+    DevTurretObj *obj = F5_PTR_GET(fireArg->data, DevTurretObj);
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &muzzleA, &hardpointScratch, 0);
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &muzzleB, &hardpointScratch, 1);
     if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzleA, 0.5f, 0, &distA) == 1 &&
         ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzleB, 0.5f, 0, &distB) == 1) {
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleA, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, distA);
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleB, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, distB);
-        sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
-        obj->flashZero = 0;
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleA, g_DevKinds[obj->weaponType].projParams, 0, g_DevKinds[obj->weaponType].shotSpeed, distA);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleB, g_DevKinds[obj->weaponType].projParams, 0, g_DevKinds[obj->weaponType].shotSpeed, distB);
+        sndAddEmitter(0, obj, &obj->body.vel, 12.0f, 0.3f, 0, 21, 110, 60);
+        obj->flash = 0.0f;
     }
     return 0;
 }
 
-s32 Devastator_AimGun_B(DevTurretFireArg *fireArg) {
-    Mat43 muzzleA;
-    Mat43 muzzleB;
-    Mat43 hardpointScratch;
+s32 Devastator_AimGun_B(GameObj *fireArg) {
+    Mat3x4 muzzleA;
+    Mat3x4 muzzleB;
+    Mat3x4 hardpointScratch;
     f32 distA;
     f32 distB;
-    DevTurretFireObj *obj = F5_PTR_GET(fireArg->obj, DevTurretFireObj);
+    DevTurretObj *obj = F5_PTR_GET(fireArg->data, DevTurretObj);
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 0, &muzzleA, &hardpointScratch, 0);
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b", 1, &muzzleB, &hardpointScratch, 1);
     if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzleA, 0.5f, 0, &distA) == 1 &&
         ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzleB, 0.5f, 0, &distB) == 1) {
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleA, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, distA);
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleB, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, distB);
-        sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
-        obj->flashZero = 0;
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleA, g_DevKinds[obj->weaponType].projParams, 0, g_DevKinds[obj->weaponType].shotSpeed, distA);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzleB, g_DevKinds[obj->weaponType].projParams, 0, g_DevKinds[obj->weaponType].shotSpeed, distB);
+        sndAddEmitter(0, obj, &obj->body.vel, 12.0f, 0.3f, 0, 21, 110, 60);
+        obj->flash = 0.0f;
     }
     return 0;
 }
 
-s32 Devastator_AimGun_C(DevTurretFireArg *fireArg, s32 barrelIdx) {
-    Mat43 muzzle;
+s32 Devastator_AimGun_C(GameObj *fireArg, s32 barrelIdx) {
+    Mat3x4 muzzle;
     f32 dist;
-    DevTurretFireObj *obj = F5_PTR_GET(fireArg->obj, DevTurretFireObj);
+    DevTurretObj *obj = F5_PTR_GET(fireArg->data, DevTurretObj);
     if (barrelIdx != 2) {
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
         hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "a_b_c", barrelIdx, &muzzle, NULL, 0);
@@ -544,16 +419,16 @@ s32 Devastator_AimGun_C(DevTurretFireArg *fireArg, s32 barrelIdx) {
     }
     if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzle, 0.5f, 0, &dist) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzle, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], dist);
-        sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
-        obj->flashZero = 0;
+        sndAddEmitter(0, obj, &obj->body.vel, 12.0f, 0.3f, 0, 21, 110, 60);
+        obj->flash = 0.0f;
     }
     return 0;
 }
 
-s32 Devastator_AimGun_D(DevTurretFireArg *fireArg, s32 barrelIdx) {
-    Mat43 muzzle;
+s32 Devastator_AimGun_D(GameObj *fireArg, s32 barrelIdx) {
+    Mat3x4 muzzle;
     f32 dist;
-    DevTurretFireObj *obj = F5_PTR_GET(fireArg->obj, DevTurretFireObj);
+    DevTurretObj *obj = F5_PTR_GET(fireArg->data, DevTurretObj);
     switch (barrelIdx) {
     case DEVGUN_BARREL_A:
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 30.0f, 0);
@@ -563,15 +438,15 @@ s32 Devastator_AimGun_D(DevTurretFireArg *fireArg, s32 barrelIdx) {
     }
     if (ai_check_line_of_fire_offset(F5_PTR_GET(obj->ai, void), &muzzle, 0.5f, 0, &dist) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &muzzle, &k_devastator_gun_proj_params[obj->weaponType], 0, ((f32 *)&k_devastator_gun_proj_params[obj->weaponType])[3], dist);
-        sndAddEmitter(0, obj, obj->vel, 12.0f, 0.3f, 0, 21, 110, 60);
-        obj->flashZero = 0;
+        sndAddEmitter(0, obj, &obj->body.vel, 12.0f, 0.3f, 0, 21, 110, 60);
+        obj->flash = 0.0f;
     }
     return 0;
 }
 
-s32 Devastator_AimGun_E(DevTurretArg *turretArg) {
-    DevTurretObj *obj = F5_PTR_GET(turretArg->obj, DevTurretObj);
-    Mat43 mtx;
+s32 Devastator_AimGun_E(GameObj *turretArg) {
+    DevTurretObj *obj = F5_PTR_GET(turretArg->data, DevTurretObj);
+    Mat3x4 mtx;
     DevShellModMsg msg;
     f32 dist;
     s32 ret = 0;
@@ -611,7 +486,7 @@ s32 Devastator_AimGun_E(DevTurretArg *turretArg) {
     msg.homingLimit = -1.0f;
     msg.mode = 0;
 
-    proj = ai_fire_projectile(F5_PTR_GET(obj->ai, AiState), 0xB, &mtx, &((DevKindProjTable *)g_DevKinds)->items[obj->weaponType], 0, ((DevKindProjTable *)g_DevKinds)->items[obj->weaponType].shotSpeed, dist);
+    proj = ai_fire_projectile(F5_PTR_GET(obj->ai, AiState), 0xB, &mtx, g_DevKinds[obj->weaponType].projParams, 0, g_DevKinds[obj->weaponType].shotSpeed, dist);
     if (F5_PTR_GET(obj->vars, DevTurretActor)->homing != 0) {
         actor_send_msg(proj, 0xA, &msg);
         msg.type = 4;
@@ -627,12 +502,12 @@ s32 Devastator_AimGun_E(DevTurretArg *turretArg) {
 }
 
 void Devastator_UpdateMove(DevTurretObj *t, f32 dt) {
-    Mtx m1;
-    Mtx m2;
+    Mat3x4 m1;
+    Mat3x4 m2;
     Vec3 dir;
     Vec3 curDir;
     Vec3 lead;
-    ObjBody targetBody;
+    ObjFrame targetBody;
     Vec3 axis;
     Quat q;
     Vec3 cross;
@@ -642,13 +517,13 @@ void Devastator_UpdateMove(DevTurretObj *t, f32 dt) {
     if (ai_has_valid_target(F5_PTR_GET(t->ai, AiState)) == 1 && ai_is_target_in_cone(F5_PTR_GET(t->ai, AiState)) == 1) {
         f32 ang;
 
-        ai_predict_target_pos(t, ai_get_target_pose(F5_PTR_GET(t->ai, AiState), &targetBody), ((DevTurretSpec *)g_DevKinds)[t->weaponType].speed, &lead);
+        ai_predict_target_pos(t, ai_get_target_pose(F5_PTR_GET(t->ai, AiState), &targetBody), g_DevKinds[t->weaponType].shotSpeed, &lead);
         pose_to_mtx34_scaled(&m1, t, 1.0f);
         hal_MtxInverse(&m2, &m1);
         hal_MtxTransformPoint(&m2, &lead, &curDir);
-        curDir.x += ((DevTurretSpec *)g_DevKinds)[t->weaponType].offset.x * t->scale;
-        curDir.y += ((DevTurretSpec *)g_DevKinds)[t->weaponType].offset.y * t->scale;
-        curDir.z += ((DevTurretSpec *)g_DevKinds)[t->weaponType].offset.z * t->scale;
+        curDir.x += g_DevKinds[t->weaponType].offset.x * t->scale;
+        curDir.y += g_DevKinds[t->weaponType].offset.y * t->scale;
+        curDir.z += g_DevKinds[t->weaponType].offset.z * t->scale;
         hal_VecNormalizeTo(&dir, &curDir);
         sincos_rotate_buffer_apply(&m1, t->pitch);
         rot_matrix_angle_neg_call(&m1, t->yaw);
@@ -687,15 +562,15 @@ void Devastator_UpdateMove(DevTurretObj *t, f32 dt) {
                 pitch = -pitch;
             }
             t->pitch = pitch;
-            if (t->yaw > ((DevTurretSpec *)g_DevKinds)[t->weaponType].maxYaw) {
-                t->yaw = ((DevTurretSpec *)g_DevKinds)[t->weaponType].maxYaw;
-            } else if (t->yaw < ((DevTurretSpec *)g_DevKinds)[t->weaponType].minYaw) {
-                t->yaw = ((DevTurretSpec *)g_DevKinds)[t->weaponType].minYaw;
+            if (t->yaw > g_DevKinds[t->weaponType].maxYaw) {
+                t->yaw = g_DevKinds[t->weaponType].maxYaw;
+            } else if (t->yaw < g_DevKinds[t->weaponType].minYaw) {
+                t->yaw = g_DevKinds[t->weaponType].minYaw;
             }
-            if (t->pitch > ((DevTurretSpec *)g_DevKinds)[t->weaponType].maxPitch) {
-                t->pitch = ((DevTurretSpec *)g_DevKinds)[t->weaponType].maxPitch;
-            } else if (t->pitch < ((DevTurretSpec *)g_DevKinds)[t->weaponType].minPitch) {
-                t->pitch = ((DevTurretSpec *)g_DevKinds)[t->weaponType].minPitch;
+            if (t->pitch > g_DevKinds[t->weaponType].maxPitch) {
+                t->pitch = g_DevKinds[t->weaponType].maxPitch;
+            } else if (t->pitch < g_DevKinds[t->weaponType].minPitch) {
+                t->pitch = g_DevKinds[t->weaponType].minPitch;
             }
         }
     } else {
@@ -754,7 +629,7 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
             } else {
                 continue;
             }
-            id = actor_create(Devastator_TurretHandler, hp, 2, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
+            id = actor_create(Devastator_TurretHandler, hp, 2, (u8)((u8)Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->priority + 1));
             if (id != 0xFFFF) {
                 actor_send_msg(id, 3, &dt);
                 obj->hardpoints[obj->numHardpoints++] = id;
@@ -766,15 +641,15 @@ void Devastator_ShieldGenHandler(DevVars *obj) {
     shldArg.scale = F5_PTR_GET(obj->vars, DevActor)->scale.x;
     shldArg.parentId = F5_PTR_GET(obj->ai, AiState)->actorId;
     hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), "shld", 0, &shldArg.mtx, 0, 0);
-    obj->shieldId = actor_create(Devastator_ShieldGenActorHandler, &shldArg, 2, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
+    obj->shieldId = actor_create(Devastator_ShieldGenActorHandler, &shldArg, 2, (u8)((u8)Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->priority + 1));
     actor_send_msg(obj->shieldId, 3, &dt);
 }
 
 void Devastator_SplitDebris(DevVars *obj, void *model) {
     char name[8];
     Vec3 diff;
-    Mat43 m0;
-    Mat43 m1;
+    Mat3x4 m0;
+    Mat3x4 m1;
     EngArg eng;
     ShldArg shld;
     f32 dt = 1.0f / 30.0f;
@@ -799,12 +674,12 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
         name[2] = '\0';
         hob_inst_get_hardpoint(g_InFrontend ? model : F5_PTR_GET(obj->model, void), name, 0, &eng.mtx, 0, 0);
         eng.idx = i;
-        eng.mtx.m[2][0] = -eng.mtx.m[2][0];
-        eng.mtx.m[2][1] = -eng.mtx.m[2][1];
-        eng.mtx.m[2][2] = -eng.mtx.m[2][2];
+        eng.mtx.m[6] = -eng.mtx.m[6];
+        eng.mtx.m[7] = -eng.mtx.m[7];
+        eng.mtx.m[8] = -eng.mtx.m[8];
 
         if (!g_InFrontend) {
-            obj->vortexIds[i] = actor_create(Devastator_VortexHandler, &eng, 4, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
+            obj->vortexIds[i] = actor_create(Devastator_VortexHandler, &eng, 4, (u8)((u8)Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->priority + 1));
             actor_send_msg(obj->vortexIds[i], 3, &dt);
             obj->oldVortexIds[i] = 0xFFFF;
         } else {
@@ -813,14 +688,14 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
         }
 
         if (!g_InFrontend) {
-            eng.mtx.m[0][1] -= eng.scale.y * 0.25f;
+            eng.mtx.m[1] -= eng.scale.y * 0.25f;
             obj->sectionIds[i] = Attach_CreateRelative(F5_PTR_GET(obj->ai, AiState)->actorId, &eng);
             pose_to_mtx34_scaled(&m0, obj, 1.0f);
-            m0.m[3][0] = m0.m[3][1] = m0.m[3][2] = 0.0f;
+            m0.m[9] = m0.m[10] = m0.m[11] = 0.0f;
             hal_MtxInverse(&m1, &m0);
-            diff.x = eng.mtx.m[0][0] - obj->pos.x;
-            diff.y = eng.mtx.m[0][1] - obj->pos.y;
-            diff.z = eng.mtx.m[0][2] - obj->pos.z;
+            diff.x = eng.mtx.m[0] - obj->body.pos.x;
+            diff.y = eng.mtx.m[1] - obj->body.pos.y;
+            diff.z = eng.mtx.m[2] - obj->body.pos.z;
             hal_MtxTransformPoint(&m1, &diff, &obj->corners[i]);
 
             shld.scale.x = F5_PTR_GET(obj->vars, DevActor)->scale.x * 100.0f;
@@ -830,8 +705,8 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
             F5_PTR_SET(shld.name, char, name);
             sprintf(name, "wshld%d", i + 1);
             shld.mtx = eng.mtx;
-            shld.mtx.m[0][1] += shld.scale.y * 0.08f;
-            obj->shieldGlowIds[i] = actor_create(Shield_FxHandler, &shld, 4, (u8)(Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->prio + 1));
+            shld.mtx.m[1] += shld.scale.y * 0.08f;
+            obj->shieldGlowIds[i] = actor_create(Shield_FxHandler, &shld, 4, (u8)((u8)Obj_Get(F5_PTR_GET(obj->ai, AiState)->actorId)->priority + 1));
             actor_send_msg(obj->shieldGlowIds[i], 3, &dt);
             obj->pieceIds[i] = 0xFFFF;
         }
@@ -841,7 +716,7 @@ void Devastator_SplitDebris(DevVars *obj, void *model) {
 const char k_str_vacu0[] = "vacu0";
 
 void Devastator_UpdateState(DevVars *dev, f32 dt) {
-    Mat34 mtx;
+    Mat3x4 mtx;
     Quat blendQuat;
     Vec3 rotVec;
     Vec3 cornerA;
@@ -877,10 +752,10 @@ void Devastator_UpdateState(DevVars *dev, f32 dt) {
         }
         dev->tilt = __sinf(dev->tiltPhase * 3.1415927f) * dev->tiltAngle;
         drive_trig_pair_step(&dev->tiltFrom, &dev->tiltAxis, dev->tilt);
-        quat_rotate_vector(&dev->tiltFrom, &dev->fwd, &rotVec);
-        dev->fwd = rotVec;
-        quat_rotate_vector(&dev->tiltFrom, &dev->up, &rotVec);
-        dev->up = rotVec;
+        quat_rotate_vector(&dev->tiltFrom, &dev->body.fwd, &rotVec);
+        dev->body.fwd = rotVec;
+        quat_rotate_vector(&dev->tiltFrom, &dev->body.up, &rotVec);
+        dev->body.up = rotVec;
         break;
     }
     case DEV_SECTIONS_LOST_2: {
@@ -942,16 +817,16 @@ void Devastator_UpdateState(DevVars *dev, f32 dt) {
             if (dev->tiltBlend < 1.0f) {
                 drive_trig_pair_step(&dev->tiltTo, &dev->tiltAxis, angle);
                 quat_slerp_step(&dev->tiltFrom, &dev->tiltTo, dev->tiltBlend, &blendQuat);
-                quat_rotate_vector(&blendQuat, &dev->fwd, &rotVec);
-                dev->fwd = rotVec;
-                quat_rotate_vector(&blendQuat, &dev->up, &rotVec);
-                dev->up = rotVec;
+                quat_rotate_vector(&blendQuat, &dev->body.fwd, &rotVec);
+                dev->body.fwd = rotVec;
+                quat_rotate_vector(&blendQuat, &dev->body.up, &rotVec);
+                dev->body.up = rotVec;
             } else {
                 drive_trig_pair_step(&dev->tiltFrom, &dev->tiltAxis, dev->tilt);
-                quat_rotate_vector(&dev->tiltFrom, &dev->fwd, &rotVec);
-                dev->fwd = rotVec;
-                quat_rotate_vector(&dev->tiltFrom, &dev->up, &rotVec);
-                dev->up = rotVec;
+                quat_rotate_vector(&dev->tiltFrom, &dev->body.fwd, &rotVec);
+                dev->body.fwd = rotVec;
+                quat_rotate_vector(&dev->tiltFrom, &dev->body.up, &rotVec);
+                dev->body.up = rotVec;
             }
         }
         break;
@@ -970,17 +845,17 @@ void Devastator_UpdateState(DevVars *dev, f32 dt) {
         if (dev->tiltBlend < 1.0f) {
             drive_trig_pair_step(&dev->tiltTo, &dev->tiltAxis, angle);
             quat_slerp_step(&dev->tiltFrom, &dev->tiltTo, dev->tiltBlend, &blendQuat);
-            quat_rotate_vector(&blendQuat, &dev->fwd, &rotVec);
-            dev->fwd = rotVec;
-            quat_rotate_vector(&blendQuat, &dev->up, &rotVec);
-            dev->up = rotVec;
+            quat_rotate_vector(&blendQuat, &dev->body.fwd, &rotVec);
+            dev->body.fwd = rotVec;
+            quat_rotate_vector(&blendQuat, &dev->body.up, &rotVec);
+            dev->body.up = rotVec;
             basis_orthonormalize(dev);
         } else {
             drive_trig_pair_step(&dev->tiltFrom, &dev->tiltAxis, dev->tilt);
-            quat_rotate_vector(&dev->tiltFrom, &dev->fwd, &rotVec);
-            dev->fwd = rotVec;
-            quat_rotate_vector(&dev->tiltFrom, &dev->up, &rotVec);
-            dev->up = rotVec;
+            quat_rotate_vector(&dev->tiltFrom, &dev->body.fwd, &rotVec);
+            dev->body.fwd = rotVec;
+            quat_rotate_vector(&dev->tiltFrom, &dev->body.up, &rotVec);
+            dev->body.up = rotVec;
             basis_orthonormalize(dev);
         }
         break;
@@ -989,7 +864,7 @@ void Devastator_UpdateState(DevVars *dev, f32 dt) {
 }
 
 void Devastator_SpawnEffects_B(Vec3 *pos) {
-    SfxEmitterParams p;
+    EmitterParams p;
     f32 s0 = 10.0f;
     f32 s1 = 15.0f;
     p.radius = 5.0f;
@@ -1008,13 +883,13 @@ void Devastator_SpawnEffects_B(Vec3 *pos) {
     p.spreadDir = 0;
     p.spreadSide = 0;
     p.rate = 2.0f;
-    p.rateVarBits = 0;
-    p.rateDecayBits = 0;
+    p.rateVar = 0.0f;
+    p.rateDecay = 0.0f;
     p.life = 3.0f;
-    p.lifeVarBits = 0;
+    p.lifeVar = 0.0f;
     p.drag = 0.8f;
     p.alphaScale = 1.0f;
-    p.alphaVarBits = 0;
+    p.alphaVar = 0.0f;
     F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u8) + 0x1C);
     p.numFrames = 1;
     F5_PTR_SET(p.colors, void, (World_GetSurfaceType(pos->x, pos->z, g_HeightCache) == 0) ? &g_dust_ramp_primary : &g_dust_ramp_secondary);
@@ -1055,27 +930,27 @@ void Devastator_SpawnEffects_A(DevVars *dev) {
 }
 
 static inline void call_sfx(DevVars *obj, f32 vol, s32 flag) {
-    sndAddEmitter(0, obj, &obj->vel, 25.0f, vol, 0, 0x74, 0x7F, 0x64);
+    sndAddEmitter(0, obj, &obj->body.vel, 25.0f, vol, 0, 0x74, 0x7F, 0x64);
     if (flag) {
         obj->state = 4;
     }
-    sndAddEmitter(0, obj, &obj->vel, 25.0f, vol, 0, 0x76, 0x7F, 0x64);
+    sndAddEmitter(0, obj, &obj->body.vel, 25.0f, vol, 0, 0x76, 0x7F, 0x64);
 }
 
 void Devastator_UpdateDebrisFall(DevVars *obj, f32 dt) {
-    ObjHitMsg msg;
+    HitMsg msg;
     f32 h;
     s32 i;
 
     c_memcpy(obj, obj->flown, 0x30);
-    obj->vel.y += dt * 0.7f;
-    obj->pos.x += obj->vel.x * dt;
-    obj->pos.y += obj->vel.y * dt;
-    obj->pos.z += obj->vel.z * dt;
+    obj->body.vel.y += dt * 0.7f;
+    obj->body.pos.x += obj->body.vel.x * dt;
+    obj->body.pos.y += obj->body.vel.y * dt;
+    obj->body.pos.z += obj->body.vel.z * dt;
 
-    h = World_GetHeight(obj->pos.x, obj->pos.z, g_HeightCache, NULL);
-    if (h <= obj->pos.y) {
-        obj->pos.y = h;
+    h = World_GetHeight(obj->body.pos.x, obj->body.pos.z, g_HeightCache, NULL);
+    if (h <= obj->body.pos.y) {
+        obj->body.pos.y = h;
         obj->state = 3;
         obj->scaleY = obj->scale;
         obj->restScaleY = obj->scale * 0.9f;
@@ -1089,7 +964,7 @@ void Devastator_UpdateDebrisFall(DevVars *obj, f32 dt) {
         msg.shooterId = 0xFFFF;
         msg.type = 7;
         msg.damage = 0xFFFF;
-        msg.pos = 0;
+        F5_PTR_SET(msg.pos, void, NULL);
         for (i = 0; i < obj->numHardpoints; i++) {
             if (obj->hardpoints[i] != 0xFFFF) {
                 actor_send_msg(obj->hardpoints[i], 5, &msg);
@@ -1110,19 +985,19 @@ void Devastator_UpdateTilt(DevVars *dev, f32 dt) {
     Vec3 rotVec;
     Vec3 upAxis = { 0.0f, 1.0f, 0.0f };
     f32 ang;
-    ang = three_component_dot_product(&upAxis, &dev->up);
+    ang = three_component_dot_product(&upAxis, &dev->body.up);
     if (ang < 0.9996f) {
-        hal_VecCross(&dev->tiltAxis, &dev->up, &upAxis);
+        hal_VecCross(&dev->tiltAxis, &dev->body.up, &upAxis);
         if (vec3_length(&dev->tiltAxis) > 0.00001f) {
             ang = math_acos_via_asin_complement(ang) * 57.29578f;
             if (ang > dt * 3.0f) {
                 ang = dt * 3.0f;
             }
             drive_trig_pair_step(&dev->tiltFrom, &dev->tiltAxis, ang);
-            quat_rotate_vector(&dev->tiltFrom, &dev->fwd, &rotVec);
-            dev->fwd = rotVec;
-            quat_rotate_vector(&dev->tiltFrom, &dev->up, &rotVec);
-            dev->up = rotVec;
+            quat_rotate_vector(&dev->tiltFrom, &dev->body.fwd, &rotVec);
+            dev->body.fwd = rotVec;
+            quat_rotate_vector(&dev->tiltFrom, &dev->body.up, &rotVec);
+            dev->body.up = rotVec;
             basis_orthonormalize(dev);
             dev->scaleY -= (dev->scale - dev->restScaleY) * dt * 0.33f;
             if (dev->scaleY < dev->restScaleY) {
@@ -1132,27 +1007,27 @@ void Devastator_UpdateTilt(DevVars *dev, f32 dt) {
     }
 }
 
-s32 Devastator_DebrisHandler(ActorArg *actorArg, u16 msg, DebrisMsg *debrisMsg) {
-    DebrisObj *obj = F5_PTR_GET(actorArg->obj, DebrisObj);
+s32 Devastator_DebrisHandler(GameObj *actorArg, u16 msg, DebrisMsg *debrisMsg) {
+    DebrisObj *obj = F5_PTR_GET(actorArg->data, DebrisObj);
     Quat q;
 
     switch (msg) {
         case MSG_CREATE: {
             f32 s0, s1;
             F5_PTR_SET(obj->model, ModelInst, hob_inst_create("debris1"));
-            obj->pos.x = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.x + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.x;
-            obj->pos.y = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.y + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.y;
-            obj->pos.z = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.z + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.z;
-            obj->fwd.x = 0.0f;
-            obj->fwd.y = 0.0f;
-            obj->fwd.z = 1.0f;
-            obj->up.x = 0.0f;
-            obj->up.y = 1.0f;
-            obj->up.z = 0.0f;
+            obj->body.pos.x = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.x + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.x;
+            obj->body.pos.y = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.y + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.y;
+            obj->body.pos.z = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.z + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.z;
+            obj->body.fwd.x = 0.0f;
+            obj->body.fwd.y = 0.0f;
+            obj->body.fwd.z = 1.0f;
+            obj->body.up.x = 0.0f;
+            obj->body.up.y = 1.0f;
+            obj->body.up.z = 0.0f;
 
-            s0 = (f32)F5_PTR_GET(debrisMsg->em, EmitterInfo)->sizeStart * (1.0f / 256.0f) * 0.2f;
+            s0 = (f32)F5_PTR_GET(debrisMsg->em, EmitterParams)->sizeStart * (1.0f / 256.0f) * 0.2f;
             obj->size = s0;
-            s1 = (f32)F5_PTR_GET(debrisMsg->em, EmitterInfo)->sizeEnd * (1.0f / 256.0f) * 0.2f;
+            s1 = (f32)F5_PTR_GET(debrisMsg->em, EmitterParams)->sizeEnd * (1.0f / 256.0f) * 0.2f;
             {
                 f32 diff = s1 - s0;
                 if (F5_PTR_GET(debrisMsg->pt, PartInfo)->life != 0.0f) {
@@ -1178,15 +1053,15 @@ s32 Devastator_DebrisHandler(ActorArg *actorArg, u16 msg, DebrisMsg *debrisMsg) 
         case MSG_DRAW: {
             f32 dt = debrisMsg->dt;
             f32 sz;
-            obj->pos.x = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.x + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.x;
-            obj->pos.y = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.y + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.y;
-            obj->pos.z = F5_PTR_GET(debrisMsg->em, EmitterInfo)->pos.z + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.z;
+            obj->body.pos.x = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.x + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.x;
+            obj->body.pos.y = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.y + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.y;
+            obj->body.pos.z = F5_PTR_GET(debrisMsg->em, EmitterParams)->pos.z + F5_PTR_GET(debrisMsg->pt, PartInfo)->offset.z;
             quat_from_unit_axis_angle(&q, &obj->rotAxis, obj->rotSpeed * dt);
-            quat_rotate_vector(&q, &obj->fwd, &obj->fwd);
-            quat_rotate_vector(&q, &obj->up, &obj->up);
+            quat_rotate_vector(&q, &obj->body.fwd, &obj->body.fwd);
+            quat_rotate_vector(&q, &obj->body.up, &obj->body.up);
             sz = obj->size + obj->sizeRate * dt;
             if (sz != 0.0f) {
-                pose_to_mtx34_scaled(F5_PTR_GET(obj->model, ModelInst)->mtx, obj, sz);
+                pose_to_mtx34_scaled(F5_PTR_GET(obj->model, ModelInst)->local, obj, sz);
                 Model_Draw(F5_PTR_LOAD(F5_PTR_GET(debrisMsg->view, F5Ptr32), void), F5_PTR_GET(obj->model, ModelInst), obj, 1.0f);
             }
             break;

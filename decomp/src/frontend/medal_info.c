@@ -26,11 +26,6 @@ typedef struct {
     u8 friendlies;
     u8 bonuses;
 } MedalStats;
-typedef struct StatRec {
-    u32 time;
-    u32 denom;
-    u32 num;
-} StatRec;
 
 extern s32 k_str_medal_info;
 
@@ -44,11 +39,11 @@ void medal_info_load(void) {
     F5_PTR_SET(g_MedalRawRequirements, MedalRecord, asset_load_file(&k_str_medal_info));
 }
 
-u8 medal_eval_level_tier(u8 levelId, u8 *stats) {
+u8 medal_eval_level_tier(u8 levelId, MedalStats *stats) {
     s32 i;
 
     if (levelId == 16) {
-        return stats[0xE];
+        return stats->friendlies;
     }
     for (i = 3; i > 0; i--) {
         MedalRecord *req = &F5_PTR_GET(g_MedalRawRequirements, MedalRecord)[levelId * 3 + (u8)i - 1];
@@ -139,10 +134,10 @@ u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats) {
     return res;
 }
 
-u8 medal_calc_accuracy_pct(StatRec *s) {
+u8 medal_calc_accuracy_pct(MedalStats *s) {
     u8 pct;
-    if (s->denom != 0) {
-        pct = (u8)((s->num * 100U) / s->denom);
+    if (s->shotsFired != 0) {
+        pct = (u8)((s->shotsHit * 100U) / s->shotsFired);
         if (pct > 100) {
             pct = 100;
         }

@@ -1,11 +1,12 @@
 /* Merged Pure-C TU: ovl0/rs3d/actor_ai_lifecycle (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct AiVarsPage AiVarsPage;
 typedef struct {
     F5_PTR_CELL(AiVarsPage) page;
-    s8 count;
-    s8 slot;
+    u8 count;
+    u8 slot;
     u8 data[422];
 } AiVarsSlot;
 struct AiVarsPage {
@@ -15,17 +16,6 @@ struct AiVarsPage {
     F5_PTR_CELL(AiVarsPage) next;
     AiVarsSlot slots[4];
 };
-typedef struct AiVarsPageNode {
-    u8 freeCount;
-    s8 slotFree[7];
-    F5_PTR_CELL(struct AiVarsPageNode) prev;
-    F5_PTR_CELL(struct AiVarsPageNode) next;
-} AiVarsPageNode;
-typedef struct AiVarsHdr {
-    F5_PTR_CELL(AiVarsPage) page;
-    u8 count;
-    u8 slot;
-} AiVarsHdr;
 typedef struct {
     u8 pad0[0x110];
     s16 moveFlags;
@@ -55,12 +45,6 @@ typedef struct {
     F5_PTR_CELL(void) vars;
     u8 varsData[4];
 } AiRec;
-typedef struct {
-    u8 pad0[0x10];
-    F5_PTR_CELL(void) ai;
-    u8 pad14[2];
-    u16 id;
-} AiGameObj;
 typedef struct {
     u8 pad0[0x10];
     s32 killed;
@@ -165,7 +149,7 @@ found:
     return res;
 }
 
-void actor_ai_pool_free(AiVarsHdr *hdr) {
+void actor_ai_pool_free(AiVarsSlot *hdr) {
     AiVarsPage *node = F5_PTR_GET(hdr->page, AiVarsPage);
     s32 count = hdr->count;
     s32 cur = node->freeCount;
@@ -241,7 +225,7 @@ void actor_ai_pool_shutdown(void) {
     }
 }
 
-s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, AiGameObj *actor, void (*initFn)(void *, void *, void *), AiSpawnParams *spawnParams) {
+s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, GameObj *actor, void (*initFn)(void *, void *, void *), AiSpawnParams *spawnParams) {
     AiRec *obj = actor_ai_pool_alloc(varsSize + 0x1AC);
 
     if (obj != NULL) {
@@ -282,7 +266,7 @@ s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, AiGameObj *actor, v
 
 s32 actor_ai_destroy(F5_PTR_CELL(void) *aiPtr) {
     ai_clear_target(F5_PTR_GET(*aiPtr, void));
-    actor_ai_pool_free(F5_PTR_GET(*aiPtr, AiVarsHdr));
+    actor_ai_pool_free(F5_PTR_GET(*aiPtr, AiVarsSlot));
     return 1;
 }
 

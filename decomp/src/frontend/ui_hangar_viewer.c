@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl1/ui/ui_hangar_viewer (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum ScrollerState {
@@ -10,50 +11,6 @@ typedef enum ScrollerState {
     SCROLLER_FLYBY       = 4
 } ScrollerState;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
-    f32 m[12];
-} HalMatrix;
-typedef struct HalNode {
-    F5_PTR_CELL(struct HalNode) next;
-    F5_PTR_CELL(struct HalNode) prev;
-    u8 pad08[0x14];
-    HalMatrix local;
-} HalNode;
-typedef struct ModelDefRoot {
-    u8 pad00[0x10];
-    F5_PTR_CELL(void) objs;
-} ModelDefRoot;
-typedef struct {
-    u8 pad00[0x10];
-    F5_PTR_CELL(ModelDefRoot) root;
-    u8 pad14[0x30];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(void) lodDist;
-    u8 pad08[0x04];
-    HalNode node;
-} ModelInst;
-typedef struct {
-    F5_PTR_CELL(HalNode) root;
-    F5_PTR_CELL(void) lights;
-    F5_PTR_CELL(void) bitmaps;
-    F5_PTR_CELL(void) backBitmaps;
-    s32 width;
-    s32 height;
-    s32 centerX;
-    s32 centerY;
-    f32 fovDeg;
-    f32 zNear;
-    f32 zFar;
-    s32 viewMatrixWord0;
-} HalView;
 typedef struct Actor {
     u8 pad00[0x10];
     Vec3 pos;
@@ -89,31 +46,25 @@ typedef struct ScrollerPoly {
     u8 rgba[4];
 } ScrollerPoly;
 typedef struct ScrollerLetter {
-    u32 next;
-    u32 prev;
+    F5_PTR_CELL(struct ScrollerLetter) next;
+    F5_PTR_CELL(struct ScrollerLetter) prev;
     F5_PTR_CELL(ScrollerPoly) polys;
     u32 numPolys;
     ScrollerPoly poly;
 } ScrollerLetter;
 typedef struct ScrollerLine {
-    u8 pad00[0xC];
+    F5_PTR_CELL(struct ScrollerLine) next;
+    F5_PTR_CELL(struct ScrollerLine) prev;
+    u32 parent;
     u32 flags;
-    u8 pad10[4];
+    u32 pad10;
     u32 numVerts;
-    u8 pad18[0xC];
+    u8 pad18[8];
+    F5_PTR_CELL(ScrollerLetter) prims;
     F5_PTR_CELL(Vec3) objVerts;
     u8 pad28[0x34];
     F5_PTR_CELL(Vec3) verts;
 } ScrollerLine;
-typedef struct HalTextNode {
-    u8 pad00[0x14];
-    u32 flags;
-    u32 reserved;
-    u8 local[0x30];
-} HalTextNode;
-typedef struct Mtx {
-    f32 m[12];
-} Mtx;
 typedef struct ReverbCfg {
     u16 durMs;
     u16 delayMs0;
@@ -128,27 +79,6 @@ typedef struct ReverbCfg {
     u16 coeff2;
     u16 coeff3;
 } ReverbCfg;
-typedef struct ItemNode {
-    F5_PTR_CELL(struct ItemNode) next;
-    u8 pad04[0x58];
-    F5_PTR_CELL(void) data;
-} ItemNode;
-typedef struct {
-    u8 pad0[0x10];
-    F5_PTR_CELL(ItemNode) head;
-} ItemList;
-typedef struct ListNode {
-    F5_PTR_CELL(struct ListNode) next;
-    F5_PTR_CELL(struct ListNode) prev;
-} ListNode;
-typedef struct PolyGroupListHead {
-    u8 pad00[0x20];
-    F5_PTR_CELL(ListNode) head;
-} PolyGroupListHead;
-typedef struct MeshListHead {
-    u8 pad00[0x10];
-    F5_PTR_CELL(ListNode) head;
-} MeshListHead;
 
 extern u8 g_ScrollerFlyByCraftCount[];
 extern s32 g_ScrollerSong;
@@ -174,7 +104,7 @@ extern F5_PTR_CELL(char) g_ScrollerCraftPackages[][4];
 extern ScrollerModel g_ScrollerObjs[2];
 extern ScrollerCraft g_ScrollerFlyObjs[];
 extern F5_PTR_CELL(ScrollerLetter) g_ScrollerLetters;
-extern Mtx g_ScrollerMatrix;
+extern Mat3x4 g_ScrollerMatrix;
 extern u8 g_ScrollerViewMatrix[];
 extern u8 g_ScrollerTextColour[4];
 
@@ -197,7 +127,7 @@ extern s32 dc0_retry_wait(void);
 extern s32 frame_counter_reset(void);
 extern s32 dl_color_store_and_coldtbl_gradient_set(s8, s8, s8, f32, f32);
 extern s32 Model_InitSystem(u8);
-extern void cast_walk_rec_init_triple(HalMatrix *, f32, f32, f32);
+extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern s32 sprintf(char *, char *, ...);
 extern void Glow_Draw(void *, Vec3 *, f32);
 extern u16 Glow_LoadTexture(void *);
@@ -268,32 +198,32 @@ extern void Font_Detach(u32);
 extern s32 desc_chunk_list_append(void *);
 extern void sndRemoveStudioInput(void);
 void Scroller_InitView(void);
-f32 ui_hangar_text_layout(u8 row, HalTextNode *node);
+f32 ui_hangar_text_layout(u8 row, ModelNode *node);
 void ui_hangar_audio_init(u8 idx);
 void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group);
 void ui_hangar_models_init(u8 idx);
 void Scroller_LoadPlayerCraft(u8 chapter);
 void Scroller_Free(void);
 void ui_hangar_list_clear(void *node);
-void Scroller_FreeObjects(ItemList *list);
+void Scroller_FreeObjects(ModelNode *list);
 void Scroller_FreeFlyBy(u8 chapter);
 s32 *ui_hangar_camera_update(f32 yOff);
 void Scroller_HwCallLocked(s32 unused0);
-void ui_hangar_list_append(PolyGroupListHead *list, ListNode *node);
-void ui_hangar_node_append(MeshListHead *list, ListNode *node);
+void ui_hangar_list_append(ScrollerLine *list, ScrollerLetter *node);
+void ui_hangar_node_append(ModelNode *list, ScrollerLine *node);
 
 #define LIST_PREPEND(head, nd) do { \
-    if (F5_PTR_SET((nd)->next, HalNode, F5_PTR_GET((head), HalNode)) != NULL) { \
-        F5_PTR_SET(F5_PTR_GET((nd)->next, HalNode)->prev, HalNode, (nd)); \
+    if (F5_PTR_SET((nd)->next, struct ModelNode, F5_PTR_GET((head), ModelNode)) != NULL) { \
+        F5_PTR_SET(F5_PTR_GET((nd)->next, ModelNode)->prev, struct ModelNode, (nd)); \
     } \
-    F5_PTR_SET((nd)->prev, HalNode, NULL); \
-    F5_PTR_SET((head), HalNode, (nd)); \
+    F5_PTR_SET((nd)->prev, struct ModelNode, NULL); \
+    F5_PTR_SET((head), void, (nd)); \
 } while (0)
 extern HalView g_ScrollerView;
 
 void ui_hangar_viewer_run(u8 mode, u8 chapter) {
     char name[0x20];
-    HalNode node;
+    ModelNode node;
     u8 planetOn;
     u8 finished;
     u8 sfxDone;
@@ -346,21 +276,21 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         dc0_retry_wait();
         ring_cursor_zeroer();
         timer += dt;
-        F5_PTR_SET(g_ScrollerView.root, HalNode, NULL);
+        F5_PTR_SET(g_ScrollerView.root, void, NULL);
         F5_PTR_SET(g_ScrollerView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_ScrollerBufC, void)));
         ui_hangar_camera_update(flyT);
         ui_hangar_audio_update(dt, flyT, chapter);
-        LIST_PREPEND(g_ScrollerView.root, &F5_PTR_GET(g_ScrollerObjs[0].inst, ModelInst)->node);
+        LIST_PREPEND(g_ScrollerView.root, (ModelNode *)&F5_PTR_GET(g_ScrollerObjs[0].inst, ModelInst)->drawNext);
         Model_InitSystem(1);
         dl_segment_begin(&g_ScrollerView);
         frame_counter_reset();
-        F5_PTR_SET(g_ScrollerView.root, HalNode, NULL);
+        F5_PTR_SET(g_ScrollerView.root, void, NULL);
         F5_PTR_SET(g_ScrollerView.bitmaps, void, LayerPool_BuildDrawList(F5_PTR_GET(g_ScrollerBufB, void)));
         switch (state) {
         case SCROLLER_INIT_LOGO:
-            cast_walk_rec_init_triple(&node.local, 0.6f, camY, 4.2f);
-            sincos_rotate_buffer_scaled(&node.local, -72.0f);
-            vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
+            cast_walk_rec_init_triple(node.local, 0.6f, camY, 4.2f);
+            sincos_rotate_buffer_scaled(node.local, -72.0f);
+            vec3_add_inplace(node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(g_ScrollerView.root, &node);
             state = 1;
         case SCROLLER_LOGO_RECEDE:
@@ -386,9 +316,9 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 }
             }
         draw_crawl:
-            cast_walk_rec_init_triple(&node.local, 0.2f, camY, 4.2f);
-            sincos_rotate_buffer_scaled(&node.local, -72.0f);
-            vec3_add_inplace(&node.local, 0.0f, -0.12f, 0.0f);
+            cast_walk_rec_init_triple(node.local, 0.2f, camY, 4.2f);
+            sincos_rotate_buffer_scaled(node.local, -72.0f);
+            vec3_add_inplace(node.local, 0.0f, -0.12f, 0.0f);
             LIST_PREPEND(g_ScrollerView.root, &node);
             break;
         case SCROLLER_PAN_PLANET: {
@@ -419,11 +349,11 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 sfxDone = 1;
             }
             for (n = 0; n < g_ScrollerFlyByCraftCount[chapter]; n++) {
-                HalMatrix *m;
+                f32 *m;
                 f32 t;
                 Vec3 eye;
                 g_ScrollerFlyObjs[n].routePos += dt / 7.0f;
-                m = &F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst)->node.local;
+                m = F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst)->local;
                 if (g_ScrollerFlyObjs[n].routePos > 0.98f) {
                     finished = 1;
                 }
@@ -450,7 +380,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
                 g_ScrollerFlyObjs[n].pos.x += 0.625f;
                 g_ScrollerFlyObjs[n].pos.y += 1.375f;
                 vec3_add_inplace(m, g_ScrollerFlyObjs[n].pos.x, g_ScrollerFlyObjs[n].pos.y, g_ScrollerFlyObjs[n].pos.z);
-                Model_Draw(&g_ScrollerView, F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst), &g_ScrollerFlyObjs[n].pos, F5_PTR_GET(F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst)->def, ModelDef)->sphereScale * 0.0125f);
+                Model_Draw(&g_ScrollerView, F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst), &g_ScrollerFlyObjs[n].pos, F5_PTR_GET(F5_PTR_GET(g_ScrollerFlyObjs[n].inst, ModelInst)->def, ModelDef)->boundRadius * 0.0125f);
                 eye.x = 0.0f;
                 eye.y = flyT;
                 eye.z = 0.0f;
@@ -461,7 +391,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
         }
         if (planetOn == 1) {
             ScrollerModel *obj = &g_ScrollerObjs[planetOn];
-            HalMatrix *m = &F5_PTR_GET(g_ScrollerObjs[1].inst, ModelInst)->node.local;
+            f32 *m = F5_PTR_GET(g_ScrollerObjs[1].inst, ModelInst)->local;
             obj->pos.z = planetZ;
             hal_MtxSetScale(m, obj->scale.x * 0.2f, obj->scale.y * 0.2f, obj->scale.z * 0.2f);
             sincos_rotate_buffer_scaled(m, obj->rot.x);
@@ -475,7 +405,7 @@ void ui_hangar_viewer_run(u8 mode, u8 chapter) {
             if (((u32) obj << 5) & 1U) { pad_records_pump(); }
             if (((u32) obj << 6) & 1U) { pad_records_pump(); }
             if (((u32) obj << 7) & 1U) { pad_records_pump(); }
-            LIST_PREPEND(g_ScrollerView.root, &F5_PTR_GET(g_ScrollerObjs[1].inst, ModelInst)->node);
+            LIST_PREPEND(g_ScrollerView.root, (ModelNode *)&F5_PTR_GET(g_ScrollerObjs[1].inst, ModelInst)->drawNext);
         } else {
             frame++;
             if (frame == 4) {
@@ -539,8 +469,8 @@ static __inline__ void Scroller_InitRow(ScrollerLetter *l, u16 mat, f32 x, f32 y
     s32 k;
     ScrollerPoly *p = &l->poly;
 
-    l->prev = 0;
-    l->next = 0;
+    F5_PTR_SET(l->prev, struct ScrollerLetter, NULL);
+    F5_PTR_SET(l->next, struct ScrollerLetter, NULL);
     F5_PTR_SET(l->polys, ScrollerPoly, p);
     l->numPolys = 1;
     l->poly.flags = 0xC;
@@ -573,7 +503,7 @@ static __inline__ void Scroller_InitRow(ScrollerLetter *l, u16 mat, f32 x, f32 y
     }
 }
 
-f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
+f32 ui_hangar_text_layout(u8 row, ModelNode *node) {
     u8 spaceIdx[16];
     Vec3 verts[512];
     u8 *text;
@@ -597,7 +527,7 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
     p = text;
     lineBreak = NULL;
     rowIdx = 0;
-    mem_fill_byte_fast(node, 0, sizeof(HalTextNode));
+    mem_fill_byte_fast(node, 0, sizeof(ModelNode));
     y = 0.0f;
 
     do {
@@ -709,12 +639,12 @@ f32 ui_hangar_text_layout(u8 row, HalTextNode *node) {
         }
     } while (ch != 0);
 
-    node->flags = 0;
+    node->nodeFlags = 0;
     hal_MtxIdentity(node->local);
     return y;
 }
 
-static __inline__ Mtx *Scroller_SetMatrix(f32 y) {
+static __inline__ Mat3x4 *Scroller_SetMatrix(f32 y) {
     hal_MtxSetScale(&g_ScrollerMatrix, 0.625f, 0.625f, 1.0f);
     vec3_add_inplace(&g_ScrollerMatrix, 0.0f, y, 0.0f);
     hal_MtxInverse(g_ScrollerViewMatrix, &g_ScrollerMatrix);
@@ -726,7 +656,7 @@ void ui_hangar_audio_init(u8 idx) {
     Vec3 fwd;
     Vec3 up;
     Vec3 zero;
-    Mtx *m = NULL;
+    Mat3x4 *m = NULL;
     u8 i;
 
     mem_fill_byte_fast(&zero, 0, sizeof(Vec3));
@@ -816,7 +746,7 @@ void ui_hangar_audio_update(f32 dt, f32 yOff, u32 group) {
     Vec3 fwd;
     Vec3 up;
     Vec3 vel;
-    Mtx *m;
+    Mat3x4 *m;
     u16 i;
 
     g_ScrollerFlySpeed = (yOff != 0.0f) ? (g_ScrollerFlySpeed + (dt / 5.0f)) : 0.0f;
@@ -880,14 +810,14 @@ void ui_hangar_models_init(u8 idx) {
             tint[0] = (f32)g_ScrollerTextColour[0] / 256.0f;
             tint[1] = (f32)g_ScrollerTextColour[1] / 256.0f;
             tint[2] = (f32)g_ScrollerTextColour[2] / 256.0f;
-            { ScrollerModel *o1 = &g_ScrollerObjs[1]; hob_mesh_scale_vertex_colors(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(o1->inst, ModelInst)->def, ModelDef)->root, ModelDefRoot)->objs, void), tint); }
+            { ScrollerModel *o1 = &g_ScrollerObjs[1]; hob_mesh_scale_vertex_colors(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(o1->inst, ModelInst)->def, ModelDef)->root, ModelNode)->objects, void), tint); }
         }
         g = Actor_FindIn(F5_PTR_GET(g_ScrollerLevel, void), F5_PTR_GET(o->name, char) + 1);
         F5_PTR_SET(o->actor, Actor, g);
         o->pos = g->pos;
         o->rot = g->rot;
         o->scale = g->scale;
-        mtx = &F5_PTR_GET(o->inst, ModelInst)->node.local;
+        mtx = F5_PTR_GET(o->inst, ModelInst)->local;
         hal_MtxSetScale(mtx, o->scale.x, o->scale.y, o->scale.z);
         sincos_rotate_buffer_scaled(mtx, o->rot.x);
         rot_matrix_angle_neg_call(mtx, o->rot.y);
@@ -998,14 +928,14 @@ void ui_hangar_list_clear(void *node) {
     }
 }
 
-void Scroller_FreeObjects(ItemList *list) {
-    ItemNode *cur = F5_PTR_GET(list->head, ItemNode);
+void Scroller_FreeObjects(ModelNode *list) {
+    ScrollerLine *cur = F5_PTR_GET(list->objects, ScrollerLine);
 
     while (cur != NULL) {
-        ItemNode *node = cur;
-        cur = F5_PTR_GET(cur->next, ItemNode);
-        if (F5_PTR_GET(node->data, void) != NULL) {
-            heap_free(F5_PTR_GET(node->data, void));
+        ScrollerLine *node = cur;
+        cur = F5_PTR_GET(cur->next, ScrollerLine);
+        if (F5_PTR_GET(node->verts, Vec3) != NULL) {
+            heap_free(F5_PTR_GET(node->verts, Vec3));
         }
         heap_free(node);
     }
@@ -1036,30 +966,30 @@ void Scroller_HwCallLocked(s32 unused0) {
     sndRemoveStudioInput();
 }
 
-void ui_hangar_list_append(PolyGroupListHead *list, ListNode *node) {
-    ListNode *cur;
-    if (F5_PTR_GET(list->head, ListNode) == NULL) {
-        F5_PTR_SET(list->head, ListNode, node);
+void ui_hangar_list_append(ScrollerLine *list, ScrollerLetter *node) {
+    ScrollerLetter *cur;
+    if (F5_PTR_GET(list->prims, ScrollerLetter) == NULL) {
+        F5_PTR_SET(list->prims, ScrollerLetter, node);
         return;
     }
-    cur = F5_PTR_GET(list->head, ListNode);
-    while (F5_PTR_GET(cur->next, ListNode) != NULL) {
-        cur = F5_PTR_GET(cur->next, ListNode);
+    cur = F5_PTR_GET(list->prims, ScrollerLetter);
+    while (F5_PTR_GET(cur->next, ScrollerLetter) != NULL) {
+        cur = F5_PTR_GET(cur->next, ScrollerLetter);
     }
-    F5_PTR_SET(cur->next, ListNode, node);
-    F5_PTR_SET(node->prev, ListNode, cur);
+    F5_PTR_SET(cur->next, struct ScrollerLetter, node);
+    F5_PTR_SET(node->prev, struct ScrollerLetter, cur);
 }
 
-void ui_hangar_node_append(MeshListHead *list, ListNode *node) {
-    ListNode *cur;
-    if (F5_PTR_GET(list->head, ListNode) == NULL) {
-        F5_PTR_SET(list->head, ListNode, node);
+void ui_hangar_node_append(ModelNode *list, ScrollerLine *node) {
+    ScrollerLine *cur;
+    if (F5_PTR_GET(list->objects, ScrollerLine) == NULL) {
+        F5_PTR_SET(list->objects, void, node);
         return;
     }
-    cur = F5_PTR_GET(list->head, ListNode);
-    while (F5_PTR_GET(cur->next, ListNode) != NULL) {
-        cur = F5_PTR_GET(cur->next, ListNode);
+    cur = F5_PTR_GET(list->objects, ScrollerLine);
+    while (F5_PTR_GET(cur->next, ScrollerLine) != NULL) {
+        cur = F5_PTR_GET(cur->next, ScrollerLine);
     }
-    F5_PTR_SET(cur->next, ListNode, node);
-    F5_PTR_SET(node->prev, ListNode, cur);
+    F5_PTR_SET(cur->next, struct ScrollerLine, node);
+    F5_PTR_SET(node->prev, struct ScrollerLine, cur);
 }

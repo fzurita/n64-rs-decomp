@@ -1,17 +1,14 @@
 /* Merged Pure-C TU: main/engine/game/debris_fx (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
-#include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
-    f32 x, y, z;
-} Vec3;
-typedef struct {
     f32 radius;
-    Vec3 pos;
-    Vec3 vel;
+    Vec3f pos;
+    Vec3f vel;
     f32 speedVar;
-    Vec3 dir;
-    Vec3 side;
+    Vec3f dir;
+    Vec3f side;
     f32 spawnRadius;
     s16 spreadDir;
     s16 spreadSide;
@@ -28,7 +25,7 @@ typedef struct {
     F5_PTR_CELL(void) colors;
     u8 numFrames;
     u8 numColors;
-    u16 pad6e;
+    u16 frameRate;
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
@@ -36,23 +33,10 @@ typedef struct {
     u16 flags;
 } SfxEmitterParams;
 typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
     f32 x, y, z, w;
 } Quat;
 typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-} Frame;
-typedef struct {
-    u8 pad00[0x28];
-    u32 local;
-} ModelInst;
-typedef struct {
-    Frame frame;
-    Vec3f vel;
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     Vec3f axis;
     f32 spin;
@@ -71,16 +55,6 @@ typedef struct {
     f32 smokeB;
     f32 scale;
 } SfxDebrisParams;
-typedef struct {
-    u32 handler;
-    F5_PTR_CELL(SfxDebris) data;
-    F5_PTR_CELL(Frame) frame;
-    u8 pad0C[0x0A];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-} DrawMsgArgs;
 
 extern u8 g_explo_texmat_ids[];
 extern F5_PTR_CELL(u8) particle_colors;
@@ -100,9 +74,9 @@ extern void actor_destroy(u16);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(void *, Frame *, f32);
-extern void basis_orthonormalize(Frame *);
-extern f32 World_GetHeight(f32, f32, void *, f32 *);
+extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
+extern void basis_orthonormalize(ObjFrame *);
+extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern s32 weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
@@ -115,7 +89,7 @@ u16 debris_trail_emitter_create(u16 attachObjId, void *frame, f32 life, f32 rate
     particle_emitter_cfg_init(&p, frame, 0);
     F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
     p.numFrames = 11;
-    p.pad6e = 0x1E00;
+    p.frameRate = 0x1E00;
     p.numColors = 16;
     F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u8) + 0x40);
     p.flags |= 0x18;
@@ -123,7 +97,7 @@ u16 debris_trail_emitter_create(u16 attachObjId, void *frame, f32 life, f32 rate
     if (life < 0.0f) {
         life = -life;
         p.numFrames = 20;
-        p.pad6e = 0;
+        p.frameRate = 0;
         F5_PTR_SET(p.colors, void, NULL);
         p.numColors = 0;
         p.flags &= ~0x10;
@@ -163,8 +137,8 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         f32 a;
 
         m->frame.pos = *F5_PTR_GET(p->pos, Vec3f);
-        m->vel = *F5_PTR_GET(p->vel, Vec3f);
-        m->frame.fwd = m->vel;
+        m->frame.vel = *F5_PTR_GET(p->vel, Vec3f);
+        m->frame.fwd = m->frame.vel;
         m->frame.fwd.z = 0.0f;
         if (m->frame.fwd.x == 0.0f && m->frame.fwd.z == 0.0f) {
             m->frame.fwd.x = 0.0f;
@@ -177,10 +151,10 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         m->frame.up.x = 0.0f;
         m->frame.up.z = 0.0f;
         m->frame.up.y = 1.0f;
-        F5_PTR_SET(obj->frame, Frame, &m->frame);
-        m->axis.x = -m->vel.z;
+        F5_PTR_SET(obj->frame, void, &m->frame);
+        m->axis.x = -m->frame.vel.z;
         m->axis.y = 0.0f;
-        m->axis.z = m->vel.x;
+        m->axis.z = m->frame.vel.x;
         if (m->axis.x == 0.0f && m->axis.z == 0.0f) {
             m->axis.x = 1.0f;
         }
@@ -203,7 +177,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
             F5_PTR_SET(m->inst, ModelInst, hob_inst_create("debris1"));
         }
         actor_list_add(g_ObjListMisc[0], obj);
-        m->smoke = debris_trail_emitter_create(obj->id, F5_PTR_GET(obj->frame, Frame), (F5_PTR_GET(m->inst, ModelInst) != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
+        m->smoke = debris_trail_emitter_create(obj->id, F5_PTR_GET(obj->frame, ObjFrame), (F5_PTR_GET(m->inst, ModelInst) != NULL) ? p->smokeA : -p->smokeA, p->smokeB, p->scale);
         break;
     }
     case MSG_DESTROY:
@@ -214,7 +188,7 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
     case MSG_UPDATE: {
         f32 dt = *(f32 *)data;
         Vec3f dir;
-        f32 hit[10];
+        WorldHit hit;
         Quat q;
 
         if (m->life >= 0.0f) {
@@ -225,26 +199,26 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         m->age += dt;
-        if (World_GetHeight(m->frame.pos.x, m->frame.pos.z, &g_HeightCache, hit) < m->frame.pos.y) {
+        if (World_GetHeight(m->frame.pos.x, m->frame.pos.z, &g_HeightCache, &hit) < m->frame.pos.y) {
             if (World_GetSurfaceType(m->frame.pos.x, m->frame.pos.z, NULL) == 1) {
                 weapon_impact_fx_spawn(&m->frame.pos, &m->frame.fwd, 0xFFFF, 0);
                 m->life = 0.0f;
                 return 1;
             }
             {
-                f32 len = hal_VecNormalizeTo(&dir, &m->vel);
-                f32 dot = 2.0f * (dir.x * hit[3] + dir.y * hit[4] + dir.z * hit[5]);
+                f32 len = hal_VecNormalizeTo(&dir, &m->frame.vel);
+                f32 dot = 2.0f * (dir.x * hit.normal.x + dir.y * hit.normal.y + dir.z * hit.normal.z);
 
                 if (dot > 0.0f) {
                     if (m->age < 0.25f) {
-                        if (m->vel.x * m->vel.x + m->vel.z * m->vel.z < 0.040000003f) {
+                        if (m->frame.vel.x * m->frame.vel.x + m->frame.vel.z * m->frame.vel.z < 0.040000003f) {
                             len = 0.0f;
                         }
                     }
                     m->age = 0.0f;
                     len *= m->bounce;
                     if (len < 0.01f) {
-                        m->vel.x = m->vel.y = m->vel.z = 0.0f;
+                        m->frame.vel.x = m->frame.vel.y = m->frame.vel.z = 0.0f;
                     } else {
                         if (m->life < 0.0f) {
                             m->life += 1.0f;
@@ -253,20 +227,20 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
                                 return 1;
                             }
                         }
-                        m->vel.x = (dir.x - dot * hit[3]) * len;
-                        m->vel.y = (dir.y - dot * hit[4]) * len;
-                        m->vel.z = (dir.z - dot * hit[5]) * len;
+                        m->frame.vel.x = (dir.x - dot * hit.normal.x) * len;
+                        m->frame.vel.y = (dir.y - dot * hit.normal.y) * len;
+                        m->frame.vel.z = (dir.z - dot * hit.normal.z) * len;
                     }
                 }
             }
         }
-        m->frame.pos.x += m->vel.x * dt;
-        m->frame.pos.y += m->vel.y * dt;
-        m->frame.pos.z += m->vel.z * dt;
-        m->vel.y += m->gravity * dt;
-        m->vel.x -= m->vel.x * m->drag * dt;
-        m->vel.y -= m->vel.y * m->drag * dt;
-        m->vel.z -= m->vel.z * m->drag * dt;
+        m->frame.pos.x += m->frame.vel.x * dt;
+        m->frame.pos.y += m->frame.vel.y * dt;
+        m->frame.pos.z += m->frame.vel.z * dt;
+        m->frame.vel.y += m->gravity * dt;
+        m->frame.vel.x -= m->frame.vel.x * m->drag * dt;
+        m->frame.vel.y -= m->frame.vel.y * m->drag * dt;
+        m->frame.vel.z -= m->frame.vel.z * m->drag * dt;
         quat_from_unit_axis_angle(&q, &m->axis, m->spin * dt);
         dir = m->frame.fwd;
         quat_rotate_vector(&q, &dir, &m->frame.fwd);
@@ -279,8 +253,8 @@ s32 actor_debris_chunk_handler(GameObj *obj, u16 msg, void *data) {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
 
         if (F5_PTR_GET(m->inst, ModelInst) != NULL) {
-            pose_to_mtx34_scaled(&F5_PTR_GET(m->inst, ModelInst)->local, &m->frame, m->scale);
-            Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(m->inst, ModelInst), &m->frame, 1.0f);
+            pose_to_mtx34_scaled(F5_PTR_GET(m->inst, ModelInst)->local, &m->frame, m->scale);
+            Model_Draw(F5_PTR_GET(args->view, HalView), F5_PTR_GET(m->inst, ModelInst), &m->frame, 1.0f);
         }
         break;
     }

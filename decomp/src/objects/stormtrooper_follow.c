@@ -1,21 +1,9 @@
 /* @rodata_f32 0x41200000=k_trooper_weapon_range 0x41700000=k_trooper_weapon_cone_deg */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct {
-    Vec3f pos;
-    Vec3f dir;
-    Vec3f up;
-    Vec3f right;
-} ObjBody;
-
-typedef struct {
-    ObjBody tf;
+    ObjFrame tf;
     u8 pad30[8];
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xC];
@@ -24,10 +12,6 @@ typedef struct {
     u8 pad50[0x14];
     s16 state;
 } TrooperVars;
-
-typedef struct {
-    f32 m[12];
-} Mat34;
 
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern void rot_matrix_angle_neg_call(void *, f32);
@@ -46,14 +30,14 @@ static __inline__ void trooper_update_weapon(TrooperVars *obj, f32 t, f32 x, s32
 extern u8 g_ExpansionPakPresent;
 
 void Trooper_UpdateFollowLeader(TrooperVars *trooper, f32 dt) {
-    ObjBody saved;
-    Mat34 mat;
+    ObjFrame saved;
+    Mat3x4 mat;
 
     if (ai_has_valid_target(F5_PTR_GET(trooper->ai, void)) == 1) {
         saved = trooper->tf;
         sincos_rotate_buffer_apply(&mat, trooper->pitch);
         rot_matrix_angle_neg_call(&mat, trooper->yaw);
-        hal_MtxTransformPoint(&mat, &saved.dir, &trooper->tf.dir);
+        hal_MtxTransformPoint(&mat, &saved.fwd, &trooper->tf.fwd);
         hal_MtxTransformPoint(&mat, &saved.up, &trooper->tf.up);
         if (ai_is_target_in_alt_cone(F5_PTR_GET(trooper->ai, void)) == 1) {
             if (g_ExpansionPakPresent != 0) {

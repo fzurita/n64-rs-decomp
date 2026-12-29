@@ -1,5 +1,5 @@
 /* Merged Pure-C TU: main/engine/fx/weapons_missile (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
-#include "types.h"
+#include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
 
@@ -7,61 +7,8 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3f;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
     f32 w;
 } Quat;
-typedef struct {
-    s32 inst;
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-    u8 pad34[0x1F];
-    u8 avoidGround;
-    u8 pad54[4];
-    f32 speed;
-    f32 accel;
-    f32 steerTimer;
-    f32 steerInterval;
-    f32 turnRate;
-    f32 maxSpeed;
-    u8 pad70[4];
-    f32 soundTimer;
-    u8 pad78[2];
-    u8 hasSound;
-    u8 soundLooping;
-    s32 soundHandle;
-} MissileSteerVars;
-typedef struct {
-    s32 inst;
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-    u8 pad34[0x24];
-    f32 speed;
-    f32 fallVel;
-} FallObj;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjBody;
-typedef struct {
-    u32 pad0;
-    ObjBody body;
-    u8 pad34[0x10];
-    u16 ownerId;
-    u8 pad46[0x12];
-    f32 damage;
-    u8 pad5C[0x67];
-    u8 passTarget;
-} MissileSplitVars;
 typedef struct {
     s8 tag[5];
 } Tag5;
@@ -77,76 +24,23 @@ typedef struct {
     u16 out[32];
 } PickQuery;
 typedef struct {
-    u16 msg;
-    u16 target;
-    f32 steerInterval;
-    f32 maxActiveTime;
-    f32 maxSpeed;
-    f32 turnRate;
-    u8 mode;
-    u8 pad15[11];
-} MissileSplitMsg;
-typedef struct {
-    f32 x, y, z;
-} Vec3;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-} ObjFrame;
-typedef struct {
-    ObjFrame frame;
-    Vec3 vel;
-} ObjFrameBody;
-typedef struct {
-    u8 pad00[0x48];
-    f32 radiusSq;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(void) lodDist;
-    u8 pad08[0x20];
-    f32 mtx[12]; /* +0x28 */
-} ModelInst;
-typedef struct {
-    u32 pad00;
-    F5_PTR_CELL(void) data;      /* +0x04 */
-    F5_PTR_CELL(ObjFrame) frame; /* +0x08 */
-    F5_PTR_CELL(ModelInst) inst; /* +0x0C */
-    u8 pad10[0x06];
-    u16 id;          /* +0x16 */
-    u8 flags;        /* +0x18 */
-    s8 priority;     /* +0x19 */
-} GameObj;
-typedef struct {
-    Vec3 size;       /* +0x00 */
+    Vec3f size;                  /* +0x00 */
     F5_PTR_CELL(ObjFrame) frame; /* +0x0C */
-    f32 speed;       /* +0x10 */
-    s32 type;        /* +0x14 */
-    u16 ownerId;     /* +0x18 */
-    u16 pad1A;
-    u16 damage;      /* +0x1C */
+    f32 speed;                   /* +0x10 */
+    s32 type;                    /* +0x14 */
+    u16 ownerId;                 /* +0x18 */
+    u16 target;                  /* +0x1A */
+    u16 damage;                  /* +0x1C */
 } ProjectileParams;
 typedef struct {
-    Vec3 pos;        /* +0x00 */
-    f32 radius;      /* +0x0C */
+    Vec3f pos;                   /* +0x00 */
+    f32 radius;                  /* +0x0C */
     s16 flags;
     F5_PTR_CELL(void) palette;   /* +0x14 */
-    u8 colour;       /* +0x18 */
+    u8 colour;                   /* +0x18 */
     u8 colour2;
-    f32 rate;        /* +0x1C */
+    f32 rate;                    /* +0x1C */
 } DLightParams;
-typedef struct {
-    u8 raw[0x28];
-} WorldHit;
-typedef struct {
-    u16 sourceId;    /* +0x00 */
-    u16 shooterId;   /* +0x02 */
-    u16 type;        /* +0x04 */
-    u16 damage;      /* +0x06 */
-    F5_PTR_CELL(void) pos;       /* +0x08 */
-    u32 pad0C;
-} ObjHitMsg;
 typedef struct {
     s16 kind;          /* +0x00 */
     u16 targetId;      /* +0x02 */
@@ -161,37 +55,37 @@ typedef struct {
     u8 raw[0x44];
 } SndEmitter;
 typedef struct {
-    F5_PTR_CELL(ModelInst) inst;   /* +0x00 */
-    ObjFrameBody body;    /* +0x04..0x33 */
-    Vec3 scale;        /* +0x34..0x3F */
-    f32 age;           /* +0x40 */
-    u16 ownerId;       /* +0x44 */
-    u16 lightId;       /* +0x46 */
-    u16 damage;        /* +0x48 */
-    s16 type;          /* +0x4A */
-    u16 targetList;    /* +0x4C */
-    u16 targetNode;    /* +0x4E */
-    u8 homing;         /* +0x50 */
-    u8 hasTarget;      /* +0x51 */
-    u8 burnedOut;      /* +0x52 */
-    u8 avoidGround;    /* +0x53 */
-    f32 burnTime;      /* +0x54 */
-    f32 speed;         /* +0x58 */
-    f32 accel;         /* +0x5C */
-    f32 steerTimer;    /* +0x60 */
-    f32 steerInterval; /* +0x64 */
-    f32 turnRate;      /* +0x68 */
-    f32 maxSpeed;      /* +0x6C */
-    f32 homeDelay;     /* +0x70 */
-    f32 soundTimer;    /* +0x74 */
-    u16 trailId;       /* +0x78 */
-    u8 targetIsPlayer; /* +0x7A */
-    u8 soundOn;        /* +0x7B */
-    SndEmitter emitter;/* +0x7C..0xBF */
-    u8 soundSlot;      /* +0xC0 */
-    u8 splits;         /* +0xC1 */
-    u8 isClusterPart;  /* +0xC2 */
-    u8 passTarget;     /* +0xC3 */
+    F5_PTR_CELL(ModelInst) inst; /* +0x00 */
+    ObjFrame body;               /* +0x04..0x33 */
+    Vec3f scale;                 /* +0x34..0x3F */
+    f32 age;                     /* +0x40 */
+    u16 ownerId;                 /* +0x44 */
+    u16 lightId;                 /* +0x46 */
+    u16 damage;                  /* +0x48 */
+    s16 type;                    /* +0x4A */
+    u16 targetList;              /* +0x4C */
+    u16 targetNode;              /* +0x4E */
+    u8 homing;                   /* +0x50 */
+    u8 hasTarget;                /* +0x51 */
+    u8 burnedOut;                /* +0x52 */
+    u8 avoidGround;              /* +0x53 */
+    f32 burnTime;                /* +0x54 */
+    f32 speed;                   /* +0x58 */
+    f32 accel;                   /* +0x5C */
+    f32 steerTimer;              /* +0x60 */
+    f32 steerInterval;           /* +0x64 */
+    f32 turnRate;                /* +0x68 */
+    f32 maxSpeed;                /* +0x6C */
+    f32 homeDelay;               /* +0x70 */
+    f32 soundTimer;              /* +0x74 */
+    u16 trailId;                 /* +0x78 */
+    u8 targetIsPlayer;           /* +0x7A */
+    u8 soundOn;                  /* +0x7B */
+    SndEmitter emitter;          /* +0x7C..0xBF */
+    u8 soundSlot;                /* +0xC0 */
+    u8 splits;                   /* +0xC1 */
+    u8 isClusterPart;            /* +0xC2 */
+    u8 passTarget;               /* +0xC3 */
 } MissileVars;
 
 extern s32 g_HeightCache;
@@ -219,7 +113,7 @@ extern double fabs(double);
 extern void c_memcpy(void *, void *, s32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern s32 actor_send_msg(u16, u32, void *);
-extern u16 weapon_fire_projectile(s32, u16, ObjBody *, void *, s32, f32, f32);
+extern u16 weapon_fire_projectile(s32, u16, ObjFrame *, void *, s32, f32, f32);
 extern s32 spatial_cone_query_entities(PickQuery *);
 extern u16 actor_list_alloc_node(GameObj *);
 extern u16 actor_list_add(u16, GameObj *);
@@ -232,8 +126,8 @@ extern s32 DLight_Handler(void *, u32, void *);
 extern ModelInst *hob_inst_create(void *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3 *);
-extern u16 Weapon_FindTargetNear(ObjFrameBody *, u16, f32, u16, u16, WorldHit *);
+extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3f *);
+extern u16 Weapon_FindTargetNear(ObjFrame *, u16, f32, u16, u16, WorldHit *);
 extern void Shockwave_Spawn(Vec3 *);
 extern void explosion_spawn(Vec3 *);
 extern void ion_spark_spawn(void *, f32);
@@ -255,7 +149,7 @@ extern s32 _sndRemoveEmitter(void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void sndAddEmitterEx(void *, void *, void *, f32, f32, s32, s32, s32, s32, s32);
 
-void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt) {
+void missile_update_guidance(MissileVars *missile, Vec3f *targetPos, f32 dt) {
     Vec3f toTarget;
     Vec3f dir;
     Vec3f axis;
@@ -269,29 +163,29 @@ void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt
     missile->steerTimer -= dt;
     if (missile->steerTimer <= 0.0f) {
         missile->steerTimer = missile->steerInterval;
-        toTarget.x = targetPos->x - missile->pos.x;
-        toTarget.y = targetPos->y - missile->pos.y;
-        toTarget.z = targetPos->z - missile->pos.z;
+        toTarget.x = targetPos->x - missile->body.pos.x;
+        toTarget.y = targetPos->y - missile->body.pos.y;
+        toTarget.z = targetPos->z - missile->body.pos.z;
 
-        if (missile->hasSound != 0) {
+        if (missile->targetIsPlayer != 0) {
             f32 dist;
             f32 t = vec3_length(&toTarget);
             dist = t;
             missile->soundTimer -= dt;
             if (t > 6.0f) {
                 if (missile->soundTimer <= 0.0f) {
-                    if (missile->soundLooping == 1) {
-                        missile->soundLooping = 0;
-                        _sndRemoveEmitter(&missile->soundHandle);
+                    if (missile->soundOn == 1) {
+                        missile->soundOn = 0;
+                        _sndRemoveEmitter(&missile->emitter);
                     }
                     missile->soundTimer = dist / 25.0f;
-                    sndAddEmitter(0, &missile->pos, &missile->vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
+                    sndAddEmitter(0, &missile->body.pos, &missile->body.vel, 24.0f, 0.1f, 0, 0x3F, 0x7F, 0x28);
                 }
             } else {
                 missile->soundTimer = 0.0f;
-                if (missile->soundLooping == 0) {
-                    missile->soundLooping = 1;
-                    sndAddEmitterEx(&missile->soundHandle, &missile->pos, &missile->vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
+                if (missile->soundOn == 0) {
+                    missile->soundOn = 1;
+                    sndAddEmitterEx(&missile->emitter, &missile->body.pos, &missile->body.vel, 24.0f, 0.1f, 7, 0x40, 1, 0x7F, 0x28);
                 }
             }
         }
@@ -301,32 +195,32 @@ void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt
         }
 
         hal_VecNormalizeTo(&dir, &toTarget);
-        hal_VecCross(&axis, &missile->fwd, &dir);
+        hal_VecCross(&axis, &missile->body.fwd, &dir);
         if (vec3_length(&axis) > 0.00001f) {
             f32 maxTurn = missile->turnRate * 30.0f * dt;
-            f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &missile->fwd)) * 57.29578f;
+            f32 ang = math_acos_via_asin_complement(three_component_dot_product(&dir, &missile->body.fwd)) * 57.29578f;
             if (ang > maxTurn) {
                 ang = maxTurn;
             } else if (ang < -maxTurn) {
                 ang = -maxTurn;
             }
             drive_trig_pair_step(&q, &axis, ang);
-            quat_rotate_vector(&q, &missile->fwd, &dir);
-            missile->fwd = dir;
-            quat_rotate_vector(&q, &missile->up, &dir);
-            missile->up = dir;
-            basis_orthonormalize(&missile->pos);
+            quat_rotate_vector(&q, &missile->body.fwd, &dir);
+            missile->body.fwd = dir;
+            quat_rotate_vector(&q, &missile->body.up, &dir);
+            missile->body.up = dir;
+            basis_orthonormalize(&missile->body.pos);
         }
 
         if (missile->avoidGround == 1) {
-            probe.x = missile->pos.x + ((missile->vel.x != 0.0f) ? (1.0f / missile->vel.x) * 4.0f : 0.0f) * (dt * 30.0f);
-            probe.y = missile->pos.y + ((missile->vel.y != 0.0f) ? (1.0f / missile->vel.y) * 4.0f : 0.0f) * (dt * 30.0f);
-            probe.z = missile->pos.z + ((missile->vel.z != 0.0f) ? (1.0f / missile->vel.z) * 4.0f : 0.0f) * (dt * 30.0f);
-            if (World_GetHeight(probe.x, probe.z, &g_HeightCache, NULL) - missile->pos.y < 0.1f) {
+            probe.x = missile->body.pos.x + ((missile->body.vel.x != 0.0f) ? (1.0f / missile->body.vel.x) * 4.0f : 0.0f) * (dt * 30.0f);
+            probe.y = missile->body.pos.y + ((missile->body.vel.y != 0.0f) ? (1.0f / missile->body.vel.y) * 4.0f : 0.0f) * (dt * 30.0f);
+            probe.z = missile->body.pos.z + ((missile->body.vel.z != 0.0f) ? (1.0f / missile->body.vel.z) * 4.0f : 0.0f) * (dt * 30.0f);
+            if (World_GetHeight(probe.x, probe.z, &g_HeightCache, NULL) - missile->body.pos.y < 0.1f) {
                 f32 pull = (missile->turnRate + 2.0f) * missile->speed * (dt * 30.0f);
-                flatFwd.x = missile->fwd.x;
+                flatFwd.x = missile->body.fwd.x;
                 flatFwd.y = 0.0f;
-                flatFwd.z = missile->fwd.z;
+                flatFwd.z = missile->body.fwd.z;
                 downAxis.x = 0.0f;
                 downAxis.y = 1.0f;
                 downAxis.z = 0.0f;
@@ -341,11 +235,11 @@ void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt
                             ang = -15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        quat_rotate_vector(pq, &missile->fwd, &dir);
-                        missile->fwd = dir;
-                        quat_rotate_vector(pq, &missile->up, &dir);
-                        missile->up = dir;
-                        basis_orthonormalize(&missile->pos);
+                        quat_rotate_vector(pq, &missile->body.fwd, &dir);
+                        missile->body.fwd = dir;
+                        quat_rotate_vector(pq, &missile->body.up, &dir);
+                        missile->body.up = dir;
+                        basis_orthonormalize(&missile->body.pos);
                     } else if (pull > 0.0f) {
                         Quat *pq = &q2;
                         ang = pull;
@@ -353,11 +247,11 @@ void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt
                             ang = 15.0f;
                         }
                         drive_trig_pair_step(pq, &pitchAxis, ang);
-                        quat_rotate_vector(pq, &missile->fwd, &dir);
-                        missile->fwd = dir;
-                        quat_rotate_vector(pq, &missile->up, &dir);
-                        missile->up = dir;
-                        basis_orthonormalize(&missile->pos);
+                        quat_rotate_vector(pq, &missile->body.fwd, &dir);
+                        missile->body.fwd = dir;
+                        quat_rotate_vector(pq, &missile->body.up, &dir);
+                        missile->body.up = dir;
+                        basis_orthonormalize(&missile->body.pos);
                     }
                 }
             }
@@ -369,52 +263,52 @@ void missile_update_guidance(MissileSteerVars *missile, Vec3f *targetPos, f32 dt
     if (missile->speed > missile->maxSpeed) {
         missile->speed = missile->maxSpeed;
     }
-    missile->vel.x = missile->fwd.x * missile->speed;
-    missile->vel.y = missile->fwd.y * missile->speed;
-    missile->vel.z = missile->fwd.z * missile->speed;
-    missile->pos.x += missile->vel.x * dt;
-    missile->pos.y += missile->vel.y * dt;
-    missile->pos.z += missile->vel.z * dt;
+    missile->body.vel.x = missile->body.fwd.x * missile->speed;
+    missile->body.vel.y = missile->body.fwd.y * missile->speed;
+    missile->body.vel.z = missile->body.fwd.z * missile->speed;
+    missile->body.pos.x += missile->body.vel.x * dt;
+    missile->body.pos.y += missile->body.vel.y * dt;
+    missile->body.pos.z += missile->body.vel.z * dt;
 }
 
-void Missile_Turn(FallObj *missile, f32 dt) {
+void Missile_Turn(MissileVars *missile, f32 dt) {
     Vec3f down = { 0.0f, 1.0f, 0.0f };
     Quat q;
     Vec3f axis;
     f32 ang;
 
-    ang = math_acos_via_asin_complement(three_component_dot_product(&down, &missile->fwd)) * 57.29578f;
+    ang = math_acos_via_asin_complement(three_component_dot_product(&down, &missile->body.fwd)) * 57.29578f;
     if (fabs((f64)ang) > 1.0) {
-        hal_VecCross(&axis, &missile->fwd, &down);
+        hal_VecCross(&axis, &missile->body.fwd, &down);
         if (vec3_length(&axis) > 0.00001f) {
             if (ang < 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang < -15.0f) ? -15.0f : ang);
             } else if (ang > 0.0f) {
                 quat_from_unit_axis_angle(&q, &axis, (ang > 15.0f) ? 15.0f : ang);
             }
-            quat_rotate_vector(&q, &missile->fwd, &axis);
-            missile->fwd = axis;
-            quat_rotate_vector(&q, &missile->up, &axis);
-            missile->up = axis;
-            basis_orthonormalize(&missile->pos);
+            quat_rotate_vector(&q, &missile->body.fwd, &axis);
+            missile->body.fwd = axis;
+            quat_rotate_vector(&q, &missile->body.up, &axis);
+            missile->body.up = axis;
+            basis_orthonormalize(&missile->body.pos);
         }
     }
     {
-        f32 vx = missile->fwd.x * missile->speed;
-        f32 vy = missile->fwd.y * missile->speed;
+        f32 vx = missile->body.fwd.x * missile->speed;
+        f32 vy = missile->body.fwd.y * missile->speed;
         f32 vz;
-        missile->fallVel += 0.4f;
-        vz = missile->fwd.z * missile->speed;
-        missile->vel.x = vx;
-        missile->vel.y = vy + missile->fallVel;
-        missile->vel.z = vz;
-        missile->pos.x += missile->vel.x * dt;
-        missile->pos.y += missile->vel.y * dt;
-        missile->pos.z += missile->vel.z * dt;
+        missile->accel += 0.4f;
+        vz = missile->body.fwd.z * missile->speed;
+        missile->body.vel.x = vx;
+        missile->body.vel.y = vy + missile->accel;
+        missile->body.vel.z = vz;
+        missile->body.pos.x += missile->body.vel.x * dt;
+        missile->body.pos.y += missile->body.vel.y * dt;
+        missile->body.pos.z += missile->body.vel.z * dt;
     }
 }
 
-static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16 *targets) {
+static inline s32 Missile_PickTarget(ObjFrame *body, s32 count, f32 w, f32 h, u16 *targets) {
     Tag5 tag = { { 31, 5, 6, 7, -1 } };
     PickQuery q;
     s32 n;
@@ -440,7 +334,7 @@ static inline s32 Missile_PickTarget(ObjBody *body, s32 count, f32 w, f32 h, u16
     return n;
 }
 
-s32 missile_split_cluster_warheads(MissileSplitVars *missile, f32 dt) {
+s32 missile_split_cluster_warheads(MissileVars *missile, f32 dt) {
 
     u16 targets[7];
 
@@ -449,12 +343,12 @@ s32 missile_split_cluster_warheads(MissileSplitVars *missile, f32 dt) {
     }
 
     {
-        MissileSplitMsg msg;
+        MissileModifyMsg msg;
         Quat tilt;
         Quat spin;
         Quat rot;
         Vec3f axis;
-        ObjBody launch;
+        ObjFrame launch;
         s32 i;
 
         msg.steerInterval = 0.0f;
@@ -480,13 +374,13 @@ s32 missile_split_cluster_warheads(MissileSplitVars *missile, f32 dt) {
                 quat_rotate_vector(&rot, &missile->body.up, &launch.up);
                 launch.vel = launch.fwd;
             }
-            id = weapon_fire_projectile(10, missile->ownerId, &launch, &k_cluster_submissile_scale, 0, missile->damage, 1.0f);
+            id = weapon_fire_projectile(10, missile->ownerId, &launch, &k_cluster_submissile_scale, 0, missile->speed, 1.0f);
             if (missile->passTarget != 0) {
-                msg.msg = 0;
-                msg.target = targets[i];
+                msg.kind = 0;
+                msg.targetId = targets[i];
                 actor_send_msg(id, 10, &msg);
             }
-            msg.msg = 5;
+            msg.kind = 5;
             actor_send_msg(id, 10, &msg);
         }
     }
@@ -496,10 +390,10 @@ s32 missile_split_cluster_warheads(MissileSplitVars *missile, f32 dt) {
 s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
     MissileVars *v = (MissileVars *)F5_PTR_GET(obj->data, void);
     DLightParams lp;
-    Vec3 offset;
+    Vec3f offset;
     WorldHit hit;
-    ObjHitMsg m;
-    ObjFrameBody aim;
+    HitMsg m;
+    ObjFrame aim;
 
     switch (msg) {
     case MSG_CREATE: {
@@ -509,19 +403,19 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
 
         F5_PTR_SET(v->inst, ModelInst, hob_inst_create(F5_PTR_GET(k_weapon_model_names[((ProjectileParams *)data)->type], void)));
         F5_PTR_SET(F5_PTR_GET(v->inst, ModelInst)->lodDist, void, &k_missile_lod_dists);
-        F5_PTR_SET(obj->frame, ObjFrame, &v->body.frame);
-        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(v->inst, ModelInst));
+        F5_PTR_SET(obj->frame, void, &v->body);
+        F5_PTR_SET(obj->inst, void, F5_PTR_GET(v->inst, ModelInst));
         src = F5_PTR_GET(((ProjectileParams *)data)->frame, ObjFrame);
         v->scale = ((ProjectileParams *)data)->size;
-        v->body.frame.fwd = src->fwd;
-        v->body.frame.up = src->up;
+        v->body.fwd = src->fwd;
+        v->body.up = src->up;
         v->body.vel.x = src->fwd.x * ((ProjectileParams *)data)->speed;
         v->body.vel.y = src->fwd.y * ((ProjectileParams *)data)->speed;
         v->body.vel.z = src->fwd.z * ((ProjectileParams *)data)->speed;
         ahead = sqrtf(F5_PTR_GET(F5_PTR_GET(v->inst, ModelInst)->def, ModelDef)->radiusSq) * v->scale.z;
-        v->body.frame.pos.x = src->pos.x + src->fwd.x * ahead + v->body.vel.x / 30.0f;
-        v->body.frame.pos.y = src->pos.y + src->fwd.y * ahead + v->body.vel.y / 30.0f;
-        v->body.frame.pos.z = src->pos.z + src->fwd.z * ahead + v->body.vel.z / 30.0f;
+        v->body.pos.x = src->pos.x + src->fwd.x * ahead + v->body.vel.x / 30.0f;
+        v->body.pos.y = src->pos.y + src->fwd.y * ahead + v->body.vel.y / 30.0f;
+        v->body.pos.z = src->pos.z + src->fwd.z * ahead + v->body.vel.z / 30.0f;
         v->speed = vec3_length(&v->body.vel);
         v->accel = 0.0f;
         v->damage = ((ProjectileParams *)data)->damage;
@@ -555,9 +449,9 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
         v->turnRate = 5.0f;
         v->maxSpeed = 5.0f;
 
-        lp.pos.x = v->body.frame.pos.x;
-        lp.pos.y = v->body.frame.pos.y;
-        lp.pos.z = v->body.frame.pos.z;
+        lp.pos.x = v->body.pos.x;
+        lp.pos.y = v->body.pos.y;
+        lp.pos.z = v->body.pos.z;
         lp.radius = 1.3f;
         F5_PTR_SET(lp.palette, void, F5_PTR_GET(g_weapon_lights_pal, void));
         lp.colour = k_weapon_light_colors[v->type];
@@ -648,19 +542,19 @@ s32 missile_actor_handler(GameObj *obj, u16 msg, void *data) {
             }
             if (v->homing == 0 || v->targetList == 0xFFFF) {
 straight:
-                v->body.frame.pos.x += v->body.vel.x * dt;
-                v->body.frame.pos.y += v->body.vel.y * dt;
-                v->body.frame.pos.z += v->body.vel.z * dt;
+                v->body.pos.x += v->body.vel.x * dt;
+                v->body.pos.y += v->body.vel.y * dt;
+                v->body.pos.z += v->body.vel.z * dt;
             } else {
                 u16 id = actor_list_iter_begin(v->targetList, NULL);
                 if (id != 0xFFFF) {
                     GameObj *target = Obj_Get(id);
                     if (F5_PTR_GET(target->inst, ModelInst) != NULL) {
-                        aim = *(ObjFrameBody *)F5_PTR_GET(target->frame, ObjFrame);
-                        coll_model_world_center_get(F5_PTR_GET(target->inst, ModelInst), &aim.frame.pos);
-                        missile_update_guidance(v, &aim, dt);
+                        aim = *F5_PTR_GET(target->frame, ObjFrame);
+                        coll_model_world_center_get(F5_PTR_GET(target->inst, ModelInst), &aim.pos);
+                        missile_update_guidance(v, &aim.pos, dt);
                     } else {
-                        missile_update_guidance(v, (ObjFrameBody *)F5_PTR_GET(target->frame, ObjFrame), dt);
+                        missile_update_guidance(v, &F5_PTR_GET(target->frame, ObjFrame)->pos, dt);
                     }
                 } else {
                     v->homing = 0;
@@ -685,31 +579,31 @@ straight:
         } else {
             Missile_Turn(v, dt);
         }
-        h = World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, &g_HeightCache, 0);
-        if (h <= v->body.frame.pos.y) {
-            v->body.frame.pos.y = h;
+        h = World_GetHeight(v->body.pos.x, v->body.pos.z, &g_HeightCache, 0);
+        if (h <= v->body.pos.y) {
+            v->body.pos.y = h;
 explode:
-            aim.frame.pos.x = 0.0f;
-            aim.frame.pos.y = 0.0f;
-            aim.frame.pos.z = 0.0f;
-            explosion_spawn(&v->body.frame.pos);
-            sndAddEmitter(NULL, &v->body.frame.pos, &aim.frame.pos, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
-            Shockwave_Spawn(&v->body.frame.pos);
+            aim.pos.x = 0.0f;
+            aim.pos.y = 0.0f;
+            aim.pos.z = 0.0f;
+            explosion_spawn(&v->body.pos);
+            sndAddEmitter(NULL, &v->body.pos, &aim.pos, 24.0f, 0.5f, 0, 0x20, 0x7D, 0x50);
+            Shockwave_Spawn(&v->body.pos);
             goto delete_self;
         }
         if (v->lightId != 0xFFFF) {
-            lp.pos.x = v->body.frame.pos.x;
-            lp.pos.y = v->body.frame.pos.y;
-            lp.pos.z = v->body.frame.pos.z;
+            lp.pos.x = v->body.pos.x;
+            lp.pos.y = v->body.pos.y;
+            lp.pos.z = v->body.pos.z;
             lp.radius = 1.3f;
             lp.flags = 1;
             actor_send_msg(v->lightId, 0x1000, &lp);
         }
-        d = v->body.frame.pos.x - g_listener_pos.x;
+        d = v->body.pos.x - g_listener_pos.x;
         distSq = d * d;
-        d = v->body.frame.pos.y - g_listener_pos.y;
+        d = v->body.pos.y - g_listener_pos.y;
         distSq += d * d;
-        d = v->body.frame.pos.z - g_listener_pos.z;
+        d = v->body.pos.z - g_listener_pos.z;
         distSq += d * d;
         if (v->soundSlot != 0xFF) {
             if (distSq > 2.25f) {
@@ -717,19 +611,19 @@ explode:
                 g_missile_snd_free_slots[g_missile_snd_free_count++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
-                sndUpdateEmitter(&g_missile_snd_emitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
+                sndUpdateEmitter(&g_missile_snd_emitters[v->soundSlot], &v->body.pos, &v->body.vel, 0x50);
             }
         } else if (g_missile_snd_free_count != 0 && distSq < 2.25f) {
             v->soundSlot = g_missile_snd_free_slots[--g_missile_snd_free_count];
-            sndAddEmitterEx(&g_missile_snd_emitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
+            sndAddEmitterEx(&g_missile_snd_emitters[v->soundSlot], &v->body.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x32, 0xA, 0x50, 0x14);
         }
         return 1;
     }
     case MSG_DRAW:
-        pose_to_mtx34_vec_scale(F5_PTR_GET(v->inst, ModelInst)->mtx, &v->body.frame, &v->scale);
-        Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(v->inst, ModelInst), &v->body.frame, 1.0f);
+        pose_to_mtx34_vec_scale(F5_PTR_GET(v->inst, ModelInst)->local, &v->body, &v->scale);
+        Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(v->inst, ModelInst), &v->body, 1.0f);
         if (v->soundOn != 0) {
-            sndUpdateEmitter(&v->emitter, &v->body.frame.pos, &v->body.vel, 0x28);
+            sndUpdateEmitter(&v->emitter, &v->body.pos, &v->body.vel, 0x28);
         }
         return 1;
     case MSG_MODIFY_SHOT: {
@@ -786,11 +680,11 @@ explode:
     }
     case MSG_HIT:
         if (v->type == 11) {
-            ObjHitMsg *hitMsg = (ObjHitMsg *)data;
+            HitMsg *hitMsg = (HitMsg *)data;
             if (F5_PTR_GET(hitMsg->pos, void) != NULL) {
                 ion_spark_spawn(F5_PTR_GET(hitMsg->pos, void), 0.4f);
             }
-            sndAddEmitter(NULL, &v->body.frame.pos, &v->body.frame.pos, 20.0f, 0.4f, 0, 0x21, 0x78, 0x50);
+            sndAddEmitter(NULL, &v->body.pos, &v->body.pos, 20.0f, 0.4f, 0, 0x21, 0x78, 0x50);
             if (hitMsg->sourceId != 0xFFFF) {
                 actor_destroy(hitMsg->sourceId);
             }

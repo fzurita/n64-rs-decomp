@@ -2,25 +2,12 @@
 #include "f5_fpu_intrinsics.h"
 #include "types.h"
 
+#include "rs_types.h"
 typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
-    s32 x, y, z;
-} Vec3i;
-typedef struct {
-    Vec3f pos;
-    Vec3f normal;
-} WorldHit;
-typedef struct {
-    Vec3i pos;
-    Vec3i normal;
-} WorldHitI;
-typedef struct {
-    u8 pad0[2];
+    u16 anim;
     u8 flags;
     s8 maxH;
-    u8 pad4;
+    s8 minH;
     union {
         s8 flat[25];
         s8 grid[5][5];
@@ -29,33 +16,21 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(u16) grid;          /* 0x00 */
     F5_PTR_CELL(WorldTile) tiles;   /* 0x04 */
-    u8 pad08[0x08];
+    F5_PTR_CELL(u16) cellHeads;     /* 0x08 */
+    F5_PTR_CELL(u16) tcache;        /* 0x0C */
     f32 heightScale;    /* 0x10 */
-    u8 pad14[0x04];
+    f32 originX;        /* 0x14 */
     f32 baseHeight;     /* 0x18 */
-    u8 pad1C[0x04];
+    f32 originZ;        /* 0x1C */
     f32 minX;           /* 0x20 */
     f32 sizeX;          /* 0x24 */
-    u8 pad28[0x04];
+    f32 maxX;           /* 0x28 */
     f32 minZ;           /* 0x2C */
     f32 sizeZ;          /* 0x30 */
-    u8 pad34[0x04];
+    f32 maxZ;           /* 0x34 */
     u16 width;          /* 0x38 */
     u16 height;         /* 0x3A */
 } WorldMap;
-typedef struct {
-    f32 x, y, z;
-} Vec3;
-typedef struct {
-    Vec3 pos;
-    Vec3 normal;
-} WorldHeightHit;
-typedef struct {
-    Vec3 pos;           /* 0x00 */
-    Vec3 normal;        /* 0x0C */
-    f32 t;              /* 0x18 */
-    f32 dist;           /* 0x1C */
-} WorldLosHit;
 
 extern s32 g_WaterSampleLevel;
 extern WorldMap world_hmap;
@@ -98,19 +73,19 @@ f32 World_GetHeight(f32 x, f32 z, void *cache, WorldHit *out) {
     wm = &world_hmap;
     if (ix >= (s32)wm->width || iz < 0 || iz >= (s32)wm->height) {
         if ((((u32)out) << 1) & 1U) {
-            WorldHitI *outi = (WorldHitI *)out;
+            s32 *outi = (s32 *)out;
             s32 a, b;
             do { do { do { do { do { do { out->pos.x = wm->heightScale; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
             rec = (WorldTile *)out;
             do { do { do { do { do { do { out->pos.z = (f32)rec->h.flat[0]; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
-            base = outi->pos.x;
-            do { do { do { outi->pos.y = base; } while (0); } while (0); } while (0);
-            a = outi->pos.x;
-            b = outi->pos.z;
-            dx = outi->normal.x;
-            dz = outi->normal.z;
-            outi->pos.y = a + dx + dz;
-            outi->pos.z = b + dx - dz;
+            base = outi[0];
+            do { do { do { outi[1] = base; } while (0); } while (0); } while (0);
+            a = outi[0];
+            b = outi[2];
+            dx = outi[3];
+            dz = outi[5];
+            outi[1] = a + dx + dz;
+            outi[2] = b + dx - dz;
         }
     oob:
         if (out != NULL) {
@@ -171,7 +146,7 @@ f32 World_GetHeight(f32 x, f32 z, void *cache, WorldHit *out) {
     return h;
 }
 
-f32 World_GetHeightEx(const f32 x, const f32 z, void *cache, WorldHeightHit *out) {
+f32 World_GetHeightEx(const f32 x, const f32 z, void *cache, WorldHit *out) {
         s8 h[4][4];
     Vec3 n[3];
     f32 rx, rz, scaleY, invScale, invScaleSq;
@@ -371,7 +346,7 @@ f32 World_LosStep(f32 x0, f32 y0, f32 z0, f32 dx, f32 dy, f32 dz, WorldTile *til
     return bestT;
 }
 
-s32 World_LineOfSight(Vec3 *from, Vec3 *delta, void *cache, WorldLosHit *out) {
+s32 World_LineOfSight(Vec3f *from, Vec3f *delta, void *cache, WorldHit *out) {
     f32 x, y, z;
     f32 dx, dy, dz;
     f32 t;
@@ -585,7 +560,7 @@ s32 World_LineOfSight(Vec3 *from, Vec3 *delta, void *cache, WorldLosHit *out) {
             f32 dist;
             World_GetHeight(from->x + delta->x * t, from->z + delta->z * t, cache, out);
             dist = sqrtf(delta->x * delta->x + delta->y * delta->y + delta->z * delta->z) * t;
-            out->t = t;
+            out->frac = t;
             out->dist = dist;
         }
         return 1;

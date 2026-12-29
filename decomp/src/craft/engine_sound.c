@@ -1,20 +1,9 @@
 /* Merged Pure-C TU: ovl0/craft/engine_sound (1 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    f32 fwd_x;
-    f32 fwd_y;
-    u8 pad14[0x24 - 0x14];
-    Vec3f vel;
-} ObjBody;
 typedef struct {
     u16 fx_id;
     u8 prio;
@@ -31,16 +20,9 @@ typedef struct {
     u16 link_id;
     u16 def_idx;
     u8 state;
-    u8 pad7;
-    u8 emitter[0x44];
+    u32 emitter[0x11];
     F5_PTR_CELL(EngineDef) def;
 } EngineData;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(EngineData) data;
-    u8 pad8[0x16 - 8];
-    u16 id;
-} GameObj;
 typedef struct {
     u16 target_id;
     u16 def_idx;
@@ -51,7 +33,7 @@ extern u32 g_GameProgressFlags;
 extern u16 g_ObjListEngineSounds;
 extern u16 g_PlayerStatusFlags;
 
-extern ObjBody *Obj_GetFrame(u16);
+extern ObjFrame *Obj_GetFrame(u16);
 extern void actor_destroy(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Player_GetObjId(s32);
@@ -67,7 +49,7 @@ extern void sndFXPitchbend(s32, u16);
 s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
     EngineData *s = F5_PTR_GET(obj->data, EngineData);
     EngineDef *def = F5_PTR_GET(s->def, EngineDef);
-    ObjBody *body;
+    ObjFrame *body;
     u16 owner;
     s32 bend;
 
@@ -113,7 +95,7 @@ s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
                 return 1;
             }
             sndUpdateEmitter(s->emitter, &body->pos, &body->vel, def->vol);
-            bend = (s32)(-body->fwd_y * (f32)def->pitch_bend + 8192.0f);
+            bend = (s32)(-body->fwd.y * (f32)def->pitch_bend + 8192.0f);
             bend = (s32)((f32)bend + ((sqrtf(body->vel.x * body->vel.x + body->vel.y * body->vel.y + body->vel.z * body->vel.z) + 0.5f) - def->min_speed) / (def->max_speed - def->min_speed) * (f32)def->speed_bend);
             bend = (bend < 0) ? 0 : ((bend >= 0x4000) ? 0x3FFF : bend);
             sndFXPitchbend(sndEmitterVoiceID(s->emitter), (u16)bend);

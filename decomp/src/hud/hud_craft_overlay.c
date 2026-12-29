@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/hud/hud_craft_overlay (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
@@ -25,38 +26,12 @@ typedef enum PauseInputAction {
     PAUSEIN_SELECT = 6
 } PauseInputAction;
 
-typedef struct { u8 pad0[0xCC]; f32 shield; u8 pad1[0x2A0 - 0xD0]; } CraftB0;
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    s16 pad6;
-} Vert8;
-typedef struct {
-    u8 pad0[8];
-    F5_PTR_CELL(void) prims;
-} SubObj;
-typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-    u8 pad10[0x20 - 0x10];
-    F5_PTR_CELL(SubObj) sub;
-    F5_PTR_CELL(Vert8) verts;
-} MeshObj;
-typedef struct {
-    F5_PTR_CELL(MeshObj) mesh;
-} Holder;
-typedef struct {
-    u8 pad0[0x20];
-    u32 flags;
-    u32 offsets;
-    u32 texShift;
-    s16 c0;
-    s16 c1;
-    s16 c2;
-    s16 c3;
-    s16 uv[8];
-} QuadInfo;
+    s16 w;
+} Vtx3s;
 typedef struct {
     u8 c[4];
 } Rgba;
@@ -81,338 +56,51 @@ typedef struct HudSprite {
     Rgba rgba;
 } HudSprite;
 typedef struct {
-    u8 pad0[0x20];
-    s32 flags;
+    u8 pad00[0x20];
+    u32 flags;
     u32 offsets;
     u32 texShift;
-    u8 pad2C[0x18];
+    s16 c0;
+    s16 c1;
+    s16 c2;
+    s16 c3;
+    s16 uv[8];
     Rgba rgba;
 } CockpitFace;
-typedef struct DrawNode {
-    F5_PTR_CELL(struct DrawNode) next;
-    F5_PTR_CELL(struct DrawNode) prev;
-} DrawNode;
-typedef struct {
-    u32 root;
-    F5_PTR_CELL(void) lights;
-    F5_PTR_CELL(HudSprite) bitmaps;
-    u32 backBitmaps;
-    s32 width;
-    s32 height;
-} HalView;
-typedef struct {
-    F5_PTR_CELL(HalView) view;
-    F5_PTR_CELL(void) drawListWorld;
-    F5_PTR_CELL(void) drawListFx;
-    F5_PTR_CELL(F5Ptr32) drawListCockpit;
-    F5_PTR_CELL(F5Ptr32) drawListScreen;
-} DrawMsgArgs;
-typedef struct {
-    u32 handler;
-    F5_PTR_CELL(void) data;
-} GameObj;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} Camera;
-typedef struct {
-    u16 radarTex[4];
-    u16 playerIdTex;
-    u16 padA[2];
-    u16 craftTex;
-    u16 secTex;
-    u16 secLevelTex;
-    u16 ammoTex[2];
-    u16 font[16];
-    u16 wipeTex[2];
-    HudSprite spr[9];
-    s16 ammoPos[2][2];
-    s16 radarPos[4][2];
-    Rgba colour[9];
-    u16 introTime;
-    F5_PTR_CELL(DrawNode) radarNode;
-    F5_PTR_CELL(void) radar;
-    s32 player;
-    f32 pulse;
-    f32 flash;
-    f32 lastHealth;
-    f32 healthFlash;
-    f32 wipeRate;
-    f32 wipe;
-    F5_PTR_CELL(void) logo;
-    F5_PTR_CELL(void) logoWnd;
-    u8 menuState;
-    u8 pad259[0xB2B];
-    CockpitFace faces[7];
-    u8 hasCockpit;
-    u8 secIcon;
-    u8 secLevel;
-    u8 wipeRand;
-} Hud;
-typedef struct {
-    s8 lives;
-    u8 pad1;
-    u8 profileSecondary;
-    u8 pad3;
-    u8 result;
-    u8 goalsDone;
-    u8 goalsHidden;
-} GoalState;
-typedef struct {
-    u8 pad0[0xC];
-    s32 playerCtrlFlags[1];
-    s32 flags;
-    u8 pad14[0x1C];
-    s32 level;
-} GameInfo;
-typedef struct {
-    u16 buttons;
-    u8 stickX;
-    u8 stickY;
-    u16 stateFlags;
-} PadState;
-typedef struct {
-    u16 flags;
-    s16 label;
-    s16 param;
-} MenuItem;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Vtx3s;
-typedef struct {
-    u8 pad0[0x234];
-    s32 player;
-    u8 pad238[0x20];
-    u8 state;
-    f32 fade;
-    f32 spin;
-    u8 pad264[0x7BC - 0x264];
-    u16 saved_snd[4];
-    u8 hint_idx;
-    u8 active_hint;
-    u8 pad7C6[0xC78 - 0x7C6];
-    F5_PTR_CELL(void) node_next;
-    F5_PTR_CELL(void) node_prev;
-    F5_PTR_CELL(void) node_parent;
-    F5_PTR_CELL(void) node_child;
-    F5_PTR_CELL(void) node_obj;
-    s32 node_flags;
-    u8 padC90[4];
-    f32 node_mtx[12];
-    F5_PTR_CELL(void) obj_next;
-    F5_PTR_CELL(void) obj_prev;
-    F5_PTR_CELL(void) obj_src;
-    s32 obj_flags;
-    s32 obj_fog;
-    s32 obj_num_verts;
-    s32 obj_num_norms;
-    f32 obj_lights;
-    F5_PTR_CELL(void) obj_prims;
-    F5_PTR_CELL(void) obj_verts;
-    F5_PTR_CELL(void) obj_norms;
-    u8 padCF0[0x30];
-    F5_PTR_CELL(void) mesh_next;
-    F5_PTR_CELL(void) mesh_prev;
-    F5_PTR_CELL(void) mesh_polys;
-    s32 mesh_num_polys;
-    s32 poly_flags;
-    s32 poly_off;
-    s32 poly_pad;
-    s16 poly_v0;
-    s16 poly_v1;
-    s16 poly_v2;
-    s16 poly_v3;
-    u8 poly_rgba[4];
-    Vtx3s verts[4];
-    s16 sel;
-    u8 menu_id;
-    u8 btn_lock;
-    u8 save_timer;
-    f32 blink_t;
-    f32 anim_t;
-    f32 repeat_t;
-    f32 repeat_t2;
-    f32 hint_t;
-} PauseMenu;
-typedef struct {
-    u8 pad0[4];
-    u8 result;
-    u8 goalsDone;
-    u8 goalsHidden;
-} MissionProg;
-typedef struct {
-    u8 pad0[0xC];
-    u32 ctrlFlags[1];
-    u32 optFlags;
-    u8 pad14[0xC];
-    u8 vol[3];
-} SaveOpts;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjFrame;
-typedef struct {
-    f32 m[12];
-} Matrix3x4;
-typedef struct {
-    u16 flags;
-    s16 text;
-    s16 arg;
-} HudMenuItem;
-typedef struct HudMenuSprite {
-    F5_PTR_CELL(struct HudMenuSprite) next;
-    F5_PTR_CELL(struct HudMenuSprite) prev;
-    u16 cols;
-    s16 rows;
-    F5_PTR_CELL(u16) tiles;
-    F5_PTR_CELL(Pos2s) positions;
-    s32 flags;
-    f32 x;
-    f32 y;
-    f32 fog;
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-} HudMenuSprite;
-typedef struct {
-    u32 root;
-    F5_PTR_CELL(void) lights;
-    F5_PTR_CELL(HudMenuSprite) bitmaps;
-    u32 backBitmaps;
-    u32 width;
-    s32 height;
-    u8 pad18[0xC];
-    f32 zNear;
-} HudMenuView;
-typedef struct HudMenuNode {
-    F5_PTR_CELL(struct HudMenuNode) next;
-    F5_PTR_CELL(struct HudMenuNode) prev;
-    u8 pad8[0x14];
-    Matrix3x4 local;
-} HudMenuNode;
-typedef struct {
-    u8 pad0[0xC];
-    HudMenuNode node;
-} LogoModelInst;
-typedef struct {
-    u8 pad0[0x10];
-    F5_PTR_CELL(void) lights;
-} LogoWndFn;
-typedef struct {
-    F5_PTR_CELL(LogoWndFn) fn;
-} LogoWnd;
-typedef struct {
-    F5_PTR_CELL(HudMenuView) view;
-    F5_PTR_CELL(void) drawListWorld;
-    F5_PTR_CELL(void) drawListFx;
-    F5_PTR_CELL(F5Ptr32) drawListCockpit;
-    F5_PTR_CELL(F5Ptr32) drawListScreen;
-} HudMenuDrawArgs;
-typedef struct {
-    u8 pad0[0xC];
-    s32 playerCtrlFlags[1];
-    s32 flags;
-    u8 pad14[0xC];
-    u8 volume[3];
-} HudMenuGameInfo;
-typedef struct {
-    u8 pad0[0x28];
-    Matrix3x4 view;
-} HudMenuCamera;
-typedef struct {
-    u32 active;
-    F5_PTR_CELL(HudMenuCamera) cam0;
-} Viewport;
-typedef struct {
-    u8 pad0[0x70];
-    Vec3f dir;
-} LogoLights;
-typedef struct {
-    u8 pad0[0x38];
-    u16 wipeTex[1];
-    u8 pad3A[0x1FA];
-    s32 player;
-    u8 pad238[0x18];
-    F5_PTR_CELL(LogoModelInst) logo;
-    F5_PTR_CELL(LogoWnd) logoWnd;
-    u8 menuState;
-    f32 menuFade;
-    f32 logoSpin;
-    HudMenuSprite menuSpr[16];
-    u16 menuTex[304];
-    u8 pad7C4;
-    u8 speakingGoal;
-    s16 menuPos[300][2];
-    HudMenuNode menuNode;
-    u8 padCC4[0x83];
-    u8 menuRgba3;
-    u8 padD48[0x20];
-    s16 cursor;
-    u8 menuId;
-    u8 padD6B[5];
-    f32 blink;
-    f32 time;
-} HudMenuState;
-typedef struct {
-    u8 pad0[5];
-    u8 goalsDone;
-    u8 goalsHidden;
-} HudMenuGoalState;
-typedef struct { u8 c[4]; } Name4;
-typedef struct {
-    u8 pad0[0xC4];
-    f32 cur;
-    f32 max;
-    f32 shield;
-    u8 padD0[0x2A0 - 0xD0];
-} CraftSlot;
-typedef struct {
-    u8 image[0x85C];
-    s16 cell_x;
-    s16 cell_z;
-} Radar;
-typedef struct {
-    F5_PTR_CELL(u16) tile_map;
-    F5_PTR_CELL(u8) tile_records;
-    u8 pad8[0x38 - 8];
-    u16 map_width;
-    u16 map_height;
-} WorldMap;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
 typedef struct {
     F5_PTR_CELL(void) next;
     F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(u32) polys;
+    F5_PTR_CELL(void) polys;
     u32 numPolys;
 } HalMesh;
 typedef struct {
     F5_PTR_CELL(void) next;
     F5_PTR_CELL(void) prev;
     F5_PTR_CELL(void) src;
-    s32 flags;
+    u32 flags;
     s32 fog;
     s32 numVerts;
     s32 numNorms;
-    s32 lights;
+    union { s32 i; f32 f; } lights;
     F5_PTR_CELL(HalMesh) prims;
     F5_PTR_CELL(Vtx3s) verts;
     F5_PTR_CELL(void) norms;
+    u8 pad2C[0x30];
 } HalObj;
 typedef struct {
     F5_PTR_CELL(HalObj) obj;
 } NamedNode;
+typedef struct {
+    u8 pad00[0xC];
+    ModelNode node;
+} LogoModelInst;
+typedef struct {
+    u8 pad00[0x10];
+    F5_PTR_CELL(void) lights;
+} LogoWndFn;
+typedef struct {
+    F5_PTR_CELL(LogoWndFn) fn;
+} LogoWnd;
 typedef struct {
     u32 flags;
     u32 offsets;
@@ -427,93 +115,163 @@ typedef struct {
     s16 uv1_v;
     s16 uv2_u;
     s16 uv2_v;
-    u8 rgba[4];
+    Color4 rgba;
 } RadarTri;
-typedef struct {
-    u8 image[0x800];
-    s16 mat_flags;
-    s16 mat_pad2;
-    f32 mat_scaleU;
-    f32 mat_scaleV;
-    s32 mat_blend;
-    s8 mat_alphaMode;
-    s8 mat_pad11[3];
-    char mat_name[0x10];
-    F5_PTR_CELL(void) tex_mip0;
-    u8 tex_pad[0x1C];
-    F5_PTR_CELL(void) tex_pal;
-    F5_PTR_CELL(char) tex_name;
-    s16 tex_w;
-    s16 tex_h;
-    s8 tex_mipCount;
-    s8 tex_pad51;
-    s16 tex_flags;
-    u8 tex_pad54[4];
-    u16 material;
-    u16 dirMaterial;
-    s16 cellX;
-    s16 cellZ;
-    Mat3x4 screenMtx;
-    F5_PTR_CELL(void) node_next;
-    F5_PTR_CELL(void) node_prev;
-    F5_PTR_CELL(void) node_parent;
-    F5_PTR_CELL(void) node_children;
-    F5_PTR_CELL(HalObj) node_objects;
-    s32 node_flags;
-    u8 node_pad[0x34];
-    HalObj obj;
-    u8 obj_pad[0x30];
-    HalMesh mesh;
-    Vtx3s verts[11];
-    Vtx3s ckpVerts[11];
-    RadarTri tris[16];
-    u8 blips[0x180];
-    s16 numBlips;
-    u8 padDBA[0xE];
-    s16 marker;
-    f32 markerFade;
-    s8 hasCockpitRim;
-} RadarState;
-typedef struct {
-    u8 pad0[0x14];
-    s16 x0;
-    s16 y0;
-    s16 x1;
-    s16 y1;
-    s16 x2;
-    s16 y2;
-    u8 pad20[3];
-    u8 alpha;
-} RadarRimTri;
-typedef struct {
-    u8 pad0[0x85C];
-    s16 tile_x;
-    s16 tile_z;
-    u8 pad860[0xB18 - 0x860];
-    RadarRimTri tris[8];
-} RadarObj;
-typedef struct {
-    u8 pad0[8];
-    F5_PTR_CELL(Vec3f) pos;
-} RadarTargetObj;
 typedef struct {
     u16 ofs;
     u8 saved[4];
 } RadarBlip;
 typedef struct {
+    s16 flags;
+    s16 pad02;
+    f32 scaleU;
+    f32 scaleV;
+    s32 blend;
+    s8 alphaMode;
+    s8 pad11[3];
+    char name[0x10];
+} RadarMatDef;
+typedef struct {
+    F5_PTR_CELL(void) mip[8];
+    F5_PTR_CELL(void) pal;
+    F5_PTR_CELL(char) name;
+    s16 w;
+    s16 h;
+    s8 mipCount;
+    s8 pad2D;
+    s16 flags;
+    u32 colorKey;
+} RadarTexDef;
+typedef struct {
     u8 image[0x800];
-    u8 pad800[0x438];
+    RadarMatDef mat;
+    RadarTexDef tex;
+    u16 material;
+    u16 dirMaterial;
+    s16 cellX;
+    s16 cellZ;
+    Mat3x4 screenMtx;
+    ModelNode node;
+    HalObj obj;
+    HalMesh mesh;
+    Vtx3s verts[11];
+    Vtx3s ckpVerts[11];
+    RadarTri tris[16];
     RadarBlip blips[0x40];
     u16 numBlips;
-} RadarBlipState;
+    f32 markerAngle;
+    f32 markerSpread;
+    f32 markerAlpha;
+    s16 marker;
+    f32 markerFade;
+    u8 hasCockpitRim;
+} RadarState;
 typedef struct {
-    u8 pad0[6];
+    s32 flags;
+    s32 off;
+    s32 mat;
+    s16 v0;
+    s16 v1;
+    s16 v2;
+    s16 v3;
+    u8 rgba[4];
+} MenuQuad;
+typedef struct {
+    u16 radarTex[4];
+    u16 playerIdTex;
+    u16 pad0A[2];
+    u16 craftTex;
+    u16 secTex;
+    u16 secLevelTex;
+    u16 ammoTex[2];
+    u16 font[16];
+    u16 wipeTex[2];
+    HudSprite spr[9];
+    s16 ammoPos[2][2];
+    s16 radarPos[4][2];
+    Rgba colour[9];
+    u16 introTime;
+    F5_PTR_CELL(ModelNode) radarNode;
+    F5_PTR_CELL(RadarState) radar;
+    s32 player;
+    f32 pulse;
+    f32 flash;
+    f32 lastHealth;
+    f32 healthFlash;
+    f32 wipeRate;
+    f32 wipe;
+    F5_PTR_CELL(LogoModelInst) logo;
+    F5_PTR_CELL(LogoWnd) logoWnd;
+    u8 menuState;
+    f32 menuFade;
+    f32 logoSpin;
+    HudSprite menuSpr[16];
+    u16 menuTex[300];
+    u16 savedSnd[4];
+    u8 hintIdx;
+    u8 activeHint;
+    s16 menuPos[300][2];
+    ModelNode menuNode;
+    HalObj menuObj;
+    HalMesh menuMesh;
+    MenuQuad menuPoly;
+    Vtx3s menuVerts[4];
+    s16 sel;
+    u8 menuId;
+    u8 btnLock;
+    u8 saveTimer;
+    f32 blinkT;
+    f32 animT;
+    f32 repeatT;
+    f32 repeatT2;
+    f32 hintT;
+    CockpitFace faces[7];
+    u8 hasCockpit;
+    u8 secIcon;
+    u8 secLevel;
+    u8 wipeRand;
+} Hud;
+typedef struct {
+    s8 lives;
+    u8 pad01;
+    u8 profileSecondary;
+    u8 pad03;
+    u8 result;
+    u8 goalsDone;
+    u8 goalsHidden;
+} GoalState;
+typedef struct {
+    u16 flags;
+    s16 label;
+    s16 param;
+} MenuItem;
+typedef struct {
+    u8 pad00[0x28];
+    Mat3x4 view;
+} HudMenuCamera;
+typedef struct {
+    u32 active;
+    F5_PTR_CELL(HudMenuCamera) cam0;
+} Viewport;
+typedef struct {
+    u8 pad00[0x70];
+    Vec3f dir;
+} LogoLights;
+typedef struct {
+    F5_PTR_CELL(u16) tile_map;
+    F5_PTR_CELL(u8) tile_records;
+    u8 pad08[0x30];
+    u16 map_width;
+    u16 map_height;
+} WorldMap;
+typedef struct {
+    u8 pad00[6];
     u16 objId;
-    u8 pad8[8];
+    u8 pad08[8];
     Vec3f pos;
 } LevelActor;
 typedef struct {
-    u8 pad0[0x10];
+    u8 pad00[0x10];
     Vec3f pos;
     u8 pad1C[0x10];
     F5_PTR_CELL(LevelActor) link;
@@ -524,75 +282,6 @@ typedef struct {
     s32 cntOff;
     s32 cntOffVal;
 } MarkerActor;
-typedef struct {
-    u8 pad0[0xDBC];
-    f32 markerAngle;
-    f32 markerSpread;
-    f32 markerAlpha;
-    s16 marker;
-    f32 markerFade;
-} RadarMarkerState;
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color4;
-typedef struct {
-    u8 pad0[0xE];
-    s16 v0;
-    s16 v1;
-    u8 pad12[6];
-    u16 u0;
-    u16 pad1A;
-    u16 u1;
-    u16 pad1E;
-    Color4 col;
-} RadarArrowTri;
-typedef struct {
-    u8 pad0[0x900];
-    F5_PTR_CELL(Vtx3s) verts;
-    u8 pad904[0x3C];
-    F5_PTR_CELL(RadarArrowTri) tri_ptr;
-    s32 tri_cnt;
-    u8 pad948[0xAF4 - 0x948];
-    RadarArrowTri tri_base;
-    u8 padB18[0xDBC - 0xB18];
-    f32 angle_center;
-    f32 angle_half;
-    f32 alpha;
-    u8 padDC8[4];
-    f32 flash_t;
-} HudData;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-} RadarPlayerFrame;
-typedef struct {
-    u8 image[0x800];
-    u8 matTmpl[0x24];
-    u8 tex[0x34];
-    u16 material;
-    u16 pad85A;
-    s16 cellX;
-    s16 cellZ;
-    Mat3x4 screenMtx;
-    u8 pad890[0x1C];
-    Mat3x4 localMtx;
-    u8 pad8DC[0x24];
-    F5_PTR_CELL(void) verts_ptr;
-    u8 pad904[0x44];
-    u8 verts[0x58];
-    u8 ckpVerts[0x298];
-    RadarBlip blips[0x40];
-    u16 numBlips;
-    u8 padDBA[0x16];
-    u8 hasCockpitRim;
-} RadarResetState;
-typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-} CtrlInfo;
 
 extern HealthPalEntry g_HudHealthPal[];
 extern HealthPalEntry g_hud_health_pal_steps[];
@@ -606,7 +295,7 @@ extern F5_PTR_CELL(const char) g_hud_sec_icon_names[];
 extern Rgba g_HudSecColour[];
 extern Rgba g_HudSecLvColour[];
 extern u16 g_ObjListHud[1];
-extern F5_PTR_CELL(Camera) g_ViewCamera;
+extern F5_PTR_CELL(CamMode) g_ViewCamera;
 extern PadState g_PadStates[];
 extern f32 g_CtrlAxes[][2];
 extern u8 g_LevelGoalSpeech[][4];
@@ -634,13 +323,16 @@ extern s16 g_RadarMarkerCount;
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 extern u16 g_PlayerStatusFlags;
-extern CraftSlot g_Players[];
+extern PlayerEntry g_Players[];
 extern F5_PTR_CELL(void) g_data_drive;
 extern Rgba g_WipeColour;
 extern u32 g_GameInfoFlags;
 extern const s32 g_CurrentLevelId;
 extern GoalState g_GameState;
-extern SaveOpts g_GameInfo;
+extern union {
+    GameInfo info;
+    struct { u32 hdr[3]; s32 ctrlFlags[1]; } ctrl;
+} g_GameInfo;
 extern u32 g_LoopFlags;
 extern MenuItem g_hud_menu_main[];
 extern MenuItem g_hud_menu_options[];
@@ -687,35 +379,35 @@ extern void audio_options_apply(void);
 extern void sndVolume(s32, s32, s32);
 extern s32 sndFXStart(s32, s32, s32);
 extern void sndFXAssignVolGroup2FXId(s32, s32);
-extern void Font_Layout(u16, HudMenuSprite *, s32, const void *, s32, s32);
+extern void Font_Layout(u16, HudSprite *, s32, const void *, s32, s32);
 extern const char *string_table_get(s32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Matrix3x4 *);
-extern void pose_to_mtx34_scaled(Matrix3x4 *, ObjFrame *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
+extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
 extern void c_memcpy(void *, void *, s32);
-extern void sincos_rotate_buffer_scaled(Matrix3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Matrix3x4 *, f32);
-extern void Glow_MapCanopy(LogoWndFn *, Matrix3x4 *, Vec3f *);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern void rot_matrix_angle_neg_call(void *, f32);
+extern void Glow_MapCanopy(LogoWndFn *, void *, Vec3f *);
 extern u16 actor_create(void *, void *, s32, s8);
 extern char *strcpy(char *, const char *);
 extern f32 math_scalar_util_1(f32, f32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern u16 actor_list_iter_begin(u16, void *);
 extern u16 List_Next(void *);
-extern RadarTargetObj *Obj_Get(u16);
+extern GameObj *Obj_Get(u16);
 extern Vec3f *Obj_GetFrame(u16);
 extern f32 math_scalar_util(f32);
 extern f32 float_fmod_wrap(f32, f32);
-extern RadarPlayerFrame *Player_GetFrame2(s32);
+extern ObjFrame *Player_GetFrame2(s32);
 extern f32 Cockpit_GetHideTimer(void);
-extern void Cockpit_GetMatrix(Mat3x4 *);
+extern void Cockpit_GetMatrix(void *);
 extern u8 Secondary_IsType4Active(void);
 extern LevelActor *Actor_Find(u8 *);
 extern void * Player_GetFrame(s32);
-void hud_craft_pause_init(PauseMenu *pm, f32 dt);
-void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h);
+void hud_craft_pause_init(Hud *pm, f32 dt);
+void hud_craft_pause_render(DrawMsgArgs *args, Hud *h);
 f32 hud_craft_player_bit(s32 player);
 RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx);
-void hud_craft_radar_reset(RadarResetState *r);
+void hud_craft_radar_reset(RadarState *r);
 void hud_craft_radar_clear(void);
 void hud_craft_radar_emit_update(RadarState *radar, f32 dt);
 u8 hud_craft_radar_flags_b(RadarState *radar);
@@ -760,7 +452,7 @@ void hud_craft_gauge_update(Hud *hud, f32 dt) {
         frac = (0.25f - health) * 4.0f;
         pal = g_hud_health_pal_critical;
     } else {
-        shield = g_Players[hud->player].shield;
+        shield = g_Players[hud->player].craft.crashGrace;
         if (shield > 0.0f) {
             pal = g_HudHealthPal;
             hud->lastHealth = health;
@@ -876,18 +568,18 @@ void hud_craft_sprite_init(Hud *hud) {
     hud->secLevel = secLevel;
 }
 
-void Hud_SetupFace(QuadInfo *quad, Holder *holder, u8 translucent) {
-    Vert8 *verts;
+void Hud_SetupFace(CockpitFace *quad, NamedNode *holder, u8 translucent) {
+    Vtx3s *verts;
     u32 best;
     u32 i;
 
-    F5_PTR_GET(holder->mesh, MeshObj)->flags &= ~8U;
-    F5_PTR_GET(holder->mesh, MeshObj)->flags |= 0x20000U;
+    F5_PTR_GET(holder->obj, HalObj)->flags &= ~8U;
+    F5_PTR_GET(holder->obj, HalObj)->flags |= 0x20000U;
     quad->flags = 0xC;
     quad->offsets = 0x0A0C9005U;
     quad->texShift = 0;
 
-    verts = F5_PTR_GET(F5_PTR_GET(holder->mesh, MeshObj)->verts, Vert8);
+    verts = F5_PTR_GET(F5_PTR_GET(holder->obj, HalObj)->verts, Vtx3s);
 
     best = 0;
     for (i = 1; i < 4; i++) {
@@ -934,7 +626,7 @@ void Hud_SetupFace(QuadInfo *quad, Holder *holder, u8 translucent) {
     if (translucent != 0) {
         quad->flags |= 2;
     }
-    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->mesh, MeshObj)->sub, SubObj)->prims, void, &quad->flags);
+    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->obj, HalObj)->prims, HalMesh)->polys, void, &quad->flags);
 }
 
 static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16 x, s16 y, f64 scale, u32 flags) {
@@ -1009,9 +701,9 @@ static __inline__ void Hud_SetText(CockpitFace *f, u16 tex, Rgba *rgba) {
 
 s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
     u8 name[20];
-    void *mtx;
+    Mat3x4 *mtx;
     s32 inCockpit;
-    Hud *sv = F5_PTR_GET(obj->data, void);
+    Hud *sv = F5_PTR_GET(obj->data, Hud);
     s32 i;
 
     switch (msg) {
@@ -1053,7 +745,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             sv->colour[8].c[2] = 0xC;
             sv->spr[8].flags |= 0x02400003;
 
-            F5_PTR_SET(sv->radar, void, hud_craft_radar_assets_init(&sv->radarNode, &mtx));
+            F5_PTR_SET(sv->radar, RadarState, hud_craft_radar_assets_init(&sv->radarNode, &mtx));
             hal_MtxSetScale(mtx, 0.13f, 0.13f, 0.2f);
             vec3_add_inplace(mtx, 0.55f, -0.372f, 0.9f);
 
@@ -1114,16 +806,16 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
 
             if (1) {
                 hob_model_load("gnrc_stuff/r_logo_ref", 0, 0, 0);
-                F5_PTR_SET(sv->logo, void, hob_inst_create("r_logo_ref"));
+                F5_PTR_SET(sv->logo, LogoModelInst, hob_inst_create("r_logo_ref"));
                 Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x30440000, 0x100008);
                 if (g_GameInfoFlags & 1) {
                     Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x10420000, 0x31C00000);
                 }
             } else {
                 hob_model_load("gnrc_stuff/r_logo", 0, 1, 0x30440000);
-                F5_PTR_SET(sv->logo, void, hob_inst_create("r_logo_ref"));
+                F5_PTR_SET(sv->logo, LogoModelInst, hob_inst_create("r_logo_ref"));
             }
-            F5_PTR_SET(sv->logoWnd, void, hob_inst_find_tag_by_name(F5_PTR_GET(sv->logo, void), "wnd_a"));
+            F5_PTR_SET(sv->logoWnd, LogoWnd, hob_inst_find_tag_by_name(F5_PTR_GET(sv->logo, void), "wnd_a"));
             sv->menuState = 0;
             sv->wipeTex[0] = tex_load_single("ov/ov_wb", 0, 0);
             sv->wipeTex[1] = tex_load_single("ov/ov_wp", 0, 0);
@@ -1197,7 +889,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             } else {
                 sv->spr[4].x = (f32)Subtitles_LayoutWidth() * -131.0f / 320.0f;
             }
-            hud_craft_radar_emit_update(F5_PTR_GET(sv->radar, void), *dtp);
+            hud_craft_radar_emit_update(F5_PTR_GET(sv->radar, RadarState), *dtp);
             if (sv->wipe > 0.0f) {
                 sv->wipe -= sv->wipeRate * *dtp;
                 if (sv->wipe <= 0.0f) {
@@ -1210,24 +902,24 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
             inCockpit = 0;
             if (g_CurrentLevelId != 0x14) {
-                hud_craft_radar_reset(F5_PTR_GET(sv->radar, void));
-                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(F5_PTR_GET(sv->radar, void))) {
-                    DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
-                    if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListCockpit, F5Ptr32), DrawNode)) != NULL) {
-                        F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
+                hud_craft_radar_reset(F5_PTR_GET(sv->radar, RadarState));
+                if (F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3 && (g_PlayerCtrlFlags & 0x10) && hud_craft_radar_flags_b(F5_PTR_GET(sv->radar, RadarState))) {
+                    ModelNode *node = F5_PTR_GET(sv->radarNode, ModelNode);
+                    if (F5_PTR_SET(node->next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[2], F5Ptr32), ModelNode)) != NULL) {
+                        F5_PTR_SET(F5_PTR_GET(node->next, ModelNode)->prev, ModelNode, node);
                     }
-                    F5_PTR_SET(node->prev, struct DrawNode, NULL);
-                    F5_PTR_STORE(F5_PTR_GET(args->drawListCockpit, F5Ptr32), DrawNode, node);
+                    F5_PTR_SET(node->prev, ModelNode, NULL);
+                    F5_PTR_STORE(F5_PTR_GET(args->drawList[2], F5Ptr32), ModelNode, node);
                     inCockpit = 1;
                 }
-                if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
+                if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3) {
                     if (!inCockpit) {
-                        DrawNode *node = F5_PTR_GET(sv->radarNode, DrawNode);
-                        if (F5_PTR_SET(node->next, struct DrawNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode)) != NULL) {
-                            F5_PTR_SET(F5_PTR_GET(node->next, struct DrawNode)->prev, struct DrawNode, node);
+                        ModelNode *node = F5_PTR_GET(sv->radarNode, ModelNode);
+                        if (F5_PTR_SET(node->next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
+                            F5_PTR_SET(F5_PTR_GET(node->next, ModelNode)->prev, ModelNode, node);
                         }
-                        F5_PTR_SET(node->prev, struct DrawNode, NULL);
-                        F5_PTR_STORE(F5_PTR_GET(args->drawListScreen, F5Ptr32), DrawNode, node);
+                        F5_PTR_SET(node->prev, ModelNode, NULL);
+                        F5_PTR_STORE(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode, node);
                     }
                     for (i = 8; i >= 0; i--) {
                         s32 slot;
@@ -1269,9 +961,9 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                                 F5_PTR_SET(F5_PTR_GET(sv->spr[slot].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[slot]);
                             }
                             F5_PTR_SET(sv->spr[slot].prev, struct HudSprite, NULL);
-                            F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite, &sv->spr[slot]);
+                            F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, void, &sv->spr[slot]);
                         }
-                        if (sv->hasCockpit && F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
+                        if (sv->hasCockpit && F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3) {
                             switch (i) {
                                 case HUDSPR_SECONDARY:
                                     if (Player_GetCraftType(0) != 4 && g_GameState.profileSecondary != 0xFF) {
@@ -1335,7 +1027,7 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
                     F5_PTR_SET(F5_PTR_GET(sv->spr[0].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[0]);
                 }
                 F5_PTR_SET(sv->spr[0].prev, struct HudSprite, NULL);
-                F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite, &sv->spr[0]);
+                F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, void, &sv->spr[0]);
             }
             break;
         }
@@ -1372,72 +1064,72 @@ u8 hud_craft_menu_init(s32 player, u32 action) {
     return res != 0;
 }
 
-void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
+void hud_craft_pause_init(Hud *pm, f32 dt) {
     s32 i;
-    if (pm->state == 0) {
+    if (pm->menuState == 0) {
         if (g_LoopMode != 5) {
             return;
         }
-        pm->state = 1;
+        pm->menuState = 1;
         pm->sel = 0;
-        pm->menu_id = 0;
-        pm->btn_lock = 1;
-        pm->save_timer = 0;
-        F5_PTR_SET(pm->node_child, void, NULL);
-        F5_PTR_SET(pm->node_parent, void, NULL);
-        F5_PTR_SET(pm->node_prev, void, NULL);
-        F5_PTR_SET(pm->node_next, void, NULL);
-        F5_PTR_SET(pm->node_obj, void, &pm->obj_next);
-        pm->node_flags = 0;
-        pm->repeat_t2 = pm->repeat_t = pm->anim_t = pm->blink_t = pm->spin = pm->fade = 0.0f;
-        cast_walk_rec_init_triple(pm->node_mtx, 0.0f, 0.0f, 1.0f);
-        pm->obj_flags = 0x02560000;
-        pm->obj_num_verts = 4;
-        F5_PTR_SET(pm->obj_prims, void, &pm->mesh_next);
-        F5_PTR_SET(pm->obj_prev, void, NULL);
-        F5_PTR_SET(pm->obj_next, void, NULL);
-        F5_PTR_SET(pm->obj_src, void, NULL);
-        pm->obj_lights = 0.0f;
-        pm->obj_fog = 0;
-        pm->obj_num_norms = 0;
-        F5_PTR_SET(pm->obj_verts, void, pm->verts);
-        F5_PTR_SET(pm->obj_norms, void, NULL);
-        node_pending_pair_clear(&pm->obj_next);
-        F5_PTR_SET(pm->mesh_polys, void, &pm->poly_flags);
-        pm->mesh_num_polys = 1;
-        pm->poly_flags = 8;
-        pm->poly_v2 = 1;
-        pm->poly_v0 = 3;
-        pm->poly_v1 = 2;
-        pm->verts[3].x = -0x100;
-        pm->verts[1].y = -0x100;
-        pm->verts[0].y = -0x100;
-        pm->verts[0].x = -0x100;
-        F5_PTR_SET(pm->mesh_prev, void, NULL);
-        F5_PTR_SET(pm->mesh_next, void, NULL);
-        pm->poly_off = 0x060C5140;
-        pm->poly_pad = 0;
-        pm->poly_v3 = 0;
-        pm->poly_rgba[0] = 0;
-        pm->poly_rgba[1] = 0;
-        pm->poly_rgba[2] = 0;
-        pm->poly_rgba[3] = 0;
-        pm->verts[3].y = 0x100;
-        pm->verts[2].y = 0x100;
-        pm->verts[2].x = 0x100;
-        pm->verts[1].x = 0x100;
-        pm->verts[3].z = 0;
-        pm->verts[2].z = 0;
-        pm->verts[1].z = 0;
-        pm->verts[0].z = 0;
-        pm->poly_flags |= 2;
+        pm->menuId = 0;
+        pm->btnLock = 1;
+        pm->saveTimer = 0;
+        F5_PTR_SET(pm->menuNode.child, struct ModelNode, NULL);
+        F5_PTR_SET(pm->menuNode.parent, ModelNode, NULL);
+        F5_PTR_SET(pm->menuNode.prev, ModelNode, NULL);
+        F5_PTR_SET(pm->menuNode.next, ModelNode, NULL);
+        F5_PTR_SET(pm->menuNode.objects, void, &pm->menuObj);
+        pm->menuNode.nodeFlags = 0;
+        pm->repeatT2 = pm->repeatT = pm->animT = pm->blinkT = pm->logoSpin = pm->menuFade = 0.0f;
+        cast_walk_rec_init_triple(pm->menuNode.local, 0.0f, 0.0f, 1.0f);
+        pm->menuObj.flags = 0x02560000;
+        pm->menuObj.numVerts = 4;
+        F5_PTR_SET(pm->menuObj.prims, HalMesh, &pm->menuMesh);
+        F5_PTR_SET(pm->menuObj.prev, void, NULL);
+        F5_PTR_SET(pm->menuObj.next, void, NULL);
+        F5_PTR_SET(pm->menuObj.src, void, NULL);
+        pm->menuObj.lights.f = 0.0f;
+        pm->menuObj.fog = 0;
+        pm->menuObj.numNorms = 0;
+        F5_PTR_SET(pm->menuObj.verts, Vtx3s, pm->menuVerts);
+        F5_PTR_SET(pm->menuObj.norms, void, NULL);
+        node_pending_pair_clear(&pm->menuObj);
+        F5_PTR_SET(pm->menuMesh.polys, void, &pm->menuPoly);
+        pm->menuMesh.numPolys = 1;
+        pm->menuPoly.flags = 8;
+        pm->menuPoly.v2 = 1;
+        pm->menuPoly.v0 = 3;
+        pm->menuPoly.v1 = 2;
+        pm->menuVerts[3].x = -0x100;
+        pm->menuVerts[1].y = -0x100;
+        pm->menuVerts[0].y = -0x100;
+        pm->menuVerts[0].x = -0x100;
+        F5_PTR_SET(pm->menuMesh.prev, void, NULL);
+        F5_PTR_SET(pm->menuMesh.next, void, NULL);
+        pm->menuPoly.off = 0x060C5140;
+        pm->menuPoly.mat = 0;
+        pm->menuPoly.v3 = 0;
+        pm->menuPoly.rgba[0] = 0;
+        pm->menuPoly.rgba[1] = 0;
+        pm->menuPoly.rgba[2] = 0;
+        pm->menuPoly.rgba[3] = 0;
+        pm->menuVerts[3].y = 0x100;
+        pm->menuVerts[2].y = 0x100;
+        pm->menuVerts[2].x = 0x100;
+        pm->menuVerts[1].x = 0x100;
+        pm->menuVerts[3].z = 0;
+        pm->menuVerts[2].z = 0;
+        pm->menuVerts[1].z = 0;
+        pm->menuVerts[0].z = 0;
+        pm->menuPoly.flags |= 2;
         sndFXAssignVolGroup2FXId(0x17, 0xA);
         sndFXAssignVolGroup2FXId(0x16, 0xA);
         sndVolume(0x7F, 0, 0xA);
-        pm->hint_idx = 0;
-        pm->hint_t = 8.0f;
+        pm->hintIdx = 0;
+        pm->hintT = 8.0f;
         for (i = 0; i < 4; i++) {
-            pm->saved_snd[i] = g_CtrlKeyLatch_ovl0[i];
+            pm->savedSnd[i] = g_CtrlKeyLatch_ovl0[i];
             g_CtrlKeyLatch_ovl0[i] = 0;
         }
         if (!(g_GameInfoFlags & 1)) {
@@ -1449,22 +1141,22 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
         }
     }
 
-    pm->spin += dt * 0.25f * 3.1415927f;
-    if (pm->state == 1) {
-        pm->fade += dt;
-        if (pm->fade >= 1.0f) {
-            pm->state = 3;
-            pm->fade = 1.0f;
+    pm->logoSpin += dt * 0.25f * 3.1415927f;
+    if (pm->menuState == 1) {
+        pm->menuFade += dt;
+        if (pm->menuFade >= 1.0f) {
+            pm->menuState = 3;
+            pm->menuFade = 1.0f;
         }
-    } else if (pm->state == 2) {
-        pm->fade -= dt;
-        if (pm->fade <= 0.0f) {
-            pm->state = 0;
+    } else if (pm->menuState == 2) {
+        pm->menuFade -= dt;
+        if (pm->menuFade <= 0.0f) {
+            pm->menuState = 0;
             g_LoopEvents |= 0x20;
             sndFXAssignVolGroup2FXId(0x17, 0xFE);
             sndFXAssignVolGroup2FXId(0x16, 0xFE);
             for (i = 0; i < 4; i++) {
-                g_CtrlKeyLatch_ovl0[i] = pm->saved_snd[i];
+                g_CtrlKeyLatch_ovl0[i] = pm->savedSnd[i];
             }
             if (!(g_GameInfoFlags & 1)) {
                 g_HalRenderEnableMask &= ~0x15;
@@ -1474,25 +1166,25 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                 g_HalRenderDisableMask |= 0xC;
             }
         }
-        if (g_PauseKeepMenu != 0 && (g_LoopFlags & 0x100) && pm->fade < 0.5f) {
+        if (g_PauseKeepMenu != 0 && (g_LoopFlags & 0x100) && pm->menuFade < 0.5f) {
             g_LoopFlags &= ~0x100;
         }
-    } else if (pm->state == 3) {
+    } else if (pm->menuState == 3) {
             MenuItem *menu;
             MenuItem *cur;
             MenuItem *p;
             s32 count;
 
-            cur = (pm->menu_id == 0) ? g_hud_menu_main
-                : (pm->menu_id == 1) ? g_hud_menu_options
-                : (pm->menu_id == 2) ? g_HudMenuAudio
+            cur = (pm->menuId == 0) ? g_hud_menu_main
+                : (pm->menuId == 1) ? g_hud_menu_options
+                : (pm->menuId == 2) ? g_HudMenuAudio
                 : g_hud_menu_confirm;
             menu = cur;
 
-            if (pm->menu_id == 0) {
-                if (pm->save_timer != 0) {
-                    pm->save_timer--;
-                    if (pm->save_timer == 0) {
+            if (pm->menuId == 0) {
+                if (pm->saveTimer != 0) {
+                    pm->saveTimer--;
+                    if (pm->saveTimer == 0) {
                         save_options_commit();
                     }
                 }
@@ -1510,30 +1202,30 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                 }
             }
 
-            if (!(g_GameInfoFlags & 8) && pm->menu_id == 0 && speech_get_current_remaining(0) < 0) {
-                pm->hint_t -= dt;
-                if (pm->hint_t <= 0.0f) {
-                    if (g_LevelGoalSpeech[g_CurrentLevelId][pm->hint_idx] != 0xFF &&
-                        !((g_GameState.goalsHidden >> pm->hint_idx) & 1) &&
-                        !((g_GameState.goalsDone >> pm->hint_idx) & 1)) {
-                        speech_queue_front(g_LevelGoalSpeech[g_CurrentLevelId][pm->hint_idx] + 0x2C0, 0x73, 0.0f, 0x80);
-                        pm->active_hint = pm->hint_idx;
-                        pm->hint_idx = (pm->hint_idx + 1) % 4;
-                        pm->hint_t = (pm->hint_idx == 0) ? 1000.0f : 0.5f;
+            if (!(g_GameInfoFlags & 8) && pm->menuId == 0 && speech_get_current_remaining(0) < 0) {
+                pm->hintT -= dt;
+                if (pm->hintT <= 0.0f) {
+                    if (g_LevelGoalSpeech[g_CurrentLevelId][pm->hintIdx] != 0xFF &&
+                        !((g_GameState.goalsHidden >> pm->hintIdx) & 1) &&
+                        !((g_GameState.goalsDone >> pm->hintIdx) & 1)) {
+                        speech_queue_front(g_LevelGoalSpeech[g_CurrentLevelId][pm->hintIdx] + 0x2C0, 0x73, 0.0f, 0x80);
+                        pm->activeHint = pm->hintIdx;
+                        pm->hintIdx = (pm->hintIdx + 1) % 4;
+                        pm->hintT = (pm->hintIdx == 0) ? 1000.0f : 0.5f;
                     } else {
-                        pm->hint_idx = (pm->hint_idx + 1) % 4;
-                        pm->hint_t = (pm->hint_idx == 0) ? 1000.0f : 0.1f;
-                        pm->active_hint = 0xFF;
+                        pm->hintIdx = (pm->hintIdx + 1) % 4;
+                        pm->hintT = (pm->hintIdx == 0) ? 1000.0f : 0.1f;
+                        pm->activeHint = 0xFF;
                     }
                 } else {
-                    pm->active_hint = 0xFF;
+                    pm->activeHint = 0xFF;
                 }
             }
 
-            pm->blink_t += dt;
-            pm->repeat_t -= dt;
-            pm->repeat_t2 -= dt;
-            pm->anim_t += dt * 0.75f;
+            pm->blinkT += dt;
+            pm->repeatT -= dt;
+            pm->repeatT2 -= dt;
+            pm->animT += dt * 0.75f;
 
             if (g_PlayerDying != 0) {
                 g_HalRenderEnableMask &= ~0x1D;
@@ -1546,16 +1238,16 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                 return;
             }
 
-            if (hud_craft_menu_init(pm->player, 4) && pm->menu_id != 0 && pm->btn_lock == 0) {
-                pm->btn_lock = 1;
+            if (hud_craft_menu_init(pm->player, 4) && pm->menuId != 0 && pm->btnLock == 0) {
+                pm->btnLock = 1;
                 count = 1;
-                pm->menu_id = 0;
+                pm->menuId = 0;
                 pm->sel = 0;
-                pm->hint_idx = 0;
-                pm->hint_t = 8.0f;
+                pm->hintIdx = 0;
+                pm->hintT = 8.0f;
             } else if (hud_craft_menu_init(pm->player, 6) || hud_craft_menu_init(pm->player, 5)) {
-                if (pm->btn_lock == 0) {
-                    pm->btn_lock = 1;
+                if (pm->btnLock == 0) {
+                    pm->btnLock = 1;
                     if (cur->flags & 0x20) {
                         menu = (cur->param == 0) ? g_hud_menu_main
                              : (cur->param == 1) ? g_hud_menu_options
@@ -1565,48 +1257,48 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                         for (i = 0; menu[i].flags != 0xFFFF; i++) {
                             if (menu[i].flags & 1) {
                                 count++;
-                                if ((menu[i].flags & 0x20) && menu[i].param == pm->menu_id) {
+                                if ((menu[i].flags & 0x20) && menu[i].param == pm->menuId) {
                                     break;
                                 }
                             }
                         }
-                        pm->menu_id = cur->param;
+                        pm->menuId = cur->param;
                         pm->sel = count - 1;
-                        pm->hint_idx = 0;
-                        pm->hint_t = 8.0f;
+                        pm->hintIdx = 0;
+                        pm->hintT = 8.0f;
                     } else if (cur->flags & 0x80) {
                         g_GameState.result = 0;
                         g_LoopEvents |= 1;
                     } else if (cur->flags & 4) {
-                        g_GameInfo.ctrlFlags[pm->player] ^= 1 << cur->param;
-                        pm->save_timer = 3;
+                        g_GameInfo.ctrl.ctrlFlags[pm->player] ^= 1 << cur->param;
+                        pm->saveTimer = 3;
                     } else if (cur->flags & 8) {
-                        g_GameInfo.optFlags ^= 1 << cur->param;
-                        pm->save_timer = 3;
+                        g_GameInfo.info.flags ^= 1 << cur->param;
+                        pm->saveTimer = 3;
                         if (cur->param == 7) {
                             audio_options_apply();
                         }
                     } else if (cur->flags & 2) {
                         g_LoopFlags ^= 1 << cur->param;
-                        pm->save_timer = 3;
+                        pm->saveTimer = 3;
                     } else if (cur->flags & 0x40) {
-                        pm->state = 2;
+                        pm->menuState = 2;
                     }
                     sndFXStart(0x17, 0x5F, 0x40);
                 }
             } else {
-                pm->btn_lock = 0;
+                pm->btnLock = 0;
             }
 
             if (cur->flags & 0x200) {
                 s32 changed = 0;
                 f32 val;
                 if (cur->param == 0) {
-                    val = (f32)g_GameInfo.vol[0];
+                    val = (f32)g_GameInfo.info.volume[0];
                 } else if (cur->param == 1) {
-                    val = (f32)g_GameInfo.vol[1];
+                    val = (f32)g_GameInfo.info.volume[1];
                 } else {
-                    val = (f32)g_GameInfo.vol[2];
+                    val = (f32)g_GameInfo.info.volume[2];
                 }
                 if (hud_craft_menu_init(pm->player, 2)) {
                     val -= dt * 32.0f;
@@ -1623,64 +1315,64 @@ void hud_craft_pause_init(PauseMenu *pm, f32 dt) {
                 }
                 if (changed) {
                     if (cur->param == 0) {
-                        g_GameInfo.vol[0] = (u8)val;
+                        g_GameInfo.info.volume[0] = (u8)val;
                     } else if (cur->param == 1) {
-                        g_GameInfo.vol[1] = (u8)val;
+                        g_GameInfo.info.volume[1] = (u8)val;
                     } else {
-                        g_GameInfo.vol[2] = (u8)val;
+                        g_GameInfo.info.volume[2] = (u8)val;
                     }
-                    pm->save_timer = 3;
+                    pm->saveTimer = 3;
                     audio_options_apply();
                 }
             }
 
             if (hud_craft_menu_init(pm->player, 0) || (cur->label == 0x32 && hud_craft_menu_init(pm->player, 2))) {
-                if (pm->repeat_t <= 0.0f) {
-                    pm->repeat_t = 0.5f;
-                    pm->blink_t = 0.25f;
+                if (pm->repeatT <= 0.0f) {
+                    pm->repeatT = 0.5f;
+                    pm->blinkT = 0.25f;
                     if (--pm->sel < 0) {
                         pm->sel = count - 1;
                     }
                     sndFXStart(0x16, 0x5F, 0x40);
                 }
             } else if (hud_craft_menu_init(pm->player, 1) || (cur->label == 0x31 && hud_craft_menu_init(pm->player, 3))) {
-                if (pm->repeat_t <= 0.0f) {
-                    pm->repeat_t = 0.5f;
-                    pm->blink_t = 0.25f;
+                if (pm->repeatT <= 0.0f) {
+                    pm->repeatT = 0.5f;
+                    pm->blinkT = 0.25f;
                     if (++pm->sel >= count) {
                         pm->sel = 0;
                     }
                     sndFXStart(0x16, 0x5F, 0x40);
                 }
             } else {
-                pm->repeat_t = 0.0f;
+                pm->repeatT = 0.0f;
             }
 
-            if (g_GameInfo.ctrlFlags[pm->player] & 8) {
+            if (g_GameInfo.ctrl.ctrlFlags[pm->player] & 8) {
                 g_LoopFlags &= ~0x80;
             } else {
                 g_LoopFlags |= 0x80;
             }
             if (g_LoopMode != 5) {
-                pm->state = 2;
+                pm->menuState = 2;
             }
     }
 }
 
-static __inline__ HudMenuItem *Hud_MenuItems(s32 id) {
+static __inline__ MenuItem *Hud_MenuItems(s32 id) {
     if (id != 0) {
         if (id != 1) {
             if (id == 2) {
-                return (HudMenuItem *)g_HudMenuAudio;
+                return g_HudMenuAudio;
             }
-            return (HudMenuItem *)g_hud_menu_confirm;
+            return g_hud_menu_confirm;
         }
-        return (HudMenuItem *)g_hud_menu_options;
+        return g_hud_menu_options;
     }
-    return (HudMenuItem *)g_hud_menu_main;
+    return g_hud_menu_main;
 }
 
-void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
+void hud_craft_pause_render(DrawMsgArgs *args, Hud *h) {
     u8 buf[80];
     ObjFrame f;
     Vec3f v;
@@ -1692,8 +1384,8 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     s32 barW = 0;
     s32 valW = 0;
     s32 goalEnd = 0;
-    HudMenuItem *it;
-    HudMenuSprite *s;
+    MenuItem *it;
+    HudSprite *s;
     s32 y;
     s32 n;
     s32 j;
@@ -1704,7 +1396,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         return;
     }
 
-    if (g_GameInfo.vol[2] == 0) {
+    if (g_GameInfo.info.volume[2] == 0) {
         g_HudMenuAudio[17].flags = (g_HudMenuAudio[17].flags & 0x1FFE) | 0x4000;
     } else {
         g_HudMenuAudio[17].flags = (g_HudMenuAudio[17].flags & 0x1FFF) | 0x4001;
@@ -1717,20 +1409,20 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     sel = 0;
     for (n = 0; it->flags != 0xFFFF; n++, it++) {
         s = &h->menuSpr[n];
-        F5_PTR_SET(s->prev, struct HudMenuSprite, (n == 0) ? NULL : &h->menuSpr[n - 1]);
-        F5_PTR_SET(s->next, struct HudMenuSprite, &h->menuSpr[n + 1]);
+        F5_PTR_SET(s->prev, struct HudSprite, (n == 0) ? NULL : &h->menuSpr[n - 1]);
+        F5_PTR_SET(s->next, struct HudSprite, &h->menuSpr[n + 1]);
         s->rows = 1;
         s->cols = 1;
-        F5_PTR_SET(s->tiles, u16, (n == 0) ? h->menuTex : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudMenuSprite)->tiles, u16) + F5_PTR_GET(s->prev, struct HudMenuSprite)->cols);
-        F5_PTR_SET(s->positions, Pos2s, (n == 0) ? h->menuPos : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudMenuSprite)->positions, Pos2s) + F5_PTR_GET(s->prev, struct HudMenuSprite)->cols);
+        F5_PTR_SET(s->tiles, u16, (n == 0) ? h->menuTex : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudSprite)->tiles, u16) + F5_PTR_GET(s->prev, struct HudSprite)->cols);
+        F5_PTR_SET(s->positions, Pos2s, (n == 0) ? h->menuPos : F5_PTR_GET(F5_PTR_GET(s->prev, struct HudSprite)->positions, Pos2s) + F5_PTR_GET(s->prev, struct HudSprite)->cols);
         s->flags = 0x32;
-        s->fog = F5_PTR_GET(args->view, HudMenuView)->zNear;
-        s->rgba[0] = 0xE1;
+        s->fog = F5_PTR_GET(args->view, HalView)->zNear;
+        s->rgba.c[0] = 0xE1;
         s->scaleY = 1.0f;
         s->scaleX = 1.0f;
-        s->rgba[1] = 0xAF;
-        s->rgba[2] = 0;
-        s->rgba[3] = 0xFF;
+        s->rgba.c[1] = 0xAF;
+        s->rgba.c[2] = 0;
+        s->rgba.c[3] = 0xFF;
 
         if (lineH == 0) {
             Font_Layout(g_subtitleWindow, s, 0x50, "A\nA", 0, 0);
@@ -1750,34 +1442,34 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             barW = 100;
         }
         if (it->flags & 0x4000) {
-            s->rgba[0] = 0xA0;
-            s->rgba[1] = 0x7D;
-            s->rgba[2] = 0;
+            s->rgba.c[0] = 0xA0;
+            s->rgba.c[1] = 0x7D;
+            s->rgba.c[2] = 0;
         }
         if (it->flags & 0x8000) {
-            s->rgba[0] = 0xFF;
-            s->rgba[1] = 0xFF;
-            s->rgba[2] = 0xFF;
+            s->rgba.c[0] = 0xFF;
+            s->rgba.c[1] = 0xFF;
+            s->rgba.c[2] = 0xFF;
         }
         if (it->flags & 1) {
-            if (h->cursor == sel) {
-                s->rgba[0] = (u8)((f32)s->rgba[0] + __sinf(h->blink * 3.1415927f * 2.0f) * 40.0f);
-                s->rgba[1] = (u8)((f32)s->rgba[1] + __sinf(h->blink * 3.1415927f * 2.0f) * 40.0f);
+            if (h->sel == sel) {
+                s->rgba.c[0] = (u8)((f32)s->rgba.c[0] + __sinf(h->blinkT * 3.1415927f * 2.0f) * 40.0f);
+                s->rgba.c[1] = (u8)((f32)s->rgba.c[1] + __sinf(h->blinkT * 3.1415927f * 2.0f) * 40.0f);
             }
             sel++;
         }
 
         if (it->flags & 0x10) {
-            u8 slot = g_LevelGoalSlots[g_CurrentLevelId][it->text];
-            if (slot == 0 || ((g_GameState.goalsHidden >> it->text) & 1)) {
+            u8 slot = g_LevelGoalSlots[g_CurrentLevelId][it->label];
+            if (slot == 0 || ((g_GameState.goalsHidden >> it->label) & 1)) {
                 n--;
                 continue;
             }
-            if (h->speakingGoal == it->text) {
-                s->rgba[0] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 160.0f);
-                s->rgba[1] = (u8)(__cosf(h->blink * 3.1415927f * 2.0f) * 30.0f + 125.0f);
+            if (h->activeHint == it->label) {
+                s->rgba.c[0] = (u8)(__cosf(h->blinkT * 3.1415927f * 2.0f) * 30.0f + 160.0f);
+                s->rgba.c[1] = (u8)(__cosf(h->blinkT * 3.1415927f * 2.0f) * 30.0f + 125.0f);
             }
-            sprintf(buf, "# %s", string_table_get(g_LevelGoalSlots[g_CurrentLevelId][it->text]));
+            sprintf(buf, "# %s", string_table_get(g_LevelGoalSlots[g_CurrentLevelId][it->label]));
             {
                 s32 col;
                 for (j = 2, col = 0; buf[j] != 0; j++, col++) {
@@ -1804,11 +1496,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                 buf[j++] = '\n';
                 buf[j++] = 'A';
                 buf[j++] = 0;
-                if ((g_GameState.goalsDone >> it->text) & 1) {
+                if ((g_GameState.goalsDone >> it->label) & 1) {
                     buf[0] = '$';
-                    s->rgba[0] = 0x46;
-                    s->rgba[1] = 0xE1;
-                    s->rgba[2] = 0x46;
+                    s->rgba.c[0] = 0x46;
+                    s->rgba.c[1] = 0xE1;
+                    s->rgba.c[2] = 0x46;
                 }
                 Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
                 s->y = (f32)y;
@@ -1822,31 +1514,31 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
                 y += lineH / 3;
             }
         } else if (it->flags & 0x1000) {
-            y += (it->text * lineH) / 2;
+            y += (it->label * lineH) / 2;
             n--;
             continue;
         } else if (it->flags & 0xE) {
             if (it->flags & 4) {
-                scratch = g_GameInfo.ctrlFlags[h->player] & (1 << it->arg);
+                scratch = g_GameInfo.ctrl.ctrlFlags[h->player] & (1 << it->param);
             } else if (it->flags & 8) {
-                scratch = g_GameInfo.optFlags & (1 << it->arg);
+                scratch = g_GameInfo.info.flags & (1 << it->param);
             } else if (it->flags & 2) {
-                scratch = g_LoopFlags & (1 << it->arg);
+                scratch = g_LoopFlags & (1 << it->param);
             } else {
                 scratch = 1;
             }
             if (it->flags & 0x100) {
                 scratch = (scratch == 0);
             }
-            if ((it->flags & 8) && it->arg == 4 && g_GameInfo.vol[2] == 0) {
+            if ((it->flags & 8) && it->param == 4 && g_GameInfo.info.volume[2] == 0) {
                 scratch = 0;
             }
-            sprintf(buf, "%s  A", string_table_get(it->text));
+            sprintf(buf, "%s  A", string_table_get(it->label));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             if (maxW < F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW) {
                 maxW = F5_PTR_GET(s->positions, Pos2s)[s->cols - 1][0] + valW;
             }
-            sprintf(buf, "%s\n%sAAA", string_table_get(it->text), string_table_get(scratch != 0 ? 0x2C : 0x2D));
+            sprintf(buf, "%s\n%sAAA", string_table_get(it->label), string_table_get(scratch != 0 ? 0x2C : 0x2D));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             s->cols -= 2;
@@ -1861,19 +1553,19 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->y = (f32)y;
             F5_PTR_GET(s->tiles, u16)[0] = h->wipeTex[0];
-            if (it->arg == 0) {
-                if (it->text == 0) {
-                    scratch = g_GameInfo.vol[0];
-                } else if (it->text == 1) {
-                    scratch = g_GameInfo.vol[1];
+            if (it->param == 0) {
+                if (it->label == 0) {
+                    scratch = g_GameInfo.info.volume[0];
+                } else if (it->label == 1) {
+                    scratch = g_GameInfo.info.volume[1];
                 } else {
-                    scratch = g_GameInfo.vol[2];
+                    scratch = g_GameInfo.info.volume[2];
                 }
-                s->rgba[3] = 0xFF;
+                s->rgba.c[3] = 0xFF;
                 s->scaleX = ((f32)barW / 16.0f) / 127.0f * (f32)scratch;
                 if (s->scaleX < 0.01f) {
                     s->scaleX = 1.0f;
-                    s->rgba[3] = 0;
+                    s->rgba.c[3] = 0;
                 }
                 s->x = (f32)(-barW / 2);
                 s->scaleY = 0.8f;
@@ -1883,21 +1575,21 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             } else {
                 s->scaleX = ((f32)barW + 2.0f) / 16.0f;
                 s->scaleY = 1.0f;
-                s->rgba[2] = 0;
-                s->rgba[1] = 0;
-                s->rgba[0] = 0;
-                s->rgba[3] = 0x7F;
+                s->rgba.c[2] = 0;
+                s->rgba.c[1] = 0;
+                s->rgba.c[0] = 0;
+                s->rgba.c[3] = 0x7F;
                 s->flags |= 1;
                 s->x = (f32)(-(barW + 2) / 2);
             }
             s->cols -= 2;
         } else {
-            sprintf(buf, "%sA\nA", string_table_get(it->text));
+            sprintf(buf, "%sA\nA", string_table_get(it->label));
             Font_Layout(g_subtitleWindow, s, 0x50, buf, 0, 0);
             s->cols -= 2;
-            if (it->text == 49) {
+            if (it->label == 49) {
                 s->x = (f32)(-(Subtitles_LayoutWidth() * 50) / 320);
-            } else if (it->text == 50) {
+            } else if (it->label == 50) {
                 s->x = (f32)((Subtitles_LayoutWidth() * 50) / 320 - F5_PTR_GET(s->positions, Pos2s)[s->cols][0]);
             } else {
                 s->x = (f32)(-F5_PTR_GET(s->positions, Pos2s)[s->cols][0] / 2);
@@ -1912,11 +1604,11 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
     }
     if (goalEnd > 0) {
         y -= goalEnd;
-        scratch = (F5_PTR_GET(args->view, HudMenuView)->height / 2 - goalEnd) / 2 + F5_PTR_GET(args->view, HudMenuView)->height / 10;
+        scratch = (F5_PTR_GET(args->view, HalView)->height / 2 - goalEnd) / 2 + F5_PTR_GET(args->view, HalView)->height / 10;
         if (scratch < 0x10) {
             scratch = 0x10;
         }
-        scratch -= F5_PTR_GET(args->view, HudMenuView)->height / 2;
+        scratch -= F5_PTR_GET(args->view, HalView)->height / 2;
     }
 
     it = Hud_MenuItems(h->menuId);
@@ -1928,7 +1620,7 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
             continue;
         }
         if (it->flags & 0x10) {
-            if (g_LevelGoalSlots[g_CurrentLevelId][it->text] == 0 || ((g_GameState.goalsHidden >> it->text) & 1)) {
+            if (g_LevelGoalSlots[g_CurrentLevelId][it->label] == 0 || ((g_GameState.goalsHidden >> it->label) & 1)) {
                 n--;
                 continue;
             }
@@ -1956,45 +1648,45 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         if (goalEnd > 0 && s->y < (f32)goalEnd) {
             s->y = (f32)scratch + s->y;
         } else if (goalEnd > 0) {
-            s->y = (f32)((F5_PTR_GET(args->view, HudMenuView)->height / 2 - y) / 2 - goalEnd) + s->y;
+            s->y = (f32)((F5_PTR_GET(args->view, HalView)->height / 2 - y) / 2 - goalEnd) + s->y;
         } else {
             s->y = s->y + (f32)(-y / 2);
         }
     }
 
     if (n > 0 && h->menuState == 3) {
-        F5_PTR_SET(h->menuSpr[n - 1].next, struct HudMenuSprite, F5_PTR_GET(F5_PTR_GET(args->view, HudMenuView)->bitmaps, HudMenuSprite));
-        if (F5_PTR_GET(h->menuSpr[n - 1].next, struct HudMenuSprite) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(h->menuSpr[n - 1].next, struct HudMenuSprite)->prev, struct HudMenuSprite, &h->menuSpr[n - 1]);
+        F5_PTR_SET(h->menuSpr[n - 1].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite));
+        if (F5_PTR_GET(h->menuSpr[n - 1].next, struct HudSprite) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(h->menuSpr[n - 1].next, struct HudSprite)->prev, struct HudSprite, &h->menuSpr[n - 1]);
         }
-        F5_PTR_SET(h->menuSpr[0].prev, struct HudMenuSprite, NULL);
-        F5_PTR_SET(F5_PTR_GET(args->view, HudMenuView)->bitmaps, HudMenuSprite, &h->menuSpr[0]);
+        F5_PTR_SET(h->menuSpr[0].prev, struct HudSprite, NULL);
+        F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, void, &h->menuSpr[0]);
     }
 
     matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view);
     f.pos.x += f.fwd.x;
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
-    pose_to_mtx34_scaled(&h->menuNode.local, &f, 1.0f);
-    c_memcpy(&h->menuNode.local, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view, 0x30);
-    vec3_add_inplace(&h->menuNode.local, h->menuNode.local.m[2], h->menuNode.local.m[5], h->menuNode.local.m[8]);
+    pose_to_mtx34_scaled(h->menuNode.local, &f, 1.0f);
+    c_memcpy(h->menuNode.local, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view, 0x30);
+    vec3_add_inplace(h->menuNode.local, h->menuNode.local[2], h->menuNode.local[5], h->menuNode.local[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {
         scale = 1.0f;
     }
-    h->menuRgba3 = (u8)(scale * 128.0f);
+    h->menuPoly.rgba[3] = (u8)(scale * 128.0f);
 
-    F5_PTR_SET(h->menuNode.next, struct HudMenuNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListCockpit, F5Ptr32), HudMenuNode));
-    if (F5_PTR_GET(h->menuNode.next, struct HudMenuNode) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(h->menuNode.next, struct HudMenuNode)->prev, struct HudMenuNode, &h->menuNode);
+    F5_PTR_SET(h->menuNode.next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[2], F5Ptr32), ModelNode));
+    if (F5_PTR_GET(h->menuNode.next, ModelNode) != NULL) {
+        F5_PTR_SET(F5_PTR_GET(h->menuNode.next, ModelNode)->prev, ModelNode, &h->menuNode);
     }
-    F5_PTR_SET(h->menuNode.prev, struct HudMenuNode, NULL);
-    F5_PTR_STORE(F5_PTR_GET(args->drawListCockpit, F5Ptr32), HudMenuNode, &h->menuNode);
+    F5_PTR_SET(h->menuNode.prev, ModelNode, NULL);
+    F5_PTR_STORE(F5_PTR_GET(args->drawList[2], F5Ptr32), ModelNode, &h->menuNode);
 
     scale = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 0.18f;
     angle = (1.0f - (__cosf(h->menuFade * 3.1415927f) + 1.0f) * 0.5f) * 360.0f;
     if (scale > 0.01f) {
-        HudMenuNode *node;
+        ModelNode *node;
 
         g_LogoLights.dir.x = __sinf(h->logoSpin);
         g_LogoLights.dir.y = __cosf(h->logoSpin);
@@ -2004,27 +1696,27 @@ void hud_craft_pause_render(HudMenuDrawArgs *args, HudMenuState *h) {
         if (angle > 90.0f && angle < 270.0f) {
             n = 1;
         }
-        v.x = (__sinf(h->time * 30.0f / 39.0f) * 2.5f + __sinf(h->time * 30.0f / 67.0f) * 1.2f) * 0.8f;
-        v.y = angle + (__sinf(h->time * 30.0f / 47.0f) * 2.5f + __sinf(h->time * 30.0f / 53.0f) * 1.1f) * 0.8f;
+        v.x = (__sinf(h->animT * 30.0f / 39.0f) * 2.5f + __sinf(h->animT * 30.0f / 67.0f) * 1.2f) * 0.8f;
+        v.y = angle + (__sinf(h->animT * 30.0f / 47.0f) * 2.5f + __sinf(h->animT * 30.0f / 53.0f) * 1.1f) * 0.8f;
         v.z = 0.0f;
         node = &F5_PTR_GET(h->logo, LogoModelInst)->node;
-        hal_MtxSetScale(&node->local, scale, scale, scale);
-        sincos_rotate_buffer_scaled(&node->local, v.x);
-        rot_matrix_angle_neg_call(&node->local, v.y + (n ? 0.0f : 180.0f));
-        vec3_add_inplace(&node->local, 0.0f, 0.0f, 1.0f);
-        if (F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, struct HudMenuNode, F5_PTR_LOAD(F5_PTR_GET(args->drawListScreen, F5Ptr32), HudMenuNode)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, struct HudMenuNode)->prev, struct HudMenuNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
+        hal_MtxSetScale(node->local, scale, scale, scale);
+        sincos_rotate_buffer_scaled(node->local, v.x);
+        rot_matrix_angle_neg_call(node->local, v.y + (n ? 0.0f : 180.0f));
+        vec3_add_inplace(node->local, 0.0f, 0.0f, 1.0f);
+        if (F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, ModelNode)->prev, ModelNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
         }
-        F5_PTR_STORE(F5_PTR_GET(args->drawListScreen, F5Ptr32), HudMenuNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
-        F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.prev, struct HudMenuNode, NULL);
+        F5_PTR_STORE(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
+        F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.prev, ModelNode, NULL);
         if (F5_PTR_GET(h->logoWnd, LogoWnd) != NULL) {
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn)->lights, void, &g_LogoLights);
-            v.x = __cosf(h->time * 30.0f * 1.1f * 3.1415927f / 180.0f) * 0.1f;
-            v.y = __sinf(h->time * 30.0f * 1.3f * 3.1415927f / 180.0f) * 0.1f;
-            v.z = __sinf(h->time * 30.0f * 3.1415927f / 180.0f) * 0.1f - 0.0f;
-            Glow_MapCanopy(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn), &F5_PTR_GET(h->logo, LogoModelInst)->node.local, &v);
+            v.x = __cosf(h->animT * 30.0f * 1.1f * 3.1415927f / 180.0f) * 0.1f;
+            v.y = __sinf(h->animT * 30.0f * 1.3f * 3.1415927f / 180.0f) * 0.1f;
+            v.z = __sinf(h->animT * 30.0f * 3.1415927f / 180.0f) * 0.1f - 0.0f;
+            Glow_MapCanopy(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn), F5_PTR_GET(h->logo, LogoModelInst)->node.local, &v);
         }
-        F5_PTR_SET(F5_PTR_GET(args->view, HudMenuView)->lights, void, NULL);
+        F5_PTR_SET(F5_PTR_GET(args->view, HalView)->lights, void, NULL);
     }
 }
 
@@ -2043,8 +1735,8 @@ void hud_craft_actor_message(void) {
     hud_craft_radar_clear();
 }
 
-void hud_craft_color_set(Name4 *colour, f32 duration) {
-    Rgba *col = (Rgba *)colour;
+void hud_craft_color_set(Rgba *colour, f32 duration) {
+    Rgba *col = colour;
 
     g_WipeColour = *col;
     actor_send_msg(g_HudObj, 5, &duration);
@@ -2062,10 +1754,10 @@ void hud_set_cockpit_face_tex(CockpitFace *face, u16 texId, Rgba *colour) {
 }
 
 f32 hud_craft_player_bit(s32 player) {
-    if (g_Players[player].cur <= 0.0f) {
+    if (g_Players[player].craft.health <= 0.0f) {
         return 0.0f;
     }
-    return g_Players[player].cur / g_Players[player].max;
+    return g_Players[player].craft.health / g_Players[player].craft.maxHealth;
 }
 
 s32 hud_craft_name_walk(u8 *dst, u8 *src, s32 variant) {
@@ -2102,9 +1794,9 @@ static __inline__ u8 radar_texels(const u8 *rec, s32 i) {
     return (u8)((((((s8)rec[i] + 0x80) << 4) / 0x16) & 0xF0) | (((u32)((s32)rec[i + 2] - 0x80) & 0xFFU) / 0x16U));
 }
 
-void Radar_FillColumn(Radar *r, s32 col) {
-    s32 z = r->cell_z - 0x10;
-    s32 end = r->cell_z + 0x10;
+void Radar_FillColumn(RadarState *r, s32 col) {
+    s32 z = r->cellZ - 0x10;
+    s32 end = r->cellZ + 0x10;
     s32 max_z = world_hmap.map_height - 1;
     u8 *dst = r->image + (col & 0x1F);
     u16 *cell;
@@ -2139,9 +1831,9 @@ void Radar_FillColumn(Radar *r, s32 col) {
     }
 }
 
-void hud_craft_radar_init(Radar *r, s32 row) {
-    s32 x = r->cell_x - 0x10;
-    s32 end = r->cell_x + 0x10;
+void hud_craft_radar_init(RadarState *r, s32 row) {
+    s32 x = r->cellX - 0x10;
+    s32 end = r->cellX + 0x10;
     s32 max_x = world_hmap.map_width - 1;
     u8 *dst = r->image + ((row & 0x1F) << 6);
     u16 *cell;
@@ -2189,35 +1881,35 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
         Radar_FillColumn(r, i);
     }
 
-    r->mat_flags = 1;
-    r->mat_alphaMode = 1;
-    r->mat_blend = 0;
-    r->mat_scaleU = 0.2f;
-    r->mat_scaleV = 1.0f;
-    strcpy(r->mat_name, "radar_disp");
-    F5_PTR_SET(r->tex_mip0, void, r->image);
+    r->mat.flags = 1;
+    r->mat.alphaMode = 1;
+    r->mat.blend = 0;
+    r->mat.scaleU = 0.2f;
+    r->mat.scaleV = 1.0f;
+    strcpy(r->mat.name, "radar_disp");
+    F5_PTR_SET(r->tex.mip[0], void, r->image);
     if (g_LoopFlags & 0x200) {
-        F5_PTR_SET(r->tex_pal, void, g_RadarPaletteAlt);
+        F5_PTR_SET(r->tex.pal, void, g_RadarPaletteAlt);
     } else {
-        F5_PTR_SET(r->tex_pal, void, g_RadarPalette);
+        F5_PTR_SET(r->tex.pal, void, g_RadarPalette);
     }
     if (g_CurrentLevelId == 0x14) {
-        F5_PTR_SET(r->tex_pal, void, g_radar_palette_bonus);
+        F5_PTR_SET(r->tex.pal, void, g_radar_palette_bonus);
     }
-    r->tex_mipCount = 1;
-    r->tex_h = 0x40;
-    r->tex_w = 0x40;
-    r->tex_flags = 0x300;
-    F5_PTR_SET(r->tex_name, char, r->mat_name);
-    r->material = hal_MaterialCreateAuto(&r->mat_flags, &r->tex_mip0, 0);
+    r->tex.mipCount = 1;
+    r->tex.h = 0x40;
+    r->tex.w = 0x40;
+    r->tex.flags = 0x300;
+    F5_PTR_SET(r->tex.name, char, r->mat.name);
+    r->material = hal_MaterialCreateAuto(&r->mat, &r->tex, 0);
     r->dirMaterial = tex_load_single("ov/ov_rdir", NULL, 0);
 
-    F5_PTR_SET(r->node_children, void, NULL);
-    F5_PTR_SET(r->node_parent, void, NULL);
-    F5_PTR_SET(r->node_prev, void, NULL);
-    F5_PTR_SET(r->node_next, void, NULL);
-    F5_PTR_SET(r->node_objects, HalObj, &r->obj);
-    r->node_flags = 0;
+    F5_PTR_SET(r->node.child, struct ModelNode, NULL);
+    F5_PTR_SET(r->node.parent, ModelNode, NULL);
+    F5_PTR_SET(r->node.prev, ModelNode, NULL);
+    F5_PTR_SET(r->node.next, ModelNode, NULL);
+    F5_PTR_SET(r->node.objects, void, &r->obj);
+    r->node.nodeFlags = 0;
 
     r->obj.flags = 0x02770000;
     r->obj.numVerts = 0xB;
@@ -2225,7 +1917,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
     F5_PTR_SET(r->obj.prev, void, NULL);
     F5_PTR_SET(r->obj.next, void, NULL);
     F5_PTR_SET(r->obj.src, void, NULL);
-    r->obj.lights = 0;
+    r->obj.lights.i = 0;
     r->obj.fog = 0;
     r->obj.numNorms = 0;
     F5_PTR_SET(r->obj.verts, Vtx3s, r->verts);
@@ -2234,7 +1926,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
 
     F5_PTR_SET(r->mesh.prev, void, NULL);
     F5_PTR_SET(r->mesh.next, void, NULL);
-    F5_PTR_SET(r->mesh.polys, u32, (u32 *)r->tris);
+    F5_PTR_SET(r->mesh.polys, void, r->tris);
     r->mesh.numPolys = 8;
 
     t = r->tris;
@@ -2254,16 +1946,16 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
         t->uv2_v = 0;
         if (i >= 8) {
             t->mat = (u32)r->material << 16;
-            t->rgba[0] = 0xFF;
-            t->rgba[1] = 0xFF;
-            t->rgba[2] = 0xFF;
-            t->rgba[3] = 0xD2;
+            t->rgba.r = 0xFF;
+            t->rgba.g = 0xFF;
+            t->rgba.b = 0xFF;
+            t->rgba.a = 0xD2;
         } else {
             t->mat = (u32)r->dirMaterial << 16;
-            t->rgba[0] = 0xFF;
-            t->rgba[1] = 0x8F;
-            t->rgba[2] = 0x20;
-            t->rgba[3] = 0xFF;
+            t->rgba.r = 0xFF;
+            t->rgba.g = 0x8F;
+            t->rgba.b = 0x20;
+            t->rgba.a = 0xFF;
         }
     }
 
@@ -2367,7 +2059,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
         r->hasCockpitRim = 0;
     }
 
-    F5_PTR_STORE(outNode, void, &r->node_next);
+    F5_PTR_STORE(outNode, void, &r->node);
     *outMtx = &r->screenMtx;
     hal_MtxSetScale(&r->screenMtx, 0.2f, 0.2f, 0.2f);
     vec3_add_inplace(&r->screenMtx, 0.0f, -0.25f, 1.0f);
@@ -2377,7 +2069,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
     return r;
 }
 
-void hud_craft_radar_rotate(RadarObj *radar, Vec3f *pos, f32 fwdX, f32 fwdZ, f32 alpha) {
+void hud_craft_radar_rotate(RadarState *radar, Vec3f *pos, f32 fwdX, f32 fwdZ, f32 alpha) {
     f32 fx;
     s32 cx;
     s32 cz;
@@ -2386,15 +2078,15 @@ void hud_craft_radar_rotate(RadarObj *radar, Vec3f *pos, f32 fwdX, f32 fwdZ, f32
     s16 px;
     s16 pz;
     s32 i;
-    RadarRimTri *tris = radar->tris;
+    RadarTri *tris = &radar->tris[8];
 
     fx = pos->x * 0.5f;
     fx = 2.0f * (fx - (f32)(s32)fx);
-    cx = (((u32)(fx * 4096.0f * 0.015625f) + ((s16)(radar->tile_x % 32) << 7)) & 0xFFF) | 0x1000;
+    cx = (((u32)(fx * 4096.0f * 0.015625f) + ((s16)(radar->cellX % 32) << 7)) & 0xFFF) | 0x1000;
 
     fx = pos->z * 0.5f;
     fx = 2.0f * (fx - (f32)(s32)fx);
-    cz = (((u32)(fx * 4096.0f * 0.015625f) + ((s16)(radar->tile_z % 32) << 7)) & 0xFFF) | 0x1000;
+    cz = (((u32)(fx * 4096.0f * 0.015625f) + ((s16)(radar->cellZ % 32) << 7)) & 0xFFF) | 0x1000;
 
     s = __sinf(-0.3926991f);
     c = __cosf(-0.3926991f);
@@ -2405,24 +2097,24 @@ void hud_craft_radar_rotate(RadarObj *radar, Vec3f *pos, f32 fwdX, f32 fwdZ, f32
         f32 ang;
         u32 nx;
         u32 nz;
-        tris->x0 = cx;
-        tris->y0 = cz;
-        tris->x1 = px;
-        tris->y1 = pz;
+        tris->uv0_u = cx;
+        tris->uv0_v = cz;
+        tris->uv1_u = px;
+        tris->uv1_v = pz;
         ang = (2.0f * ((f32)(i + 1) * 3.1415927f) * 0.125f) - 0.3926991f;
         s = __sinf(ang);
         c = __cosf(ang);
         nx = (u32)((f32)cx + (s * fwdZ + c * fwdX) * 0.45f * 4096.0f);
         px = nx;
-        tris->x2 = nx;
+        tris->uv2_u = nx;
         nz = (u32)((f32)cz - (-(c * fwdZ - s * fwdX) * 0.45f * 4096.0f));
         pz = nz;
-        tris->y2 = nz;
-        { u8 a = (u8)(u32)(alpha * 210.0f); tris->alpha = a; }
+        tris->uv2_v = nz;
+        { u8 a = (u8)(u32)(alpha * 210.0f); tris->rgba.a = a; }
     }
 }
 
-void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
+void hud_craft_radar_blips_update(RadarState *r, Vec3f *player) {
     s32 minX = (s32)((player->x / 2.0f) * 2.0f - 28.8f);
     s32 maxX = (s32)((player->x / 2.0f) * 2.0f + 28.8f);
     s32 minZ = (s32)((player->z / 2.0f) * 2.0f - 28.8f);
@@ -2437,7 +2129,7 @@ void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
         u16 id;
 
         for (id = actor_list_iter_begin(g_ObjListIds[g_RadarLists[i]], it); id != 0xFFFF; id = List_Next(it)) {
-            RadarTargetObj *o = Obj_Get(id);
+            GameObj *o = Obj_Get(id);
             Vec3f *pos;
             s32 x;
             s32 z;
@@ -2446,7 +2138,7 @@ void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
             if (o == NULL) {
                 continue;
             }
-            pos = F5_PTR_GET(o->pos, Vec3f);
+            pos = F5_PTR_GET(o->frame, Vec3f);
             if (pos == NULL) {
                 continue;
             }
@@ -2493,7 +2185,7 @@ void hud_craft_radar_blips_update(RadarBlipState *r, Vec3f *player) {
     r->numBlips = n;
 }
 
-void hud_craft_radar_object_update(RadarMarkerState *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
+void hud_craft_radar_object_update(RadarState *r, Vec3f *pos, Vec3f *fwd, f32 alpha) {
     s32 best = -1;
     f32 bestD;
     f32 d;
@@ -2588,13 +2280,13 @@ have_marker:
     }
 }
 
-void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
+void hud_craft_shield_update(RadarState *hud, void *frame, f32 fwdX, f32 fwdZ) {
     Color4 col;
-    RadarArrowTri *tri = &hud->tri_base;
-    Vtx3s *verts = F5_PTR_GET(hud->verts, Vtx3s);
+    RadarTri *tri = &hud->tris[7];
+    Vtx3s *verts = F5_PTR_GET(hud->obj.verts, Vtx3s);
     s32 count = 0;
 
-    if (hud->alpha > 0.0f) {
+    if (hud->markerAlpha > 0.0f) {
         f32 view_ang;
         f32 a0;
         f32 a1;
@@ -2603,12 +2295,12 @@ void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
         f32 s1;
         f32 span;
 
-        if (hud->flash_t < 1.0f) {
-            view_ang = (__sinf(2.0f * (hud->flash_t * 3.0f) * 3.1415927f - 1.5707964f) + 1.0f) * 0.5f;
+        if (hud->markerFade < 1.0f) {
+            view_ang = (__sinf(2.0f * (hud->markerFade * 3.0f) * 3.1415927f - 1.5707964f) + 1.0f) * 0.5f;
             col.r = (u8)(view_ang * 0.0f + 255.0f);
             col.g = (u8)(view_ang * 77.0f + 143.0f);
             col.b = (u8)(view_ang * 188.0f + 32.0f);
-            view_ang = hud->flash_t / (1.0f / 3.0f);
+            view_ang = hud->markerFade / (1.0f / 3.0f);
             if (view_ang < 1.0f) {
                 col.a = (u8)(view_ang * 255.0f);
             } else {
@@ -2620,15 +2312,15 @@ void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
             col.b = 0x20;
             col.a = 0xFF;
         }
-        col.a = (u8)((f32)col.a * hud->alpha);
+        col.a = (u8)((f32)col.a * hud->markerAlpha);
 
         if (fwdZ > 0.0f) {
             view_ang = math_scalar_util(fwdX);
         } else {
             view_ang = 3.1415927f - math_scalar_util(fwdX);
         }
-        a0 = float_fmod_wrap((hud->angle_center - hud->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
-        a1 = float_fmod_wrap((hud->angle_center + hud->angle_half) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
+        a0 = float_fmod_wrap((hud->markerAngle - hud->markerSpread) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
+        a1 = float_fmod_wrap((hud->markerAngle + hud->markerSpread) * 0.017453292f + 12.566371f - view_ang, 6.2831855f);
         if (a1 < a0) {
             a1 += 6.2831855f;
         }
@@ -2642,20 +2334,20 @@ void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
             frac = frac - (f32)(s32)frac;
             i0 = (s32)(a0 + 0.5f) % 8;
 
-            tri->v0 = i0;
-            tri->v1 = (i0 + 1) % 8;
+            tri->v1 = i0;
+            tri->v2 = (i0 + 1) % 8;
             if (count == 0) {
                 verts[8].x = (s16)((f32)verts[i0].x + (f32)(verts[(i0 + 1) % 8].x - verts[i0].x) * frac);
                 verts[8].y = (s16)((f32)verts[i0].y + (f32)(verts[(i0 + 1) % 8].y - verts[i0].y) * frac);
                 verts[8].z = (s16)((f32)verts[i0].z + (f32)(verts[(i0 + 1) % 8].z - verts[i0].z) * frac);
-                tri->v0 = 8;
+                tri->v1 = 8;
             }
-                tri->u0 = (u16)((u_acc / span) * 4096.0f);
+                tri->uv1_u = (u16)((u_acc / span) * 4096.0f);
                 u_acc += 1.0f - frac;
                 if (u_acc > span) {
                     u_acc = span;
                 }
-                tri->u1 = (u16)((u_acc / span) * 4096.0f);
+                tri->uv2_u = (u16)((u_acc / span) * 4096.0f);
                 a0 += 1.0f - frac;
                 if (a0 > a1) {
                     frac = a1 + 0.5f;
@@ -2664,9 +2356,9 @@ void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
                     verts[9].y = (s16)((f32)verts[i0].y + (f32)(verts[(i0 + 1) % 8].y - verts[i0].y) * frac);
                     verts[9].z = (s16)((f32)verts[i0].z + (f32)(verts[(i0 + 1) % 8].z - verts[i0].z) * frac);
                     a0 = a1;
-                    tri->v1 = 9;
+                    tri->v2 = 9;
                 }
-            tri->col = col;
+            tri->rgba = col;
             tri--;
             count++;
             if (count >= 8) {
@@ -2674,12 +2366,12 @@ void hud_craft_shield_update(HudData *hud, void *frame, f32 fwdX, f32 fwdZ) {
             }
         }
     }
-    F5_PTR_SET(hud->tri_ptr, RadarArrowTri, tri + 1);
-    hud->tri_cnt = count + 8;
+    F5_PTR_SET(hud->mesh.polys, void, tri + 1);
+    hud->mesh.numPolys = count + 8;
 }
 
-void hud_craft_radar_reset(RadarResetState *r) {
-    RadarPlayerFrame *f = Player_GetFrame2(0);
+void hud_craft_radar_reset(RadarState *r) {
+    ObjFrame *f = Player_GetFrame2(0);
     s32 i;
     s32 cx;
     s32 cz;
@@ -2715,14 +2407,14 @@ void hud_craft_radar_reset(RadarResetState *r) {
     }
 
     len = sqrtf(f->fwd.x * f->fwd.x + f->fwd.z * f->fwd.z);
-    if (F5_PTR_GET(g_ViewCamera, Camera)->mode != 3 || !(g_GameInfo.ctrlFlags[0] & 0x10) || !r->hasCockpitRim) {
-        F5_PTR_SET(r->verts_ptr, void, r->verts);
-        r->localMtx = r->screenMtx;
+    if (F5_PTR_GET(g_ViewCamera, CamMode)->mode != 3 || !(g_GameInfo.info.cheatFlags & 0x10) || !r->hasCockpitRim) {
+        F5_PTR_SET(r->obj.verts, Vtx3s, r->verts);
+        *(Mat3x4 *)r->node.local = r->screenMtx;
         alpha = g_HudAlpha;
     } else {
-        Cockpit_GetMatrix(&r->localMtx);
-        F5_PTR_SET(r->verts_ptr, void, r->ckpVerts);
-        if ((g_GameInfo.ctrlFlags[0] & 0x10) && !(g_PlayerStatusFlags & 0x100) &&
+        Cockpit_GetMatrix(r->node.local);
+        F5_PTR_SET(r->obj.verts, Vtx3s, r->ckpVerts);
+        if ((g_GameInfo.info.cheatFlags & 0x10) && !(g_PlayerStatusFlags & 0x100) &&
             Cockpit_GetHideTimer() == 0.0f &&
             (!Secondary_IsType4Active() || !Secondary_GetAmmo())) {
             alpha = 1.0f;
@@ -2731,11 +2423,11 @@ void hud_craft_radar_reset(RadarResetState *r) {
         }
     }
 
-    hud_craft_radar_rotate(r, f, f->fwd.x / len, f->fwd.z / len, alpha);
+    hud_craft_radar_rotate(r, &f->pos, f->fwd.x / len, f->fwd.z / len, alpha);
     hud_craft_radar_object_update(r, &f->pos, &f->fwd, alpha);
     hud_craft_shield_update(r, f, f->fwd.x / len, f->fwd.z / len);
-    hud_craft_radar_blips_update(r, f);
-    hal_MaterialReload(r->material, r->matTmpl, r->tex, 0);
+    hud_craft_radar_blips_update(r, &f->pos);
+    hal_MaterialReload(r->material, &r->mat, &r->tex, 0);
 }
 
 u16 hud_craft_radar_flags_a(s32 listId) {
@@ -2794,11 +2486,11 @@ void hud_craft_radar_clear(void) {
     col = -0x10;
     r->cellZ = (s16) (s32) (pos->z * 0.5f);
     do {
-        Radar_FillColumn((Radar *)r, r->cellX + col);
+        Radar_FillColumn(r, r->cellX + col);
         col += 1;
     } while (col < 0x10);
     r->numBlips = 0;
-    hal_MaterialReload(r->material, &r->mat_flags, &r->tex_mip0, 0);
+    hal_MaterialReload(r->material, &r->mat, &r->tex, 0);
     r->marker = -1;
     r->markerFade = 0.0f;
 }

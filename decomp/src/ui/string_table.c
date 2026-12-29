@@ -1,11 +1,11 @@
 /* Merged Pure-C TU: main/engine/fx/string_table (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct { u16 numLangs; u16 numStrings; u32 langOffset[6]; } StringTableHdr;
-typedef struct { u8 pad[6]; u8 lang; } GameInfoLang;
 
 extern s32 g_string_table_res_handle;
-extern GameInfoLang g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern StringTableHdr g_string_table_hdr;
@@ -26,15 +26,15 @@ s32 string_table_load(void *path, s32 isSay) {
     u32 size;
     drive_ring_post_read(g_GameThreadId, 0, slot, 0, 0x1C, &g_string_table_hdr);
     g_string_table_count = g_string_table_hdr.numStrings;
-    if (g_GameInfo.lang >= g_string_table_hdr.numLangs) {
-        g_GameInfo.lang = 0;
+    if (g_GameInfo.language >= g_string_table_hdr.numLangs) {
+        g_GameInfo.language = 0;
     }
     if (!(isSay & 0xFF)) {
         u8 *p;
         u8 key;
-        size = g_string_table_hdr.langOffset[g_GameInfo.lang + 1] - g_string_table_hdr.langOffset[g_GameInfo.lang];
+        size = g_string_table_hdr.langOffset[g_GameInfo.language + 1] - g_string_table_hdr.langOffset[g_GameInfo.language];
         F5_PTR_SET(g_string_table_buf, u8, heap_alloc(size, 0));
-        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, F5_PTR_GET(g_string_table_buf, u8));
+        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.language], size, F5_PTR_GET(g_string_table_buf, u8));
         gsys_UnloadResource(g_GameThreadId, slot);
         p = F5_PTR_GET(g_string_table_buf, u8) + g_string_table_count * 2;
         key = 0xF5;
@@ -47,8 +47,8 @@ s32 string_table_load(void *path, s32 isSay) {
         size = g_string_table_hdr.numStrings * 2;
         g_string_table_res_handle = slot;
         F5_PTR_SET(g_string_table_aux_buf, u16, heap_alloc(size, 0));
-        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.lang], size, F5_PTR_GET(g_string_table_aux_buf, u16));
-        g_string_table_lang_offset = g_string_table_hdr.langOffset[g_GameInfo.lang];
+        drive_ring_post_read(g_GameThreadId, 0, slot, g_string_table_hdr.langOffset[g_GameInfo.language], size, F5_PTR_GET(g_string_table_aux_buf, u16));
+        g_string_table_lang_offset = g_string_table_hdr.langOffset[g_GameInfo.language];
     }
     return 1;
 }

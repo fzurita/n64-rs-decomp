@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/hud/hud_target (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum SecondaryTapState {
@@ -7,35 +8,6 @@ typedef enum SecondaryTapState {
     SECTAP_HELD = 1
 } SecondaryTapState;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
-    Vec3 pos;
-    Vec3 dir;
-} TargetAimRay;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-} ObjFrame;
-typedef struct {
-    Vec3 pos;       /* 0x00 */
-    Vec3 fwd;       /* 0x0C */
-    Vec3 up;        /* 0x18 (up.y = 0x1C) */
-    Vec3 vel;       /* 0x24 */
-} ObjBody;
-typedef struct { f32 m[3][4]; } Mat34;
-typedef struct { Vec3 hit; u8 pad[0x1C]; } HitInfo;
-typedef struct {
-    u8 pad0[8];
-    F5_PTR_CELL(Vec3) frame;
-    F5_PTR_CELL(void) inst;
-    u8 pad10[4];
-    u16 flags;
-} GameObj;
 typedef struct HudSprite {
     F5_PTR_CELL(struct HudSprite) next; /* 0x00 */
     F5_PTR_CELL(struct HudSprite) prev; /* 0x04 */
@@ -60,54 +32,33 @@ typedef struct {
     u8 cheat100;              /* 0x05 */
     u8 fireOnRelease;         /* 0x06 */
     u8 released;              /* 0x07 */
-    u8 gauge;                  /* 0x09 */
-    u16 mid[10];              /* 0x1E..0x1F */
+    u8 gauge;                 /* 0x08 */
+    u16 mid[10];              /* 0x0A..0x1D */
     f32 timer;                /* 0x20 */
     f32 power;                /* 0x24 */
     HudSprite hudSprites[10]; /* 0x28..0x207 */
-    u16 lockTarget;             /* 0x20A..0x20B */
+    u16 lockTarget;           /* 0x208 */
     f32 lockTimer;            /* 0x20C */
     u8 locked;                /* 0x210 */
     u8 quickShot;             /* 0x211 */
     u16 lockRef;              /* 0x212 */
     f32 lockSwitchTime;       /* 0x214 */
     f32 holdTime;             /* 0x218 */
-    Vec3 targetPos;           /* 0x21C */
-    u8 launchPoint;             /* 0x229..0x22B */
+    Vec3f targetPos;          /* 0x21C */
+    u8 launchPoint;           /* 0x228 */
     f32 charge;               /* 0x22C */
     u8 emitter[0x44];         /* 0x230..0x273 */
-    u8 emitterActive;             /* 0x275..0x277 */
+    u8 emitterActive;         /* 0x274 */
 } SecondarySlot;
 typedef struct {
-    u8 pad_0[0x8];
-    F5_PTR_CELL(HudSprite) bitmaps; /* 0x08 */
-    u8 pad_c[0x4];
-    s32 width;                      /* 0x10 */
-    s32 height;                     /* 0x14 */
-    u8 pad_18[0x8];
-    f32 fovDeg;                     /* 0x20 */
-    f32 zNear;                      /* 0x24 */
-    f32 zFar;                       /* 0x28 */
-    u8 matrix[0x30];                /* 0x2C */
-} HalView;
-typedef struct {
-    F5_PTR_CELL(HalView) view;
-} DrawMsgArgs;
-typedef struct {
-    u8 pad_0[0x24];
-    Vec3 eye;               /* 0x24..0x2F (cam + 0x4C) */
+    u8 pad00[0x24];
+    Vec3f eye;              /* 0x24..0x2F (cam + 0x4C) */
 } CamView;
 typedef struct {
-    u8 pad_0[0x4];
-    u16 mode;               /* 0x04 */
-    u8 pad_6[0x22];
+    CamMode base;           /* 0x00..0x07 */
+    u8 pad08[0x20];         /* 0x08..0x27 */
     CamView view;           /* 0x28 */
 } Camera;
-typedef struct {
-    u8 active;
-    F5_PTR_CELL(Camera) cam; /* 0x04 */
-    u8 pad_8[0x13C];
-} Viewport;
 typedef struct {
     u8 ax;
     u8 ay;
@@ -126,13 +77,6 @@ typedef struct {
     u8 mode;
     u8 pad15[0x0B];
 } HomingMsg;
-typedef struct {
-    u8 pad0[4];
-    u8 craft[0xB4];
-    u16 craftType;
-    u16 objId;
-    s32 player;
-} PlayerRec;
 typedef struct { u8 lives; u8 rank; u8 secondaryType; u8 secondaryAmmo; } GameStateSecondary;
 
 extern F5_PTR_CELL(void) g_hud_target_tex_names[];
@@ -155,46 +99,46 @@ extern f32 g_SecDamageType8[];
 extern f32 g_SecSpeedType7[];
 extern f32 g_SecDamageType7[];
 extern f32 g_SecDamageBomb[];
-extern Vec3 g_SecParamsOne;
-extern Vec3 g_SecCockpitOffset;
-extern PlayerRec g_Players;
+extern Vec3f g_SecParamsOne;
+extern Vec3f g_SecCockpitOffset;
+extern PlayerEntry g_Players;
 extern GameStateSecondary g_GameState;
 extern u8 g_ProfileSecondary;
 extern u8 g_SecondaryAmmo;
 extern u32 g_PlayerCtrlFlags;
 extern SecondarySlot g_Secondary[2];
-extern Viewport g_Viewports[];
+extern PlayerView g_Viewports[];
 
 extern u16 tex_load_single(void *, void *, u16);
 extern s32 Player_GetCraftType(s32);
 extern u8 Craft_IsBoosting(s32);
 extern void List_Free(u16);
-extern f32 vec3_length(Vec3 *);
-extern f32 three_component_dot_product(Vec3 *, Vec3 *);
+extern f32 vec3_length(Vec3f *);
+extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern u16 List_Next(void *);
 extern u16 actor_list_iter_begin(u16, void *);
 extern GameObj *Obj_Get(u16);
-extern void coll_model_world_center_get(void *, Vec3 *);
-extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, HitInfo *);
+extern void coll_model_world_center_get(void *, Vec3f *);
+extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void sndAddEmitter(void *, void *, Vec3 *, f32, f32, s32, s32, s32, s32);
+extern void sndAddEmitter(void *, void *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern s32 sndEmitterVoiceID(void *);
 extern s32 sndFXStart(s32, s32, s32);
 extern void sndFXPitchbend(s32, u16);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
 extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern u8 TowCable_IsIdle(void);
 extern f64 fabs(f64);
 extern u8 hal_MaterialFree(u16);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void pose_to_mtx34_scaled(Mat34 *, ObjBody *, f32);
-extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjBody *, Vec3 *, s32, f32, f32);
-extern void FF_PlayEffect(ObjBody *, Vec3 *, void *);
+extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, Vec3f *, s32, f32, f32);
+extern void FF_PlayEffect(ObjFrame *, Vec3f *, void *);
 
 u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     SecondarySlot *l = &g_Secondary[slot];
@@ -304,12 +248,12 @@ void hud_target_visibility(void) {
     }
 }
 
-u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, SecondarySlot *slot, u8 *outClass, f32 dt) {
+u16 hud_target_raycast(ObjFrame *body, u16 curTarget, Vec3f *outPos, SecondarySlot *slot, u8 *outClass, f32 dt) {
 
-    Vec3 d;
-    Vec3 c;
-    Vec3 curPos;
-    Vec3 bestPos;
+    Vec3f d;
+    Vec3f c;
+    Vec3f curPos;
+    Vec3f bestPos;
     s32 it[2];
     u8 bestClass;
     u8 curClass;
@@ -330,7 +274,7 @@ u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, Secondar
             if (F5_PTR_GET(obj->inst, void) != NULL) {
                 coll_model_world_center_get(F5_PTR_GET(obj->inst, void), &c);
             } else {
-                c = *F5_PTR_GET(obj->frame, Vec3);
+                c = *F5_PTR_GET(obj->frame, Vec3f);
             }
             d.x = c.x - body->pos.x;
             d.y = c.y - body->pos.y;
@@ -340,7 +284,7 @@ u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, Secondar
                 d.x /= dist;
                 d.y /= dist;
                 d.z /= dist;
-                if (three_component_dot_product(&d, &body->dir) > 0.985f) {
+                if (three_component_dot_product(&d, &body->fwd) > 0.985f) {
                     if (id == curTarget) {
                         curSeen = 1;
                         curPos = c;
@@ -373,11 +317,11 @@ u16 hud_target_raycast(TargetAimRay *body, u16 curTarget, Vec3 *outPos, Secondar
     return best;
 }
 
-s32 hud_target_weapon_raycast(Vec3 *outHitPos, ObjBody *body, void *inst) {
-    HitInfo hit;
-    Vec3 p0, p1, vel, dir;
-    Mat34 mat;
-    ObjBody launch;
+s32 hud_target_weapon_raycast(Vec3f *outHitPos, ObjFrame *body, void *inst) {
+    WorldHit hit;
+    Vec3f p0, p1, vel, dir;
+    Mat3x4 mat;
+    ObjFrame launch;
     f32 t;
     hob_inst_get_hardpoint(inst, "a", 0, &launch, &mat, 0);
     p0 = launch.pos;
@@ -393,7 +337,7 @@ s32 hud_target_weapon_raycast(Vec3 *outHitPos, ObjBody *body, void *inst) {
         dir.y = p1.y - p0.y;
         dir.z = p1.z - p0.z;
         if (World_LineOfSight(&p0, &dir, &g_HeightCache, &hit) != 0) {
-            *outHitPos = hit.hit;
+            *outHitPos = hit.pos;
             return 1;
         }
         p0 = p1;
@@ -401,8 +345,7 @@ s32 hud_target_weapon_raycast(Vec3 *outHitPos, ObjBody *body, void *inst) {
     return 0;
 }
 
-#define NULL ((void *)0)
-u8 hud_target_update(u8 slot, f32 dt, ObjBody *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
+u8 hud_target_update(u8 slot, f32 dt, ObjFrame *body, void *inst, u8 held, u16 *outTarget, u16 objId) {
     Vec3 pos;
     u8 cls;
     SecondarySlot *s = &g_Secondary[slot];
@@ -824,7 +767,7 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite)->prev, struct HudSprite, &(sprObj)); \
         } \
         F5_PTR_SET((sprObj).prev, struct HudSprite, NULL); \
-        F5_PTR_SET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite, &(sprObj)); \
+        F5_PTR_SET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, void, &(sprObj)); \
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {
     Vec3 pt[2];
@@ -864,7 +807,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             workVec.x = z;
         }
 
-        if (F5_PTR_GET(g_Viewports[0].cam, Camera)->mode != 3) {
+        if (F5_PTR_GET(g_Viewports[0].cam, CamMode)->mode != 3) {
             pt[0].x = frame->pos.x + workVec.x * 0.3f + frame->fwd.x * 2.0f;
             pt[0].y = frame->pos.y + workVec.y * 0.3f + frame->fwd.y * 2.0f;
             pt[0].z = frame->pos.z + workVec.z * 0.3f + frame->fwd.z * 2.0f;
@@ -873,7 +816,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
             pt[1].z = frame->pos.z + workVec.z + frame->fwd.z * 6.0f;
         } else {
             for (i = 0; i < 1; i++) {
-                if (g_Viewports[i].active) {
+                if (*(u8 *)&g_Viewports[i].flags) {
                     camView = &F5_PTR_GET(g_Viewports[i].cam, Camera)->view;
                     break;
                 }
@@ -925,7 +868,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     case SECONDARY_HOMING_MISSILE:
     case SECONDARY_HOMING_TORPEDO:
         if (s->state != 0) {
-                if (F5_PTR_GET(g_Viewports[0].cam, Camera)->mode != 3) {
+                if (F5_PTR_GET(g_Viewports[0].cam, CamMode)->mode != 3) {
                 pt[0].x = frame->pos.x + frame->fwd.x * 2.0f;
                 pt[0].y = frame->pos.y + frame->fwd.y * 2.0f;
                 pt[0].z = frame->pos.z + frame->fwd.z * 2.0f;
@@ -934,7 +877,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 pt[1].z = frame->pos.z + frame->fwd.z * 6.0f;
             } else {
                 for (i = 0; i < 1; i++) {
-                    if (g_Viewports[i].active) {
+                    if (*(u8 *)&g_Viewports[i].flags) {
                         camView = &F5_PTR_GET(g_Viewports[i].cam, Camera)->view;
                         break;
                     }
@@ -1057,12 +1000,12 @@ void hud_target_emitter_cleanup(void) {
     }
 }
 
-void hud_target_fire(u8 slot, u16 ownerObjId, ObjBody *body, void *inst, s32 secType, s32 hardpointIdx, u16 targetObjId) {
-    ObjBody shot;
-    Mat34 locMtx;
-    Mat34 unused;
+void hud_target_fire(u8 slot, u16 ownerObjId, ObjFrame *body, void *inst, s32 secType, s32 hardpointIdx, u16 targetObjId) {
+    ObjFrame shot;
+    Mat3x4 locMtx;
+    Mat3x4 unused;
     HomingMsg msg;
-    Vec3 params;
+    Vec3f params;
     u16 proj;
 
     switch (secType) {
@@ -1129,7 +1072,7 @@ void hud_target_fire(u8 slot, u16 ownerObjId, ObjBody *body, void *inst, s32 sec
         f32 level;
         f32 size;
         hob_inst_get_hardpoint(inst, "scnd", hardpointIdx, &shot, &locMtx, 0);
-        if (F5_PTR_GET(g_Viewports[g_Players.player].cam, Camera)->mode == 3 && g_Players.craftType == 1) {
+        if (F5_PTR_GET(g_Viewports[g_Players.craft.player].cam, CamMode)->mode == 3 && g_Players.craft.craftType == 1) {
             FF_PlayEffect(&shot, &g_SecCockpitOffset, &g_Players.craft);
         }
         pose_to_mtx34_scaled(&unused, &shot, 1.0f);

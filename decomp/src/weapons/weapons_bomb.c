@@ -1,5 +1,5 @@
 /* Merged Pure-C TU: main/engine/fx/weapons_bomb (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
-#include "types.h"
+#include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
 
@@ -10,66 +10,13 @@ enum WeaponPhaseSlot {
 };
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    f32 pad[9];
-} Mtx3x4;
-typedef struct {
     f32 x, y, z, w;
 } Quat;
 typedef struct {
-    u8 pad0[0x8];
-    F5_PTR_CELL(Mtx3x4) mtx;
-    F5_PTR_CELL(void) inst;
-} TargetObj;
-typedef struct {
-    u8 pad0[0xB4];
-    Vec3f pos;
-    Vec3f dir;
-    Vec3f up;
-    Vec3f vel;
-    u8 padE4[0x1C];
-    Vec3f initDir;
-    f32 speed;
-    f32 maxDot;
-    f32 turnRate;
-    u16 targetId;
-    u16 pad11A;
-    u8 homing;
-} LaserObj;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-} ObjFrame;
-typedef struct {
-    ObjFrame frame;
-    Vec3 vel;
-} ObjBody;
-typedef struct {
-    u8 pad_00[0x48];
-    f32 radiusSq;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(f32) lodDist;
-    u8 pad_08[0x20];
-    f32 mat[12];
-    u8 pad_58[0x5C];
-} SingleInst;
-typedef struct {
-    SingleInst inst;
-    ObjBody body;
-    Vec3 size;
+    ModelInst inst;
+    u8 instExtra[0x4C];
+    ObjFrame body;
+    Vec3f size;
     f32 age;
     f32 lifetime;
     u16 ownerId;
@@ -77,7 +24,7 @@ typedef struct {
     u16 damage;
     u8 type;
     u8 soundSlot;
-    Vec3 homeDir;
+    Vec3f homeDir;
     f32 homeSpeed;
     f32 homeCone;
     f32 homeRate;
@@ -86,19 +33,8 @@ typedef struct {
     u8 homing;
 } LaserVars;
 typedef struct {
-    u8 pad_00[4];
-    F5_PTR_CELL(void) data;
-    F5_PTR_CELL(ObjFrame) frame;
-    F5_PTR_CELL(void) inst;
-    u8 pad_10[4];
-    u16 flags;
-    u16 id;
-    s8 memSlot;
-    u8 priority;
-} GameObj;
-typedef struct {
     f32 size[3];
-    F5_PTR_CELL(ObjBody) frame;
+    F5_PTR_CELL(ObjFrame) frame;
     f32 speed;
     s32 type;
     u16 ownerId;
@@ -106,7 +42,7 @@ typedef struct {
     u16 damage;
 } ProjectileParams;
 typedef struct {
-    Vec3 pos;
+    Vec3f pos;
     f32 radius;
     u16 flags;
     F5_PTR_CELL(void) palette;
@@ -115,29 +51,17 @@ typedef struct {
     f32 rate;
 } DLightParams;
 typedef struct {
-    Vec3 pos;
-    Vec3 normal;
-    f32 frac;
-    u8 pad_1c[0x0C];
-} WorldHit;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(Vec3) pos;
-} ObjHitMsg;
-typedef struct {
     u16 a;
     s16 b;
 } QueryMsg;
 typedef struct {
     s16 kind;
     u16 targetId;
-    u8 pad_04[8];
+    f32 param04;
+    f32 param08;
     f32 turnRate;
     f32 coneDeg;
-    u8 pad_14[4];
+    u32 param14;
     f32 value;
     u8 mode;
 } LaserModifyMsg;
@@ -145,25 +69,11 @@ typedef struct {
     u8 raw[0x44];
 } SndEmitter;
 typedef struct {
-    u8 pad_00[8];
+    s32 completionTime;
+    s32 shotsFired;
     s32 hitCount;
 } PlayerStats;
 typedef struct { u16 cur, next, next2; } ObjListIter;
-typedef struct { u16 sourceId, shooterId, weaponType, dmg; s32 hitPos; } BombSplashMsg;
-typedef struct { u8 pad[0xC]; F5_PTR_CELL(void) inst; } BombTargetObj;
-typedef struct {
-    u8 pad0[0x90];
-    Vec3f pos;
-    u8 pad9C[0x34];
-    f32 radius;
-    u16 padD4;
-    u16 damage;
-} BombSplashVars;
-typedef struct {
-    u8 pad0[0x18];
-    f32 t;
-    u8 pad1C[0xC];
-} HitResult;
 typedef struct HalSprite HalSprite;
 struct HalSprite {
     F5_PTR_CELL(HalSprite) next;
@@ -198,81 +108,13 @@ typedef struct {
     u8 hit;
 } BombVars;
 typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(BombVars) vars;
-    u8 pad8[0xE];
-    u16 id;
-} BombGameObj;
-typedef struct {
-    u8 pad0[0xC];
-    F5_PTR_CELL(void) collider;
-} BombColliderObj;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
-} SpawnSrc;
-typedef struct {
-    f32 scale;
-    u8 pad4[8];
-    F5_PTR_CELL(SpawnSrc) src;
-#ifdef PC_PORT
-    /* On N64 BE, weaponType at +0x17 is the low byte of WeaponParams.type (s32 at +0x14);
-     * on little-endian PC hosts, the low byte sits at +0x14. */
-    u8 pad10[4];
-    u8 weaponType;
-    u8 pad15[3];
-#else
-    u8 pad10[7];
-    u8 weaponType;
-#endif
-    u16 owner;
-    u16 pad1A;
-    u16 damage;
-} BombCreateParams;
-typedef struct {
     u8 pad0[0x20];
     F5_PTR_CELL(HalSprite) spriteList;
 } DrawList;
 typedef struct {
-    F5_PTR_CELL(void) view;
-    u8 pad4[0x14];
-    Vec3f camPos;
-    u8 pad24[0x24];
-    F5_PTR_CELL(DrawList) drawLists;
-} DrawCtx;
-typedef struct {
-    s16 cmd;
-    u8 pad2[0x16];
-    f32 val;
-} SetPropMsg;
-typedef struct {
-    u16 pad0;
-    u16 type;
-} TypeQueryMsg;
-typedef struct {
-    u16 srcId;
-    u16 ownerId;
-    s16 weaponType;
-    u16 damage;
-    F5_PTR_CELL(HitResult) hit;
-} DamageMsg;
-typedef struct {
-    u16 cur;
-    u16 next;
-    s16 nextNext;
+    ObjListIter iter;
     Vec3f delta;
 } RayIter;
-typedef struct {
-    Vec3f pos;
-    f32 fwdX;
-    f32 fwdY;
-    f32 fwdZ;
-    f32 upX;
-    f32 upY;
-    f32 upZ;
-    Vec3f vel;
-} BombRay;
 
 extern s32 g_CurrentLevelId;
 extern u32 g_RenderFrameCount;
@@ -336,60 +178,59 @@ extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
 extern u16 Player_GetObjId(s32 player);
 extern void sndAddEmitter(void *em, void *pos, void *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
-void Laser_Home(LaserObj *laser, f32 dt) {
-    Mtx3x4 mtx;
+void Laser_Home(LaserVars *laser, f32 dt) {
+    ObjFrame mtx;
     Vec3f toTarget;
     Vec3f axis;
     Quat rot;
 
     if (laser->homing == 1) {
-        u16 handle = actor_list_iter_begin(laser->targetId, 0);
+        u16 handle = actor_list_iter_begin(laser->targetList, 0);
 
         if (handle != 0xFFFF) {
-            TargetObj *tgt = Obj_Get(handle);
-            mtx = *F5_PTR_GET(tgt->mtx, Mtx3x4);
+            GameObj *tgt = Obj_Get(handle);
+            mtx = *F5_PTR_GET(tgt->frame, ObjFrame);
             if (F5_PTR_GET(tgt->inst, void) != 0) {
                 coll_model_world_center_get(F5_PTR_GET(tgt->inst, void), &mtx);
             }
 
-            toTarget.x = mtx.pos.x - laser->pos.x;
-            toTarget.y = mtx.pos.y - laser->pos.y;
-            toTarget.z = mtx.pos.z - laser->pos.z;
-            hal_VecCross(&axis, &laser->dir, &toTarget);
+            toTarget.x = mtx.pos.x - laser->body.pos.x;
+            toTarget.y = mtx.pos.y - laser->body.pos.y;
+            toTarget.z = mtx.pos.z - laser->body.pos.z;
+            hal_VecCross(&axis, &laser->body.fwd, &toTarget);
             if (vec3_length(&axis) > 0.00001f) {
-                f32 maxAngle = laser->turnRate * 30.0f * dt;
+                f32 maxAngle = laser->homeRate * 30.0f * dt;
                 f32 angle;
 
                 hal_VecNormalize(&toTarget);
-                angle = math_acos_via_asin_complement(three_component_dot_product(&toTarget, &laser->dir)) * 57.29578f;
+                angle = math_acos_via_asin_complement(three_component_dot_product(&toTarget, &laser->body.fwd)) * 57.29578f;
                 if (angle > maxAngle) {
                     angle = maxAngle;
                 } else if (angle < -maxAngle) {
                     angle = -maxAngle;
                 }
                 drive_trig_pair_step(&rot, &axis, angle);
-                quat_rotate_vector(&rot, &laser->dir, &toTarget);
-                laser->dir = toTarget;
-                quat_rotate_vector(&rot, &laser->up, &toTarget);
-                laser->up = toTarget;
-                basis_orthonormalize(&laser->pos);
-                if (three_component_dot_product(&laser->initDir, &laser->dir) <= laser->maxDot) {
+                quat_rotate_vector(&rot, &laser->body.fwd, &toTarget);
+                laser->body.fwd = toTarget;
+                quat_rotate_vector(&rot, &laser->body.up, &toTarget);
+                laser->body.up = toTarget;
+                basis_orthonormalize(&laser->body.pos);
+                if (three_component_dot_product(&laser->homeDir, &laser->body.fwd) <= laser->homeCone) {
                     laser->homing = 0;
                 }
             }
-            laser->vel.x = laser->dir.x * laser->speed;
-            laser->vel.y = laser->dir.y * laser->speed;
-            laser->vel.z = laser->dir.z * laser->speed;
+            laser->body.vel.x = laser->body.fwd.x * laser->homeSpeed;
+            laser->body.vel.y = laser->body.fwd.y * laser->homeSpeed;
+            laser->body.vel.z = laser->body.fwd.z * laser->homeSpeed;
         } else {
             laser->homing = 0;
         }
     }
 }
 
-#define NULL ((void *)0)
-static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId, u16 list, WorldHit *out) {
+static __inline__ u16 Laser_FindTargetAhead(ObjFrame *src, f32 lead, u16 ignoreId, u16 list, WorldHit *out) {
     u32 iter[2];
-    Vec3 delta;
+    Vec3f delta;
     u16 cur;
     u16 best = 0xFFFF;
     f32 bestFrac = 2.0f;
@@ -403,7 +244,7 @@ static __inline__ u16 Laser_FindTargetAhead(ObjBody *src, f32 lead, u16 ignoreId
         if (ignoreId == 0xFFFF || ignoreId != cur) {
             GameObj *t = Obj_Get(cur);
             if (F5_PTR_GET(t->inst, void) != NULL) {
-                if (coll_ray_vs_model(F5_PTR_GET(t->inst, void), &src->frame, &delta, out) != 0) {
+                if (coll_ray_vs_model(F5_PTR_GET(t->inst, void), src, &delta, out) != 0) {
                     if (out->frac < bestFrac) {
                         bestFrac = out->frac;
                         best = cur;
@@ -429,7 +270,7 @@ static __inline__ u16 Laser_Probe(LaserVars *v, f32 dt, WorldHit *hit) {
 s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     LaserVars *v = F5_PTR_GET(obj->data, LaserVars);
     DLightParams lp;
-    ObjHitMsg m;
+    HitMsg m;
     WorldHit hit;
 
     switch (msg) {
@@ -460,24 +301,24 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
 
         hob_inst_create_simple(F5_PTR_GET(g_weapon_models[p->type], ModelDef), &v->inst);
         if (p->ownerId == player) {
-            F5_PTR_SET(v->inst.lodDist, f32, k_bomb_large_lod_dists);
+            F5_PTR_SET(v->inst.lodDist, void, k_bomb_large_lod_dists);
         } else {
-            F5_PTR_SET(v->inst.lodDist, f32, k_bomb_small_lod_dists);
+            F5_PTR_SET(v->inst.lodDist, void, k_bomb_small_lod_dists);
         }
 
-        v->body = *F5_PTR_GET(p->frame, ObjBody);
-        v->body.vel.x = v->body.frame.fwd.x * p->speed;
-        v->body.vel.y = v->body.frame.fwd.y * p->speed;
-        v->body.vel.z = v->body.frame.fwd.z * p->speed;
+        v->body = *F5_PTR_GET(p->frame, ObjFrame);
+        v->body.vel.x = v->body.fwd.x * p->speed;
+        v->body.vel.y = v->body.fwd.y * p->speed;
+        v->body.vel.z = v->body.fwd.z * p->speed;
         v->size.x = p->size[0];
         v->size.y = p->size[1];
         v->size.z = p->size[2];
-        F5_PTR_SET(obj->frame, ObjFrame, &v->body.frame);
+        F5_PTR_SET(obj->frame, void, &v->body);
 
         ahead = sqrtf(F5_PTR_GET(v->inst.def, ModelDef)->radiusSq) * v->size.z;
-        v->body.frame.pos.x = (F5_PTR_GET(p->frame, ObjBody)->frame.pos.x + v->body.frame.fwd.x * ahead) + v->body.vel.x / 30.0f;
-        v->body.frame.pos.y = (F5_PTR_GET(p->frame, ObjBody)->frame.pos.y + v->body.frame.fwd.y * ahead) + v->body.vel.y / 30.0f;
-        v->body.frame.pos.z = (F5_PTR_GET(p->frame, ObjBody)->frame.pos.z + v->body.frame.fwd.z * ahead) + v->body.vel.z / 30.0f;
+        v->body.pos.x = (F5_PTR_GET(p->frame, ObjFrame)->pos.x + v->body.fwd.x * ahead) + v->body.vel.x / 30.0f;
+        v->body.pos.y = (F5_PTR_GET(p->frame, ObjFrame)->pos.y + v->body.fwd.y * ahead) + v->body.vel.y / 30.0f;
+        v->body.pos.z = (F5_PTR_GET(p->frame, ObjFrame)->pos.z + v->body.fwd.z * ahead) + v->body.vel.z / 30.0f;
 
         v->damage = p->damage;
         v->ownerId = p->ownerId;
@@ -510,19 +351,19 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             p->flags = 0;
         }
         if (p->flags != 0) {
-            if (v->ownerId != player && three_component_dot_product(&g_WorldUp, &v->body.frame.fwd) <= -0.17364810407161713f) {
+            if (v->ownerId != player && three_component_dot_product(&g_WorldUp, &v->body.fwd) <= -0.17364810407161713f) {
                 QueryMsg query;
                 query.a = 0xFFFF;
                 query.b = -1;
                 actor_send_msg(v->ownerId, 11, &query);
                 if (query.b == 13) {
-                    Shockwave_SpawnType(&v->body.frame.pos, 0xB0);
+                    Shockwave_SpawnType(&v->body.pos, 0xB0);
                 }
                 v->lightId = 0xFFFF;
             } else {
-                lp.pos.x = v->body.frame.pos.x;
-                lp.pos.y = v->body.frame.pos.y;
-                lp.pos.z = v->body.frame.pos.z;
+                lp.pos.x = v->body.pos.x;
+                lp.pos.y = v->body.pos.y;
+                lp.pos.z = v->body.pos.z;
                 lp.radius = 1.3f;
                 F5_PTR_SET(lp.palette, void, F5_PTR_GET(g_weapon_lights_pal, void));
                 lp.colour = k_weapon_light_colors[v->type];
@@ -638,7 +479,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 m.shooterId = v->ownerId;
                 m.type = v->type & 0x1F;
                 m.damage = v->damage;
-                F5_PTR_SET(m.pos, Vec3, &hit.pos);
+                F5_PTR_SET(m.pos, void, &hit.pos);
                 actor_send_msg(hitId, 5, &m);
                 if (m.sourceId == 0xFFFF) {
                     explosion_spawn(&hit.pos);
@@ -647,25 +488,25 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             }
 
             if (!(v->type & 0x80)) {
-                groundHit = (World_GetHeight(v->body.frame.pos.x, v->body.frame.pos.z, g_HeightCache, NULL) <= v->body.frame.pos.y);
+                groundHit = (World_GetHeight(v->body.pos.x, v->body.pos.z, g_HeightCache, NULL) <= v->body.pos.y);
             }
         }
 
     impact:
         if (groundHit) {
-            Vec3 impactVec;
-            impactVec.x = v->body.frame.pos.x - v->body.vel.x * *dtp;
-            impactVec.y = v->body.frame.pos.y - v->body.vel.y * *dtp;
-            impactVec.z = v->body.frame.pos.z - v->body.vel.z * *dtp;
-            waterImpact = weapon_impact_fx_spawn(&impactVec, &v->body.frame.fwd, v->ownerId, 0);
+            Vec3f impactVec;
+            impactVec.x = v->body.pos.x - v->body.vel.x * *dtp;
+            impactVec.y = v->body.pos.y - v->body.vel.y * *dtp;
+            impactVec.z = v->body.pos.z - v->body.vel.z * *dtp;
+            waterImpact = weapon_impact_fx_spawn(&impactVec, &v->body.fwd, v->ownerId, 0);
         sound:
             impactVec.x = 0.0f;
             impactVec.y = 0.0f;
             impactVec.z = 0.0f;
             if (!waterImpact) {
-                sndAddEmitter(NULL, &v->body.frame.pos, &impactVec, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.pos, &impactVec, 24.0f, 0.5f, 0, 0xB, 0x78, 0x1E);
             } else {
-                sndAddEmitter(NULL, &v->body.frame.pos, &impactVec, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
+                sndAddEmitter(NULL, &v->body.pos, &impactVec, 18.0f, 0.5f, 0, 0x73, 0x78, 0x1E);
             }
             actor_destroy(obj->id);
             return 1;
@@ -678,24 +519,24 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
             }
         }
 
-        v->body.frame.pos.x += v->body.vel.x * *dtp;
-        v->body.frame.pos.y += v->body.vel.y * *dtp;
-        v->body.frame.pos.z += v->body.vel.z * *dtp;
+        v->body.pos.x += v->body.vel.x * *dtp;
+        v->body.pos.y += v->body.vel.y * *dtp;
+        v->body.pos.z += v->body.vel.z * *dtp;
 
         if (v->lightId != 0xFFFF) {
-            lp.pos.x = v->body.frame.pos.x;
-            lp.pos.y = v->body.frame.pos.y;
-            lp.pos.z = v->body.frame.pos.z;
+            lp.pos.x = v->body.pos.x;
+            lp.pos.y = v->body.pos.y;
+            lp.pos.z = v->body.pos.z;
             lp.radius = 1.3f;
             lp.flags = 1;
             actor_send_msg(v->lightId, 0x1000, &lp);
         }
 
-        d = v->body.frame.pos.x - g_listener_pos.x;
+        d = v->body.pos.x - g_listener_pos.x;
         dist2 = d * d;
-        d = v->body.frame.pos.y - g_listener_pos.y;
+        d = v->body.pos.y - g_listener_pos.y;
         dist2 += d * d;
-        d = v->body.frame.pos.z - g_listener_pos.z;
+        d = v->body.pos.z - g_listener_pos.z;
         dist2 += d * d;
 
         if (v->soundSlot != 0xFF) {
@@ -704,18 +545,18 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 g_laser_snd_free_slots[g_laser_snd_free_count++] = v->soundSlot;
                 v->soundSlot = 0xFF;
             } else {
-                sndUpdateEmitter(&g_LaserEmitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 0x50);
+                sndUpdateEmitter(&g_LaserEmitters[v->soundSlot], &v->body.pos, &v->body.vel, 0x50);
             }
         } else if (g_laser_snd_free_count != 0 && dist2 < 2.25f) {
             v->soundSlot = g_laser_snd_free_slots[--g_laser_snd_free_count];
-            sndAddEmitterEx(&g_LaserEmitters[v->soundSlot], &v->body.frame.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x28, 0xA, 0x50, 0x14);
+            sndAddEmitterEx(&g_LaserEmitters[v->soundSlot], &v->body.pos, &v->body.vel, 1.5f, 0.5f, 0xF, 0x28, 0xA, 0x50, 0x14);
         }
         break;
     }
 
     case MSG_DRAW:
-        pose_to_mtx34_vec_scale(v->inst.mat, &v->body.frame, &v->size);
-        Model_Draw(F5_PTR_LOAD(data, void), &v->inst, &v->body.frame, 1.0f);
+        pose_to_mtx34_vec_scale(v->inst.local, &v->body, &v->size);
+        Model_Draw(F5_PTR_LOAD(data, void), &v->inst, &v->body, 1.0f);
         break;
 
     case MSG_MODIFY_SHOT: {
@@ -760,7 +601,7 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
                 break;
             }
             v->homing = 1;
-            v->homeDir = v->body.frame.fwd;
+            v->homeDir = v->body.fwd;
             v->homeCone = __cosf(mm->coneDeg * 0.01745329238474369f);
             v->homeRate = mm->turnRate;
             break;
@@ -783,29 +624,29 @@ s32 Laser_Create(GameObj *obj, u16 msg, void *data) {
     return 1;
 }
 
-void Bomb_DamageArea(BombSplashVars *bomb, u16 direct_hit_id) {
+void Bomb_DamageArea(BombVars *bomb, u16 direct_hit_id) {
     ObjListIter it;
-    BombSplashMsg msg;
+    HitMsg msg;
     Vec3f delta;
     u16 id;
     msg.sourceId = 0xFFFF;
     msg.shooterId = 0xFFFF;
-    msg.weaponType = 9;
-    msg.hitPos = 0;
+    msg.type = 9;
+    F5_PTR_SET(msg.pos, void, NULL);
     id = actor_list_iter_begin(g_ObjListSolid, &it);
     while (id != 0xFFFF) {
         if (id != direct_hit_id) {
-            void *inst = F5_PTR_GET(((BombTargetObj *)Obj_Get(id))->inst, void);
+            void *inst = F5_PTR_GET(((GameObj *)Obj_Get(id))->inst, void);
             if (inst != NULL) {
                 f32 r, d2;
                 coll_model_world_center_get(inst, &delta);
                 delta.x -= bomb->pos.x;
                 delta.y -= bomb->pos.y;
                 delta.z -= bomb->pos.z;
-                r = bomb->radius;
+                r = bomb->blastRadius;
                 d2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
                 if (d2 <= r * r) {
-                    msg.dmg = (u32)((f32)bomb->damage * sqrtf((r - sqrtf(d2)) / r));
+                    msg.damage = (u32)((f32)bomb->damage * sqrtf((r - sqrtf(d2)) / r));
                     actor_send_msg(id, 5, &msg);
                 }
             }
@@ -814,21 +655,21 @@ void Bomb_DamageArea(BombSplashVars *bomb, u16 direct_hit_id) {
     }
 }
 
-s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
-    HitResult hit;
+s32 bomb_actor_handler(GameObj *obj, u16 msg_id, void *msg_data) {
+    WorldHit hit;
     Vec3f deltaVec;
-    BombRay ray;
+    ObjFrame ray;
     union {
         RayIter iter;
-        DamageMsg dmg;
+        HitMsg dmg;
     } msg;
-    BombVars *bv = F5_PTR_GET(obj->vars, BombVars);
+    BombVars *bv = F5_PTR_GET(obj->data, BombVars);
 
     switch (msg_id) {
         case MSG_CREATE: {
-            BombCreateParams *p = (BombCreateParams *)msg_data;
+            ProjectileParams *p = (ProjectileParams *)msg_data;
             bv = heap_alloc(sizeof(BombVars), 0);
-            F5_PTR_SET(obj->vars, BombVars, bv);
+            F5_PTR_SET(obj->data, void, bv);
             bv->spr.flags = 0x300;
             bv->spr.r = 0xFF;
             bv->spr.g = 0xFF;
@@ -840,12 +681,12 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
             bv->spr.pad2A = 0;
             bv->spr.pad28 = 0;
             bv->spr.material = g_weapon_bomb_texmat[0];
-            bv->spr.width = bv->spr.height = p->scale;
-            bv->vel = F5_PTR_GET(p->src, SpawnSrc)->vel;
-            bv->scale = p->scale;
-            bv->pos.x = F5_PTR_GET(p->src, SpawnSrc)->pos.x + bv->vel.x / 30.0f;
-            bv->pos.y = F5_PTR_GET(p->src, SpawnSrc)->pos.y + bv->vel.y / 30.0f;
-            bv->pos.z = F5_PTR_GET(p->src, SpawnSrc)->pos.z + bv->vel.z / 30.0f;
+            bv->spr.width = bv->spr.height = p->size[0];
+            bv->vel = F5_PTR_GET(p->frame, ObjFrame)->vel;
+            bv->scale = p->size[0];
+            bv->pos.x = F5_PTR_GET(p->frame, ObjFrame)->pos.x + bv->vel.x / 30.0f;
+            bv->pos.y = F5_PTR_GET(p->frame, ObjFrame)->pos.y + bv->vel.y / 30.0f;
+            bv->pos.z = F5_PTR_GET(p->frame, ObjFrame)->pos.z + bv->vel.z / 30.0f;
             bv->trailSpr[0] = bv->spr;
             bv->trailSpr[1] = bv->spr;
             bv->trailPos[0] = bv->pos;
@@ -859,9 +700,9 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
             bv->trailSpr[1].width = bv->spr.width * 1.2f;
             bv->trailSpr[1].height = bv->spr.height * 1.2f;
             bv->damage = p->damage;
-            bv->owner = p->owner;
+            bv->owner = p->ownerId;
             bv->age = 0.0f;
-            bv->weaponType = p->weaponType;
+            bv->weaponType = F5_U32_B3(&p->type);
             bv->blastRadius = 2.5f;
             bv->hit = 0;
             actor_list_add(g_ObjListShotsB[0], obj);
@@ -888,7 +729,7 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
             u16 curId;
             f32 groundY;
             f32 dt2;
-            HitResult *pHit;
+            WorldHit *pHit;
 
             bv->pos.x += bv->vel.x * dt;
             bv->pos.y += bv->vel.y * dt;
@@ -909,12 +750,12 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
 
             ray.pos = bv->pos;
             ray.vel = bv->vel;
-            ray.upX = 0.0f;
-            ray.upY = 0.0f;
-            ray.upZ = 0.0f;
-            ray.fwdX = 0.0f;
-            ray.fwdY = 0.0f;
-            ray.fwdZ = 1.0f;
+            ray.up.x = 0.0f;
+            ray.up.y = 0.0f;
+            ray.up.z = 0.0f;
+            ray.fwd.x = 0.0f;
+            ray.fwd.y = 0.0f;
+            ray.fwd.z = 1.0f;
 
             skipId = 0xFFFF;
             if (bv->age < 1.0f) {
@@ -932,10 +773,10 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
             if (curId != 0xFFFF) {
                 do {
                     if (skipId == 0xFFFF || skipId != curId) {
-                        void *col = F5_PTR_GET(((BombColliderObj *)Obj_Get(curId))->collider, void);
+                        void *col = F5_PTR_GET(((GameObj *)Obj_Get(curId))->inst, void);
                         if (col != NULL && coll_ray_vs_model(col, &ray, &msg.iter.delta, pHit) != 0) {
-                            if (pHit->t < bestT) {
-                                bestT = pHit->t;
+                            if (pHit->frac < bestT) {
+                                bestT = pHit->frac;
                                 bestId = curId;
                             }
                         }
@@ -949,11 +790,11 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
                 if (g_InFrontend == 0 && bv->owner == Player_GetObjId(0)) {
                     g_MissionStats.hitCount++;
                 }
-                msg.dmg.srcId = obj->id;
-                msg.dmg.ownerId = bv->owner;
-                msg.dmg.weaponType = bv->weaponType;
+                msg.dmg.sourceId = obj->id;
+                msg.dmg.shooterId = bv->owner;
+                msg.dmg.type = bv->weaponType;
                 msg.dmg.damage = bv->damage;
-                F5_PTR_SET(msg.dmg.hit, HitResult, &hit);
+                F5_PTR_SET(msg.dmg.pos, void, &hit);
                 actor_send_msg(curId, 5, &msg.dmg);
                 bv->hit = 1;
                 goto explode;
@@ -977,41 +818,41 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
         }
 
         case MSG_DRAW: {
-            DrawCtx *ctx = (DrawCtx *)msg_data;
-            if (frustum_sphere_test(F5_PTR_GET(ctx->view, void), NULL, &bv->pos, 0.5f, NULL)) {
+            DrawMsgArgs *ctx = (DrawMsgArgs *)msg_data;
+            if (frustum_sphere_test(F5_PTR_GET(ctx->view, HalView), NULL, &bv->pos, 0.5f, NULL)) {
                 HalSprite *head;
                 s32 i;
                 bv->spr.pos[0] = (s16)(s32)((bv->pos.x - ctx->camPos.x) * 256.0f);
                 bv->spr.pos[1] = (s16)(s32)((bv->pos.y - ctx->camPos.y) * 256.0f);
                 bv->spr.pos[2] = (s16)(s32)((bv->pos.z - ctx->camPos.z) * 256.0f);
-                F5_PTR_SET(bv->spr.next, HalSprite, F5_PTR_GET(F5_PTR_GET(ctx->drawLists, DrawList)->spriteList, HalSprite));
+                F5_PTR_SET(bv->spr.next, HalSprite, F5_PTR_GET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite));
                 if (F5_PTR_GET(bv->spr.next, HalSprite) != NULL) {
                     F5_PTR_SET(F5_PTR_GET(bv->spr.next, HalSprite)->prev, HalSprite, &bv->spr);
                 }
                 F5_PTR_SET(bv->spr.prev, HalSprite, NULL);
-                F5_PTR_SET(F5_PTR_GET(ctx->drawLists, DrawList)->spriteList, HalSprite, &bv->spr);
+                F5_PTR_SET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite, &bv->spr);
 
                 for (i = 0; i < 2; i++) {
                     bv->trailSpr[i].pos[0] = (s16)(s32)((bv->trailPos[i].x - ctx->camPos.x) * 256.0f);
                     bv->trailSpr[i].pos[1] = (s16)(s32)((bv->trailPos[i].y - ctx->camPos.y) * 256.0f);
                     bv->trailSpr[i].pos[2] = (s16)(s32)((bv->trailPos[i].z - ctx->camPos.z) * 256.0f);
-                    head = F5_PTR_GET(F5_PTR_GET(ctx->drawLists, DrawList)->spriteList, HalSprite);
+                    head = F5_PTR_GET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite);
                     F5_PTR_SET(bv->trailSpr[i].next, HalSprite, head);
                     if (head != NULL) {
                         F5_PTR_SET(head->prev, HalSprite, &bv->trailSpr[i]);
                     }
                     F5_PTR_SET(bv->trailSpr[i].prev, HalSprite, NULL);
-                    F5_PTR_SET(F5_PTR_GET(ctx->drawLists, DrawList)->spriteList, HalSprite, &bv->trailSpr[i]);
+                    F5_PTR_SET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite, &bv->trailSpr[i]);
                 }
             }
             return 1;
         }
 
         case MSG_MODIFY_SHOT: {
-            SetPropMsg *m = (SetPropMsg *)msg_data;
-            switch (m->cmd) {
+            LaserModifyMsg *m = (LaserModifyMsg *)msg_data;
+            switch (m->kind) {
                 case SHOTMOD_DAMAGE: {
-                    f32 dmg = (f32)bv->damage * m->val;
+                    f32 dmg = (f32)bv->damage * m->value;
                     if (dmg > 65535.0f) {
                         dmg = 65535.0f;
                     }
@@ -1019,7 +860,7 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
                     break;
                 }
                 case SHOTMOD_RADIUS:
-                    bv->blastRadius = m->val;
+                    bv->blastRadius = m->value;
                     break;
                 default:
                     return 1;
@@ -1028,7 +869,7 @@ s32 bomb_actor_handler(BombGameObj *obj, u16 msg_id, void *msg_data) {
         }
 
         case MSG_QUERY:
-            ((TypeQueryMsg *)msg_data)->type = 0x1005;
+            ((QueryMsg *)msg_data)->b = 0x1005;
             break;
 
         default:

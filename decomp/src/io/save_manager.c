@@ -1,17 +1,7 @@
 /* Merged Pure-C TU: main/engine/world/save_manager (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
-typedef struct {
-    u8 pad_0x00[0x10];
-    s32 w;
-    s32 h;
-    s32 cx;
-    s32 cy;
-    f32 fov;
-    f32 near;
-    f32 far;
-    u8 mtx[0x30];
-} SaveInitCamera;
 typedef struct {
     u8 lives[1];
     u8 rank[1];
@@ -23,16 +13,6 @@ typedef struct {
     u8 pad22[2];
     u8 ownerId;
 } ProfileInfo;
-typedef struct {
-    u8 level;
-    u8 pad01[3];
-    u8 saveSlot;
-    u8 pad05[2];
-    char pilotName[1][4];
-    u32 cheatFlags[1];
-    u8 pad10[8];
-    u32 progressWords[1];
-} GameInfo;
 typedef struct {
     char pilotName[4];
     u8 rank;
@@ -100,19 +80,19 @@ extern ProfileInfo g_GameState;
 extern SaveFile g_SettingsBlock;
 
 void save_system_init(void) {
-    SaveInitCamera cam;
+    HalView cam;
     u32 i;
     void *ptr;
 
     mem_fill_byte_fast(&cam, 0, sizeof(cam));
-    cam.w = 320;
-    cam.h = 224;
-    cam.cx = 160;
-    cam.cy = 112;
-    cam.fov = 45.0f;
-    cam.near = 0.5f;
-    cam.far = 10.0f;
-    hal_MtxIdentity(cam.mtx);
+    cam.width = 320;
+    cam.height = 224;
+    cam.centerX = 160;
+    cam.centerY = 112;
+    cam.fovDeg = 45.0f;
+    cam.zNear = 0.5f;
+    cam.zFar = 10.0f;
+    hal_MtxIdentity(cam.matrix);
     color_rgb_bytes_store(0, 0, 0);
 
     for (i = 0; i < 36; i++) {
@@ -175,8 +155,9 @@ void save_slot_load(u8 slot) {
     p = &g_SaveSlots[slot];
     for (j = 0; j < 1; j++) {
         g_GameState.rank[j] = p->rank;
-        name_table_entry_walk(g_GameInfo.pilotName[j], p->pilotName);
-        g_GameInfo.cheatFlags[j] = (g_GameInfo.cheatFlags[j] & ~0x7FFE00U) | (p->progressFlags & 0x7FFE00U);
+        name_table_entry_walk(((GameInfo *)((u32 *)&g_GameInfo + j))->pilotName, p->pilotName);
+        ((GameInfo *)((u32 *)&g_GameInfo + j))->cheatFlags =
+            ((u32)((GameInfo *)((u32 *)&g_GameInfo + j))->cheatFlags & ~0x7FFE00U) | (p->progressFlags & 0x7FFE00U);
     }
 
     g_GameState.highestLevel = p->missionsCompleted;
@@ -186,8 +167,8 @@ void save_slot_load(u8 slot) {
     save_medals_unpack(p, medals);
     c_memcpy(g_GameState.medals, medals, 19);
     g_GameState.continueMode = 1;
-    if (g_GameInfo.progressWords[0] & 0x01000000U) {
-        g_GameInfo.cheatFlags[0] |= 0x0001FE00U;
+    if ((u32)g_GameInfo.progressFlags[0] & 0x01000000U) {
+        g_GameInfo.cheatFlags |= 0x0001FE00U;
     }
     if (g_SettingsBlock.currentSlot != slot) {
         g_SettingsBlock.currentSlot = slot;

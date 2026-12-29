@@ -2,6 +2,7 @@
 /* Merged Pure-C TU: ovl0/actors/actor_turret (16 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
+#include "rs_types.h"
 
 typedef enum TrainType {
     TRAIN_ENGINE       = 0,
@@ -34,50 +35,15 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
     f32 w;
 } Quat;
 typedef struct {
-    f32 m[12];
-} Mat34;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-} ObjFrame;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    Vec3 vel;
-} ObjBody;
-typedef struct {
-    u8 pad0[0x34];
-    f32 radius;
-    u8 pad38[0xC];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    F5_PTR_CELL(void) lodDist;
-    u8 pad8[0x20];
-    Mat34 local;
-} ModelInst;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 mat[12];
-} ModelNode;
-typedef struct {
     u8 pad0[0x4C];
     s32 flags;
-    Vec3 pivot;
-    Vec3 scale;
+    Vec3f pivot;
+    Vec3f scale;
     f32 rot[4];
-    Vec3 trans;
+    Vec3f trans;
 } ModelNodeInfo;
 typedef struct {
     u8 pad0[0x4];
@@ -225,7 +191,7 @@ typedef struct {
     F5_PTR_CELL(TrainAi) vars;
 } AiRec;
 typedef struct {
-    ObjBody body;
+    ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(TrainActor) actor;
     F5_PTR_CELL(AiRec) ai;
@@ -271,15 +237,6 @@ typedef struct {
     u8 linked;
 } TrainVars;
 typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(TrainVars) data;
-    F5_PTR_CELL(TrainVars) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    F5_PTR_CELL(AiRec) ai;
-    u8 pad14[2];
-    u16 id;
-} GameObj;
-typedef struct {
     s16 type;
     s16 targetId;
     f32 delay;
@@ -290,19 +247,24 @@ typedef struct {
     u8 pad15[0xB];
 } ShotModifyMsg;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3 vel;
-    u8 pad1C[0x1C];
+    f32 radius;
+    Vec3f pos;
+    Vec3f vel;
+    f32 speedVar;
+    Vec3f dir;
+    Vec3f side;
     f32 spawnRadius;
     s16 spreadDir;
     s16 spreadSide;
     f32 rate;
     f32 rateVar;
     f32 rateDecay;
-    u8 pad4C[8];
+    f32 life;
+    f32 lifeVar;
     f32 drag;
     f32 speedScale;
-    u8 pad5C[8];
+    f32 alphaVar;
+    F5_PTR_CELL(void) childHandler;
     s32 frames;
     s32 colors;
     s8 numFrames;
@@ -310,22 +272,11 @@ typedef struct {
     u8 pad6E[2];
     s16 sizeStart;
     s16 sizeEnd;
-    u8 pad74[4];
+    u16 maxParticles;
+    u16 pad76;
     s32 meshFlags;
     u16 flags;
 } ParticleEmitterParams;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    u8 pad4[4];
-    F5_PTR_CELL(void) drawList;
-} DrawMsgArgs;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(void) pos;
-} HitMsg;
 typedef struct {
     union {
         struct {
@@ -371,9 +322,9 @@ extern void TexAnim_SetSpeed(u16, f32);
 extern u8 ai_is_target_in_alt_cone(AiRec *);
 extern void ai_weapon_burst_update(void *, void *, f32, f32);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void hal_MtxInverse(Mat34 *, Mat34 *);
+extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_fill_b(Mat34 *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern f32 hal_VecNormalize(void *);
 extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
 extern s32 _sndRemoveEmitter(void *);
@@ -390,8 +341,8 @@ extern void Particle_AttachEmitter(u16, u16, void *, f32);
 extern void heap_free(void *);
 extern s32 Rand_Next(void);
 extern void c_memcpy(void *, void *, s32);
-extern void rot_matrix_angle_fill(Mat34 *, f32);
-extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern f32 __sinf(f32);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
@@ -451,7 +402,7 @@ void Train_AimGunCallback1(GameObj *obj, s32 barrelIdx);
 
 extern void Ai_SetMode(AiRec *, s32);
 extern TrainGunTable g_TrainGuns[];
-extern void hal_MtxTransformPoint(Mat34 *, Vec3 *, Vec3 *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3 *, Vec3 *);
 extern u8 ai_has_valid_target(AiRec *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 vec3_length(Vec3 *);
@@ -460,7 +411,7 @@ extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
 extern u8 ai_is_target_in_cone(AiRec *);
-extern Vec3 *ai_get_target_pose(AiRec *, Mat34 *);
+extern Vec3 *ai_get_target_pose(AiRec *, Mat3x4 *);
 extern TrainAimTable g_TrainAim[];
 extern s32 ai_get_hp(AiRec *);
 extern f32 g_TrainSpeechTimeA;
@@ -541,7 +492,7 @@ void Train_OnAiReset(GameObj *obj, TrainAi *aiVars) {
 }
 
 s32 Train_AimGun_A(GameObj *obj, s32 barrelIdx) {
-    ObjBody gunFrame;
+    ObjFrame gunFrame;
     f32 hitDist;
     f32 aimTurn;
     TrainVars *s0;
@@ -570,7 +521,7 @@ s32 Train_AimGun_A(GameObj *obj, s32 barrelIdx) {
 s32 Train_AimGun_B(GameObj *obj, s32 barrelIdx) {
     TrainVars *s1 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *s2 = F5_PTR_GET(F5_PTR_GET(s1->ai, AiRec)->vars, TrainAi);
-    ObjBody gunFrame;
+    ObjFrame gunFrame;
     f32 hitDist;
     f32 f;
 
@@ -593,7 +544,7 @@ s32 Train_AimGun_B(GameObj *obj, s32 barrelIdx) {
 s32 Train_AimGun_C(GameObj *obj) {
     TrainVars *s1 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *extra = F5_PTR_GET(F5_PTR_GET(s1->ai, AiRec)->vars, TrainAi);
-    ObjBody gunFrame;
+    ObjFrame gunFrame;
     ShotModifyMsg shotMod;
     f32 hitDist;
     s32 res;
@@ -620,9 +571,9 @@ s32 Train_AimGun_C(GameObj *obj) {
 }
 
 s32 Train_AimGun_D(GameObj *obj, s32 barrelIdx, s32 gunSlot) {
-    ObjBody b0;
-    ObjBody b1;
-    ObjBody b2;
+    ObjFrame b0;
+    ObjFrame b1;
+    ObjFrame b2;
     Vec3 savedDir;
     f32 dist0;
     f32 dist1;
@@ -667,7 +618,7 @@ s32 Train_AimGun_D(GameObj *obj, s32 barrelIdx, s32 gunSlot) {
 s32 Train_AimGun_E(GameObj *obj) {
     TrainVars *s0 = F5_PTR_GET(obj->data, TrainVars);
     TrainAi *extra = F5_PTR_GET(F5_PTR_GET(s0->ai, AiRec)->vars, TrainAi);
-    ObjBody gunFrame;
+    ObjFrame gunFrame;
     Vec3 saved;
     f32 hitDist;
     f32 f;
@@ -693,8 +644,8 @@ s32 Train_AimGun_E(GameObj *obj) {
 }
 
 void Train_UpdateFollow(TrainVars *train, f32 dt) {
-    ObjBody saved;
-    Mat34 mat;
+    ObjFrame saved;
+    Mat3x4 mat;
     Vec3 savedDir;
     TrainAi *s5;
     s32 i;
@@ -822,11 +773,11 @@ void Train_UpdateMove_B(TrainVars *train, f32 dt) {
     s32 i;
     TrainAi *sfx;
 
-    Mat34 m0;
-    Mat34 m1;
+    Mat3x4 m0;
+    Mat3x4 m1;
     Vec3 dir;
     Vec3 cur;
-    Mat34 tgtFrame;
+    Mat3x4 tgtFrame;
 
     sfx = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
     for (i = 0; ; i++) {
@@ -895,7 +846,7 @@ void Train_UpdateMove_B(TrainVars *train, f32 dt) {
         } else {
             Vec3 dir2;
             Vec3 cur2;
-            Mat34 m2;
+            Mat3x4 m2;
             f32 angle;
 
             sincos_rotate_buffer_apply(&m2, train->pitch.f[i]);
@@ -946,11 +897,11 @@ void Train_UpdateMove_B(TrainVars *train, f32 dt) {
 void Train_UpdateMove_A(TrainVars *train, f32 dt) {
     TrainAi *snd = F5_PTR_GET(F5_PTR_GET(train->ai, AiRec)->vars, TrainAi);
     s32 i;
-    Mat34 m0;
-    Mat34 m1;
+    Mat3x4 m0;
+    Mat3x4 m1;
     Vec3 dir;
     Vec3 cur;
-    Mat34 tgtFrame;
+    Mat3x4 tgtFrame;
 
     {
         s32 k = train->type;
@@ -1097,7 +1048,7 @@ void Train_UpdateMove_A(TrainVars *train, f32 dt) {
                 }
             }
         } else {
-            Mat34 m2;
+            Mat3x4 m2;
             Vec3 dir2;
             Vec3 cur2;
             f32 angle;
@@ -1232,14 +1183,14 @@ void actor_turret_update_state(TrainVars *train, f32 dt) {
     if (ai_get_hp(F5_PTR_GET(train->ai, AiRec)) > 0) {
         for (i = 0; i < 3; i++) {
             if (F5_PTR_GET(train->base[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(train->base[i], ModelNode)->mat;
+                f32 *m = F5_PTR_GET(train->base[i], ModelNode)->local;
                 ModelNodeInfo *a = F5_PTR_GET(train->baseInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
                 rot_matrix_angle_neg_call(m, train->yaw.f[i]);
                 train_node_mtx_end(m, a);
             }
             if (F5_PTR_GET(train->barrel[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(train->barrel[i], ModelNode)->mat;
+                f32 *m = F5_PTR_GET(train->barrel[i], ModelNode)->local;
                 ModelNodeInfo *a = F5_PTR_GET(train->barrelInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
                 if (F5_PTR_GET(train->muzzle[i], ModelNode) == NULL) {
@@ -1249,7 +1200,7 @@ void actor_turret_update_state(TrainVars *train, f32 dt) {
                 train_node_mtx_end(m, a);
             }
             if (F5_PTR_GET(train->muzzle[i], ModelNode) != NULL) {
-                f32 *m = F5_PTR_GET(train->muzzle[i], ModelNode)->mat;
+                f32 *m = F5_PTR_GET(train->muzzle[i], ModelNode)->local;
                 ModelNodeInfo *a = F5_PTR_GET(train->muzzleInfo[i], ModelNodeInfo);
                 train_node_mtx_begin(m, a);
                 vec3_add_inplace(m, 0.0f, 0.0f, -sub->recoil.f[i] * g_TrainAim[train->type].recoilScale[i]);
@@ -1257,7 +1208,7 @@ void actor_turret_update_state(TrainVars *train, f32 dt) {
             }
         }
     }
-    pose_to_mtx34_scaled(&F5_PTR_GET(train->inst, ModelInst)->local, train, train->scale);
+    pose_to_mtx34_scaled(F5_PTR_GET(train->inst, ModelInst)->local, train, train->scale);
 }
 
 s32 Train_UpdateSlope(TrainVars *train, f32 dt) {
@@ -1371,7 +1322,7 @@ static inline void Train_SwapModel(TrainVars *train) {
         F5_PTR_SET(train->inst, ModelInst, hob_inst_create(s_tr_destro));
     }
     F5_PTR_SET(Obj_Get(F5_PTR_GET(train->ai, AiRec)->myId)->inst, ModelInst, F5_PTR_GET(train->inst, ModelInst));
-    pose_to_mtx34_scaled(&F5_PTR_GET(train->inst, ModelInst)->local, train, train->scale);
+    pose_to_mtx34_scaled(F5_PTR_GET(train->inst, ModelInst)->local, train, train->scale);
 }
 
 static inline void Train_StopLoopSfx_A(TrainVars *train) {
@@ -1465,15 +1416,15 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             train->body.pos.z = a->pos.z;
             pose_set_euler(train, a->euler.x, a->euler.y, a->euler.z);
             train->body.vel.x = train->body.vel.y = train->body.vel.z = 0.0f;
-            inv = 1.0f / F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->radius;
+            inv = 1.0f / F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->boundingRadius;
             train->scale = inv * a->scale.x;
-            hal_MtxSetScale(&F5_PTR_GET(train->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(&F5_PTR_GET(train->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(&F5_PTR_GET(train->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(&F5_PTR_GET(train->inst, ModelInst)->local, a->euler.z);
-            vec3_add_inplace(&F5_PTR_GET(train->inst, ModelInst)->local, train->body.pos.x, train->body.pos.y, train->body.pos.z);
-            train->radius = F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->sphereScale * train->scale;
-            F5_PTR_SET(obj->frame, TrainVars, train);
+            hal_MtxSetScale(F5_PTR_GET(train->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.z);
+            vec3_add_inplace(F5_PTR_GET(train->inst, ModelInst)->local, train->body.pos.x, train->body.pos.y, train->body.pos.z);
+            train->radius = F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->boundRadius * train->scale;
+            F5_PTR_SET(obj->frame, ObjFrame, &train->body);
             F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(train->inst, ModelInst));
             train->farTicks = 0;
             for (i = 0; i < 3; i++) {
@@ -1625,7 +1576,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
                     if (stopped == 1) {
                         Vec3 p;
                         Vec3 v;
-                        ObjBody frame;
+                        ObjFrame frame;
                         s16 r = Rand_Next();
                         s32 count = (s16)(r % 5) + 5;
                         s32 j;
@@ -1691,7 +1642,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             }
             Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(train->inst, ModelInst), train, train->radius);
             if (F5_PTR_GET(train->shadow, Shadow) != NULL) {
-                shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), train, F5_PTR_GET(train->shadow, Shadow));
+                shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), train, F5_PTR_GET(train->shadow, Shadow));
             }
             break;
         }

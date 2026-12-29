@@ -1,26 +1,8 @@
 /* Merged Pure-C TU: main/engine/fx/level_objects (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
-    u16 prev;
-    u16 next;
-    s16 kind;
-    s16 cell;
-    s32 obj;
-} NodeC;
-typedef struct {
-    s32 actors;
-    f32 originX;
-    f32 originZ;
-    u8 padC[8];
-    s32 width;
-    s32 height;
-    F5_PTR_CELL(u16) cells;
-} GridState;
 typedef struct {
     u16 baseType;
     u8 noHealthPad[2];
@@ -43,7 +25,7 @@ typedef struct {
 } ObjectActor;
 typedef struct {
     ActorRec rec;
-    u32 numKeys;
+    s32 numKeys;
     F5_PTR_CELL(void) data20;
     u32 pad24;
     u32 count28;
@@ -95,10 +77,6 @@ typedef struct {
     f32 boxMaxZ;
 } WorldHmap;
 typedef struct {
-    u8 pad00[0x23];
-    u8 expansionPak;
-} GameCfg;
-typedef struct {
     F5_PTR_CELL(LevelFile) actors;
     f32 minX;
     f32 minZ;
@@ -109,68 +87,20 @@ typedef struct {
     F5_PTR_CELL(u16) grid;
 } TrigGrid;
 typedef struct {
-    u8 pad00[0x44];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[4];
-    u16 flags;
-    u8 padA[0x1E];
-    u8 mtx[0x30];
-} ModelInst;
-typedef struct {
-    u16 type;
-    u8 pad2[0xE];
-    Vec3f pos;
-} TriggerDef;
-typedef struct {
     u16 prev;
     u16 next;
     u16 kind;
     s16 cell;
-    F5_PTR_CELL(TriggerDef) def;
+    F5_PTR_CELL(ActorRec) def;
 } TriggerMapNode;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    f32 rx;
-    f32 ry;
-    f32 rz;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    u8 pad34[0x28];
-    F5_PTR_CELL(char) modelName;
-} ActorInit;
-typedef struct {
     F5_PTR_CELL(ModelInst) inst;
-    F5_PTR_CELL(ActorInit) init;
-    Vec3f pos;
-    u8 pad14[0x24];
+    F5_PTR_CELL(ObjectActor) init;
+    ObjFrame frame;
     s32 missCount;
     f32 cullRadius;
     u8 anim[0x10];
 } NonDestVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(NonDestVars) vars;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[6];
-    u16 id;
-} GameObj;
-typedef struct { F5_PTR_CELL(void) actor; F5_PTR_CELL(u8) name; } ActorNameBucket;
-typedef struct { u8 pad[0x44]; F5_PTR_CELL(F5Ptr32) buckets; } LevelActorLookup;
-typedef struct {
-    F5_PTR_CELL(void) val;
-    F5_PTR_CELL(u8) name;
-} HashEntry;
-typedef struct {
-    u8 pad0[0x1C];
-    s32 numKeys;
-    s32 keysOffset;
-} PathHeader;
 typedef struct {
     s32 numKeys;
     s32 keys;
@@ -180,7 +110,7 @@ typedef struct {
 extern u16 g_MapNodeFree;
 extern u8 g_InFrontend;
 extern u8 g_FrontendActive;
-extern GameCfg g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
 extern u8 l3d_HideType32;
 extern WorldHmap world_hmap;
@@ -208,7 +138,7 @@ extern u16 Actor_Spawn(void *actor);
 extern s32 Actor_GetStageCount(void *actor, s32 diff);
 extern void L3d_LinkZones(F5Ptr32 *zones, u32 count);
 extern char *Frontend_GetTurretModelName(u8 type);
-extern s32 level_obj_check_spawn_cond(TriggerDef *);
+extern s32 level_obj_check_spawn_cond(ActorRec *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
@@ -225,10 +155,7 @@ extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f *, s32);
 extern void *Cutscene_NoOp(void);
 extern void heap_free(void *);
-typedef struct {
-    u16 sourceId;
-} HitMsg;
-void *Actor_FindIn(LevelActorLookup *lookup, const u8 *name);
+void *Actor_FindIn(LevelFile *lookup, const u8 *name);
 s32 L3d_InRange2D(Vec3f *posA, Vec3f *posB);
 
 void Map_AllocNode(void *def, Vec3f *pos) {
@@ -263,7 +190,7 @@ void Map_AllocNode(void *def, Vec3f *pos) {
         node->prev = 0xFFFF;
         node->cell = cell;
         node->kind = 3;
-        F5_PTR_SET(node->def, TriggerDef, (TriggerDef *)def);
+        F5_PTR_SET(node->def, ActorRec, (ActorRec *)def);
         F5_PTR_GET(g_TrigGrid.grid, u16)[cell] = id;
     }
 }
@@ -543,7 +470,7 @@ void *level_objects_load(const char *level) {
         for (i = 0; (u32)i < f->numActors; i++) {
             if ((F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor)->flags & 4) == 0) {
                 if (Actor_GetStageCount(F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor), g_Difficulty) == 2) {
-                    F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), n++, TriggerDef, (TriggerDef *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor));
+                    F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), n++, ActorRec, (ActorRec *)F5_PTR_IDX_LOAD(F5_PTR_GET(f->actors, F5Ptr32), i, ObjectActor));
                 }
             }
         }
@@ -574,7 +501,7 @@ void *level_objects_load(const char *level) {
     if (g_CurrentLevelId == 10) {
         ModelInst *inst = hob_inst_create("b_tsp_hi");
         if (inst != NULL) {
-            F5_PTR_GET(inst->def, ModelDef)->sphereScale *= 1.5f;
+            F5_PTR_GET(inst->def, ModelDef)->boundRadius *= 1.5f;
             hob_inst_destroy(inst);
         }
     }
@@ -631,14 +558,14 @@ void L3d_UpdateTriggersAt(Vec3f *pos) {
         for (; x < maxX; x++, cell++) {
             u16 idx = F5_PTR_GET(g_TrigGrid.grid, u16)[(u16)cell];
             while (idx != 0xFFFF) {
-                TriggerDef *def = F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef);
-                s32 type = def->type;
+                ActorRec *def = F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, ActorRec);
+                s32 type = def->baseType;
                 u8 fire;
 
                 if (g_InFrontend == 0) {
                     fire = 0;
                     if (F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].kind == 3 && L3d_InRange2D(pos, &def->pos) != 0) {
-                        fire = level_obj_check_spawn_cond(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef)) != 0;
+                        fire = level_obj_check_spawn_cond(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, ActorRec)) != 0;
                     }
                 } else {
                     fire = 0;
@@ -661,7 +588,7 @@ void L3d_UpdateTriggersAt(Vec3f *pos) {
                     }
 
                     if (type != 0xFFFF) {
-                        Actor_Spawn(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, TriggerDef));
+                        Actor_Spawn(F5_PTR_GET(F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].def, ActorRec));
                     }
 
                     F5_PTR_GET(map_nodes_pool, TriggerMapNode)[idx].next = g_MapNodeFree;
@@ -679,24 +606,24 @@ void L3d_UpdateTriggersAt(Vec3f *pos) {
     }
 
     for (i = 0; i < g_PendingCount; i++) {
-        if (F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, TriggerDef) != NULL && level_obj_check_spawn_cond(F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, TriggerDef)) != 0) {
-            Actor_Spawn(F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, TriggerDef));
-            F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), i, TriggerDef, NULL);
+        if (F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, ActorRec) != NULL && level_obj_check_spawn_cond(F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, ActorRec)) != 0) {
+            Actor_Spawn(F5_PTR_IDX_LOAD(F5_PTR_GET(NonGridObjects, F5Ptr32), i, ActorRec));
+            F5_PTR_IDX_STORE(F5_PTR_GET(NonGridObjects, F5Ptr32), i, ActorRec, NULL);
         }
     }
 }
 
 s32 NonDestructible_Handler(GameObj *obj, u16 msg, void *data) {
     char nameBuf[16];
-    NonDestVars *vars = F5_PTR_GET(obj->vars, NonDestVars);
+    NonDestVars *vars = F5_PTR_GET(obj->data, NonDestVars);
 
     switch (msg) {
     case MSG_CREATE: {
-        ActorInit *init = (ActorInit *)data;
-        char *name = F5_PTR_GET(init->modelName, char);
+        ObjectActor *init = (ObjectActor *)data;
+        char *name = F5_PTR_GET(init->model, char);
         f32 maxScale;
 
-        if (g_InFrontend == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->pos, 0)) {
+        if (g_InFrontend == 1 && Cutscene_SpawnTurretActor(name, nameBuf, &init->rec.pos, 0)) {
             name = nameBuf;
         }
         F5_PTR_SET(vars->inst, ModelInst, hob_inst_create(name));
@@ -705,41 +632,41 @@ s32 NonDestructible_Handler(GameObj *obj, u16 msg, void *data) {
             return 0;
         }
         F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x20;
-        vars->pos.x = init->pos.x;
-        vars->pos.y = init->pos.y;
-        vars->pos.z = init->pos.z;
-        sincos_rotate_buffer_apply(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->rx);
-        rot_matrix_angle_neg_call(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->ry);
-        rot_matrix_angle_fill(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->rz);
-        matrix_scale_mul(F5_PTR_GET(vars->inst, ModelInst)->mtx, init->sx, init->sy, init->sz);
-        vec3_add_inplace(F5_PTR_GET(vars->inst, ModelInst)->mtx, vars->pos.x, vars->pos.y, vars->pos.z);
-        F5_PTR_SET(obj->frame, void, &vars->pos);
-        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(vars->inst, ModelInst));
+        vars->frame.pos.x = init->rec.pos.x;
+        vars->frame.pos.y = init->rec.pos.y;
+        vars->frame.pos.z = init->rec.pos.z;
+        sincos_rotate_buffer_apply(F5_PTR_GET(vars->inst, ModelInst)->local, init->euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(vars->inst, ModelInst)->local, init->euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(vars->inst, ModelInst)->local, init->euler.z);
+        matrix_scale_mul(F5_PTR_GET(vars->inst, ModelInst)->local, init->scale.x, init->scale.y, init->scale.z);
+        vec3_add_inplace(F5_PTR_GET(vars->inst, ModelInst)->local, vars->frame.pos.x, vars->frame.pos.y, vars->frame.pos.z);
+        F5_PTR_SET(obj->frame, void, &vars->frame.pos);
+        F5_PTR_SET(obj->inst, void, F5_PTR_GET(vars->inst, ModelInst));
         actor_list_add(g_ObjListMisc[0], obj);
         vars->missCount = 0;
-        F5_PTR_SET(vars->init, ActorInit, init);
+        F5_PTR_SET(vars->init, ObjectActor, init);
 
-        if (init->sy > init->sx) {
-            if (init->sy > init->sz) {
+        if (init->scale.y > init->scale.x) {
+            if (init->scale.y > init->scale.z) {
                 F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x400;
-                maxScale = F5_PTR_GET(vars->init, ActorInit)->sy;
+                maxScale = F5_PTR_GET(vars->init, ObjectActor)->scale.y;
             } else {
                 F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x800;
-                maxScale = F5_PTR_GET(vars->init, ActorInit)->sz;
+                maxScale = F5_PTR_GET(vars->init, ObjectActor)->scale.z;
             }
-        } else if (init->sx < init->sz) {
+        } else if (init->scale.x < init->scale.z) {
             F5_PTR_GET(vars->inst, ModelInst)->flags |= 0x800;
-            maxScale = F5_PTR_GET(vars->init, ActorInit)->sz;
+            maxScale = F5_PTR_GET(vars->init, ObjectActor)->scale.z;
         } else {
-            maxScale = init->sx;
+            maxScale = init->scale.x;
         }
-        vars->cullRadius = F5_PTR_GET(F5_PTR_GET(vars->inst, ModelInst)->def, ModelDef)->sphereScale * maxScale;
+        vars->cullRadius = F5_PTR_GET(F5_PTR_GET(vars->inst, ModelInst)->def, ModelDef)->boundRadius * maxScale;
         Sfx_AttachCraftGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst));
         return 1;
     }
     case MSG_DESTROY:
         if (F5_PTR_GET(vars->inst, ModelInst) != NULL) {
-            Map_AllocNode(F5_PTR_GET(vars->init, ActorInit), &F5_PTR_GET(vars->init, ActorInit)->pos);
+            Map_AllocNode(F5_PTR_GET(vars->init, ObjectActor), &F5_PTR_GET(vars->init, ObjectActor)->rec.pos);
             Sfx_FreeGlows(vars->anim, F5_PTR_GET(vars->inst, ModelInst));
             hob_inst_destroy(F5_PTR_GET(vars->inst, ModelInst));
         }
@@ -747,7 +674,7 @@ s32 NonDestructible_Handler(GameObj *obj, u16 msg, void *data) {
         return 1;
     case MSG_UPDATE: {
         void *ref;
-        Vec3f *pos = &vars->pos;
+        Vec3f *pos = &vars->frame.pos;
         if (g_InFrontend == 0) {
             if (!(g_LoopFlags & 8)) {
                 ref = Player_GetFrame(0);
@@ -779,7 +706,7 @@ s32 NonDestructible_Handler(GameObj *obj, u16 msg, void *data) {
         return 1;
     }
     case MSG_DRAW:
-        if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(vars->inst, ModelInst), &vars->pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
+        if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(vars->inst, ModelInst), &vars->frame.pos, vars->cullRadius) != 0 && vars->anim[0] != 0xFF) {
             model_flares_submit(vars->anim, F5_PTR_GET(vars->inst, ModelInst), data);
         }
         return 1;
@@ -795,23 +722,23 @@ void level_objects_unload(void) {
 }
 
 void *Actor_Find(const char *name) {
-    return Actor_FindIn((LevelActorLookup *)F5_PTR_GET(g_TrigGrid.actors, LevelFile), (const u8 *)name);
+    return Actor_FindIn(F5_PTR_GET(g_TrigGrid.actors, LevelFile), (const u8 *)name);
 }
 
-void *Actor_FindIn(LevelActorLookup *lookup, const u8 *name) {
+void *Actor_FindIn(LevelFile *lookup, const u8 *name) {
     const u8 *p;
     u16 h = 0xFFFF;
-    ActorNameBucket *e;
+    NameEntry *e;
 
     for (p = name; *p != 0; p++) {
         h = h * 33 + *p;
     }
-    e = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->buckets, F5Ptr32), h & 0xFF, ActorNameBucket);
+    e = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->names, F5Ptr32), h & 0xFF, NameEntry);
     if (e == NULL) {
         return NULL;
     }
-    while (F5_PTR_GET(e->actor, void) != F5_PTR(void, -1)) {
-        u8 *b = F5_PTR_GET(e->name, u8);
+    while (F5_PTR_GET(e->mem.actor, void) != F5_PTR(void, -1)) {
+        u8 *b = (u8 *)F5_PTR_GET(e->mem.name, char);
         p = name;
         while (*p == *b) {
             if (*p == 0) {
@@ -821,35 +748,35 @@ void *Actor_FindIn(LevelActorLookup *lookup, const u8 *name) {
             b++;
         }
         if (*p == 0 && *b == 0) {
-            return F5_PTR_GET(e->actor, void);
+            return F5_PTR_GET(e->mem.actor, void);
         }
         e++;
     }
     return NULL;
 }
 
-void *level_spline_find_by_name(LevelActorLookup *lookup, SplineOut *out, u8 *name) {
+void *level_spline_find_by_name(LevelFile *lookup, SplineOut *out, u8 *name) {
     u8 *s;
     u16 hash = 0xFFFF;
-    HashEntry *ent;
-    PathHeader *res;
+    NameEntry *ent;
+    PathRec *res;
 
     for (s = name; *s != 0; s++) {
         hash = hash * 33 + *s;
     }
-    ent = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->buckets, F5Ptr32), hash & 0xFF, HashEntry);
+    ent = F5_PTR_IDX_LOAD(F5_PTR_GET(lookup->names, F5Ptr32), hash & 0xFF, NameEntry);
     if (ent == NULL) {
         res = NULL;
     } else {
-        while (F5_PTR_GET(ent->val, void) != F5_PTR(void, -1)) {
-            u8 *p2 = F5_PTR_GET(ent->name, u8);
+        while (F5_PTR_GET(ent->mem.actor, void) != F5_PTR(void, -1)) {
+            u8 *p2 = (u8 *)F5_PTR_GET(ent->mem.name, char);
             s = name;
             while (*s == *p2 && *s != 0) {
                 s++;
                 p2++;
             }
             if (*s == 0 && *p2 == 0) {
-                res = (PathHeader *)F5_PTR_GET(ent->val, void);
+                res = (PathRec *)F5_PTR_GET(ent->mem.actor, ActorRec);
                 goto found;
             }
             ent++;
@@ -859,8 +786,8 @@ void *level_spline_find_by_name(LevelActorLookup *lookup, SplineOut *out, u8 *na
 found:
     if (res != NULL && out != NULL) {
         out->numKeys = res->numKeys;
-        out->keys = res->keysOffset;
-        out->times = res->keysOffset + res->numKeys * 0xC;
+        out->keys = (s32)F5_PTR_ADDR(F5_PTR_GET(res->data20, void));
+        out->times = (s32)F5_PTR_ADDR(F5_PTR_GET(res->data20, void)) + res->numKeys * 0xC;
     }
     return res;
 }

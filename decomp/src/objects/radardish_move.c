@@ -1,24 +1,13 @@
 /* @rodata_f32 0x42652ee1=k_radardish_rad_to_deg_aim,k_radardish_rad_to_deg_euler 0x3a83126f=k_radardish_aim_angle_eps 0x41200000=k_radardish_snd_angle_thresh 0x3dcccccd=k_radardish_snd_min_dist 0x41f00000=k_radardish_turn_fps_track,k_radardish_turn_fps_idle 0x41c00000=k_radardish_pitch_max_deg 0xc2480000=k_radardish_pitch_min_deg 0x43b40000=k_radardish_yaw_wrap_deg */
 #include "types.h"
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct {
-    f32 m[12];
-} Mat3x4;
+#include "rs_types.h"
 
 typedef struct {
     f32 q[4];
 } Quat;
 
 typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
+    ObjFrame frame;
     u8 pad30[8];
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x18];
@@ -84,7 +73,7 @@ void RadarDish_UpdateMove(TurretObj *dish, f32 dt) {
         if (ang > 0.001f) {
             if (ang > 10.0f && dish->snd_active == 0) {
                 dish->snd_active = 1;
-                sndAddEmitterEx(&dish->snd_handle, &dish->pos, &dish->vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
+                sndAddEmitterEx(&dish->snd_handle, &dish->frame.pos, &dish->frame.vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
             }
             max_ang = dish->turn_rate * (dt * 30.0f);
             if (ang > max_ang) {

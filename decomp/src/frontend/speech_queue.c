@@ -13,18 +13,6 @@ typedef struct {
     u8 stopping;
     f32 fade;
 } SpeechQueue;
-typedef struct {
-    f32 delay;
-    s32 timerRaw;
-    u16 samples[8];
-    s16 count;
-    s8 idx;
-    s8 vol;
-    s8 handle;
-    s8 active;
-    s8 stopping;
-    s32 fadeRaw;
-} SpeechQueueInit;
 
 extern void heap_free(void *);
 extern u8 speech_play_stream(u16, u8);
@@ -77,18 +65,18 @@ s32 SpeechQueue_Update(SpeechQueue *queue, f32 dt) {
     return 0;
 }
 
-SpeechQueueInit *SpeechQueue_Create(u16 *samples, f32 delay, s8 vol) {
+SpeechQueue *SpeechQueue_Create(u16 *samples, f32 delay, s8 vol) {
     u16 i;
-    SpeechQueueInit *obj;
+    SpeechQueue *obj;
 
-    obj = (SpeechQueueInit *)heap_alloc(0x24, 0);
+    obj = (SpeechQueue *)heap_alloc(0x24, 0);
     obj->vol = vol;
-    obj->timerRaw = 0;
+    obj->timer = 0.0f;
     obj->idx = 0;
     obj->handle = 0;
     obj->active = 0;
     obj->stopping = 0;
-    obj->fadeRaw = 0;
+    obj->fade = 0.0f;
     obj->delay = delay;
     speech_set_volume_scale(1.0f);
     for (i = 0; samples[i] != 0xFFFF; i++) {

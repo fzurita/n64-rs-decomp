@@ -1,38 +1,19 @@
 /* Merged Pure-C TU: ovl0/game/craft_shadow (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct {
-    u8 pad0[5];
-    u8 controlScheme;
-    u8 pad6[6];
-    s32 cheatFlags;
-    s32 flags;
-    u8 pad14[0xC];
-    u8 volume[3];
-    u8 expansionPak;
-} GameInfo;
-typedef struct { f32 frameDt; s16 buttons; s8 stickX; s8 stickY; } DemoHdr;
-typedef struct {
-    s32 frameDtRaw;
+    f32 frameDt;
     u16 buttons;
     u8 stickX;
     u8 stickY;
 } DemoFrame;
 typedef struct {
-    s32 x;
-    s32 y;
-} AxisTimers;
-typedef struct {
-    u8 pad0[0x298];
-    s32 ctrlSlot;
-    s32 ctrlConfig;
-} PlayerEntry;
-typedef struct {
     u16 buttons;
-    s8 stick_x;
-    s8 stick_y;
+    s8 stickX;
+    s8 stickY;
     u8 connected;
-} PadState;
+} PadPortState;
 
 extern s32 g_DemoFrame;
 extern s32 g_DemoSavedCheatFlags;
@@ -59,9 +40,9 @@ extern s32 sprintf(char *, const char *, ...);
 extern void *asset_load_file(char *);
 
 extern GameInfo g_GameInfo;
-extern F5_PTR_CELL(DemoHdr) g_CurrentDemoData;
-extern PadState g_PadStates[4];
-extern PadState g_CtrlPrevJoystick[4];
+extern F5_PTR_CELL(DemoFrame) g_CurrentDemoData;
+extern PadPortState g_PadStates[4];
+extern PadPortState g_CtrlPrevJoystick[4];
 extern u16 g_CtrlKeyLatch_ovl0[4];
 extern f32 g_CtrlAxisTimers[4][2];
 extern f32 g_CtrlHeldTime[4][16];
@@ -86,13 +67,13 @@ void Demo_SaveSettings(void) {
     audio_options_apply();
     Rand_Seed(1);
     g_DemoFrame = 0;
-    g_PadStates[0].stick_x = 0;
-    g_PadStates[0].stick_y = 0;
+    g_PadStates[0].stickX = 0;
+    g_PadStates[0].stickY = 0;
     g_PadStates[0].buttons = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->stickX = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->stickY = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->buttons = 0;
-    F5_PTR_GET(g_CurrentDemoData, DemoHdr)->frameDt = 0.033333335f;
+    F5_PTR_GET(g_CurrentDemoData, DemoFrame)->stickX = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoFrame)->stickY = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoFrame)->buttons = 0;
+    F5_PTR_GET(g_CurrentDemoData, DemoFrame)->frameDt = 0.033333335f;
 }
 
 void Demo_ReadFrame(s32 padIdx, DemoFrame *frames) {
@@ -105,13 +86,13 @@ void Demo_ReadFrame(s32 padIdx, DemoFrame *frames) {
         }
     }
     if (g_DemoFrame < 0x384) {
-        g_PadStates[padIdx].stick_x = frames[g_DemoFrame].stickX;
-        g_PadStates[padIdx].stick_y = frames[g_DemoFrame].stickY;
+        g_PadStates[padIdx].stickX = frames[g_DemoFrame].stickX;
+        g_PadStates[padIdx].stickY = frames[g_DemoFrame].stickY;
         g_PadStates[padIdx].buttons = frames[g_DemoFrame].buttons;
         g_DemoFrame++;
     } else {
-        g_PadStates[padIdx].stick_x = 0;
-        g_PadStates[padIdx].stick_y = 0;
+        g_PadStates[padIdx].stickX = 0;
+        g_PadStates[padIdx].stickY = 0;
         g_PadStates[padIdx].buttons = 0;
     }
     g_PadStates[padIdx].connected = 1;
@@ -120,16 +101,16 @@ void Demo_ReadFrame(s32 padIdx, DemoFrame *frames) {
 void Ctrl_ResetDevice(s32 padIdx) {
     s32 i;
     u16 val;
-    PadState *b0 = g_PadStates;
-    PadState *p0 = &b0[padIdx];
-    PadState *p1 = &g_CtrlPrevJoystick[padIdx];
+    PadPortState *b0 = g_PadStates;
+    PadPortState *p0 = &b0[padIdx];
+    PadPortState *p1 = &g_CtrlPrevJoystick[padIdx];
 
-    p0->stick_x = 0;
-    p0->stick_y = 0;
+    p0->stickX = 0;
+    p0->stickY = 0;
     p0->buttons = 0;
     val = g_CtrlKeyLatch_ovl0[padIdx];
-    p1->stick_x = 0;
-    p1->stick_y = 0;
+    p1->stickX = 0;
+    p1->stickY = 0;
     p1->buttons = val;
     for (i = 0; i < 16; i++) {
         g_CtrlHeldTime[padIdx][i] = 0.0f;
@@ -157,8 +138,8 @@ void shadow_system_init(void) {
         }
     }
     for (i = 0; i < 1; i++) {
-        g_Players[i].ctrlSlot = 0;
-        g_Players[i].ctrlConfig = 0x1D;
+        g_Players[i].craft.ctrlSlot = 0;
+        g_Players[i].craft.ctrlConfig = 0x1D;
     }
 }
 
@@ -169,12 +150,12 @@ void Ctrl_Update(f32 dt) {
     s32 j;
 
     if (g_GameInputLocked != 0 || g_LoopMode == 7) {
-        g_PadStates[0].stick_x = 0;
-        g_PadStates[0].stick_y = 0;
+        g_PadStates[0].stickX = 0;
+        g_PadStates[0].stickY = 0;
         g_PadStates[0].buttons = 0;
     }
     if ((g_GameInfoFlags & 0x20) != 0) {
-        Demo_ReadFrame(0, (DemoFrame *)F5_PTR_GET(g_CurrentDemoData, DemoHdr));
+        Demo_ReadFrame(0, F5_PTR_GET(g_CurrentDemoData, DemoFrame));
     }
 
     for (i = 0; i < 4; i++) {
@@ -182,10 +163,10 @@ void Ctrl_Update(f32 dt) {
             u16 raw = g_PadStates[i].buttons;
             g_PadStates[i].buttons = raw & ~(g_CtrlPrevJoystick[i].buttons & g_CtrlKeyLatch_ovl0[i]);
             g_CtrlPrevJoystick[i].buttons = raw;
-            g_CtrlPrevJoystick[i].stick_x = g_PadStates[i].stick_x;
-            g_CtrlPrevJoystick[i].stick_y = g_PadStates[i].stick_y;
+            g_CtrlPrevJoystick[i].stickX = g_PadStates[i].stickX;
+            g_CtrlPrevJoystick[i].stickY = g_PadStates[i].stickY;
 
-            g_CtrlAxes[i][0] = (f32)g_PadStates[i].stick_x / 75.0f;
+            g_CtrlAxes[i][0] = (f32)g_PadStates[i].stickX / 75.0f;
             if (g_CtrlAxes[i][0] > 1.0f) {
                 g_CtrlAxes[i][0] = 1.0f;
             }
@@ -196,7 +177,7 @@ void Ctrl_Update(f32 dt) {
                 g_CtrlAxes[i][0] = 0.0f;
             }
 
-            g_CtrlAxes[i][1] = (f32)g_PadStates[i].stick_y / 80.0f;
+            g_CtrlAxes[i][1] = (f32)g_PadStates[i].stickY / 80.0f;
             if (g_CtrlAxes[i][1] > 1.0f) {
                 g_CtrlAxes[i][1] = 1.0f;
             }
@@ -285,7 +266,7 @@ void Demo_RestoreSettings(void) {
 void Demo_Start(s32 demoIdx) {
     char buf[0x20];
     sprintf(buf, s_ro_demo_fmt, F5_PTR_GET(g_DemoNames[demoIdx], const char));
-    F5_PTR_SET(g_CurrentDemoData, DemoHdr, asset_load_file(buf));
+    F5_PTR_SET(g_CurrentDemoData, DemoFrame, asset_load_file(buf));
     Demo_SaveSettings();
     g_GameInfo.flags |= 0x20;
 }
@@ -295,7 +276,7 @@ f32 Demo_GetFrameTime(f32 defaultDt) {
 
     frameDt = defaultDt;
     if (g_DemoFrame < 0x384) {
-        frameDt = F5_PTR_GET(g_CurrentDemoData, DemoHdr)[g_DemoFrame].frameDt;
+        frameDt = F5_PTR_GET(g_CurrentDemoData, DemoFrame)[g_DemoFrame].frameDt;
     }
     return frameDt;
 }

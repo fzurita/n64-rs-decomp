@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/craft/cockpit (28 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum SurfaceType {
@@ -19,109 +20,18 @@ typedef struct {
     F5_PTR_CELL(u16) offPulse;
 } RumbleParams;
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
     f32 w;
     f32 x;
     f32 y;
     f32 z;
 } Quat;
 typedef struct {
-    f32 m[12];
-} Matrix3x4;
-typedef struct {
     f32 m[16];
 } Matrix4x4;
 typedef struct {
-    u8 pad0[0x28];
-    Matrix3x4 local;
-} CraftModel;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjBody;
-typedef struct {
-    f32 row0[3];
-    f32 row1[3];
-    f32 row2[3];
-    Vec3f pos;
-    Vec3f euler;
-    u8 pad3C[0x1D0 - 0x3C];
-    u16 prevStatusFlags;
-    u8 pad1D2[0x2A0 - 0x1D2];
+    Mat3x4 m;
+    u8 pad30[0x2A0 - 0x30];
 } OrientSlot;
-typedef struct {
-    u8 pad0[0xB8];
-    s32 player;
-    u8 padBC[0x104];
-    s32 ffHandle;
-    s32 ffPrio;
-} CraftRumbleInit;
-typedef struct {
-    u8 pad0[4];
-    Vec3f pos;
-    Vec3f fwd;
-    u8 pad1C[0x9C];
-    s32 player;
-    u8 padBC[0x1C];
-    f32 yawRate;
-    u8 padDC[0xA4];
-    u16 statusFlags;
-} CraftSteerState;
-typedef struct {
-    u32 pad0;
-    Vec3f pos;
-    u8 pad10[0xB8 - 0x10];
-    s32 player;
-    u8 padBC[0x198 - 0xBC];
-    Vec3f impulse;
-    u8 pad1A4[0x1C0 - 0x1A4];
-    s32 rumble_handle;
-    s32 rumble_prio;
-} CraftKnockbackSlot;
-typedef struct {
-    u8 data[0xC];
-} RumbleRec;
-typedef struct {
-    u8 pad0[4];
-    f32 pos_x;
-    f32 pos_y;
-    f32 pos_z;
-    u8 pad10[0x18];
-    f32 vel_x;
-    u8 pad2C[0xB8 - 0x2C];
-    s32 craft_idx;
-    u8 padBC[0x208 - 0xBC];
-    u8 scrapeEmitter[0x44];
-    u8 scrapeActive;
-} CraftScrapeState;
-typedef struct {
-    u8 pad0[0xC];
-    Vec3f normal;
-    u8 pad18[0x10];
-} WorldHit;
-typedef struct {
-    u8 pad0[0x184];
-    u16 statusFlags;
-    u8 pad186[0x16];
-    Vec3f knockback;
-    u8 pad1A8[0xAC];
-    Matrix3x4 orient;
-    Vec3f angles;
-    u8 pad290[0x10];
-} PlayerCraft;
-typedef struct {
-    u8 pad0[0x184];
-    u16 flags;
-    u8 pad186[0xF2];
-    Vec3f orient_t;
-    u8 pad284[0x1C];
-} PlayerCraftOrient;
 typedef struct {
     u16 flags;
     u16 camType;
@@ -134,35 +44,6 @@ typedef struct {
     f32 rollOffset;
     u8 padDC[0x3E0 - 0xDC];
 } CamState;
-typedef struct {
-    u32 id;
-    F5_PTR_CELL(CamState) cam;
-    u8 pad8[0x144 - 8];
-} Viewport;
-typedef struct {
-    u8 pad0[4];
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    u8 pad28[0x8C];
-    u16 craftType;
-    u16 objId;
-    s32 player;
-    u8 padBC[0x20];
-    f32 pitchRate;
-    u8 padE0[8];
-    f32 speed;
-    u8 padEC[0x14];
-    f32 altitude;
-    u8 pad104[4];
-    f32 hoverHeight;
-    u8 pad10C[0x98];
-    Vec3f groundNormal[2];
-    u8 groundNormalValid;
-    u8 pad1BD[0x4B];
-    u8 emitter[0x44];
-    u8 scrapeActive;
-} CraftAltVars;
 typedef struct {
     u16 type;
     u8 pad2[0x0E];
@@ -186,15 +67,6 @@ typedef struct {
     f32 margin;
 } SpawnNode;
 typedef struct {
-    u8 pad0[4];
-    Vec3f pos;
-    u8 pad10[0xB6 - 0x10];
-    u16 obj_id;
-    s32 player;
-    u8 padBC[0xCC - 0xBC];
-    f32 eulerX;
-} CraftStartObj;
-typedef struct {
     u8 pad0[0x20];
     f32 min_x;
     f32 max_x;
@@ -203,266 +75,24 @@ typedef struct {
     f32 max_z;
 } WorldBounds;
 typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color4;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 padC[0x28 - 0xC];
-} GroundInfo;
-typedef struct {
-    s32 model;
-    Vec3f pos;
-    u8 pad10[0x2C - 0x10];
-    s32 vel_y;
-    u8 pad30[0xB6 - 0x30];
-    u16 obj_id;
-    s32 player;
-    u8 padBC[4];
-    s32 healthZero;
-    u8 padC4[0x140 - 0xC4];
-    s32 roll_rate;
-    u8 pad144[0x180 - 0x144];
-    u16 status_flags;
-    f32 timer;
-    u8 pad188[0x1C0 - 0x188];
-    s32 pad_rec;
-    s32 pad_rec_prio;
-    u8 pad1C8[4];
-    u16 attached_list;
-    u8 pad1CE[0x208 - 0x1CE];
-    s32 snd_handle;
-    u8 pad20C[0x24C - 0x20C];
-    u8 snd_active;
-    u8 pad24D[0x29C - 0x24D];
-} CraftExplodeSlot;
-typedef struct {
-    u32 pad0;
-    CraftExplodeSlot craft;
-} PlayerExplodeEntry;
-typedef struct {
-    s32 model;
-    Vec3f pos;
-    u8 pad10[0xB6 - 0x10];
-    u16 obj_id;
-    s32 player;
-    u8 padBC[4];
-    s32 healthZero;
-    u8 padC4[0x140 - 0xC4];
-    f32 spinRollRate;
-    u8 pad144[0x180 - 0x144];
-    u16 status_flags;
-    u8 pad182[0x18C - 0x182];
-    f32 deathTimer;
-    u8 pad190[0x1C0 - 0x190];
-    s32 pad_rec;
-    s32 pad_rec_prio;
-    u8 pad1C8[4];
-    u16 attached_list;
-    u8 pad1CE[0x208 - 0x1CE];
-    s32 snd_handle;
-    u8 pad20C[0x24C - 0x20C];
-    u8 snd_active;
-    f32 orient[12];
-    u8 pad280[0x29C - 0x280];
-} CraftDieSlot;
-typedef struct {
-    u32 pad0;
-    CraftDieSlot craft;
-} PlayerDieEntry;
-typedef struct {
-    F5_PTR_CELL(CraftModel) model;
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-    u8 pad34[0xB4 - 0x34];
-    u16 craft_type;
-    u16 obj_id;
-    s32 player;
-    u8 padBC[0xCC - 0xBC];
-    Vec3f eul;
-    u8 padD8[0xE8 - 0xD8];
-    f32 speed;
-    u8 padEC[0x140 - 0xEC];
-    f32 roll_rate;
-    u8 pad144[0x18C - 0x144];
-    f32 timer;
-} CraftDebrisObj;
-typedef struct {
     Vec3f euler;
     u8 padC[0x2A0 - 0xC];
 } Vec3fSlot;
-typedef struct {
-    F5_PTR_CELL(CraftModel) model;
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-    u8 pad34[0xB4 - 0x34];
-    u16 craft_type;
-    u16 obj_id;
-    s32 player;
-    u8 padBC[4];
-    f32 health;
-    u8 padC4[0xCC - 0xC4];
-    Vec3f angles;
-    u8 padD8[0xE8 - 0xD8];
-    f32 speed;
-    u8 padEC[0x180 - 0xEC];
-    u16 status_flags;
-    f32 timer;
-} CraftCrashedObj;
-typedef struct {
-    u8 pad0[0xB4];
-    u16 craft_id;
-    u8 padB6[0xA];
-    f32 hp;
-    f32 max_hp;
-    f32 shield_t;
-} CraftDamageVars;
-typedef struct {
-    F5_PTR_CELL(CraftModel) model;
-    ObjBody body;
-    u8 zones[0x80];
-    u16 craftType;
-    s32 player;
-    u8 padBC[3];
-    u8 padPort;
-    f32 health;
-    f32 maxHealth;
-    f32 crashGrace;
-    Vec3f angles;
-    f32 yawRate;
-    f32 pitchRate;
-    f32 rollRate;
-    u8 padE4[4];
-    f32 speed;
-    u8 padEC[0xC];
-    f32 turnScale;
-    f32 bankTurnGain;
-    u8 pad100[0x10];
-    f32 rollGain;
-    f32 pitchGain;
-    f32 yawGain;
-    u8 pad11C[4];
-    f32 bankLimit;
-    f32 pitchLimit;
-    f32 deadzoneX;
-    f32 deadzoneY;
-    f32 pitchRecoverRate;
-    f32 levelRate;
-    f32 rollImpulseScale;
-    f32 rollImpulse;
-    f32 rollImpulseDecay;
-    u8 pad144[4];
-    f32 pitchImpulseScale;
-    f32 pitchImpulse;
-    f32 pitchImpulseDecay;
-    u8 pad154[0x2C];
-    s16 invulnDone;
-    f32 invulnTimer;
-    u8 pad188[0x38];
-    s32 ffHandle;
-    s32 ffPrio;
-    u8 pad1C8[4];
-    u16 attachedList;
-    u8 pad1CE[0x208 - 0x1CE];
-    u8 scrapeEmitter[0x44];
-    u8 scrapeActive;
-} CraftVars;
-typedef struct {
-    u8 level;
-    u8 pad1[0xB];
-    s32 playerCtrlFlags[1];
-    s32 flags;
-} GameInfo;
-typedef struct {
-    u16 btnMask0;
-    u16 btnMask1;
-    u16 btnMask2;
-    u16 lookMask;
-    u8 pad8[0x16];
-    u16 btnMask15;
-    u16 viewMask;
-    u16 pad22;
-} CtrlBindings;
-typedef struct {
-    u8 pad0[0xC];
-} ForceEffect;
-typedef struct {
-    u8 pad_0[0x4];
-    Vec3f pos;
-    u8 pad_10[0x18];
-    s32 velXBits;
-    s32 velYBits;
-    s32 velZBits;
-    u8 pad_1[0x80];
-    u16 craftType;
-    s32 player;
-    u8 pad_3[0xC];
-    f32 crashGrace;
-    u8 pad_4[0x90];
-    s32 boostTimer;
-    u8 pad_5[0xC];
-    f32 damageScale;
-    u8 pad_6[0xC];
-    s32 boostState;
-    u8 pad_7[0x4];
-    f32 invulnTimer;
-    s32 crashState;
-    s32 deathTimerBits;
-    u8 pad_8[0x8];
-    s32 impulseXBits;
-    s32 impulseYBits;
-    s32 impulseZBits;
-    u8 pad_9[0x18];
-    s8 groundNormalValid;
-    u8 pad_A[0xB];
-    s32 weaponMode;
-    u16 attachedList;
-    u8 pad_B[0x208 - 0x1CE];
-    u8 scrapeEmitter[0x44];
-    u8 scrapeActive;
-} CraftInitVars;
-typedef struct {
-    u8 pad[0xC];
-    s32 playerCtrlFlags[4];
-} GameInfoCtrl;
 typedef struct {
     u8 pad[0x18];
     s8 eventId;
     u8 pad2[7];
 } Msg20;
 typedef struct {
-    u8 pad_0[0x4];
-    u16 shotType;
-    u16 damage;
-    F5_PTR_CELL(Vec3f) hitPos;
-} CraftHitMsg;
+    s32 i;
+} S32Cell;
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-} PadRecEntry;
-typedef struct {
-    u8 pad0[0xB8];
-    s32 player;
-    u8 padBC[0x1C0 - 0xBC];
-    s32 rec_handle;
-    s32 rec_prio;
-} CraftRec;
-typedef struct {
-    u8 pad0[0xB4];
-    u16 type;
-    u8 padB6[0x0A];
-    f32 cur;
-    f32 max;
-} CraftShield;
+    u8 pad0[0x1A4];
+    Vec3f normal[2];
+    u8 valid;
+} CraftGroundOverlay;
+
+#define GAMEINFO_CTRL_FLAGS(idx) (((GameInfo *)((u8 *)&g_GameInfo + (idx) * 4))->cheatFlags)
 
 extern u16 g_craft_rumble_duration[];
 extern u16 g_craft_rumble_step_count[];
@@ -500,7 +130,7 @@ extern u8 g_CurPlayer;
 extern u8 g_PlayerDying;
 extern s32 g_Difficulty;
 extern u8 g_AutoPitchActive;
-extern u16 g_PadStates[][3];
+extern PadState g_PadStates[];
 extern u16 g_CtrlKeyLatch_ovl0[];
 extern s32 g_SavedCheatFlags;
 extern u8 g_MissionOver;
@@ -527,7 +157,7 @@ extern void *Obj_Get(u16);
 extern SpawnNode *Actor_Find(void *);
 extern void matrix_scatter_copy_orthonormalize(Vec3f *, OrientSlot *);
 extern void actor_entry_clear_dead(void *);
-extern void Camera_StartExplodeView(CraftExplodeSlot *);
+extern void Camera_StartExplodeView(CraftVars *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
@@ -538,7 +168,7 @@ extern void Speeder_NotifyCableCut(void);
 extern void actor_entry_mark_dead(void *);
 extern void hud_target_visibility(void);
 extern u16 actor_list_add(u16, void *);
-extern void Camera_StartDeathView(CraftDieSlot *);
+extern void Camera_StartDeathView(CraftVars *);
 extern u16 debris_trail_emitter_create(u16, Vec3f *, f32, f32, f32);
 extern void Vec_Scale(Vec3f *, f32, Vec3f *);
 extern void craft_contrail_disable(s32);
@@ -556,17 +186,17 @@ extern OrientSlot g_PlayerOrientMtx[];
 extern void Vec_SafeNormalize(Vec3f *);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern Viewport g_Viewports[];
-extern void hal_MtxSetScale(Matrix3x4 *, f32, f32, f32);
+extern PlayerView g_Viewports[];
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern RumbleParams g_CraftFFParams[13];
 extern f32 g_CtrlAxes[][2];
-extern CtrlBindings g_CtrlBindings[];
+extern u16 g_CtrlBindings[][18];
 extern GameInfo g_GameInfo;
 extern u32 g_GameInfoFlags[];
 extern s32 g_HeightCache;
 extern u8 g_PilotLineSaid[14];
 extern s32 g_PilotLines[14];
-extern PlayerCraft g_Players[];
+extern PlayerEntry g_Players[];
 
 extern u8 Craft_Collide(void *, f32, f32 *, f32 *, f32 *, u8 *);
 extern void List_Free(u16);
@@ -593,7 +223,7 @@ extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 sync_acquire_release_cycle(s32);
 extern f32 three_component_dot_product(void *, void *);
 
-void craft_rumble_effects_init(CraftRumbleInit *craft) {
+void craft_rumble_effects_init(CraftVars *craft) {
     s32 i;
     s32 j;
     f32 onPulse;
@@ -620,7 +250,7 @@ void craft_rumble_effects_init(CraftRumbleInit *craft) {
     }
 }
 
-void Craft_SteerInBounds(CraftSteerState *craft, f32 dt) {
+void Craft_SteerInBounds(CraftVars *craft, f32 dt) {
     Vec3f v1;
     Vec3f v2;
     Vec3f *pos;
@@ -646,9 +276,9 @@ void Craft_SteerInBounds(CraftSteerState *craft, f32 dt) {
     }
 
     slot = &g_PlayerOrientMtx[craft->player];
-    v1.x = slot->row0[0];
-    v1.y = slot->row1[0];
-    v1.z = slot->row2[0];
+    v1.x = slot->m.m[0];
+    v1.y = slot->m.m[3];
+    v1.z = slot->m.m[6];
 
     v2.x = 0.0f;
     v2.z = 0.0f;
@@ -711,7 +341,7 @@ void Craft_ResetGlobals(void) {
     g_PilotLines[13] = (g_GameInfo.level != 0xF) ? 0x133 : 0x28C;
 }
 
-void CraftFx_DamageSpeech(CraftDamageVars *craft) {
+void CraftFx_DamageSpeech(CraftVars *craft) {
     f32 rand0;
     f32 rand1;
     f32 lineFloat;
@@ -726,12 +356,12 @@ void CraftFx_DamageSpeech(CraftDamageVars *craft) {
                 line = g_HitLines15[(s32) ((f32) (Rand_Next() & 0x3F) / 10.666667f)];
             }
         }
-        switch (craft->craft_id) {
+        switch (craft->craftType) {
         case CRAFT_XWING:
         case CRAFT_YWING:
         case CRAFT_NABOO:
             if (g_RegenEnabled == 1) {
-                if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (g_LastPilotLine != 0x112) && ((craft->hp / craft->max_hp) > 0.25f)) {
+                if ((((f32) (Rand_Next() & 0x3F) * 0.015625f) < 0.2f) && (g_LastPilotLine != 0x112) && ((craft->health / craft->maxHealth) > 0.25f)) {
                     line = 0x112;
                     g_LastPilotLine = 0x112;
                     break;
@@ -778,18 +408,18 @@ void CraftFx_DamageSpeech(CraftDamageVars *craft) {
     do { \
         s32 prio = (prio_val); \
         if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0) { \
-            if ((s)->rumble_prio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
-                if ((s)->rumble_handle != -1) { \
-                    sync_acquire_release_cycle((s)->rumble_handle); \
+            if ((s)->ffPrio <= prio || get_pad_record_active_flag((u8)(s)->player) == 0) { \
+                if ((s)->ffHandle != -1) { \
+                    sync_acquire_release_cycle((s)->ffHandle); \
                 } \
-                (s)->rumble_handle = pad_press_record_author((u8)(s)->player, &g_CraftFFParams[prio]); \
-                if ((s)->rumble_handle != -1) { \
-                    (s)->rumble_prio = prio; \
+                (s)->ffHandle = pad_press_record_author((u8)(s)->player, &g_CraftFFParams[prio]); \
+                if ((s)->ffHandle != -1) { \
+                    (s)->ffPrio = prio; \
                 } \
             } \
         } \
     } while (0)
-void Craft_ApplyKnockback(CraftKnockbackSlot *craft, f32 dt) {
+void Craft_ApplyKnockback(CraftVars *craft, f32 dt) {
     f32 len;
 
     craft->pos.x += craft->impulse.x * dt;
@@ -809,7 +439,7 @@ void Craft_ApplyKnockback(CraftKnockbackSlot *craft, f32 dt) {
     craft->impulse.x = craft->impulse.y = craft->impulse.z = 0.0f;
 }
 
-void Craft_PlayScrapeSound(CraftScrapeState *craft) {
+void Craft_PlayScrapeSound(CraftVars *craft) {
     s32 surf;
 
     if (craft->scrapeActive != 0) {
@@ -818,23 +448,23 @@ void Craft_PlayScrapeSound(CraftScrapeState *craft) {
     if (g_LoopMode != 0) {
         return;
     }
-    if ((g_Players[craft->craft_idx].statusFlags & 1) == 0) {
+    if ((g_Players[craft->player].craft.statusFlags & 1) == 0) {
         return;
     }
     craft->scrapeActive = 1;
-    surf = World_GetSurfaceType(craft->pos_x, craft->pos_z, &g_HeightCache);
+    surf = World_GetSurfaceType(craft->pos.x, craft->pos.z, &g_HeightCache);
     switch (surf) {
         case SURFACE_GROUND:
         default:
-            sndAddEmitter(craft->scrapeEmitter, &craft->pos_x, &craft->vel_x, 18.0f, 0.6f, 15, 125, 125, 80);
+            sndAddEmitter(craft->scrapeEmitter, &craft->pos, &craft->vel, 18.0f, 0.6f, 15, 125, 125, 80);
             break;
         case SURFACE_WATER:
-            sndAddEmitter(craft->scrapeEmitter, &craft->pos_x, &craft->vel_x, 18.0f, 0.6f, 15, 126, 125, 80);
+            sndAddEmitter(craft->scrapeEmitter, &craft->pos, &craft->vel, 18.0f, 0.6f, 15, 126, 125, 80);
             break;
     }
 }
 
-void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
+void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *autoPitch, u8 *autoLevel) {
     WorldHit ground[2];
     f32 gp[2];
     f32 gr[2];
@@ -854,8 +484,8 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
 
     mem_fill_byte_fast(&zero, 0, sizeof(Vec3f));
     if (cv->scrapeActive != 0) {
-        if (g_LoopMode == 0 && (g_Players[cv->player].statusFlags & 1)) {
-            sndUpdateEmitter(&cv->emitter, &cv->pos, &cv->fwd, 0x7D);
+        if (g_LoopMode == 0 && (g_Players[cv->player].craft.statusFlags & 1)) {
+            sndUpdateEmitter(cv->scrapeEmitter, &cv->pos, &cv->fwd, 0x7D);
         }
     }
 
@@ -886,7 +516,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
         } else {
             if (cv->scrapeActive != 0) {
                 cv->scrapeActive = 0;
-                _sndRemoveEmitter(&cv->emitter);
+                _sndRemoveEmitter(cv->scrapeEmitter);
             }
         }
         scrapeHeight = -10.0f;
@@ -919,7 +549,7 @@ void Craft_LimitAltitude(CraftAltVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *ro
     } else {
         if (cv->scrapeActive != 0) {
             cv->scrapeActive = 0;
-            _sndRemoveEmitter(&cv->emitter);
+            _sndRemoveEmitter(cv->scrapeEmitter);
         }
     }
 
@@ -994,61 +624,61 @@ flying_alt:
             } else {
                 t = 1.0f;
             }
-            if (cv->groundNormalValid != 0) {
+            if (((CraftGroundOverlay *)cv)->valid != 0) {
                 u32 i;
                 for (i = 0; i < 2; i++) {
-                    if (cv->groundNormal[i].x < ground[i].normal.x) {
-                        cv->groundNormal[i].x += dt * 0.5f;
-                        if (cv->groundNormal[i].x > ground[i].normal.x) {
-                            cv->groundNormal[i].x = ground[i].normal.x;
+                    if (((CraftGroundOverlay *)cv)->normal[i].x < ground[i].normal.x) {
+                        ((CraftGroundOverlay *)cv)->normal[i].x += dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].x > ground[i].normal.x) {
+                            ((CraftGroundOverlay *)cv)->normal[i].x = ground[i].normal.x;
                         }
-                    } else if (cv->groundNormal[i].x > ground[i].normal.x) {
-                        cv->groundNormal[i].x -= dt * 0.5f;
-                        if (cv->groundNormal[i].x < ground[i].normal.x) {
-                            cv->groundNormal[i].x = ground[i].normal.x;
-                        }
-                    }
-                    if (cv->groundNormal[i].y < ground[i].normal.y) {
-                        cv->groundNormal[i].y += dt * 0.5f;
-                        if (cv->groundNormal[i].y > ground[i].normal.y) {
-                            cv->groundNormal[i].y = ground[i].normal.y;
-                        }
-                    } else if (cv->groundNormal[i].y > ground[i].normal.y) {
-                        cv->groundNormal[i].y -= dt * 0.5f;
-                        if (cv->groundNormal[i].y < ground[i].normal.y) {
-                            cv->groundNormal[i].y = ground[i].normal.y;
+                    } else if (((CraftGroundOverlay *)cv)->normal[i].x > ground[i].normal.x) {
+                        ((CraftGroundOverlay *)cv)->normal[i].x -= dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].x < ground[i].normal.x) {
+                            ((CraftGroundOverlay *)cv)->normal[i].x = ground[i].normal.x;
                         }
                     }
-                    if (cv->groundNormal[i].z < ground[i].normal.z) {
-                        cv->groundNormal[i].z += dt * 0.5f;
-                        if (cv->groundNormal[i].z > ground[i].normal.z) {
-                            cv->groundNormal[i].z = ground[i].normal.z;
+                    if (((CraftGroundOverlay *)cv)->normal[i].y < ground[i].normal.y) {
+                        ((CraftGroundOverlay *)cv)->normal[i].y += dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].y > ground[i].normal.y) {
+                            ((CraftGroundOverlay *)cv)->normal[i].y = ground[i].normal.y;
                         }
-                    } else if (cv->groundNormal[i].z > ground[i].normal.z) {
-                        cv->groundNormal[i].z -= dt * 0.5f;
-                        if (cv->groundNormal[i].z < ground[i].normal.z) {
-                            cv->groundNormal[i].z = ground[i].normal.z;
+                    } else if (((CraftGroundOverlay *)cv)->normal[i].y > ground[i].normal.y) {
+                        ((CraftGroundOverlay *)cv)->normal[i].y -= dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].y < ground[i].normal.y) {
+                            ((CraftGroundOverlay *)cv)->normal[i].y = ground[i].normal.y;
                         }
                     }
-                    hal_VecNormalize(&cv->groundNormal[i]);
+                    if (((CraftGroundOverlay *)cv)->normal[i].z < ground[i].normal.z) {
+                        ((CraftGroundOverlay *)cv)->normal[i].z += dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].z > ground[i].normal.z) {
+                            ((CraftGroundOverlay *)cv)->normal[i].z = ground[i].normal.z;
+                        }
+                    } else if (((CraftGroundOverlay *)cv)->normal[i].z > ground[i].normal.z) {
+                        ((CraftGroundOverlay *)cv)->normal[i].z -= dt * 0.5f;
+                        if (((CraftGroundOverlay *)cv)->normal[i].z < ground[i].normal.z) {
+                            ((CraftGroundOverlay *)cv)->normal[i].z = ground[i].normal.z;
+                        }
+                    }
+                    hal_VecNormalize(&((CraftGroundOverlay *)cv)->normal[i]);
                 }
             } else {
-                cv->groundNormal[0] = ground[0].normal;
-                cv->groundNormal[1] = ground[1].normal;
-                cv->groundNormalValid = 1;
+                ((CraftGroundOverlay *)cv)->normal[0] = ground[0].normal;
+                ((CraftGroundOverlay *)cv)->normal[1] = ground[1].normal;
+                ((CraftGroundOverlay *)cv)->valid = 1;
             }
             {
                 f32 fwdZ;
                 oldFwd.x = __sinf(*yaw * -0.01745329238474369f);
                 oldFwd.y = 0.0f;
                 oldFwd.z = __cosf(*yaw * -0.01745329238474369f);
-                gp[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
-                gp[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                gp[0] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[0], &oldFwd)) * 57.2957763671875f;
+                gp[1] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[1], &oldFwd)) * 57.2957763671875f;
                 fwdZ = oldFwd.z;
                 oldFwd.z = -oldFwd.x;
                 oldFwd.x = fwdZ;
-                gr[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
-                gr[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
+                gr[0] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[0], &oldFwd)) * 57.2957763671875f;
+                gr[1] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[1], &oldFwd)) * 57.2957763671875f;
                 gp[0] = gp[0] * 0.6f + gp[1] * 0.4f;
                 gr[0] = -(gr[0] * 0.6f + gr[1] * 0.4f);
             }
@@ -1149,9 +779,9 @@ flying_alt:
         }
     }
 
-    g_Players[cv->player].orient.m[9] = cv->pos.x;
-    g_Players[cv->player].orient.m[10] = cv->pos.y;
-    g_Players[cv->player].orient.m[11] = cv->pos.z;
+    g_Players[cv->player].craft.orient[9] = cv->pos.x;
+    g_Players[cv->player].craft.orient[10] = cv->pos.y;
+    g_Players[cv->player].craft.orient[11] = cv->pos.z;
 }
 
 CheckpointNode *Craft_FindCheckpoint(Vec3f *pos) {
@@ -1181,11 +811,11 @@ CheckpointNode *Craft_FindCheckpoint(Vec3f *pos) {
     return best;
 }
 
-void Craft_PlaceAtStart(CraftStartObj *craft, Vec3f *checkpointPos) {
+void Craft_PlaceAtStart(CraftVars *craft, Vec3f *checkpointPos) {
     Vec3f rot;
     SpawnNode *node;
 
-    if (checkpointPos == NULL || (node = Craft_FindCheckpoint(checkpointPos)) == NULL) {
+    if (checkpointPos == NULL || (node = (SpawnNode *)Craft_FindCheckpoint(checkpointPos)) == NULL) {
         SpawnNode *node2 = Actor_Find("player_StartPosition");
         if (node2 != NULL) {
             craft->pos.x = node2->pos.x;
@@ -1227,34 +857,34 @@ void Craft_PlaceAtStart(CraftStartObj *craft, Vec3f *checkpointPos) {
     sincos_rotate_buffer_scaled(&g_PlayerOrientMtx[craft->player], rot.x);
     rot_matrix_angle_neg_call(&g_PlayerOrientMtx[craft->player], rot.y);
     rot_matrix_angle_fill(&g_PlayerOrientMtx[craft->player], rot.z);
-    g_PlayerOrientMtx[craft->player].pos.x = craft->pos.x;
-    g_PlayerOrientMtx[craft->player].pos.y = craft->pos.y;
-    g_PlayerOrientMtx[craft->player].pos.z = craft->pos.z;
+    g_PlayerOrientMtx[craft->player].m.m[9] = craft->pos.x;
+    g_PlayerOrientMtx[craft->player].m.m[10] = craft->pos.y;
+    g_PlayerOrientMtx[craft->player].m.m[11] = craft->pos.z;
     matrix_scatter_copy_orthonormalize(&craft->pos, &g_PlayerOrientMtx[craft->player]);
-    mtx43_decompose_pos_euler(&g_PlayerOrientMtx[craft->player], &rot, &craft->eulerX);
-    actor_entry_clear_dead(Obj_Get(craft->obj_id));
+    mtx43_decompose_pos_euler(&g_PlayerOrientMtx[craft->player], &rot, &craft->yaw);
+    actor_entry_clear_dead(Obj_Get(craft->objId));
 }
 
-static __inline__ void play_force(CraftExplodeSlot *craft, s32 eff) {
+static __inline__ void play_force(CraftVars *craft, s32 eff) {
     if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0 &&
-        (craft->pad_rec_prio <= eff || !get_pad_record_active_flag(craft->player))) {
-        if (craft->pad_rec != -1) {
-            sync_acquire_release_cycle(craft->pad_rec);
+        (craft->ffPrio <= eff || !get_pad_record_active_flag(craft->player))) {
+        if (craft->ffHandle != -1) {
+            sync_acquire_release_cycle(craft->ffHandle);
         }
-        craft->pad_rec = pad_press_record_author(craft->player, &g_CraftFFParams[eff]);
-        if (craft->pad_rec != -1) {
-            craft->pad_rec_prio = eff;
+        craft->ffHandle = pad_press_record_author(craft->player, &g_CraftFFParams[eff]);
+        if (craft->ffHandle != -1) {
+            craft->ffPrio = eff;
         }
     }
 }
 
-void Craft_Explode(CraftExplodeSlot *craft, u8 hitGround) {
+void Craft_Explode(CraftVars *craft, u8 hitGround) {
     Vec3f diff;
     Vec3f v;
     Vec3f p;
     Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
-    GroundInfo ground;
-    u16 flags = g_Players[craft->player].statusFlags;
+    WorldHit ground;
+    u16 flags = g_Players[craft->player].craft.statusFlags;
 
     if ((flags & 0x10) != 0) {
         return;
@@ -1267,29 +897,29 @@ void Craft_Explode(CraftExplodeSlot *craft, u8 hitGround) {
 
         hud_target_visibility();
         Speeder_NotifyCableCut();
-        if (craft->attached_list != 0xFFFF) {
+        if (craft->attachedList != 0xFFFF) {
             u16 id;
-            while ((id = Ref_GetId(craft->attached_list)) != 0xFFFF) {
+            while ((id = Ref_GetId(craft->attachedList)) != 0xFFFF) {
                 actor_destroy(id);
             }
-            List_Free(craft->attached_list);
-            craft->attached_list = 0xFFFF;
+            List_Free(craft->attachedList);
+            craft->attachedList = 0xFFFF;
         }
-        if (craft->snd_active != 0) {
-            craft->snd_active = 0;
-            _sndRemoveEmitter(&craft->snd_handle);
+        if (craft->scrapeActive != 0) {
+            craft->scrapeActive = 0;
+            _sndRemoveEmitter(craft->scrapeEmitter);
         }
-        craft->attached_list = actor_list_alloc_node(0);
+        craft->attachedList = actor_list_alloc_node(0);
         World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, &ground);
-        if (ground.y <= craft->pos.y) {
-            craft->pos.y = ground.y - 0.125f;
+        if (ground.pos.y <= craft->pos.y) {
+            craft->pos.y = ground.pos.y - 0.125f;
         }
-        craft->vel_y = 0;
+        ((S32Cell *)&craft->vel.y)->i = 0;
         g_LoopFlags |= 0x100;
-        craft->status_flags = (craft->status_flags & 0xFFF6) | 0x190;
-        craft->timer = 0.5f;
-        actor_entry_mark_dead(Obj_Get(craft->obj_id));
-        craft->roll_rate = 0;
+        craft->statusFlags = (craft->statusFlags & 0xFFF6) | 0x190;
+        craft->invulnTimer = 0.5f;
+        actor_entry_mark_dead(Obj_Get(craft->objId));
+        ((S32Cell *)&craft->rollImpulseDecay)->i = 0;
         cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
         diff.x = craft->pos.x - cam->pos.x;
         diff.y = craft->pos.y - cam->pos.y;
@@ -1305,20 +935,20 @@ void Craft_Explode(CraftExplodeSlot *craft, u8 hitGround) {
                 Camera_StartExplodeView(craft);
             }
         }
-        craft->healthZero = 0;
+        ((S32Cell *)&craft->health)->i = 0;
         play_force(craft, 0xC);
         World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, &ground);
-        if (ground.y <= craft->pos.y) {
-            craft->pos.y = ground.y - 0.125f;
+        if (ground.pos.y <= craft->pos.y) {
+            craft->pos.y = ground.pos.y - 0.125f;
         }
-        if (craft->snd_active != 0) {
-            craft->snd_active = 0;
-            _sndRemoveEmitter(&craft->snd_handle);
+        if (craft->scrapeActive != 0) {
+            craft->scrapeActive = 0;
+            _sndRemoveEmitter(craft->scrapeEmitter);
         }
         if (hitGround == 1 && World_GetSurfaceType(craft->pos.x, craft->pos.z, &g_HeightCache) == 1) {
             water_splash_spawn(&craft->pos, 0.2f, 2.0f, 2.0f, 4.0f, 1.0f);
         } else {
-            glow_pulse_spawn_simple(&craft->pos, craft->obj_id, 1.875f, 5.625f, 0.2f);
+            glow_pulse_spawn_simple(&craft->pos, craft->objId, 1.875f, 5.625f, 0.2f);
             shockwave_spawn(0x8002, &craft->pos, NULL, NULL, 0.1875f, 1.875f, 1.0f, 0.6f);
             shockwave_spawn(0x8001, &craft->pos, NULL, &color, 0.1875f, 1.875f, 1.0f, 0.4f);
             count = ((s16)Rand_Next() % 3) + 2;
@@ -1342,10 +972,10 @@ void Craft_Explode(CraftExplodeSlot *craft, u8 hitGround) {
     }
 }
 
-void Craft_Die(CraftDieSlot *craft) {
+void Craft_Die(CraftVars *craft) {
     Vec3f horiz;
     Vec3f fwd;
-    u16 flags = g_Players[craft->player].statusFlags;
+    u16 flags = g_Players[craft->player].craft.statusFlags;
 
     if ((flags & 8) != 0) {
         return;
@@ -1354,20 +984,20 @@ void Craft_Die(CraftDieSlot *craft) {
         return;
     }
     if ((flags & 0x20) == 0) {
-        OrientSlot *ob = (OrientSlot *)&g_Players[0].orient;
+        OrientSlot *ob = (OrientSlot *)g_Players[0].craft.orient;
         u16 fire_id;
-        horiz.x = ob[craft->player].row0[2];
-        horiz.y = ob[craft->player].row1[2];
-        horiz.z = ob[craft->player].row2[2];
+        horiz.x = ob[craft->player].m.m[2];
+        horiz.y = ob[craft->player].m.m[5];
+        horiz.z = ob[craft->player].m.m[8];
         horiz.y = 0.0f;
         Vec_SafeNormalize(&horiz);
-        fwd.x = ob[craft->player].row0[2];
-        fwd.y = ob[craft->player].row1[2];
-        fwd.z = ob[craft->player].row2[2];
+        fwd.x = ob[craft->player].m.m[2];
+        fwd.y = ob[craft->player].m.m[5];
+        fwd.z = ob[craft->player].m.m[8];
         if (90.0f - math_scalar_util(three_component_dot_product(&horiz, &fwd)) * 57.29578f > 60.0f &&
-            g_Players[craft->player].orient.m[5] < 0.0f) {
+            g_Players[craft->player].craft.orient[5] < 0.0f) {
             s32 r;
-            Craft_Explode((CraftExplodeSlot *)craft, 0);
+            Craft_Explode(craft, 0);
             r = Rand_Next() & 3;
             if (r >= 3) {
                 r = 2;
@@ -1378,13 +1008,13 @@ void Craft_Die(CraftDieSlot *craft) {
         hud_target_visibility();
         Speeder_NotifyCableCut();
         g_LoopFlags |= 0x100;
-        craft->status_flags = (craft->status_flags & ~1) | 8;
+        craft->statusFlags = (craft->statusFlags & ~1) | 8;
         if ((f32)(Rand_Next() & 0x3F) / 64.0f < 0.5f) {
-            craft->spinRollRate = -60.0f;
+            craft->rollImpulseDecay = -60.0f;
         } else {
-            craft->spinRollRate = 60.0f;
+            craft->rollImpulseDecay = 60.0f;
         }
-        craft->healthZero = 0;
+        *(s32 *)&craft->health = 0;
         {
             s32 r = Rand_Next() & 3;
             if (r >= 3) {
@@ -1392,42 +1022,42 @@ void Craft_Die(CraftDieSlot *craft) {
             }
             Speech_Queue(g_GameInfo.level != 0xF ? r + 0x116 : r + 0x1FE, 0x73, 0.0f, 0x30);
         }
-        craft->deathTimer = 6.0f;
+        craft->explodeTimer = 6.0f;
         Camera_StartDeathView(craft);
-        fire_id = debris_trail_emitter_create(craft->obj_id, &craft->pos, 1.0f, 20.0f, 3.0f);
+        fire_id = debris_trail_emitter_create(craft->objId, &craft->pos, 1.0f, 20.0f, 3.0f);
         if (fire_id != 0xFFFF) {
-            actor_list_add(craft->attached_list, Obj_Get(fire_id));
+            actor_list_add(craft->attachedList, Obj_Get(fire_id));
         }
-        actor_entry_mark_dead(Obj_Get(craft->obj_id));
+        actor_entry_mark_dead(Obj_Get(craft->objId));
         {
             s32 eff = 0xB;
             if ((g_GameInfoFlags[0] & 0x60) == 0 && g_LoopMode == 0 &&
-                (craft->pad_rec_prio <= eff || !get_pad_record_active_flag(craft->player))) {
-                if (craft->pad_rec != -1) {
-                    sync_acquire_release_cycle(craft->pad_rec);
+                (craft->ffPrio <= eff || !get_pad_record_active_flag(craft->player))) {
+                if (craft->ffHandle != -1) {
+                    sync_acquire_release_cycle(craft->ffHandle);
                 }
-                craft->pad_rec = pad_press_record_author(craft->player, &g_CraftFFParams[eff]);
-                if (craft->pad_rec != -1) {
-                    craft->pad_rec_prio = eff;
+                craft->ffHandle = pad_press_record_author(craft->player, &g_CraftFFParams[eff]);
+                if (craft->ffHandle != -1) {
+                    craft->ffPrio = eff;
                 }
             }
         }
-        if (craft->snd_active != 0) {
-            craft->snd_active = 0;
-            _sndRemoveEmitter(&craft->snd_handle);
+        if (craft->scrapeActive != 0) {
+            craft->scrapeActive = 0;
+            _sndRemoveEmitter(craft->scrapeEmitter);
         }
     }
 }
 
-static __inline__ void set_sc(Matrix3x4 *m, f32 s) {
+static __inline__ void set_sc(Mat3x4 *m, f32 s) {
 
     hal_MtxSetScale(m, s, s, s);
 }
 
-void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
+void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
     Quat q;
     Vec3f tmp_eul;
-    Matrix3x4 scale;
+    Mat3x4 scale;
     u8 hit_ground;
     OrientSlot *orient = &g_PlayerOrientMtx[craft->player];
     OrientSlot *o2;
@@ -1441,7 +1071,7 @@ void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
         craft->fwd.y = 0.5f;
     }
     Vec_SafeNormalize(&craft->fwd);
-    drive_trig_pair_step(&q, &craft->fwd, craft->roll_rate * dt);
+    drive_trig_pair_step(&q, &craft->fwd, craft->rollImpulseDecay * dt);
     quat_rotate_vector(&q, &craft->up, &craft->up);
     Vec_SafeNormalize(&craft->up);
     basis_orthonormalize(&craft->pos);
@@ -1451,20 +1081,20 @@ void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
     craft->vel.z = craft->speed * craft->fwd.z;
     craft->speed *= 1.01f;
     Vec_AddScaled(&craft->pos, &craft->pos, dt, &craft->vel);
-    orient->pos.x = craft->pos.x;
-    orient->pos.y = craft->pos.y;
-    orient->pos.z = craft->pos.z;
-    mtx43_decompose_pos_euler(orient, &tmp_eul, &craft->eul);
+    orient->m.m[9] = craft->pos.x;
+    orient->m.m[10] = craft->pos.y;
+    orient->m.m[11] = craft->pos.z;
+    mtx43_decompose_pos_euler(orient, &tmp_eul, &craft->yaw);
     matrix_scatter_copy_orthonormalize(&craft->pos, orient);
-    if (craft->timer > 0.0f) {
-        craft->timer -= dt;
-        if (craft->timer < 0.0f) {
-            craft->timer = 0.0f;
-            Craft_Explode((CraftExplodeSlot *)craft, 0);
+    if (craft->explodeTimer > 0.0f) {
+        craft->explodeTimer -= dt;
+        if (craft->explodeTimer < 0.0f) {
+            craft->explodeTimer = 0.0f;
+            Craft_Explode(craft, 0);
         }
     }
-    Craft_ApplyKnockback((CraftKnockbackSlot *)craft, dt);
-    switch (Craft_Collide(craft, dt, &craft->eul.x, &craft->eul.y, &craft->eul.z, &hit_ground)) {
+    Craft_ApplyKnockback(craft, dt);
+    switch (Craft_Collide(craft, dt, &craft->yaw, &craft->pitch, &craft->roll, &hit_ground)) {
     case CRAFT_COLL_GLANCE:
         if (hit_ground == 0) {
             sndAddEmitter(NULL, &craft->pos, &craft->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
@@ -1481,7 +1111,7 @@ void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
                 shadow_spawn_static_decal(&craft->pos, 0.375f, 0.46875f, 0xC);
             }
         }
-        Craft_Explode((CraftExplodeSlot *)craft, hit_ground);
+        Craft_Explode(craft, hit_ground);
         break;
     case CRAFT_COLL_CRASH:
         if (hit_ground == 0) {
@@ -1499,19 +1129,19 @@ void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
                 shadow_spawn_static_decal(&craft->pos, 0.375f, 0.46875f, 0xC);
             }
         }
-        Craft_Explode((CraftExplodeSlot *)craft, hit_ground);
+        Craft_Explode(craft, hit_ground);
         basis_orthonormalize(&craft->pos);
         break;
     default:
-        if (craft->roll_rate > 0.0f) {
-            craft->roll_rate += 2.0f;
-            if (craft->roll_rate > 180.0f) {
-                craft->roll_rate = 180.0f;
+        if (craft->rollImpulseDecay > 0.0f) {
+            craft->rollImpulseDecay += 2.0f;
+            if (craft->rollImpulseDecay > 180.0f) {
+                craft->rollImpulseDecay = 180.0f;
             }
         } else {
-            craft->roll_rate -= 2.0f;
-            if (craft->roll_rate < -180.0f) {
-                craft->roll_rate = -180.0f;
+            craft->rollImpulseDecay -= 2.0f;
+            if (craft->rollImpulseDecay < -180.0f) {
+                craft->rollImpulseDecay = -180.0f;
             }
         }
         break;
@@ -1519,35 +1149,35 @@ void Sfx_DebrisHandler(CraftDebrisObj *craft, f32 dt) {
     basis_orthonormalize(&craft->pos);
     pose_to_mtx34_scaled(orient, &craft->pos, 1.0f);
     o2 = &g_PlayerOrientMtx[craft->player];
-    o2->pos.x = craft->pos.x;
-    o2->pos.y = craft->pos.y;
-    o2->pos.z = craft->pos.z;
-    if (craft->craft_type == 5) {
+    o2->m.m[9] = craft->pos.x;
+    o2->m.m[10] = craft->pos.y;
+    o2->m.m[11] = craft->pos.z;
+    if (craft->craftType == 5) {
         set_sc(&scale, 0.021875f);
     } else {
         set_sc(&scale, 0.0125f);
     }
-    hal_MtxMul(o2, &scale, &F5_PTR_GET(craft->model, CraftModel)->local);
-    g_PlayerEulerAngles[craft->player].euler = craft->eul;
+    hal_MtxMul(o2, &scale, F5_PTR_GET(craft->inst, ModelInst)->local);
+    g_PlayerEulerAngles[craft->player].euler = *(Vec3f *)&craft->yaw;
 }
 
-void Craft_UpdateCrashed(CraftCrashedObj *craft, f32 dt) {
+void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
     Quat q;
-    GroundInfo ground;
-    Matrix3x4 scale;
+    WorldHit ground;
+    Mat3x4 scale;
     OrientSlot *orient = &g_PlayerOrientMtx[craft->player];
 
-    craft->timer -= dt;
-    if (craft->timer <= 0.0f) {
-        craft->status_flags |= 0x100;
-        if (((&g_PlayerOrientMtx[craft->player])[-1].prevStatusFlags & 0x20) == 0) {
-            craft->status_flags = (craft->status_flags & 0xFFE6) | 0x20;
+    craft->invulnTimer -= dt;
+    if (craft->invulnTimer <= 0.0f) {
+        craft->statusFlags |= 0x100;
+        if ((*(u16 *)((u8 *)&g_PlayerOrientMtx[craft->player] - 0xD0) & 0x20) == 0) {
+            craft->statusFlags = (craft->statusFlags & 0xFFE6) | 0x20;
             craft->health = 0.0f;
-            craft->timer = 20.0f;
+            craft->invulnTimer = 20.0f;
             basis_orthonormalize(&craft->pos);
             World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, &ground);
-            if (ground.y <= craft->pos.y) {
-                craft->pos.y = ground.y - 0.125f;
+            if (ground.pos.y <= craft->pos.y) {
+                craft->pos.y = ground.pos.y - 0.125f;
             }
             if (g_LoopMode == 0) {
                 g_CurPlayer = craft->player;
@@ -1569,8 +1199,8 @@ void Craft_UpdateCrashed(CraftCrashedObj *craft, f32 dt) {
             }
         }
         World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, &ground);
-        if (ground.y <= craft->pos.y) {
-            craft->pos.y = ground.y - 0.125f;
+        if (ground.pos.y <= craft->pos.y) {
+            craft->pos.y = ground.pos.y - 0.125f;
         }
         Vec_SafeNormalize(&craft->fwd);
         drive_trig_pair_step(&q, &craft->fwd, 0.0f);
@@ -1579,12 +1209,12 @@ void Craft_UpdateCrashed(CraftCrashedObj *craft, f32 dt) {
         basis_orthonormalize(&craft->pos);
         pose_to_mtx34_scaled(orient, &craft->pos, 1.0f);
         o2 = &g_PlayerOrientMtx[craft->player];
-        o2->pos.x = craft->pos.x;
-        o2->pos.y = craft->pos.y;
-        o2->pos.z = craft->pos.z;
-        if (craft->craft_type == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
-        hal_MtxMul(o2, &scale, &F5_PTR_GET(craft->model, CraftModel)->local);
-        g_PlayerEulerAngles[craft->player].euler = craft->angles;
+        o2->m.m[9] = craft->pos.x;
+        o2->m.m[10] = craft->pos.y;
+        o2->m.m[11] = craft->pos.z;
+        if (craft->craftType == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
+        hal_MtxMul(o2, &scale, F5_PTR_GET(craft->inst, ModelInst)->local);
+        g_PlayerEulerAngles[craft->player].euler = *(Vec3f *)&craft->yaw;
         cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
         if (cam->mode == 4) {
             if (cam->rollOffset < 0.0f) {
@@ -1635,28 +1265,28 @@ static __inline__ u8 play_once(s32 snd, u16 prio) {
     return 1;
 }
 
-static __inline__ u8 check_shield(CraftDamageVars *p) {
-    if (p->shield_t > 0.0f) {
-        if (p->shield_t == 1.0f) {
-            p->shield_t -= 0.01f;
+static __inline__ u8 check_shield(CraftVars *p) {
+    if (p->crashGrace > 0.0f) {
+        if (p->crashGrace == 1.0f) {
+            p->crashGrace -= 0.01f;
         }
         return 1;
     }
     return 0;
 }
 
-s32 CraftFx_ApplyDamage(CraftDamageVars *craft, f32 damage) {
-    craft->hp -= check_shield(craft) ? 0.0f : damage;
-    if (craft->hp <= 0.0f) {
-        Craft_Die((CraftDieSlot *)craft);
+s32 CraftFx_ApplyDamage(CraftVars *craft, f32 damage) {
+    craft->health -= check_shield(craft) ? 0.0f : damage;
+    if (craft->health <= 0.0f) {
+        Craft_Die(craft);
         craft_contrail_disable(0);
         return 1;
     }
 
-    switch (craft->craft_id) {
+    switch (craft->craftType) {
     case CRAFT_XWING:
     case CRAFT_NABOO:
-        if (g_RegenEnabled != 0 && (craft->hp / craft->max_hp) < 0.25f) {
+        if (g_RegenEnabled != 0 && (craft->health / craft->maxHealth) < 0.25f) {
                         play_once(pick_snd(0x28C, 0x272), 0);
                         play_once(pick_snd(0x28C, 0x104), 1);
             g_RegenEnabled = 0;
@@ -1667,7 +1297,7 @@ s32 CraftFx_ApplyDamage(CraftDamageVars *craft, f32 damage) {
     case CRAFT_YWING:
                 if (!play_once(pick_snd(0x206, 0x122), 1)) {
                         if (!play_once(pick_snd(0x207, 0x123), 1)) {
-                if (g_RegenEnabled != 0 && (craft->hp / craft->max_hp) < 0.25f) {
+                if (g_RegenEnabled != 0 && (craft->health / craft->maxHealth) < 0.25f) {
                                         play_once(pick_snd(0x28C, 0x272), 0);
                                         play_once(pick_snd(0x28C, 0x104), 1);
                     g_RegenEnabled = 0;
@@ -1729,17 +1359,17 @@ static __inline__ u8 Craft_InCrashGrace(CraftVars *cv) {
 
 static __inline__ void Craft_PlayCrashSound(CraftVars *cv, s32 heavy) {
     if (heavy) {
-        sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
+        sndAddEmitter(0, &cv->pos, &cv->vel, 20.0f, 0.2f, 0, 0x3D, 0x7A, 0x28);
     } else {
-        sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
+        sndAddEmitter(0, &cv->pos, &cv->vel, 24.0f, 0.2f, 0, 0xB, 0x73, 0x28);
     }
 }
 
 static __inline__ void Craft_PlayWindSound(CraftVars *cv) {
-    sndAddEmitter(0, &cv->body.pos, &cv->body.vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
+    sndAddEmitter(0, &cv->pos, &cv->vel, 24.0f, 0.5f, 0, 0x21, 0x7E, 0x32);
 }
 
-static __inline__ void Mtx_SetUniformScale(Matrix3x4 *m, f32 s) {
+static __inline__ void Mtx_SetUniformScale(Mat3x4 *m, f32 s) {
 
     hal_MtxSetScale(m, s, s, s);
 }
@@ -1753,7 +1383,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     Vec3f levelUp;
     Vec3f levelLeft;
     Vec3f right;
-    Matrix3x4 scaleMtx;
+    Mat3x4 scaleMtx;
     u8 padStack[0x60];
     f32 pitch0;
     f32 yaw0;
@@ -1761,11 +1391,11 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     u8 autoLevel;
     u8 groundHit;
     u8 rightDown;
-    ObjBody *body;
+    ObjFrame *body;
     f32 bankPull;
     f32 turnIn;
     f32 pitchIn;
-    Matrix3x4 *m;
+    Mat3x4 *m;
     f32 yawRate;
     f32 rollRate;
     f32 pitchRate;
@@ -1777,7 +1407,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 
     autoLevel = 0;
     rightDown = 0;
-    body = &cv->body;
+    body = (ObjFrame *)&cv->pos;
     bankPull = 0.0f;
     bankTarget = 0.0f;
     rollStep = 0.0f;
@@ -1808,7 +1438,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         turnIn *= 0.85f;
         pitchIn *= 0.85f;
     }
-    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x40)) {
+    if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x40)) {
         switch (cv->craftType) {
             case CRAFT_VWING:
             case CRAFT_SPEEDER:
@@ -1820,7 +1450,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         }
     }
 
-    m = &g_Players[cv->player].orient;
+    m = &((OrientSlot *)g_Players[0].craft.orient)[cv->player].m;
     if (g_WarningTimer > 0.0f) {
         g_WarningTimer -= dt;
     }
@@ -1829,21 +1459,21 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         return;
     }
 
-    if (g_Players[cv->player].statusFlags & 8) {
-        Sfx_DebrisHandler((CraftDebrisObj *)cv, dt);
+    if (g_Players[cv->player].craft.statusFlags & 8) {
+        Sfx_DebrisHandler(cv, dt);
         return;
     }
-    if (g_Players[cv->player].statusFlags & 0x10) {
-        Craft_UpdateCrashed((CraftCrashedObj *)cv, dt);
+    if (g_Players[cv->player].craft.statusFlags & 0x10) {
+        Craft_UpdateCrashed(cv, dt);
         return;
     }
-    if (g_Players[cv->player].statusFlags & 0x20) {
+    if (g_Players[cv->player].craft.statusFlags & 0x20) {
         return;
     }
-    if (g_Players[cv->player].statusFlags & 0x40) {
+    if (g_Players[cv->player].craft.statusFlags & 0x40) {
         cv->invulnTimer -= dt;
         if (cv->invulnTimer <= 0.0f) {
-            cv->invulnDone = 1;
+            cv->statusFlags = 1;
         }
     }
 
@@ -1861,9 +1491,9 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         }
     }
 
-    yaw0 = cv->angles.x;
-    pitch0 = cv->angles.y;
-    roll0 = cv->angles.z;
+    yaw0 = cv->yaw;
+    pitch0 = cv->pitch;
+    roll0 = cv->roll;
     yawRate = 0.0f;
     rollRate = 0.0f;
     pitchRate = 0.0f;
@@ -1879,7 +1509,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     }
 
     scaledTurn = turnIn * cv->turnScale;
-    if ((g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) && (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
+    if ((GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) && (g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16])) {
         rollRate = scaledTurn * cv->rollGain * cv->bankTurnGain;
         if (cv->craftType == 0 || cv->craftType == 5) {
             rollRate *= 1.2f;
@@ -1888,7 +1518,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         rollRate -= -scaledTurn * cv->rollGain * cv->bankTurnGain;
     }
 
-    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) || !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
+    if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) || !(g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16])) {
         scaledTurn = turnIn * cv->turnScale;
         yawRate -= scaledTurn * cv->yawGain * cv->turnScale;
         switch (cv->craftType) {
@@ -1937,13 +1567,13 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 
     {
         f32 pitchDelta = (cv->pitchGain * cv->turnScale) * -(pitchIn * cv->turnScale);
-        if (g_GameInfo.playerCtrlFlags[cv->player] & 4) {
+        if (GAMEINFO_CTRL_FLAGS(cv->player) & 4) {
             pitchDelta = -pitchDelta;
         }
         pitchRate += pitchDelta;
     }
 
-    cv->angles.z += cv->rollImpulse;
+    cv->roll += cv->rollImpulse;
     if (cv->rollImpulse > 0.0f) {
         cv->rollImpulse -= cv->rollImpulseDecay;
         if (cv->rollImpulse < 0.0f) {
@@ -1955,7 +1585,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
             cv->rollImpulse = 0.0f;
         }
     }
-    cv->angles.y += cv->pitchImpulse;
+    cv->pitch += cv->pitchImpulse;
     if (cv->pitchImpulse > 0.0f) {
         cv->pitchImpulse -= cv->pitchImpulseDecay;
         if (cv->pitchImpulse < 0.0f) {
@@ -1968,7 +1598,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         }
     }
 
-    if (!(g_Players[cv->player].statusFlags & 2)) {
+    if (!(g_Players[cv->player].craft.statusFlags & 2)) {
         cv->yawRate = yawRate;
         cv->pitchRate = pitchRate;
         cv->rollRate = rollRate;
@@ -1987,9 +1617,9 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     b.z = m->m[8];
     pitchDeg = 90.0f - math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
 
-    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 1)) {
+    if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 1)) {
         g_AutoPitchActive = 0;
-    } else if (pitchIn == 0.0f && turnIn == 0.0f && !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask)) {
+    } else if (pitchIn == 0.0f && turnIn == 0.0f && !(g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16])) {
         if (fabs(pitchDeg) > 60.0) {
             if (m->m[5] < 0.0f || g_GameInfo.level == 0xA) {
                 g_AutoPitchActive = 1;
@@ -2002,9 +1632,9 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         g_AutoPitchActive = 0;
     }
 
-    if ((g_GameInfo.playerCtrlFlags[cv->player] & 2) && pitchIn == 0.0f && turnIn == 0.0f) {
-        if (g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) {
-            if (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) {
+    if ((GAMEINFO_CTRL_FLAGS(cv->player) & 2) && pitchIn == 0.0f && turnIn == 0.0f) {
+        if (GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) {
+            if (g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16]) {
                 autoLevel = 0;
             } else {
                 autoLevel = 1;
@@ -2013,7 +1643,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
             autoLevel = 1;
         }
     }
-    if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000)) {
+    if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000)) {
         if (pitchIn == 0.0f && turnIn == 0.0f) {
             autoLevel = 1;
         } else {
@@ -2034,10 +1664,10 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     Craft_SteerInBounds(cv, dt);
     Craft_LimitAltitude(cv, dt, &pitch0, &yaw0, &roll0, &g_AutoPitchActive, &autoLevel);
 
-    if (g_Players[cv->player].statusFlags & 2) {
+    if (g_Players[cv->player].craft.statusFlags & 2) {
         g_AutoPitchActive = 1;
         autoLevel = 1;
-    } else if (g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].lookMask) {
+    } else if (g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][3]) {
         cv->yawRate = 0.0f;
         cv->pitchRate = 0.0f;
         cv->rollRate = 0.0f;
@@ -2062,11 +1692,11 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
 
     Craft_ApplyKnockback(cv, dt);
 
-    a = cv->body.fwd;
+    a = cv->fwd;
     switch (Craft_Collide(cv, dt, &pitch0, &yaw0, &roll0, &groundHit)) {
         case CRAFT_COLL_GLANCE:
             g_AutoPitchActive = 0;
-            if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
+            if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x800000) && !(g_Players[cv->player].craft.statusFlags & 0x78)) {
                 cv->health = cv->health - (Craft_InCrashGrace(cv) ? 0.0f : 20.0f);
                 if (cv->health <= 0.0f) {
                     if (groundHit == 0) {
@@ -2080,7 +1710,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
                     Craft_PlayCrashSound(cv, 1);
                     Craft_PlayForceEffect(cv, 7);
                 } else {
-                    f32 d = three_component_dot_product(&a, &cv->body.fwd);
+                    f32 d = three_component_dot_product(&a, &cv->fwd);
                     if (d > 0.9961946f) {
                         Craft_PlayForceEffect(cv, 4);
                     } else if (d > 0.9659258f) {
@@ -2095,31 +1725,31 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         case CRAFT_COLL_CRASH:
             g_AutoPitchActive = 0;
             Craft_PlayWindSound(cv);
-            if (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x800000) && !(g_Players[cv->player].statusFlags & 0x78)) {
+            if (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x800000) && !(g_Players[cv->player].craft.statusFlags & 0x78)) {
                 if (groundHit == 0) {
                     Craft_PlayCrashSound(cv, 1);
                 } else {
                     Craft_PlayCrashSound(cv, 0);
-                    if (World_GetSurfaceType(cv->body.pos.x, cv->body.pos.z, &g_HeightCache) != 1) {
-                        cv->body.fwd.y = 0.0f;
-                        hal_VecNormalize(&cv->body.fwd);
-                        cv->body.up.x = 0.0f;
-                        cv->body.up.y = 1.0f;
-                        cv->body.up.z = 0.0f;
-                        basis_orthonormalize(&cv->body);
-                        pose_to_mtx34_scaled(&g_Players[cv->player].orient, &cv->body, 1.0f);
-                        shadow_spawn_static_decal(&cv->body, 0.375f, 0.46875f, 0xC);
+                    if (World_GetSurfaceType(cv->pos.x, cv->pos.z, &g_HeightCache) != 1) {
+                        cv->fwd.y = 0.0f;
+                        hal_VecNormalize(&cv->fwd);
+                        cv->up.x = 0.0f;
+                        cv->up.y = 1.0f;
+                        cv->up.z = 0.0f;
+                        basis_orthonormalize(&cv->pos);
+                        pose_to_mtx34_scaled(&((OrientSlot *)g_Players[0].craft.orient)[cv->player].m, &cv->pos, 1.0f);
+                        shadow_spawn_static_decal(&cv->pos, 0.375f, 0.46875f, 0xC);
                     }
                 }
                 Craft_Explode(cv, groundHit);
                 Craft_SayHitComment();
                 craft_contrail_disable(0);
-                basis_orthonormalize(&cv->body);
+                basis_orthonormalize(&cv->pos);
             }
             break;
     }
 
-    if (cv->body.up.y < 0.0f) {
+    if (cv->up.y < 0.0f) {
         bank = (rightDown ? 180.0f : -180.0f) - bank;
     }
     {
@@ -2128,7 +1758,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         if (autoLevel && fabs(bank) > 0.1f) {
             cv->rollRate = levelRoll;
         }
-        if (g_Players[cv->player].statusFlags & 2) {
+        if (g_Players[cv->player].craft.statusFlags & 2) {
             cv->rollRate = levelRoll;
         }
     }
@@ -2143,7 +1773,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         b.y = m->m[5];
         b.z = m->m[8];
         pitchDeg = 90.0f - math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
-        if (cv->body.fwd.y < 0.0f) {
+        if (cv->fwd.y < 0.0f) {
             cv->pitchRate = pitchDeg * cv->pitchRecoverRate * dt;
         } else {
             cv->pitchRate = -pitchDeg * cv->pitchRecoverRate * dt;
@@ -2151,10 +1781,10 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     }
 
     bankTarget = bank + cv->rollRate;
-    if (!(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) &&
-        (g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) &&
-        !(g_Players[cv->player].statusFlags & 2) &&
-        !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].lookMask) &&
+    if (!(g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16]) &&
+        (GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) &&
+        !(g_Players[cv->player].craft.statusFlags & 2) &&
+        !(g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][3]) &&
         fabs(m->m[5]) < 0.4f &&
         g_CtrlAxes[cv->player][1] < 0.5f) {
         bankTarget = -turnIn * cv->bankLimit * cv->bankTurnGain;
@@ -2174,13 +1804,13 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         }
     }
 
-    if ((!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) ||
-         (!(g_Players[cv->player].statusFlags & 2) &&
-          !(g_PadStates[cv->player][0] & g_CtrlBindings[cv->player].viewMask) &&
+    if ((!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) ||
+         (!(g_Players[cv->player].craft.statusFlags & 2) &&
+          !(g_PadStates[cv->player].buttons & g_CtrlBindings[cv->player][16]) &&
           !autoLevel)) &&
         cv->bankLimit <= fabs(bankTarget) &&
         ((rightDown && turnIn < 0.0f) || (!rightDown && turnIn > 0.0f)) &&
-        (!(g_GameInfo.playerCtrlFlags[cv->player] & 0x01000000) || fabs(m->m[5]) < 0.3f)) {
+        (!(GAMEINFO_CTRL_FLAGS(cv->player) & 0x01000000) || fabs(m->m[5]) < 0.3f)) {
         if (rightDown) {
             cv->rollRate = (f32)(((f64)cv->bankLimit - fabs(bank)) * (f64)dt);
         } else {
@@ -2198,12 +1828,12 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         cv->rollRate = 0.0f;
     }
 
-    cv->angles.x = yaw0 + cv->yawRate;
-    cv->angles.x = float_fmod_wrap(cv->angles.x + 180.0f, 360.0f) - 180.0f;
-    cv->angles.y = pitch0 + cv->pitchRate;
-    cv->angles.y = float_fmod_wrap(cv->angles.y + 180.0f, 360.0f) - 180.0f;
-    cv->angles.z = roll0 + cv->rollRate;
-    cv->angles.z = float_fmod_wrap(cv->angles.z + 180.0f, 360.0f) - 180.0f;
+    cv->yaw = yaw0 + cv->yawRate;
+    cv->yaw = float_fmod_wrap(cv->yaw + 180.0f, 360.0f) - 180.0f;
+    cv->pitch = pitch0 + cv->pitchRate;
+    cv->pitch = float_fmod_wrap(cv->pitch + 180.0f, 360.0f) - 180.0f;
+    cv->roll = roll0 + cv->rollRate;
+    cv->roll = float_fmod_wrap(cv->roll + 180.0f, 360.0f) - 180.0f;
 
     a.x = m->m[2];
     a.y = m->m[5];
@@ -2215,18 +1845,18 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         f32 climb = math_scalar_util(three_component_dot_product(&a, &b)) * 57.29578f;
         if (climb > cv->pitchLimit && cv->pitchRate < 0.0f) {
             cv->pitchRate = 0.0f;
-            cv->angles.y = pitch0;
+            cv->pitch = pitch0;
         }
         if (climb < -cv->pitchLimit && cv->pitchRate > 0.0f) {
             cv->pitchRate = 0.0f;
-            cv->angles.y = pitch0;
+            cv->pitch = pitch0;
         }
     }
 
     switch (cv->craftType) {
         case CRAFT_VWING:
         case CRAFT_SPEEDER:
-            mtx33_from_euler_deg(m, cv->angles.x, cv->angles.y, 0.0f);
+            mtx33_from_euler_deg(m, cv->yaw, cv->pitch, 0.0f);
             break;
         case CRAFT_XWING:
         case CRAFT_YWING:
@@ -2236,15 +1866,15 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         case CRAFT_T16:
         case CRAFT_NABOO:
         default:
-            mtx33_from_euler_deg((Matrix3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
-            hal_MtxMul(m, (Matrix3x4 *)&rot, m);
+            mtx33_from_euler_deg((Mat3x4 *)&rot, cv->yawRate, cv->pitchRate, cv->rollRate);
+            hal_MtxMul(m, (Mat3x4 *)&rot, m);
             break;
     }
     switch (cv->craftType) {
         case CRAFT_VWING:
         case CRAFT_SPEEDER:
-            mtx33_from_euler_deg((Matrix3x4 *)&rot, 0.0f, 0.0f, cv->angles.z);
-            hal_MtxMul(m, (Matrix3x4 *)&rot, m);
+            mtx33_from_euler_deg((Mat3x4 *)&rot, 0.0f, 0.0f, cv->roll);
+            hal_MtxMul(m, (Mat3x4 *)&rot, m);
             break;
     }
 
@@ -2263,44 +1893,44 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     body->up.z = m->m[7];
 
     {
-        Matrix3x4 *om = &g_Players[cv->player].orient;
-        om->m[9] = cv->body.pos.x;
-        om->m[10] = cv->body.pos.y;
-        om->m[11] = cv->body.pos.z;
+        Mat3x4 *om = &((OrientSlot *)g_Players[0].craft.orient)[cv->player].m;
+        om->m[9] = cv->pos.x;
+        om->m[10] = cv->pos.y;
+        om->m[11] = cv->pos.z;
         if (cv->craftType == 5) {
             Mtx_SetUniformScale(&scaleMtx, 0.021875f);
         } else {
             Mtx_SetUniformScale(&scaleMtx, 0.0125f);
         }
-        hal_MtxMul(om, &scaleMtx, &F5_PTR_GET(cv->model, CraftModel)->local);
+        hal_MtxMul(om, &scaleMtx, F5_PTR_GET(cv->inst, ModelInst)->local);
         {
-            Vec3fSlot *anglesBase = (Vec3fSlot *)&g_Players[0].angles;
-            anglesBase[cv->player].euler = cv->angles;
+            Vec3fSlot *anglesBase = (Vec3fSlot *)g_Players[0].craft.eulerCopy;
+            anglesBase[cv->player].euler = *(Vec3f *)&cv->yaw;
         }
     }
 }
 
 void Craft_ResetControls(CraftVars *craft) {
-    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player].btnMask0;
-    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player].btnMask2;
-    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player].btnMask1;
-    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player].btnMask15;
+    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player][0];
+    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player][2];
+    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player][1];
+    g_CtrlKeyLatch_ovl0[craft->player] |= g_CtrlBindings[craft->player][15];
 }
 
-void Craft_InitSpeed(CraftInitVars *craft) {
+void Craft_InitSpeed(CraftVars *craft) {
     f32 grace;
     s32 objId;
 
     g_WarningTimer = 0.0f;
     g_LastPilotLine = -1;
-    craft->velXBits = 0;
-    craft->velYBits = 0;
-    craft->velZBits = 0;
+    *(s32 *)&craft->vel.x = 0;
+    *(s32 *)&craft->vel.y = 0;
+    *(s32 *)&craft->vel.z = 0;
     g_RegenEnabled = 1;
-    if (!(g_Players[craft->player].statusFlags & 0x40)) {
-        craft->weaponMode = 2;
+    if (!(g_Players[craft->player].craft.statusFlags & 0x40)) {
+        craft->cameraMode = 2;
         craft->invulnTimer = 0.0f;
-        craft->boostTimer = 0;
+        craft->fireMode = 0;
         craft->attachedList = 0xFFFFU;
     } else {
         craft->invulnTimer = 2.0f;
@@ -2321,7 +1951,7 @@ void Craft_InitSpeed(CraftInitVars *craft) {
         _sndRemoveEmitter(craft->scrapeEmitter);
     }
     craft->attachedList = actor_list_alloc_node(0);
-    if (g_GameInfo.playerCtrlFlags[craft->player] & 0x200) {
+    if (GAMEINFO_CTRL_FLAGS(craft->player) & 0x200) {
         craft->damageScale = 2.0f;
     } else {
         craft->damageScale = 1.0f;
@@ -2331,35 +1961,35 @@ void Craft_InitSpeed(CraftInitVars *craft) {
         grace = 1.0f;
     }
     craft->crashGrace = grace;
-    craft->crashState = 0;
-    craft->deathTimerBits = 0;
-    craft->boostState = 0;
+    *(s32 *)&craft->damageTimer = 0;
+    *(s32 *)&craft->explodeTimer = 0;
+    *(s32 *)&craft->secChargeTimer = 0;
     Camera_Setup(craft->player, craft->craftType, (s32)F5_PTR_ADDR(&craft->pos));
     g_GroundPitchBlend = 0.0f;
     g_GroundRollBlend = 0.0f;
-    craft->impulseZBits = 0;
-    craft->impulseYBits = 0;
-    craft->impulseXBits = 0;
+    ((S32Cell *)&craft->impulse.z)->i = 0;
+    ((S32Cell *)&craft->impulse.y)->i = 0;
+    ((S32Cell *)&craft->impulse.x)->i = 0;
     g_LoopFlags &= ~0x100;
-    Craft_ResetControls((CraftVars *)craft);
+    Craft_ResetControls(craft);
     Craft_ResetGlobals();
 
     switch (craft->craftType) {
     case CRAFT_VWING:
     case CRAFT_SPEEDER:
-        g_GameInfo.playerCtrlFlags[craft->player] &= ~0x01000000;
+        GAMEINFO_CTRL_FLAGS(craft->player) &= ~0x01000000;
         break;
     default:
-        g_GameInfo.playerCtrlFlags[craft->player] |= 0x01000000;
+        GAMEINFO_CTRL_FLAGS(craft->player) |= 0x01000000;
         break;
     }
 
-    craft_rumble_effects_init((CraftRumbleInit *)craft);
+    craft_rumble_effects_init(craft);
     g_AutoPitchActive = 0;
     craft->groundNormalValid = 0;
 }
 
-void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
+void Craft_OnHit(CraftVars *craft, HitMsg *hit) {
     Vec3f hitDir;
     Msg20 wingmanMsg;
     Vec3f fxPos;
@@ -2371,12 +2001,12 @@ void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
     s32 newHandle;
     Vec3f *hitPos;
 
-    hitPos = F5_PTR_GET(hit->hitPos, Vec3f);
+    hitPos = F5_PTR_GET(hit->pos, Vec3f);
     if (g_PlayerDying == 0 && g_MissionOver == 0) {
         playerIdx = craft->player;
-        if (!(g_GameInfo.playerCtrlFlags[playerIdx] & 0x800000) && !(g_Players[playerIdx].statusFlags & 0x78)) {
+        if (!(GAMEINFO_CTRL_FLAGS(playerIdx) & 0x800000) && !(g_Players[playerIdx].craft.statusFlags & 0x78)) {
             if (hitPos != NULL) {
-                sndAddEmitter(0, &craft->body.pos, &craft->body.vel, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
+                sndAddEmitter(0, &craft->pos, &craft->vel, 24.0f, 0.6f, 0, 0x1A, 0x7F, 0x5A);
                 switch (craft->craftType) {
                 case CRAFT_XWING:
                 case CRAFT_AWING:
@@ -2396,7 +2026,7 @@ void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
                     fxScale = 0.8f;
                     break;
                 }
-                switch (hit->shotType) {
+                switch (hit->type) {
                 case SHOT_MISSILE:
                 case SHOT_AI_MISSILE:
                 case SHOT_TORPEDO:
@@ -2413,7 +2043,7 @@ void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
                     break;
                 }
             }
-            CraftFx_ApplyDamage((CraftDamageVars *)craft, (f32)(s32)hit->damage);
+            CraftFx_ApplyDamage(craft, (f32)(s32)hit->damage);
             shakeScale = (f32)(s32)hit->damage / 20.0f;
             if (shakeScale > 1.0f) {
                 shakeScale = 1.0f;
@@ -2433,20 +2063,20 @@ void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
                 }
             }
             if (hitPos != NULL) {
-                hitDir.x = craft->body.pos.x - hitPos->x;
-                dy = craft->body.pos.y - hitPos->y;
+                hitDir.x = craft->pos.x - hitPos->x;
+                dy = craft->pos.y - hitPos->y;
                 hitDir.y = dy;
-                hitDir.z = craft->body.pos.z - hitPos->z;
-                if ((dy > 0.0f && craft->body.up.y > 0.0f) || (dy < 0.0f && craft->body.up.y < 0.0f)) {
-                    craft->pitchImpulse += craft->pitchImpulseScale * shakeScale;
+                hitDir.z = craft->pos.z - hitPos->z;
+                if ((dy > 0.0f && craft->up.y > 0.0f) || (dy < 0.0f && craft->up.y < 0.0f)) {
+                    craft->pitchImpulse += craft->hitPitchKick * shakeScale;
                 } else {
-                    craft->pitchImpulse -= craft->pitchImpulseScale * shakeScale;
+                    craft->pitchImpulse -= craft->hitPitchKick * shakeScale;
                 }
                 Vec_SafeNormalize(&hitDir);
-                if (three_component_dot_product(&hitDir, &craft->body.fwd) > 0.0f) {
-                    craft->rollImpulse += craft->rollImpulseScale * shakeScale;
+                if (three_component_dot_product(&hitDir, &craft->fwd) > 0.0f) {
+                    craft->rollImpulse += craft->hitRollKick * shakeScale;
                 } else {
-                    craft->rollImpulse -= craft->rollImpulseScale * shakeScale;
+                    craft->rollImpulse -= craft->hitRollKick * shakeScale;
                 }
                 Cockpit_HitShake(craft, &hitDir, shakeScale);
             }
@@ -2457,7 +2087,7 @@ void Craft_OnHit(CraftVars *craft, CraftHitMsg *hit) {
     }
 }
 
-void craft_play_force_effect(CraftRec *craft, s32 effect) {
+void craft_play_force_effect(CraftVars *craft, s32 effect) {
     s32 res;
 
     if ((g_GameInfoFlags[0] & 0x60) != 0) {
@@ -2466,16 +2096,16 @@ void craft_play_force_effect(CraftRec *craft, s32 effect) {
     if (g_LoopMode != 0) {
         return;
     }
-    if (effect < craft->rec_prio && (get_pad_record_active_flag(F5_U32_B3(&craft->player)) & 0xFF) != 0) {
+    if (effect < craft->ffPrio && (get_pad_record_active_flag(F5_U32_B3(&craft->player)) & 0xFF) != 0) {
         return;
     }
-    if (craft->rec_handle != -1) {
-        sync_acquire_release_cycle(craft->rec_handle);
+    if (craft->ffHandle != -1) {
+        sync_acquire_release_cycle(craft->ffHandle);
     }
     res = pad_press_record_author(F5_U32_B3(&craft->player), &g_CraftFFParams[effect]);
-    craft->rec_handle = res;
+    craft->ffHandle = res;
     if (res != -1) {
-        craft->rec_prio = effect;
+        craft->ffPrio = effect;
     }
 }
 
@@ -2556,7 +2186,7 @@ loop:
 }
 
 void Craft_SetKnockback(s32 player, Vec3f *impulse) {
-    g_Players[(u8)player].knockback = *impulse;
+    g_Players[(u8)player].craft.impulse = *impulse;
 }
 
 void Craft_FreeAttached(CraftVars *craft) {
@@ -2589,27 +2219,27 @@ f32 Craft_GetMinHeight(void) {
     return g_CraftMinY;
 }
 
-void Craft_RegenShields(CraftShield *shield, f32 dt) {
-    if (shield->cur <= 0.0f) {
+void Craft_RegenShields(CraftVars *shield, f32 dt) {
+    if (shield->health <= 0.0f) {
         return;
     }
     if (g_Difficulty == 3) {
         return;
     }
-    if (shield->cur == shield->max) {
+    if (shield->health == shield->maxHealth) {
         return;
     }
     if (g_RegenEnabled == 0) {
         return;
     }
-    switch (shield->type) {
+    switch (shield->craftType) {
         case CRAFT_XWING:
         case CRAFT_YWING:
         case CRAFT_FALCON:
         case CRAFT_NABOO:
-            shield->cur += (shield->max / 180.0f) * dt;
-            if (shield->cur > shield->max) {
-                shield->cur = shield->max;
+            shield->health += (shield->maxHealth / 180.0f) * dt;
+            if (shield->health > shield->maxHealth) {
+                shield->health = shield->maxHealth;
             }
             break;
     }

@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: main/engine/math/pose_math (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+#include "rs_math.h"
 typedef struct HobMesh {
     F5_PTR_CELL(struct HobMesh) next;
     u32 pad4;
@@ -21,12 +22,6 @@ typedef struct {
     u32 a;
     u32 b;
 } HobExcludeEntry;
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 
 typedef struct {
     f32 m[3][3];

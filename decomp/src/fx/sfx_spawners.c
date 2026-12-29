@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/game/sfx_spawners (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
@@ -48,19 +49,6 @@ typedef struct {
     u32 glows;
 } GlowModelEntry;
 typedef struct {
-    u8 pad_0x00[0x18];
-    u32 glowFlags;
-} ModelRoot;
-typedef struct {
-    u8 pad_0x00[0x10];
-    F5_PTR_CELL(ModelRoot) root;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-} ModelInst;
-typedef struct { f32 m[4][3]; } Mat43;
-typedef struct { f32 x, y, z; } Vec3f;
-typedef struct {
     F5_PTR_CELL(Vec3f) pos;
     F5_PTR_CELL(Vec3f) vel;
     f32 scale;
@@ -68,13 +56,7 @@ typedef struct {
     f32 life;
 } DebrisSpawnParams;
 typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f scale;
-} SfxFrame;
-typedef struct {
-    F5_PTR_CELL(SfxFrame) frame;
+    F5_PTR_CELL(ObjFrame) frame;
     F5_PTR_CELL(void) color;
     s32 type;
     f32 startScale;
@@ -92,12 +74,6 @@ typedef struct {
     u8 parentCantDie;
     u8 flagB;
 } TrailNewMsg;
-typedef struct {
-    u8 pad[0xC];
-    F5_PTR_CELL(void) inst;
-    u8 pad10[9];
-    u8 prio;
-} TrailParentObj;
 typedef struct SfxGlow {
     u8 type;
     u8 animPhase;
@@ -126,9 +102,9 @@ extern u8 Model_Exists(char *);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
 extern void *heap_alloc(s32, s32);
-extern void sincos_rotate_buffer_apply(Mat43 *, f32);
-extern void rot_matrix_angle_neg_call(Mat43 *, f32);
-extern void sincos_rotate_buffer_scaled(Mat43 *, f32);
+extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
+extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
+extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern u32 heap_largest_free_cell_size(void);
 extern s32 actor_debris_chunk_handler(void *, u16, void *);
 extern s32 coldtbl_record_bytes_total(void);
@@ -139,8 +115,8 @@ extern s32 hob_inst_get_hardpoint_indexed(void *, char *, u8, s32 *, void *, voi
 extern s32 actor_send_msg(u16, u32, void *);
 extern void heap_free(void *);
 
-extern void basis_orthonormalize(SfxFrame *);
-extern TrailParentObj *Obj_Get(u16);
+extern void basis_orthonormalize(ObjFrame *);
+extern GameObj *Obj_Get(u16);
 extern s32 g_sfxTrailCount;
 extern s16 Rand_Next(void);
 extern u16 actor_create(void *, void *, s32, u8);
@@ -205,7 +181,7 @@ void Sfx_Init(void) {
     for (j = 0; F5_PTR_GET(k_sfx_glow_model_entries[j].name, char) != NULL; j++) {
         if (Model_Exists(F5_PTR_GET(k_sfx_glow_model_entries[j].name, char))) {
             ModelInst *mi = hob_inst_create(F5_PTR_GET(k_sfx_glow_model_entries[j].name, char));
-            F5_PTR_GET(F5_PTR_GET(mi->def, ModelDef)->root, ModelRoot)->glowFlags |= k_sfx_glow_model_entries[j].glows;
+            F5_PTR_GET(F5_PTR_GET(mi->def, ModelDef)->root, ModelNode)->glowFlags |= k_sfx_glow_model_entries[j].glows;
             hob_inst_destroy(mi);
         }
     }
@@ -236,7 +212,7 @@ void Sfx_Init(void) {
 }
 
 void random_cone_dir(f32 *outVec, f32 *outDir, f32 mag, s32 coneAngle, s32 pitchAngle, s32 yawAngle) {
-    Mat43 m;
+    Mat3x4 m;
     f32 angle;
     if (coneAngle != 0) {
         angle = (f32)(Rand_Next() % coneAngle);
@@ -251,16 +227,16 @@ void random_cone_dir(f32 *outVec, f32 *outDir, f32 mag, s32 coneAngle, s32 pitch
     if (yawAngle != 0) {
         rot_matrix_angle_neg_call(&m, (f32)yawAngle);
     }
-    outDir[0] = -m.m[0][1];
-    outDir[1] = -m.m[1][1];
-    outDir[2] = -m.m[2][1];
+    outDir[0] = -m.m[1];
+    outDir[1] = -m.m[4];
+    outDir[2] = -m.m[7];
     outVec[0] = outDir[0] * mag;
     outVec[1] = outDir[1] * mag;
     outVec[2] = outDir[2] * mag;
 }
 
 void random_cone_dir_offset(f32 *outVec, f32 *outDir, f32 mag, s32 coneRange, s32 coneOffset, s32 pitchAngle, s32 yawAngle) {
-    Mat43 m;
+    Mat3x4 m;
     f32 angle;
     if (coneRange != 0) {
         angle = (f32)(coneOffset + (Rand_Next() % coneRange));
@@ -275,9 +251,9 @@ void random_cone_dir_offset(f32 *outVec, f32 *outDir, f32 mag, s32 coneRange, s3
     if (yawAngle != 0) {
         rot_matrix_angle_neg_call(&m, (f32)yawAngle);
     }
-    outDir[0] = -m.m[0][1];
-    outDir[1] = -m.m[1][1];
-    outDir[2] = -m.m[2][1];
+    outDir[0] = -m.m[1];
+    outDir[1] = -m.m[4];
+    outDir[2] = -m.m[7];
     outVec[0] = outDir[0] * mag;
     outVec[1] = outDir[1] * mag;
     outVec[2] = outDir[2] * mag;
@@ -305,9 +281,9 @@ void Sfx_SpawnDebris(Vec3f *pos, Vec3f *vel, f32 spin, f32 life, f32 scale) {
 }
 
 void shockwave_spawn_flat(Vec3f *pos, Vec3f *up, void *color, f32 endScale, f32 life) {
-    SfxFrame frame;
+    ObjFrame frame;
     ShockwaveParams args;
-    SfxFrame *p;
+    ObjFrame *p;
     f32 c;
     frame.pos = *pos;
     if (up != NULL) {
@@ -320,13 +296,13 @@ void shockwave_spawn_flat(Vec3f *pos, Vec3f *up, void *color, f32 endScale, f32 
     frame.fwd.x = 1.0f - frame.up.x;
     frame.fwd.y = 1.0f - frame.up.y;
     frame.fwd.z = 1.0f - frame.up.z;
-    frame.scale.x = frame.scale.y = frame.scale.z = 1.0f;
+    frame.vel.x = frame.vel.y = frame.vel.z = 1.0f;
     c = 0.0001f;
     basis_orthonormalize(&frame);
     p = &frame;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.startScale = c;
-        F5_PTR_SET(args.frame, SfxFrame, p);
+        F5_PTR_SET(args.frame, ObjFrame, p);
         F5_PTR_SET(args.color, void, color);
         args.type = 0;
         args.life = life;
@@ -335,11 +311,11 @@ void shockwave_spawn_flat(Vec3f *pos, Vec3f *up, void *color, f32 endScale, f32 
     }
 }
 
-static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, void *color, f32 s0, f32 s1, f32 life) {
+static inline void spawn_shockwave_oriented(s32 type, ObjFrame *fr, void *color, f32 s0, f32 s1, f32 life) {
     ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.endScale = s1;
-        F5_PTR_SET(p.frame, SfxFrame, fr);
+        F5_PTR_SET(p.frame, ObjFrame, fr);
         F5_PTR_SET(p.color, void, color);
         p.type = type;
         p.startScale = s0;
@@ -350,7 +326,7 @@ static inline void spawn_shockwave_oriented(s32 type, SfxFrame *fr, void *color,
 
 void shockwave_spawn_oriented(Vec3f *pos, Vec3f *up, void *color, f32 startScale, f32 endScale, f32 life) {
 
-    SfxFrame frame;
+    ObjFrame frame;
     frame.pos = *pos;
     if (up != NULL) {
         frame.up = *up;
@@ -362,19 +338,19 @@ void shockwave_spawn_oriented(Vec3f *pos, Vec3f *up, void *color, f32 startScale
     frame.fwd.x = 1.0f - frame.up.x;
     frame.fwd.y = 1.0f - frame.up.y;
     frame.fwd.z = 1.0f - frame.up.z;
-    frame.scale.z = 1.0f;
-    frame.scale.y = 1.0f;
-    frame.scale.x = 1.0f;
+    frame.vel.z = 1.0f;
+    frame.vel.y = 1.0f;
+    frame.vel.x = 1.0f;
     basis_orthonormalize(&frame);
     spawn_shockwave_oriented(0, &frame, color, startScale, endScale, life);
 }
 
-static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, void *color, f32 s0, f32 s1, f32 life) {
+static inline void spawn_shockwave_typed(s32 type, ObjFrame *fr, void *color, f32 s0, f32 s1, f32 life) {
     ShockwaveParams p;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         p.startScale = s0;
         p.endScale = s1;
-        F5_PTR_SET(p.frame, SfxFrame, fr);
+        F5_PTR_SET(p.frame, ObjFrame, fr);
         F5_PTR_SET(p.color, void, color);
         p.type = type;
         p.life = life;
@@ -384,7 +360,7 @@ static inline void spawn_shockwave_typed(s32 type, SfxFrame *fr, void *color, f3
 
 void shockwave_spawn(s32 type, Vec3f *pos, Vec3f *up, void *color, f32 startScale, f32 endScale, f32 heightScale, f32 life) {
 
-    SfxFrame frame;
+    ObjFrame frame;
     frame.pos = *pos;
     if (up != NULL) {
         frame.up = *up;
@@ -396,18 +372,18 @@ void shockwave_spawn(s32 type, Vec3f *pos, Vec3f *up, void *color, f32 startScal
     frame.fwd.x = 1.0f - frame.up.x;
     frame.fwd.y = 1.0f - frame.up.y;
     frame.fwd.z = 1.0f - frame.up.z;
-    frame.scale.y = heightScale;
-    frame.scale.x = 1.0f;
-    frame.scale.z = 1.0f;
+    frame.vel.y = heightScale;
+    frame.vel.x = 1.0f;
+    frame.vel.z = 1.0f;
     basis_orthonormalize(&frame);
     spawn_shockwave_typed(type, &frame, color, startScale, endScale, life);
 }
 
-void shockwave_spawn_raw(s32 type, SfxFrame *frame, void *color, f32 startScale, f32 endScale, f32 life) {
+void shockwave_spawn_raw(s32 type, ObjFrame *frame, void *color, f32 startScale, f32 endScale, f32 life) {
     ShockwaveParams args;
     if (g_ExpansionPakPresent != 0 || (heap_largest_free_cell_size() >= 15000U && coldtbl_record_bytes_total() >= 20000)) {
         args.endScale = endScale;
-        F5_PTR_SET(args.frame, SfxFrame, frame);
+        F5_PTR_SET(args.frame, ObjFrame, frame);
         F5_PTR_SET(args.color, void, color);
         args.type = type;
         args.startScale = startScale;
@@ -418,7 +394,7 @@ void shockwave_spawn_raw(s32 type, SfxFrame *frame, void *color, f32 startScale,
 
 u16 ribbon_trail_spawn(u16 parentId, f32 width, s32 count, Vec3f *offset, void *colors, u8 parentCantDie, u8 flagB) {
     TrailNewMsg p;
-    TrailParentObj *obj = Obj_Get(parentId);
+    GameObj *obj = Obj_Get(parentId);
     if (obj != NULL) {
         if (g_ExpansionPakPresent == 0) {
             if (parentId != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
@@ -436,7 +412,7 @@ u16 ribbon_trail_spawn(u16 parentId, f32 width, s32 count, Vec3f *offset, void *
         p.index = -1;
         p.width = width;
         F5_PTR_SET(p.colors, void, colors);
-        return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
+        return actor_create(&actor_ribbon_trail_handler, &p, 4, (u8)obj->priority + 1);
     }
     return 0xFFFF;
 }
@@ -444,7 +420,7 @@ u16 ribbon_trail_spawn(u16 parentId, f32 width, s32 count, Vec3f *offset, void *
 u16 ribbon_trail_spawn_hardpoint(u16 parentId, f32 width, s32 count, char *hpName, u8 subIndex, void *colors, u8 parentCantDie) {
     TrailNewMsg p;
     u8 loc[0x30];
-    TrailParentObj *obj = Obj_Get(parentId);
+    GameObj *obj = Obj_Get(parentId);
     if (obj != NULL) {
         if (g_ExpansionPakPresent == 0 && parentId != Player_GetObjId(0) && g_sfxTrailCount >= 11) {
             return 0xFFFF;
@@ -461,7 +437,7 @@ u16 ribbon_trail_spawn_hardpoint(u16 parentId, f32 width, s32 count, char *hpNam
             }
             p.width = width;
             F5_PTR_SET(p.colors, void, colors);
-            return actor_create(&actor_ribbon_trail_handler, &p, 4, obj->prio + 1);
+            return actor_create(&actor_ribbon_trail_handler, &p, 4, (u8)obj->priority + 1);
         }
     }
     return 0xFFFF;

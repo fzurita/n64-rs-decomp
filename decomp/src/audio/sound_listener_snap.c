@@ -1,11 +1,6 @@
 #include "types.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
+#include "rs_math.h"
 typedef struct {
     u8 pad_00[0x4C];
     Vec3f pos;

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/fx/level_objects (44 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_math.h"
 #include "f5_fpu_intrinsics.h"
 
 typedef void (*LevelVoidFn)(void);
@@ -33,11 +34,6 @@ typedef struct { u8 pad[6]; u16 objId; u8 pad8[0x64]; s32 health[1]; } ObjBase;
 typedef struct { u8 pad[0x4C]; f32 pathStart; f32 pathSpeed; u8 pad2[0xBE]; u8 pathState; } AiActor;
 typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) ai; u8 pad14[2]; u16 id; } ObjWrap;
 typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 typedef struct { s32 side; f32 speed; s32 reserved; f32 accel; s8 flags; u8 pad[7]; s8 kind; u8 pad2[7]; } Msg20;
 typedef struct { u8 pad[2]; u8 noHealth; u8 pad3[3]; u16 objId; u8 pad8[0x64]; s32 health[4]; } ActorHealthRef;
 

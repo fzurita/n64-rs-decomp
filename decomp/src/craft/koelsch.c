@@ -1,77 +1,12 @@
 /* Merged Pure-C TU: ovl0/craft/koelsch (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
-    F5_PTR_CELL(void) inst;
-    u8 body[0xB0];
-    s16 craftType;
-    u16 objId;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    f32 health;
-    f32 maxHealth;
-    f32 crashGrace;
-    f32 yaw;
-    f32 pitch;
-    f32 roll;
-    f32 yawRate;
-    f32 pitchRate;
-    f32 rollRate;
-    f32 flipPitchRate;
-    f32 speed;
-    f32 targetSpeed;
-    f32 accelStep;
-    f32 decelStep;
-    f32 turnScale;
-    f32 bankTurnGain;
-    f32 altitude;
-    f32 altCeiling;
-    f32 hoverHeight;
-    f32 hoverSlope;
-    f32 rollGain;
-    f32 pitchGain;
-    f32 yawGain;
-    f32 extraGain;
-    f32 bankLimit;
-    f32 pitchLimit;
-    f32 deadzoneX;
-    f32 deadzoneY;
-    f32 pitchRecoverRate;
-    f32 levelRate;
-    f32 hitRollKick;
-    f32 rollImpulse;
-    f32 rollImpulseDecay;
-    f32 rollImpulseLimit;
-    f32 hitPitchKick;
-    f32 pitchImpulse;
-    f32 pitchImpulseDecay;
-    f32 pitchImpulseLimit;
-    s16 gunIndex;
-    s32 fireMode;
-    f32 refireTimer;
-    f32 refireDelay;
-    f32 refireDelayMulti;
-    f32 damageScale;
-    f32 secRefireTimer;
-    f32 secRefireDelay;
-    s32 secondaryType;
-    f32 secChargeTimer;
-    u16 statusFlags;
-    u16 pad182;
-    u8 pad184[0x250 - 0x184];
-    u8 orient[0x50];
-} CraftVars;
-typedef struct { u8 pad[0x18]; u16 button_mask; u8 pad2[0xA]; } Bind24;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 local[12];
-} ModelNode;
+    CraftVars craft;
+    u32 nextHeader;
+} PlayerCraftSlot;
 typedef struct {
     u8 pad0[0x4C];
     s32 flags;
@@ -89,143 +24,8 @@ typedef struct {
     F5_PTR_CELL(ModelNode) flap_node[2];
 } NabooVars;
 typedef struct {
-    u8 pad0[0xB8];
-    s32 player;
-    u8 padBC[0xE8 - 0xBC];
-    f32 speed;
-    f32 target_speed;
-    f32 accel_step;
-    f32 decel_step;
-    u8 padF8[0x120 - 0xF8];
-    f32 bank_limit;
-    u8 pad124[0x180 - 0x124];
-    u16 status_flags;
-    u8 pad182[0x250 - 0x182];
-    u8 orient[0x50];
-} CraftSlot;
-typedef struct {
-    u16 buttons;
-    u8 stick_x;
-    u8 stick_y;
-    u16 prev_buttons;
-} PadState;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f right;
-} Mat3x4;
-typedef struct {
     f32 q[4];
 } Quat;
-typedef struct {
-    s32 craft_idx;
-    u16 pad4;
-    u16 target_id;
-    Vec3f target_pos;
-} LaserArg;
-typedef struct {
-    s32 model;
-    u8 pad4[0x24];
-    Vec3f vel;
-    u8 pad34[0xB6 - 0x34];
-    u16 obj_id;
-    u8 padB8[0x16C - 0xB8];
-    f32 speed;
-    u8 pad170[0x2A0 - 0x170];
-} NabooFireSlot;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} CamMode;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(CamMode) cam;
-    u8 pad8[0x13C];
-} PlayerView;
-typedef struct {
-    s32 craft_idx;
-    u8 pad4;
-    u16 aim_id;
-    Vec3f aim_pos;
-} CraftObjVars;
-typedef struct {
-    s32 model;
-    Vec3f pos;
-    u8 pad10[0x28 - 0x10];
-    Vec3f vel;
-    u8 pad34[0xB6 - 0x34];
-    u16 obj_id;
-    s32 player;
-    u8 padBC[0x158 - 0xBC];
-    u16 gun_idx;
-    s32 fire_mode;
-    f32 refire_timer;
-    f32 refire_delay;
-    f32 refire_delay_multi;
-    f32 damage_scale;
-    u8 pad170[8];
-    s32 secondary_type;
-    s32 pad17C;
-    u16 status_flags;
-    u8 pad182[0x29C - 0x182];
-} NabooUpdateSlot;
-typedef struct {
-    u16 pad0;
-    u16 player_obj_id;
-    NabooUpdateSlot craft;
-} PlayerEntry;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(s32) vars;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(void) inst;
-    u8 pad10[6];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) inst;
-    union {
-        u8 body[0xB0];
-        struct {
-            Vec3f pos;
-            u8 pad10[0x28 - 0x10];
-            Vec3f vel;
-        } p;
-    } u;
-    u16 craft_type;
-    u16 obj_id;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    u8 padC0[0x158 - 0xC0];
-    u16 gun_idx;
-    u16 pad15A;
-    s32 fire_mode;
-    f32 refire_timer;
-    f32 refire_delay;
-    f32 refire_delay_multi;
-    f32 damage_scale;
-    u8 pad170[8];
-    s32 secondary_type;
-    s32 pad17C;
-    u16 status_flags;
-    u16 pad182;
-    f32 invuln_timer;
-    u8 pad188[0x29C - 0x188];
-} NabooPlayerSlot;
-typedef struct {
-    u16 pad0;
-    u16 player_obj_id;
-    NabooPlayerSlot craft;
-} NabooPlayerEntry;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    s32 pad4;
-    F5_PTR_CELL(void) draw_list;
-} DrawArgs;
-typedef struct {
-    u16 source_id;
-} HitMsg;
 extern s32 g_GameProgressFlags;
 extern PadState g_PadStates[];
 extern f32 g_CtrlAxes[][2];
@@ -237,8 +37,8 @@ extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlHeldTime[][16];
-extern CraftVars g_PlayerCraftVars[];
-extern NabooPlayerEntry g_Players[];
+extern PlayerCraftSlot g_PlayerCraftVars[];
+extern PlayerEntry g_Players[];
 
 extern void * hob_inst_find_node_by_name(void *, void *, void *);
 extern void Craft_InitSpeed(void *);
@@ -257,7 +57,7 @@ extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, void *, u16, f32, f32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
@@ -276,16 +76,16 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(NabooPlayerSlot *, void *);
-extern void Craft_OnHit(NabooPlayerSlot *, void *);
-extern void Craft_StopForceEffects(NabooPlayerSlot *);
-extern void Craft_FreeAttached(NabooPlayerSlot *);
+extern void Craft_PlaceAtStart(CraftVars *, void *);
+extern void Craft_OnHit(CraftVars *, void *);
+extern void Craft_StopForceEffects(CraftVars *);
+extern void Craft_FreeAttached(CraftVars *);
 extern s32 EngineSound_Handler(void *, u16, void *);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(NabooPlayerSlot *, s32, void *);
+extern void Trails_Create(CraftVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
@@ -296,7 +96,7 @@ void craft_cfg_init_stap(NabooVars *naboo, s32 craftIdx, s16 statusFlags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[craftIdx];
+    cv = &g_PlayerCraftVars[craftIdx].craft;
     cv->statusFlags = statusFlags;
     naboo->craft_idx = craftIdx;
     cv->craftType = 8;
@@ -309,7 +109,7 @@ void craft_cfg_init_stap(NabooVars *naboo, s32 craftIdx, s16 statusFlags) {
     cv->maxHealth = health;
     cv->rollImpulse = 0.0f;
     cv->pitchImpulse = 0.0f;
-    cv->extraGain = 0.0f;
+    cv->yawImpulse = 0.0f;
     cv->yawRate = 0.0f;
     cv->pitchRate = 0.0f;
     cv->rollRate = 0.0f;
@@ -372,11 +172,11 @@ static __inline__ void anim_flap(ModelNode *node, NodeAnimInfo *info, f32 pitch)
 }
 
 void Naboo_Control(NabooVars *naboo, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[naboo->craft_idx];
+    CraftVars *cv = &g_PlayerCraftVars[naboo->craft_idx].craft;
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].statusFlags) & 1) != 0) {
+    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
         f32 target = cv->targetSpeed;
         cam_dist = 0.375f;
 
@@ -429,27 +229,27 @@ void Naboo_Control(NabooVars *naboo, f32 dt) {
     Craft_Fly(cv, dt);
     zoom = (cv->speed - 1.6875f) / 4.3125f + 1.0f;
     cam_dist = 0.375f;
-    Camera_UpdateCraft(naboo->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[naboo->craft_idx].orient, zoom, dt);
+    Camera_UpdateCraft(naboo->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[naboo->craft_idx].craft.orient, zoom, dt);
     anim_flap(F5_PTR_GET(naboo->flap_node[0], ModelNode), F5_PTR_GET(naboo->flap_info[0], NodeAnimInfo), g_CtrlAxes[cv->player][0] * 45.0f);
     anim_flap(F5_PTR_GET(naboo->flap_node[1], ModelNode), F5_PTR_GET(naboo->flap_info[1], NodeAnimInfo), g_CtrlAxes[cv->player][0] * -45.0f);
 }
 
-void Naboo_FireLasers(LaserArg *laserArg, s32 gunIdx, Vec3f *outMuzzle) {
-    Mat3x4 mat;
+void Naboo_FireLasers(NabooVars *laserArg, s32 gunIdx, Vec3f *outMuzzle) {
+    ObjFrame mat;
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    NabooFireSlot *c = (NabooFireSlot *)&g_PlayerCraftVars[laserArg->craft_idx];
+    CraftVars *c = &g_PlayerCraftVars[laserArg->craft_idx].craft;
     f32 ang;
 
-    hob_inst_get_hardpoint(F5_PTR(void, c->model), "a_b", gunIdx & 1, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIdx & 1, &mat, 0, 0);
     if (F5_PTR_GET(g_Viewports[laserArg->craft_idx].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&mat, &g_koelsch_cockpit_gun_offsets[gunIdx & 1], c);
     }
-    if (laserArg->target_id != 0xFFFF) {
-        dir.x = laserArg->target_pos.x - mat.pos.x;
-        dir.y = laserArg->target_pos.y - mat.pos.y;
-        dir.z = laserArg->target_pos.z - mat.pos.z;
+    if (laserArg->aim_id != 0xFFFF) {
+        dir.x = laserArg->aim_pos.x - mat.pos.x;
+        dir.y = laserArg->aim_pos.y - mat.pos.y;
+        dir.z = laserArg->aim_pos.z - mat.pos.z;
         hal_VecNormalize(&dir);
         ang = math_acos_via_asin_complement(three_component_dot_product(&mat.fwd, &dir)) * 57.295776f;
         hal_VecCross(&axis, &mat.fwd, &dir);
@@ -465,43 +265,43 @@ void Naboo_FireLasers(LaserArg *laserArg, s32 gunIdx, Vec3f *outMuzzle) {
         dir = mat.up;
         quat_rotate_vector(&rot, &dir, &mat.up);
     }
-    weapon_fire_projectile(2, c->obj_id, &mat, &g_koelsch_laser_params, 1, 15.0f, c->speed);
+    weapon_fire_projectile(2, c->objId, &mat, &g_koelsch_laser_params, 1, 15.0f, c->damageScale);
     if (outMuzzle != NULL) {
         *outMuzzle = mat.pos;
     }
 }
 
-void Naboo_Update(CraftObjVars *objVars, f32 dt) {
+void Naboo_Update(NabooVars *objVars, f32 dt) {
     Vec3f muzzle;
     u16 target;
-    NabooPlayerSlot *cv = &g_Players[objVars->craft_idx].craft;
+    CraftVars *cv = &g_Players[objVars->craft_idx].craft;
 
-    if ((g_Players[cv->player].craft.status_flags & 1) != 0) {
-        if (cv->refire_timer > 0.0f) {
-            cv->refire_timer -= dt;
+    if ((g_Players[cv->player].craft.statusFlags & 1) != 0) {
+        if (cv->refireTimer > 0.0f) {
+            cv->refireTimer -= dt;
         } else if ((g_PadStates[objVars->craft_idx].buttons & g_CtrlBindings[objVars->craft_idx][13]) != 0) {
-            if (g_Players[objVars->craft_idx].craft.fire_mode == 1) {
-                cv->refire_timer += cv->refire_delay_multi;
-                Naboo_FireLasers(objVars, cv->gun_idx, NULL);
-                Naboo_FireLasers(objVars, cv->gun_idx + 1, NULL);
-                sndAddEmitter(NULL, &cv->u.p.pos, &cv->u.p.vel, 20.0f, 0.2f, 0, 0x70, 0x5A, 0x28);
+            if (g_Players[objVars->craft_idx].craft.fireMode == 1) {
+                cv->refireTimer += cv->refireDelayMulti;
+                Naboo_FireLasers(objVars, cv->gunIndex, NULL);
+                Naboo_FireLasers(objVars, cv->gunIndex + 1, NULL);
+                sndAddEmitter(NULL, &cv->pos, &cv->vel, 20.0f, 0.2f, 0, 0x70, 0x5A, 0x28);
             } else {
-                cv->refire_timer += cv->refire_delay;
-                Naboo_FireLasers(objVars, cv->gun_idx, &muzzle);
-                cv->gun_idx ^= 1;
-                sndAddEmitter(NULL, &muzzle, &cv->u.p.vel, 20.0f, 0.2f, 0, 0x70, 0x5A, 0x28);
+                cv->refireTimer += cv->refireDelay;
+                Naboo_FireLasers(objVars, cv->gunIndex, &muzzle);
+                cv->gunIndex ^= 1;
+                sndAddEmitter(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 0x70, 0x5A, 0x28);
             }
         }
-        if (hud_target_update(0, dt, &cv->u.p.pos, F5_PTR_GET(cv->inst, void), g_PadStates[objVars->craft_idx].buttons & g_CtrlBindings[objVars->craft_idx][14], &target, cv->obj_id) != 0) {
-            hud_target_fire(0, cv->obj_id, &cv->u.p.pos, F5_PTR_GET(cv->inst, void), cv->secondary_type, objVars->pad4, target);
-            objVars->pad4 ^= 1;
+        if (hud_target_update(0, dt, &cv->pos, F5_PTR_GET(cv->inst, void), g_PadStates[objVars->craft_idx].buttons & g_CtrlBindings[objVars->craft_idx][14], &target, cv->objId) != 0) {
+            hud_target_fire(0, cv->objId, &cv->pos, F5_PTR_GET(cv->inst, void), cv->secondaryType, objVars->sec_gun, target);
+            objVars->sec_gun ^= 1;
         }
         if ((g_PadStates[objVars->craft_idx].buttons & g_CtrlBindings[objVars->craft_idx][15]) != 0) {
-            cv->fire_mode ^= 1;
-            cv->gun_idx = 0;
+            cv->fireMode ^= 1;
+            cv->gunIndex = 0;
         }
     }
-    target = Craft_FindAimTargetW(&cv->u.p.pos, &objVars->aim_pos, objVars->aim_id, 8.0f, 0.992f, 15.0f);
+    target = Craft_FindAimTargetW(&cv->pos, &objVars->aim_pos, objVars->aim_id, 8.0f, 0.992f, 15.0f);
     if (target != 0xFFFF) {
         objVars->aim_id = target;
     } else {
@@ -511,8 +311,8 @@ void Naboo_Update(CraftObjVars *objVars, f32 dt) {
 }
 
 s32 Naboo_Handler(GameObj *obj, u16 msg, void *data) {
-    s32 *vars = F5_PTR_GET(obj->vars, s32);
-    NabooPlayerSlot *cv;
+    NabooVars *vars = F5_PTR_GET(obj->data, NabooVars);
+    CraftVars *cv;
 
     if (msg != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
@@ -523,15 +323,15 @@ s32 Naboo_Handler(GameObj *obj, u16 msg, void *data) {
             u16 status;
             f32 *params = (f32 *)data;
 
-            vars = (s32 *)heap_alloc(0x24, 0);
-            F5_PTR_SET(obj->vars, s32, vars);
+            vars = (NabooVars *)heap_alloc(0x24, 0);
+            F5_PTR_SET(obj->data, NabooVars, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(cv->inst, void, hob_inst_create("koelsch"));
-            cv->obj_id = obj->id;
+            cv->objId = obj->id;
             F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
-            F5_PTR_SET(obj->frame, void, cv->u.body);
+            F5_PTR_SET(obj->frame, void, &cv->pos);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = obj->id;
+                g_Players[(s32)params[0]].playerObjId = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -539,28 +339,28 @@ s32 Naboo_Handler(GameObj *obj, u16 msg, void *data) {
             }
             Craft_PlaceAtStart(cv, NULL);
             craft_cfg_init_stap(vars, (s32)params[0], status);
-            cv->secondary_type = hud_target_craft_state(0);
+            cv->secondaryType = hud_target_craft_state(0);
             Trails_Create(cv, 0, &g_koelsch_trail_params);
             actor_list_add(g_ObjListIds[1], obj);
             actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(cv->shadow, void, shadow_mesh_alloc(0.15f, 0.25f, 8));
             sound_params[0] = obj->id;
-            sound_params[1] = cv->craft_type;
+            sound_params[1] = cv->craftType;
             actor_create(EngineSound_Handler, sound_params, 1, 100);
             actor_create(Glow_Handler, &obj->id, 1, 100);
             break;
         }
         case MSG_RESET:
-            cv = &g_Players[*vars].craft;
-            cv->invuln_timer = 2.0f;
-            cv->status_flags = (cv->status_flags & ~0x20) | 0x40;
-            Craft_PlaceAtStart(cv, cv->u.body);
+            cv = &g_Players[vars->craft_idx].craft;
+            cv->invulnTimer = 2.0f;
+            cv->statusFlags = (cv->statusFlags & ~0x20) | 0x40;
+            Craft_PlaceAtStart(cv, &cv->pos);
             craft_cfg_init_stap(vars, cv->player, 0x40);
             hud_target_entry_reset();
             craft_contrail_reset(0);
             break;
         case MSG_DESTROY:
-            cv = &g_Players[*vars].craft;
+            cv = &g_Players[vars->craft_idx].craft;
             Craft_FreeAttached(cv);
             Craft_StopForceEffects(cv);
             hud_target_emitter_cleanup();
@@ -574,24 +374,24 @@ s32 Naboo_Handler(GameObj *obj, u16 msg, void *data) {
             break;
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
-            Craft_OnHit(&g_Players[*vars].craft, hit);
-            if (hit->source_id != 0xFFFF) {
-                actor_destroy(hit->source_id);
+            Craft_OnHit(&g_Players[vars->craft_idx].craft, hit);
+            if (hit->sourceId != 0xFFFF) {
+                actor_destroy(hit->sourceId);
             }
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)data;
-            cv = &g_Players[*vars].craft;
+            DrawMsgArgs *da = (DrawMsgArgs *)data;
+            cv = &g_Players[vars->craft_idx].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
-            if ((cv->status_flags & 0x100) == 0) {
+            if ((cv->statusFlags & 0x100) == 0) {
                 if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode != 3) {
-                    Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), cv->u.body, 1.0f);
-                    if ((cv->status_flags & 0x80) == 0) {
-                        shadow_mesh_submit(F5_PTR_GET(da->draw_list, void), F5_PTR_GET(da->view, void), cv->u.body, F5_PTR_GET(cv->shadow, void));
+                    Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), &cv->pos, 1.0f);
+                    if ((cv->statusFlags & 0x80) == 0) {
+                        shadow_mesh_submit(F5_PTR_GET(da->drawList[1], void), F5_PTR_GET(da->view, void), &cv->pos, F5_PTR_GET(cv->shadow, void));
                     }
                 }
-                hud_target_reticle_update(0, da, cv->u.body);
+                hud_target_reticle_update(0, da, &cv->pos);
             }
             break;
         }

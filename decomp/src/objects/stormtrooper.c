@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/stormtrooper (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum TrooperState {
@@ -10,25 +11,6 @@ typedef enum TrooperState {
     TROOPER_SHOOTING = 4
 } TrooperState;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3;
-typedef struct {
-    f32 m[12];
-} Mat34;
-typedef struct {
-    u8 pad0[0x34];
-    f32 radius;
-    u8 pad38[0xC];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[0x24];
-    Mat34 local;
-} ModelInst;
 typedef struct {
     u8 pad0[0x10];
     f32 heightShift;
@@ -83,15 +65,10 @@ typedef struct {
     Vec3 pos;
     f32 radius;
     u8 pad20[8];
-    f32 sizeX;
-    u8 pad2C[4];
-    f32 sizeZ;
+    Vec3 size;
 } AreaActor;
 typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    u8 pad18[0xC];
-    Vec3 vel;
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(TrooperActor) actor;
     F5_PTR_CELL(AiRec) ai;
@@ -114,25 +91,6 @@ typedef struct {
     f32 dustTimer;
 } TrooperVars;
 typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(TrooperVars) data;
-    F5_PTR_CELL(TrooperVars) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[4];
-    u16 flags;
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    u8 pad4[4];
-    F5_PTR_CELL(void) drawList;
-} DrawMsgArgs;
-typedef struct {
-    u16 sourceId;
-    u8 pad2[4];
-    u16 damage;
-} HitMsg;
-typedef struct {
     union {
         f32 waitTime;
         s32 side;
@@ -145,19 +103,6 @@ typedef struct {
     u8 padC[0xC];
     u8 kind;
 } NoteMsg;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-    u8 pad[0x24];
-} TrooperGunFrame;
-typedef struct {
-    TrooperGunFrame tf;
-    u8 pad30[8];
-    F5_PTR_CELL(AiRec) ai;
-    u8 pad3C[8];
-    f32 scale;
-} TrooperGunVars;
 
 extern u8 g_InFrontend;
 extern u8 g_ExpansionPakPresent;
@@ -172,11 +117,11 @@ extern s32 g_Difficulty;
 
 extern void heap_free(void *);
 extern s32 Rand_Next(void);
-extern void vec3_add_inplace(Mat34 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat34 *, f32);
-extern void rot_matrix_angle_neg_call(Mat34 *, f32);
-extern void rot_matrix_angle_fill(Mat34 *, f32);
-extern void hal_MtxSetScale(Mat34 *, f32, f32, f32);
+extern void vec3_add_inplace(f32 *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(f32 *, f32);
+extern void rot_matrix_angle_neg_call(f32 *, f32);
+extern void rot_matrix_angle_fill(f32 *, f32);
+extern void hal_MtxSetScale(f32 *, f32, f32, f32);
 extern f32 vec3_length(Vec3 *);
 extern f32 hal_VecNormalize(void *);
 extern u16 actor_list_add(u16, GameObj *);
@@ -190,7 +135,7 @@ extern s16 TexAnim_GetFrame(u16);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(Mat34 *, TrooperVars *, f32);
+extern void pose_to_mtx34_scaled(f32 *, TrooperVars *, f32);
 extern void pose_set_euler(TrooperVars *, f32, f32, f32);
 extern void ion_spark_spawn(TrooperVars *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
@@ -249,7 +194,7 @@ static inline void Trooper_SwapModel(TrooperVars *trooper, s32 run) {
     hob_inst_destroy(F5_PTR_GET(trooper->inst, ModelInst));
     F5_PTR_SET(trooper->inst, ModelInst, hob_inst_create(run ? "gt_strun" : "gt_stsht"));
     F5_PTR_SET(Obj_Get(F5_PTR_GET(trooper->ai, AiRec)->myId)->inst, ModelInst, F5_PTR_GET(trooper->inst, ModelInst));
-    pose_to_mtx34_scaled(&F5_PTR_GET(trooper->inst, ModelInst)->local, trooper, trooper->scale);
+    pose_to_mtx34_scaled(F5_PTR_GET(trooper->inst, ModelInst)->local, trooper, trooper->scale);
 }
 
 s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
@@ -279,9 +224,9 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             }
             if ((obj->flags & 0x20) == 0) {
                 F5_PTR_SET(trooper->actor, TrooperActor, a);
-                trooper->pos.x = a->pos.x;
-                trooper->pos.y = a->pos.y;
-                trooper->pos.z = a->pos.z;
+                trooper->frame.pos.x = a->pos.x;
+                trooper->frame.pos.y = a->pos.y;
+                trooper->frame.pos.z = a->pos.z;
                 pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             } else {
                 a = F5_PTR_GET(alt->cloneParam, TrooperActor);
@@ -290,13 +235,13 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     case ACTORCAT_PATH:
                     case ACTORCAT_BOX:
                     case ACTORCAT_SPHERE:
-                        trooper->pos = *F5_PTR_GET(alt->appearPos, Vec3);
+                        trooper->frame.pos = *F5_PTR_GET(alt->appearPos, Vec3);
                         pathName = F5_PTR_GET(alt->name, u8);
                         break;
                     default:
-                        trooper->pos.x = 0.0f;
-                        trooper->pos.y = 0.0f;
-                        trooper->pos.z = 0.0f;
+                        trooper->frame.pos.x = 0.0f;
+                        trooper->frame.pos.y = 0.0f;
+                        trooper->frame.pos.z = 0.0f;
                         pathName = (const u8 *)"-";
                         break;
                 }
@@ -327,14 +272,14 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
             }
             F5_PTR_SET(trooper->inst, ModelInst, hob_inst_create(modelName));
             pose_set_euler(trooper, a->euler.x, a->euler.y, a->euler.z);
-            trooper->vel.x = trooper->vel.y = trooper->vel.z = 0.0f;
-            inv = 1.0f / F5_PTR_GET(F5_PTR_GET(trooper->inst, ModelInst)->def, ModelDef)->radius;
+            trooper->frame.vel.x = trooper->frame.vel.y = trooper->frame.vel.z = 0.0f;
+            inv = 1.0f / F5_PTR_GET(F5_PTR_GET(trooper->inst, ModelInst)->def, ModelDef)->boundingRadius;
             trooper->scale = inv * a->scale.x;
-            hal_MtxSetScale(&F5_PTR_GET(trooper->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(&F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(&F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(&F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.z);
-            vec3_add_inplace(&F5_PTR_GET(trooper->inst, ModelInst)->local, trooper->pos.x, trooper->pos.y, trooper->pos.z);
+            hal_MtxSetScale(F5_PTR_GET(trooper->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(trooper->inst, ModelInst)->local, a->euler.z);
+            vec3_add_inplace(F5_PTR_GET(trooper->inst, ModelInst)->local, trooper->frame.pos.x, trooper->frame.pos.y, trooper->frame.pos.z);
             F5_PTR_SET(obj->frame, TrooperVars, trooper);
             F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(trooper->inst, ModelInst));
             trooper->objNode = actor_list_add(g_ObjListIds[0xE], obj);
@@ -346,7 +291,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                 trooper->radarNode = 0xFFFF;
             }
             actor_list_add(g_ObjListIds[0x11], obj);
-            trooper->radius = F5_PTR_GET(F5_PTR_GET(trooper->inst, ModelInst)->def, ModelDef)->sphereScale * trooper->scale;
+            trooper->radius = F5_PTR_GET(F5_PTR_GET(trooper->inst, ModelInst)->def, ModelDef)->boundRadius * trooper->scale;
             trooper->yaw = 0.0f;
             trooper->pitch = 0.0f;
             trooper->animFrame = 0;
@@ -367,35 +312,35 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                             Vec3 off;
                             f32 len;
 
-                            trooper->pos.x = linkObj->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
-                            trooper->pos.y = linkObj->pos.y;
-                            trooper->pos.z = linkObj->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
-                            off.x = trooper->pos.x - linkObj->pos.x;
-                            off.y = trooper->pos.y - linkObj->pos.y;
-                            off.z = trooper->pos.z - linkObj->pos.z;
+                            trooper->frame.pos.x = linkObj->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
+                            trooper->frame.pos.y = linkObj->pos.y;
+                            trooper->frame.pos.z = linkObj->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->radius));
+                            off.x = trooper->frame.pos.x - linkObj->pos.x;
+                            off.y = trooper->frame.pos.y - linkObj->pos.y;
+                            off.z = trooper->frame.pos.z - linkObj->pos.z;
                             len = vec3_length(&off);
                             if (len > linkObj->radius) {
-                                trooper->pos.x = linkObj->pos.x + (off.x * (linkObj->radius / len));
-                                trooper->pos.z = linkObj->pos.z + (off.z * (linkObj->radius / len));
+                                trooper->frame.pos.x = linkObj->pos.x + (off.x * (linkObj->radius / len));
+                                trooper->frame.pos.z = linkObj->pos.z + (off.z * (linkObj->radius / len));
                             }
-                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &g_HeightCache, 0);
-                            trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-                            trooper->fwd.y = 0.0f;
-                            trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-                            hal_VecNormalize(&trooper->fwd);
+                            trooper->frame.pos.y = World_GetHeight(trooper->frame.pos.x, trooper->frame.pos.z, &g_HeightCache, 0);
+                            trooper->frame.fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->frame.fwd.y = 0.0f;
+                            trooper->frame.fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                            hal_VecNormalize(&trooper->frame.fwd);
                         }
                         break;
                     case ACTORCAT_BOX:
                         ai_wander_box_init(F5_PTR_GET(trooper->ai, AiRec), linkObj, trooper->moveSpeed, 5.0f);
                         ai_wander_box_set_random(F5_PTR_GET(trooper->ai, AiRec), 4.0f, 3.0f, 22.5f, 180.0f, 1.0f);
                         if (obj->flags & 0x20) {
-                            trooper->pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeX))));
-                            trooper->pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->sizeZ))));
-                            trooper->pos.y = World_GetHeight(trooper->pos.x, trooper->pos.z, &g_HeightCache, 0);
-                            trooper->fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-                            trooper->fwd.y = 0.0f;
-                            trooper->fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
-                            hal_VecNormalize(&trooper->fwd);
+                            trooper->frame.pos.x = (f32)((f64)linkObj->pos.x + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->size.x))));
+                            trooper->frame.pos.z = (f32)((f64)linkObj->pos.z + fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / (64.0f / linkObj->size.z))));
+                            trooper->frame.pos.y = World_GetHeight(trooper->frame.pos.x, trooper->frame.pos.z, &g_HeightCache, 0);
+                            trooper->frame.fwd.x = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                            trooper->frame.fwd.y = 0.0f;
+                            trooper->frame.fwd.z = ((f32)(Rand_Next() & 0x7F) - 64.0f) / 64.0f;
+                            hal_VecNormalize(&trooper->frame.fwd);
                         }
                         break;
                     default:
@@ -482,7 +427,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     break;
                 case TROOPER_DYING:
                     ion_spark_spawn(trooper, trooper->radius * 3.0f);
-                    sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
+                    sndAddEmitter(0, trooper, &trooper->frame.vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     actor_destroy(obj->id);
                     return 1;
                 default:
@@ -502,17 +447,17 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
         }
         case MSG_DRAW: {
             DrawMsgArgs *args = (DrawMsgArgs *)data;
-            pose_to_mtx34_scaled(&F5_PTR_GET(trooper->inst, ModelInst)->local, trooper, trooper->scale);
+            pose_to_mtx34_scaled(F5_PTR_GET(trooper->inst, ModelInst)->local, trooper, trooper->scale);
             Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(trooper->inst, ModelInst), trooper, trooper->radius);
             if (F5_PTR_GET(trooper->shadow, Shadow) != NULL) {
-                shadow_mesh_submit(F5_PTR_GET(args->drawList, void), F5_PTR_GET(args->view, void), trooper, F5_PTR_GET(trooper->shadow, Shadow));
+                shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), trooper, F5_PTR_GET(trooper->shadow, Shadow));
             }
             break;
         }
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)data;
             if (ai_get_hp(F5_PTR_GET(trooper->ai, AiRec)) > 0) {
-                sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
+                sndAddEmitter(0, trooper, &trooper->frame.vel, 24.0f, 0.5f, 0, 0xB, 0x78, 0x3C);
                 if (ai_get_faction(F5_PTR_GET(trooper->ai, AiRec)) == 1 && g_InFrontend == 0) {
                     Speech_Stub(0x1F4);
                 }
@@ -558,7 +503,7 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     break;
                 case NOTE_STOMP:
-                    sndAddEmitter(0, trooper, &trooper->vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
+                    sndAddEmitter(0, trooper, &trooper->frame.vel, 24.0f, 0.5f, 0, 0x4D, 0x78, 0x3C);
                     Actor_ApplyFlags(F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlag, F5_PTR_GET(trooper->actor, TrooperActor)->destroyFlagState, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounter, F5_PTR_GET(trooper->actor, TrooperActor)->destroyCounterDelta, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg0, F5_PTR_GET(trooper->actor, TrooperActor)->destroyExtraArg1);
                     shadow_spawn_static_decal(trooper, trooper->scale, trooper->scale, 0xC);
                     actor_destroy(obj->id);
@@ -578,18 +523,18 @@ s32 Trooper_Handler(GameObj *obj, u16 msg, void *data) {
 }
 
 s32 Trooper_GunCallback(GameObj *obj) {
-    TrooperGunVars *s0 = (TrooperGunVars *)F5_PTR_GET(obj->data, TrooperVars);
-    TrooperGunFrame gunFrame;
+    TrooperVars *s0 = F5_PTR_GET(obj->data, TrooperVars);
+    ObjFrame gunFrame;
     f32 fireDist;
     u8 res;
 
-    gunFrame = s0->tf;
-    gunFrame.y -= s0->scale * 2.4f;
+    gunFrame = s0->frame;
+    gunFrame.pos.y -= s0->scale * 2.4f;
     ai_turn_toward_lead_target(F5_PTR_GET(s0->ai, AiRec), &gunFrame, 10.0f, 45.0f);
     res = ai_check_line_of_fire(F5_PTR_GET(s0->ai, AiRec), &gunFrame, 0, &fireDist);
     if (res == 1) {
         ai_fire_projectile(F5_PTR_GET(s0->ai, AiRec), 6, &gunFrame, &g_trooper_shot_spread, res, 10.0f, fireDist);
-        sndAddEmitter(0, s0, (u8 *)s0 + 0x24, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
+        sndAddEmitter(0, s0, &s0->frame.vel, 12.0f, 0.8f, 0, 0x1C, 0x6E, 0x28);
     }
     return 0;
 }

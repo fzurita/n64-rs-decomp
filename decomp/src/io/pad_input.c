@@ -1,21 +1,13 @@
 /* Merged Pure-C TU: main/engine/ui/pad_input (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct {
     u16 buttons;
     s8 stickX;
     s8 stickY;
     u8 connected;
-} PadState;
-typedef struct {
-    u8 level;
-    u8 pad01[0xF];
-    s32 flags;
-    u8 pad14[2];
-    u8 inputLocked;
-    u8 pad17[0xC];
-    u8 expansionPak;
-} GameInfo;
+} PadPortState;
 
 extern u8 g_GameInputLocked;
 extern GameInfo g_GameInfo;
@@ -25,7 +17,7 @@ s32 pad_read_buttons(u8 pad);
 f32 pad_stick_x_normalized(u32 pad);
 f32 pad_stick_y_normalized(u32 pad);
 
-extern PadState g_PadStates[];
+extern PadPortState g_PadStates[];
 extern s32 g_pad_prev_buttons[];
 extern s32 g_pad_pressed_buttons[];
 

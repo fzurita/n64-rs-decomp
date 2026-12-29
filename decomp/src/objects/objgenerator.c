@@ -1,19 +1,7 @@
 /* Object generator handler (ovl0/objects/objgenerator) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
-} ObjBody;
 
 typedef struct {
     u8 pad0[2];
@@ -40,18 +28,10 @@ typedef struct {
 
 typedef struct {
     F5_PTR_CELL(ObjGenActor) l3dParam;
-    ObjBody body;
+    ObjFrame body;
     f32 timer;
     s32 unseen;
 } ObjGenVars;
-
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(ObjGenVars) data;
-    F5_PTR_CELL(void) frame;
-    u8 padC[0xA];
-    u16 id;
-} GameObj;
 
 typedef struct {
     F5_PTR_CELL(char) name;

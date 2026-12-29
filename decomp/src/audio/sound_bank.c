@@ -1,11 +1,9 @@
 /* Merged Pure-C TU: main/engine/audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+#include "rs_math.h"
 typedef struct { s32 id; F5_PTR_CELL(void) data; } LoadedSongSlot;
 typedef struct { s32 id; F5_PTR_CELL(char) name; } SongNameEntry;
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
 typedef struct {
     u8 pad0[0x2C];
     f32 downX;

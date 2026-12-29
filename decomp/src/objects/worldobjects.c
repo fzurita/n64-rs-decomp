@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/text2/objects/worldobjects (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 enum {
@@ -21,9 +22,34 @@ typedef struct {
     u16 baseType;
     u8 flags;
     u8 hiResOnly;
-    u8 pad04[0x6C];
+    u16 unk04;
+    u16 objId;
+    u8 pad08[0x2C];
+    s32 genValidateFlag;
+    s32 genValidateCounter;
+    s32 genCounterMin;
+    s32 genStageFlag;
+    u8 pad44[0x1C];
+    s32 validateFlag;
+    s32 validateCounter;
+    s32 counterMin;
+    s32 shieldRemoveWhenFar;
     s32 modelH;
-    u8 pad74[0x18];
+    u8 pad74[0x14];
+    union {
+        s32 removeWhenFar;
+        struct {
+#ifdef PC_PORT
+            /* Level DAT DestroyableActor.side (+0x88) is stored and byte-swapped as a 32-bit s32:
+             * on N64 BE its low halfword sits at +0x8A, whereas on little-endian PC hosts it sits at +0x88. */
+            u16 side;
+            u16 pad_0x8A;
+#else
+            u16 pad_0x88;
+            u16 side;
+#endif
+        } destroyable;
+    } u88;
     u32 wingmanKind;
 } LevelActor;
 typedef struct {
@@ -31,55 +57,9 @@ typedef struct {
     F5_PTR_CELL(F5Ptr32) actors;
 } LevelActorTable;
 typedef struct {
-    u8 pad00[0x23];
-    u8 hiRes;
-} GameInfo;
-typedef struct {
-    u16 type;
-    u16 pad_0x02[2];
-    u16 id;
-#ifdef PC_PORT
-    /* Level DAT DestroyableActor.side (+0x88) is stored and byte-swapped as a 32-bit s32:
-     * on N64 BE its low halfword sits at +0x8A, whereas on little-endian PC hosts it sits at +0x88. */
-    u8 pad_0x08[0x80];
-    u16 side;
-    u16 pad_0x8A;
-#else
-    u8 pad_0x08[0x82];
-    u16 side;
-#endif
-} ActorVars;
-typedef struct {
-    u16 baseType;
-    u8 pad_2[4];
-    u16 objId;
-} SpawnAltActor;
-typedef struct {
     u8 pad_0[0xc];
-    F5_PTR_CELL(SpawnAltActor) cloneParam;
+    F5_PTR_CELL(LevelActor) cloneParam;
 } SpawnAltParams;
-typedef struct {
-    u16 baseType;
-    u8 pad_2;
-    u8 hiResOnly;
-    u8 pad_4[0x3c];
-    s32 genStageFlag;
-    u8 pad_44[0x28];
-    s32 shieldRemoveWhenFar;
-    u8 pad_70[0x18];
-    s32 removeWhenFar;
-} ActorStageInfo;
-typedef struct {
-    u16 baseType;
-    u8 pad_2[0x32];
-    s32 genValidateFlag;
-    s32 genValidateCounter;
-    s32 genCounterMin;
-    u8 pad_40[0x20];
-    s32 validateFlag;
-    s32 validateCounter;
-    s32 counterMin;
-} ActorSpawnCond;
 typedef struct {
     s32 modCount;
     s32 modDelta;
@@ -145,7 +125,7 @@ extern s32 level_config_get_flag(s32);
 extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
 extern void *AnimSystem_Load(const char *);
-extern u16 actor_create(void *, ActorVars *, s32, s32);
+extern u16 actor_create(void *, LevelActor *, s32, s32);
 extern s32 actor_send_msg(u16, u32, void *);
 extern s32 Destroyable_Handler(void *, u16, void *);
 extern s32 Shield_Handler(void *, u16, void *);
@@ -170,7 +150,7 @@ s32 Actor_LoadModels(void) {
         u8 whole;
         u32 type;
 
-        if (rec->hiResOnly != 0 && !g_GameInfo.hiRes) {
+        if (rec->hiResOnly != 0 && !g_GameInfo.expansionPak) {
             continue;
         }
         tint = NULL;
@@ -197,7 +177,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_TIE_D:
             prefix = "imp_stuff/";
-            name = g_GameInfo.hiRes ? "tie_d" : "tie_dl";
+            name = g_GameInfo.expansionPak ? "tie_d" : "tie_dl";
             break;
         case ACTORTYPE_GUN_TURRET:
             prefix = "imp_stuff/";
@@ -311,7 +291,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_ATAT:
             prefix = "imp_stuff/";
-            name = g_GameInfo.hiRes ? "atat" : "atat_lo";
+            name = g_GameInfo.expansionPak ? "atat" : "atat_lo";
             if (g_CurrentLevelId == 6) {
                 tint = &k_world_obj_level6_tint;
             }
@@ -330,7 +310,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_ATPT:
             prefix = "reb_stuff/";
-            name = g_GameInfo.hiRes ? "atpt_i_hi" : "atpt_i";
+            name = g_GameInfo.expansionPak ? "atpt_i_hi" : "atpt_i";
             AnimSystem_Load("reb_stuff/atpt_walk");
             AnimSystem_Load("reb_stuff/atpt_start");
             AnimSystem_Load("reb_stuff/atpt_stop");
@@ -449,7 +429,7 @@ s32 Actor_LoadModels(void) {
     }
     if (g_ActorModelLoaded[0x3B] != 0) {
         prefix = "imp_stuff/";
-        if (g_GameInfo.hiRes) {
+        if (g_GameInfo.expansionPak) {
             sprintf(path, "%strp_anm_run", prefix);
             g_TrooperAnimIds[0] = TexAnim_Load("st_run", path);
             sprintf(path, "%strp_anm_sht", prefix);
@@ -465,7 +445,7 @@ s32 Actor_LoadModels(void) {
     }
     if (g_ActorModelLoaded[0x3C] != 0) {
         prefix = "reb_stuff/";
-        if (g_GameInfo.hiRes) {
+        if (g_GameInfo.expansionPak) {
             sprintf(path, "%sr_pilot_anm", prefix);
             g_TrooperAnimIds[2] = TexAnim_Load("rp_run", path);
             TexAnim_Play(g_TrooperAnimIds[2], 12.0f, 0);
@@ -477,7 +457,7 @@ s32 Actor_LoadModels(void) {
     }
     if (g_ActorModelLoaded[0x3D] != 0) {
         prefix = "gnrc_stuff/";
-        if (g_GameInfo.hiRes) {
+        if (g_GameInfo.expansionPak) {
             sprintf(path, "%sciv_anm_run", prefix);
             g_TrooperAnimIds[4] = TexAnim_Load("civ_run", path);
             TexAnim_Play(g_TrooperAnimIds[4], 12.0f, 0);
@@ -489,7 +469,7 @@ s32 Actor_LoadModels(void) {
     }
     if (g_ActorModelLoaded[0x50] != 0) {
         prefix = "imp_stuff/";
-        if (g_GameInfo.hiRes) {
+        if (g_GameInfo.expansionPak) {
             sprintf(path, "%sblk_anm_run", prefix);
             g_TrooperAnimIds[6] = TexAnim_Load("ibu_run", path);
             TexAnim_Play(g_TrooperAnimIds[6], 12.0f, 0);
@@ -503,13 +483,13 @@ s32 Actor_LoadModels(void) {
     return 1;
 }
 
-u16 Actor_Spawn(ActorVars *vars) {
+u16 Actor_Spawn(LevelActor *vars) {
     u16 id;
     f32 dt;
 
-    switch (vars->type) {
+    switch (vars->baseType) {
         case ACTORTYPE_DESTROYABLE:
-            id = actor_create(Destroyable_Handler, vars, (((3 - vars->side) << 6) | 1) & 0xFFC1, 0x28);
+            id = actor_create(Destroyable_Handler, vars, (((3 - vars->u88.destroyable.side) << 6) | 1) & 0xFFC1, 0x28);
             break;
         case ACTORTYPE_TIE_FIGHTER:
         case ACTORTYPE_TIE_INTERCEPTOR:
@@ -615,7 +595,7 @@ u16 Actor_Spawn(ActorVars *vars) {
 
     dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        vars->id = id;
+        vars->objId = id;
         actor_send_msg(id, 3, &dt);
     }
     return id;
@@ -624,7 +604,7 @@ u16 Actor_Spawn(ActorVars *vars) {
 u16 Actor_SpawnAlt(SpawnAltParams *params) {
     f32 dt;
     u16 id = 0xFFFF;
-    switch (F5_PTR_GET(params->cloneParam, SpawnAltActor)->baseType) {
+    switch (F5_PTR_GET(params->cloneParam, LevelActor)->baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_TIE_INTERCEPTOR:
     case ACTORTYPE_TIE_BOMBER:
@@ -653,13 +633,13 @@ u16 Actor_SpawnAlt(SpawnAltParams *params) {
     }
     dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        F5_PTR_GET(params->cloneParam, SpawnAltActor)->objId = id;
+        F5_PTR_GET(params->cloneParam, LevelActor)->objId = id;
         actor_send_msg(id, 3, &dt);
     }
     return id;
 }
 
-s32 Actor_GetStageCount(ActorStageInfo *info, s32 difficulty) {
+s32 Actor_GetStageCount(LevelActor *info, s32 difficulty) {
     if (g_ExpansionPakPresent == 0 && info->hiResOnly != 0) {
         return 0;
     }
@@ -709,7 +689,7 @@ s32 Actor_GetStageCount(ActorStageInfo *info, s32 difficulty) {
     case ACTORTYPE_POWER_GENERATOR:
     case ACTORTYPE_RAPTOR:
     case ACTORTYPE_BLACK_TROOPER:
-        return (info->removeWhenFar != 0) ? 1 : 2;
+        return (info->u88.removeWhenFar != 0) ? 1 : 2;
     case ACTORTYPE_TRAIN_PILLAR:
     case ACTORTYPE_REBEL_TRAIN_PILLAR:
     case ACTORTYPE_LANDING_PLATFORM:
@@ -725,7 +705,7 @@ s32 Actor_GetStageCount(ActorStageInfo *info, s32 difficulty) {
     }
 }
 
-s32 level_obj_check_spawn_cond(ActorSpawnCond *cond) {
+s32 level_obj_check_spawn_cond(LevelActor *cond) {
     switch (cond->baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_GUN_TURRET:

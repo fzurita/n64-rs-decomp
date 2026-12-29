@@ -1,6 +1,7 @@
 /* @rodata_base_mod8 4 */
 /* Merged Pure-C TU: ovl0/hud/hud_target_2 (1 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum CollideKind {
@@ -21,30 +22,8 @@ typedef struct {
     f32 x;
     f32 y;
     f32 z;
-} Vec3;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
     f32 w;
 } Quat;
-typedef struct {
-    f32 m[12];
-} Mat;
-typedef struct {
-    Vec3 pos;
-    Vec3 fwd;
-    Vec3 up;
-    Vec3 vel;
-} ObjBody;
-typedef struct {
-    Vec3 pos;       /* 0x00 */
-    Vec3 normal;    /* 0x0C */
-    f32 dist;       /* 0x18 */
-    f32 pad_1c;     /* 0x1C */
-    f32 impact;     /* 0x20 */
-    f32 pad_24;     /* 0x24 */
-} WorldHit;
 typedef struct {
     u8 kind;        /* 0x00 */
     u8 point;       /* 0x01 */
@@ -52,30 +31,9 @@ typedef struct {
     WorldHit info;  /* 0x04..0x2B */
 } CollideHit;
 typedef struct {
-    F5_PTR_CELL(void) inst;     /* 0x00 */
-    ObjBody body;   /* 0x04..0x33 */
-    u8 pad_34[0x80];/* 0x34..0xB3 */
-    u16 craftType;  /* 0xB4 */
-    u16 objId;      /* 0xB6 */
-    s32 player;     /* 0xB8 */
-    u8 pad_bc[0x1C];/* 0xBC..0xD7 */
-    f32 yawRate;    /* 0xD8 */
-    f32 pitchRate;  /* 0xDC */
-    u8 pad_e0[0x8]; /* 0xE0..0xE7 */
-    f32 speed;      /* 0xE8 */
-} CraftVars;
-typedef struct {
-    Mat orient;     /* 0x00..0x2F */
+    Mat3x4 orient;  /* 0x00..0x2F */
     u8 pad[0x270];  /* 0x30..0x29F */
 } PlayerCraft;
-typedef struct {
-    u8 pad_0[4];
-    u16 mode;
-} Camera;
-typedef struct {
-    u8 pad_0[0xC];
-    F5_PTR_CELL(void) inst;
-} GameObj;
 typedef struct {
     u16 objId;
     u8 handled;
@@ -86,29 +44,22 @@ typedef struct {
     s16 a2;
     s32 pad;
 } QueryMsgB;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(void) pos;
-} ObjHitMsg;
 
-extern F5_PTR_CELL(Camera) g_ViewCamera;
+extern F5_PTR_CELL(CamMode) g_ViewCamera;
 extern PlayerCraft g_PlayerOrientMtx[];
 extern u8 g_HeightCache;
 extern u16 g_ObjListIds[];
 extern u16 g_CollideClasses[];
 extern F5_PTR_CELL(char) g_CollideLocators[];
 
-extern void hal_MtxMul(Mat *, Mat *, Mat *);
+extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 math_scalar_util(f32);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern f32 math_acos_via_asin_complement(f32);
-extern void hal_MtxIdentity(Mat *);
-extern void sincos_rotate_buffer_apply(Mat *, f32);
-extern void rot_matrix_angle_fill_b(Mat *, f32);
+extern void hal_MtxIdentity(Mat3x4 *);
+extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
 extern f32 hal_VecNormalize(void *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
@@ -117,17 +68,16 @@ extern u16 List_Next(void *);
 extern u16 actor_list_iter_begin(u16, void *);
 extern GameObj *Obj_Get(u16);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void pose_to_mtx34_scaled(Mat *, ObjBody *, f32);
-extern void matrix_scatter_copy_orthonormalize(ObjBody *, Mat *);
+extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
+extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
 extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
 extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
-extern s32 coll_ray_vs_model(void *, ObjBody *, Vec3 *, WorldHit *);
+extern s32 coll_ray_vs_model(void *, ObjFrame *, Vec3 *, WorldHit *);
 extern u16 Player_GetObjId(s32);
 extern f32 Craft_GetMinHeight(void);
 extern f64 fabs(f64);
 
-#define NULL ((void *)0)
-static inline u16 Craft_SweepObjects(ObjBody *pt, Vec3 *delta, u16 selfId, f32 dt, WorldHit *out, u16 list) {
+static inline u16 Craft_SweepObjects(ObjFrame *pt, Vec3 *delta, u16 selfId, f32 dt, WorldHit *out, u16 list) {
     ContactMsg iter;
     QueryMsgB msgB;
     u16 cand = actor_list_iter_begin(list, &iter);
@@ -157,17 +107,17 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
     Vec3 dir;
     Vec3 side;
     Vec3 ofs;
-    ObjBody pts[6];
+    ObjFrame pts[6];
     CollideHit hits[12];
-    Mat copy;
-    Mat rot;
+    Mat3x4 copy;
+    Mat3x4 rot;
     Quat q;
     WorldHit groundInfo;
     WorldHit objInfo;
     u32 best;
     u32 round;
     u8 result;
-    Mat *m;
+    Mat3x4 *m;
     u32 count;
     u32 i;
     u32 j;
@@ -178,19 +128,19 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
     (void)roll;
     result = 0;
     if (dt != 0.0f) {
-        delta.x = cv->body.vel.x * dt;
-        delta.y = cv->body.vel.y * dt;
-        delta.z = cv->body.vel.z * dt;
+        delta.x = cv->vel.x * dt;
+        delta.y = cv->vel.y * dt;
+        delta.z = cv->vel.z * dt;
         if (delta.x != 0.0f || delta.y != 0.0f || delta.z != 0.0f) {
             m = &g_PlayerOrientMtx[cv->player].orient;
             round = 0;
 retry:
-                pts[0] = cv->body;
+                pts[0] = *(ObjFrame *)&cv->pos;
                 for (i = 1; i < 6; i++) {
                     hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), F5_PTR_GET(g_CollideLocators[i - 1], char), 0, &pts[i], 0, 0);
                 }
 
-                if (F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
+                if (F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3) {
                     switch (cv->craftType) {
                     case CRAFT_XWING:
                         ofs.x = ofs.z = 0.0f;
@@ -241,7 +191,7 @@ retry:
 
                 best = 0;
                 for (j = 1; j < count; j++) {
-                    if (hits[best].info.dist > hits[j].info.dist) {
+                    if (hits[best].info.frac > hits[j].info.frac) {
                         best = j;
                     }
                 }
@@ -283,8 +233,8 @@ retry:
                     break;
                 case PROBE_CENTER:
                 case PROBE_FRONT:
-                    upAngle = math_scalar_util(three_component_dot_product(&cv->body.up, &hits[best].info.normal)) * 57.2957763671875f;
-                    fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &hits[best].info.normal)) * 57.2957763671875f;
+                    upAngle = math_scalar_util(three_component_dot_product(&cv->up, &hits[best].info.normal)) * 57.2957763671875f;
+                    fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->fwd, &hits[best].info.normal)) * 57.2957763671875f;
                     if (fabs((f64)upAngle) < 15.0) {
                         if (fwdAngle < 90.0f) {
                             switch (hits[best].kind) {
@@ -294,8 +244,8 @@ retry:
                                 }
                             case COLLIDE_GROUND:
                                 result = 2;
-                                cv->body.pos = hits[best].info.pos;
-                                cv->speed = cv->body.vel.x = cv->body.vel.y = cv->body.vel.z = 0.0f;
+                                cv->pos = hits[best].info.pos;
+                                cv->speed = cv->vel.x = cv->vel.y = cv->vel.z = 0.0f;
                                 goto finish;
                             default:
                                 hal_MtxIdentity(&rot);
@@ -320,14 +270,14 @@ steep:
                         if (hits[best].kind == 1) {
 groundBump:
                             if (hits[best].point == 0) {
-                                cv->body.pos = hits[best].info.pos;
+                                cv->pos = hits[best].info.pos;
                                 if (fwdAngle < 90.0f) {
-                                    hal_VecCross(&scratch, &cv->body.up, &hits[best].info.normal);
+                                    hal_VecCross(&scratch, &cv->up, &hits[best].info.normal);
                                     drive_trig_pair_step(&q, &scratch, (90.0f - fwdAngle) * 1.25f);
-                                    scratch = cv->body.fwd;
-                                    quat_rotate_vector(&q, &scratch, &cv->body.fwd);
-                                    scratch = cv->body.up;
-                                    quat_rotate_vector(&q, &scratch, &cv->body.up);
+                                    scratch = cv->fwd;
+                                    quat_rotate_vector(&q, &scratch, &cv->fwd);
+                                    scratch = cv->up;
+                                    quat_rotate_vector(&q, &scratch, &cv->up);
                                 }
                             }
                             sincos_rotate_buffer_apply(&rot, dt * 180.0f);
@@ -348,13 +298,13 @@ groundBump:
 
                 copy = *m;
                 hal_MtxMul(&copy, &rot, m);
-                matrix_scatter_copy_orthonormalize(&cv->body, m);
-                cv->body.vel.x = cv->body.fwd.x * cv->speed;
-                delta.x = cv->body.vel.x * dt;
-                cv->body.vel.y = cv->body.fwd.y * cv->speed;
-                delta.y = cv->body.vel.y * dt;
-                cv->body.vel.z = cv->body.fwd.z * cv->speed;
-                delta.z = cv->body.vel.z * dt;
+                matrix_scatter_copy_orthonormalize((ObjFrame *)&cv->pos, m);
+                cv->vel.x = cv->fwd.x * cv->speed;
+                delta.x = cv->vel.x * dt;
+                cv->vel.y = cv->fwd.y * cv->speed;
+                delta.y = cv->vel.y * dt;
+                cv->vel.z = cv->fwd.z * cv->speed;
+                delta.z = cv->vel.z * dt;
                 result = 1;
                 round++;
                 if (round < 5) {
@@ -365,29 +315,29 @@ done_rounds:
         }
 
         {
-            f32 ground = World_GetHeight(cv->body.pos.x + delta.x, cv->body.pos.z + delta.z, &g_HeightCache, &groundInfo);
+            f32 ground = World_GetHeight(cv->pos.x + delta.x, cv->pos.z + delta.z, &g_HeightCache, &groundInfo);
             if (ground < Craft_GetMinHeight()) {
                 ground = Craft_GetMinHeight();
             }
-            if (ground < cv->body.pos.y + delta.y) {
-                scratch.x = (cv->body.pos.x + delta.x) - groundInfo.normal.x * 0.02f;
+            if (ground < cv->pos.y + delta.y) {
+                scratch.x = (cv->pos.x + delta.x) - groundInfo.normal.x * 0.02f;
                 scratch.y = ground - groundInfo.normal.y * 0.02f;
-                scratch.z = (cv->body.pos.z + delta.z) - groundInfo.normal.z * 0.02f;
-                dir.x = scratch.x - cv->body.pos.x;
-                dir.y = scratch.y - cv->body.pos.y;
-                dir.z = scratch.z - cv->body.pos.z;
+                scratch.z = (cv->pos.z + delta.z) - groundInfo.normal.z * 0.02f;
+                dir.x = scratch.x - cv->pos.x;
+                dir.y = scratch.y - cv->pos.y;
+                dir.z = scratch.z - cv->pos.z;
                 hal_VecNormalize(&dir);
-                cv->body.pos = scratch;
-                fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->body.fwd, &dir)) * 57.2957763671875f;
-                hal_VecCross(&axis, &cv->body.fwd, &dir);
+                cv->pos = scratch;
+                fwdAngle = math_acos_via_asin_complement(three_component_dot_product(&cv->fwd, &dir)) * 57.2957763671875f;
+                hal_VecCross(&axis, &cv->fwd, &dir);
                 drive_trig_pair_step(&q, &axis, fwdAngle);
-                scratch = cv->body.fwd;
-                quat_rotate_vector(&q, &scratch, &cv->body.fwd);
-                scratch = cv->body.up;
-                quat_rotate_vector(&q, &scratch, &cv->body.up);
-                cv->body.vel.x = cv->body.fwd.x * cv->speed;
-                cv->body.vel.y = cv->body.fwd.y * cv->speed;
-                cv->body.vel.z = cv->body.fwd.z * cv->speed;
+                scratch = cv->fwd;
+                quat_rotate_vector(&q, &scratch, &cv->fwd);
+                scratch = cv->up;
+                quat_rotate_vector(&q, &scratch, &cv->up);
+                cv->vel.x = cv->fwd.x * cv->speed;
+                cv->vel.y = cv->fwd.y * cv->speed;
+                cv->vel.z = cv->fwd.z * cv->speed;
             }
         }
 
@@ -400,7 +350,7 @@ finish:
                 query.handled = 0;
                 actor_send_msg(hits[best].target, 6, &query);
                 if (query.handled == 0) {
-                    ObjHitMsg hitMsg;
+                    HitMsg hitMsg;
                     f32 dmg = (5.0f - hits[best].info.impact) * 8.0f;
                     if (dmg < 6.0f) {
                         dmg = 6.0f;
@@ -417,7 +367,7 @@ finish:
             }
         }
 
-        pose_to_mtx34_scaled(&g_PlayerOrientMtx[cv->player].orient, &cv->body, 1.0f);
+        pose_to_mtx34_scaled(&g_PlayerOrientMtx[cv->player].orient, (ObjFrame *)&cv->pos, 1.0f);
     }
     return result;
 }

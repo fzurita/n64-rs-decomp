@@ -1,50 +1,34 @@
 /* Merged Pure-C TU: main/engine/sys/font_mgr (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct FontLayer {
-    F5_PTR_CELL(struct FontLayer) next;
-    F5_PTR_CELL(struct FontLayer) prev;
-    u16 cols;
-    u16 rows;
-    u8 padC[8];
-    u32 flags;
-    u8 pad18[0x14];
-    u8 rgba[4];
+    /* 0x00 */ F5_PTR_CELL(struct FontLayer) next;
+    /* 0x04 */ F5_PTR_CELL(struct FontLayer) prev;
+    /* 0x08 */ u16 cols;
+    /* 0x0A */ u16 rows;
+    /* 0x0C */ F5_PTR_CELL(u16) tiles;
+    /* 0x10 */ F5_PTR_CELL(s16) positions;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ f32 x;
+    /* 0x1C */ f32 y;
+    /* 0x20 */ f32 fog;
+    /* 0x24 */ f32 scaleX;
+    /* 0x28 */ f32 scaleY;
+    /* 0x2C */ Color4 rgba;
 } FontLayer;
+
 typedef struct {
     F5_PTR_CELL(void) layer;
     u8 priority;
     u8 visible;
 } LayerPoolItem;
+
 typedef struct {
     F5_PTR_CELL(LayerPoolItem) items;
     u16 numLayers;
     u16 maxLayers;
 } LayerPool;
-typedef struct {
-    F5_PTR_CELL(FontLayer) layer;
-    u8 priority;
-    u8 visible;
-} FontLayerItem;
-typedef struct {
-    F5_PTR_CELL(FontLayerItem) items;
-    u16 numLayers;
-    u16 maxLayers;
-} FontLayerPool;
-typedef struct {
-    F5_PTR_CELL(void) arr;
-    s16 count;
-    s16 cap;
-} LayerPoolAlloc;
-typedef struct {
-    s32 id;
-    u8 priority;
-    u8 visible;
-} LayerIdItem;
-typedef struct {
-    F5_PTR_CELL(LayerIdItem) entries;
-    u16 count;
-} LayerIdTable;
 
 extern void *heap_alloc(u32, s32);
 extern void heap_free(void *);
@@ -87,16 +71,16 @@ void ui_layer_list_remove(LayerPool *pool, void *layer) {
     pool->numLayers--;
 }
 
-FontLayer *LayerPool_BuildDrawList(FontLayerPool *pool) {
+FontLayer *LayerPool_BuildDrawList(LayerPool *pool) {
     FontLayer **layers = heap_alloc(0x400, 0);
     FontLayer *l;
     u8 n = 0;
     u8 i;
     layers[0] = NULL;
     for (i = 0; i < pool->numLayers; i++) {
-        if (F5_PTR_GET(pool->items, FontLayerItem)[i].visible != 0) {
-            l = F5_PTR_GET(F5_PTR_GET(pool->items, FontLayerItem)[i].layer, FontLayer);
-            if (((l->flags & 1) == 0 || l->rgba[3] != 0) && l->cols != 0 && l->rows != 0) {
+        if (F5_PTR_GET(pool->items, LayerPoolItem)[i].visible != 0) {
+            l = F5_PTR_GET(F5_PTR_GET(pool->items, LayerPoolItem)[i].layer, FontLayer);
+            if (((l->flags & 1) == 0 || l->rgba.a != 0) && l->cols != 0 && l->rows != 0) {
                 layers[n++] = l;
             }
         }
@@ -110,11 +94,11 @@ FontLayer *LayerPool_BuildDrawList(FontLayerPool *pool) {
     return l;
 }
 
-LayerPoolAlloc *LayerPool_Create(s16 maxLayers) {
-    LayerPoolAlloc *p = heap_alloc(8, 0);
-    F5_PTR_SET(p->arr, void, heap_alloc((u16)maxLayers * 8, 0));
-    p->count = 0;
-    p->cap = maxLayers;
+LayerPool *LayerPool_Create(s16 maxLayers) {
+    LayerPool *p = heap_alloc(8, 0);
+    F5_PTR_SET(p->items, LayerPoolItem, heap_alloc((u16)maxLayers * 8, 0));
+    p->numLayers = 0;
+    p->maxLayers = (u16)maxLayers;
     return p;
 }
 
@@ -143,16 +127,16 @@ void LayerPool_SetVisible(LayerPool *pool, void *layer, s8 visible) {
     }
 }
 
-void LayerPool_SetPriority(LayerIdTable *table, s32 layerId, u8 priority) {
+void LayerPool_SetPriority(LayerPool *table, s32 layerId, u8 priority) {
     u8 i;
-    for (i = 0; i < table->count; i++) {
-        if (F5_PTR_GET(table->entries, LayerIdItem)[i].id == layerId) {
-            u8 vis = F5_PTR_GET(table->entries, LayerIdItem)[i].visible;
-            ui_layer_list_remove((LayerPool *)table, F5_PTR(void, layerId));
-            ui_layer_list_insert_sorted((LayerPool *)table, F5_PTR(void, layerId), priority);
-            for (i = 0; i < table->count; i++) {
-                if (F5_PTR_GET(table->entries, LayerIdItem)[i].id == layerId) {
-                    F5_PTR_GET(table->entries, LayerIdItem)[i].visible = vis;
+    for (i = 0; i < table->numLayers; i++) {
+        if (F5_PTR_GET(F5_PTR_GET(table->items, LayerPoolItem)[i].layer, void) == F5_PTR(void, layerId)) {
+            u8 vis = F5_PTR_GET(table->items, LayerPoolItem)[i].visible;
+            ui_layer_list_remove(table, F5_PTR(void, layerId));
+            ui_layer_list_insert_sorted(table, F5_PTR(void, layerId), priority);
+            for (i = 0; i < table->numLayers; i++) {
+                if (F5_PTR_GET(F5_PTR_GET(table->items, LayerPoolItem)[i].layer, void) == F5_PTR(void, layerId)) {
+                    F5_PTR_GET(table->items, LayerPoolItem)[i].visible = vis;
                     return;
                 }
             }

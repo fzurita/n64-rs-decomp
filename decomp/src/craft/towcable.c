@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: ovl0/craft/towcable (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
+#include "rs_types.h"
 typedef enum TowCableState {
     TOWST_IDLE     = 0,
     TOWST_ATTACH   = 1,
@@ -15,18 +16,6 @@ typedef enum TowWrapDir {
     TOWWRAP_CCW  = 2
 } TowWrapDir;
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
-typedef struct {
-    Vec3f pos;
-    u8 pad[0x24];
-} LegFrame;
 typedef struct {
     Vec3f pos;
     f32 fallSpeed;
@@ -52,21 +41,14 @@ typedef struct {
     f32 endFallSpeed;
     s32 serial;
 } TowCable;
-typedef struct { f32 x, y, z; } Vec3;
-typedef struct { f32 m[3][4]; } Mat34;
 typedef struct {
     u8 pad0[0x10];
     Vec3 pos;
 } ViewportCam;
-typedef struct { s32 flags; F5_PTR_CELL(ViewportCam) cam; } Vp8;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x30 - 0xC];
-} Corner;
 
 extern Vec3f k_towUp;
 extern s32 g_HeightCache;
-extern Vp8 g_Viewports;
+extern PlayerView g_Viewports;
 extern s32 g_TowCableSerial;
 extern s32 g_GameInfoFlags;
 extern F5_PTR_CELL(TowSegment) g_TowCableSegments;
@@ -125,7 +107,7 @@ static __inline__ void TowCable_SegmentMatrix(TowSegment *seg, Vec3f *d, f32 len
     hal_MtxMul(m, s, &seg->mat);
 }
 
-void TowCable_Update(Vec3f *hook, LegFrame *legs, f32 dt) {
+void TowCable_Update(Vec3f *hook, ObjFrame *legs, f32 dt) {
     Vec3f d;
     Vec3f bd;
     Mat3x4 m;
@@ -309,7 +291,7 @@ void TowCable_Draw(F5_PTR_CELL(void) *viewPtr) {
         }
         if (F5_PTR_GET(g_TowCableSegments, TowSegment)[idx].active != 0) {
             TowSegment *link = &F5_PTR_GET(g_TowCableSegments, TowSegment)[idx];
-            Mat34 mat;
+            Mat3x4 mat;
             Vec3 d;
             Vec3 p;
             f32 scale;
@@ -332,7 +314,7 @@ void TowCable_Draw(F5_PTR_CELL(void) *viewPtr) {
     }
 }
 
-s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, Corner *corners, f32 max_dist, u8 *laps) {
+s32 TowCable_CheckWrap(Vec3f *pos, u8 *state, ObjFrame *corners, f32 max_dist, u8 *laps) {
     Vec3f d;
     f32 best_dist = 1000.0f;
     u8 i;

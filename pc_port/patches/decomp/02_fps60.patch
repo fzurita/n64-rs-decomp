@@ -23,7 +23,7 @@
                          goto done;
 --- a/sys/level_load.c
 +++ b/sys/level_load.c
-@@ -427,7 +427,7 @@
+@@ -365,7 +365,7 @@
              }
          }
          if (dt <= zero) {
@@ -358,7 +358,7 @@
      if (((u32)view << 1) & 1U) {
 --- a/frontend/title_frontend.c
 +++ b/frontend/title_frontend.c
-@@ -3648,9 +3648,14 @@
+@@ -2740,9 +2740,14 @@
  
                      hal_MtxSetScale(mtx, sc, sc, sc);
                      sincos_rotate_buffer_scaled(mtx, 180.0f);

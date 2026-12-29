@@ -1,112 +1,12 @@
 /* Merged Pure-C TU: ovl0/craft/vwing (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    F5_PTR_CELL(void) inst;
-    Vec3f pos;
-    u8 pad10[0x28 - 0x10];
-    Vec3f vel;
-    u8 pad34[0xB4 - 0x34];
-    u16 craftType;
-    u16 objId;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    f32 health;
-    f32 maxHealth;
-    f32 crashGrace;
-    f32 yaw;
-    f32 pitch;
-    f32 roll;
-    f32 yawRate;
-    f32 pitchRate;
-    f32 rollRate;
-    f32 flipPitchRate;
-    f32 speed;
-    f32 targetSpeed;
-    f32 accelStep;
-    f32 decelStep;
-    f32 turnScale;
-    f32 bankTurnGain;
-    f32 altitude;
-    f32 altCeiling;
-    f32 hoverHeight;
-    f32 groundCraftFlag;
-    f32 rollGain;
-    f32 pitchGain;
-    f32 yawGain;
-    f32 yawImpulse;
-    f32 bankLimit;
-    f32 pitchLimit;
-    f32 deadzoneX;
-    f32 deadzoneY;
-    f32 pitchRecoverRate;
-    f32 levelRate;
-    f32 hitRollKick;
-    f32 rollImpulse;
-    f32 rollImpulseDecay;
-    f32 rollImpulseMax;
-    f32 hitPitchKick;
-    f32 pitchImpulse;
-    f32 pitchImpulseDecay;
-    f32 pitchImpulseMax;
-    u16 gunIndex;
-    s32 fireMode;
-    f32 refireTimer;
-    f32 refireDelay;
-    f32 refireDelayMulti;
-    f32 damageScale;
-    f32 secondaryRefireTimer;
-    f32 secondaryRefireDelay;
-    s32 secondaryType;
-    f32 secondaryParam;
-    u16 statusFlags;
-    f32 invulnTimer;
-    f32 damageTimer;
-    f32 explodeTimer;
-    f32 boostTimer;
-    u8 pad194[0x250 - 0x194];
-    f32 orient[12];
-    u8 pad280[0x2A0 - 0x280];
-} CraftVars;
-typedef struct {
-    F5_PTR_CELL(void) inst;
-    Vec3f pos;
-    u8 pad10[0x28 - 0x10];
-    Vec3f vel;
-    u8 pad34[0xB4 - 0x34];
-    u16 craftType;
-    u16 objId;
-    s32 player;
-    F5_PTR_CELL(void) shadow;
-    u8 padC0[0x158 - 0xC0];
-    u16 gunIndex;
-    s32 fireMode;
-    f32 refireTimer;
-    f32 refireDelay;
-    f32 refireDelayMulti;
-    f32 damageScale;
-    u8 pad170[8];
-    s32 secondaryType;
-    s32 pad17C;
-    u16 statusFlags;
-    f32 invulnTimer;
-    u8 pad188[0x29C - 0x188];
-} PlayerCraftVars;
-typedef struct {
-    u16 pad0;
-    u16 player_obj_id;
-    PlayerCraftVars craft;
-} PlayerEntry;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 local[12];
-} ModelNode;
+    CraftVars craft;
+    u32 nextHeader;
+} PlayerCraftSlot;
 typedef struct {
     u8 pad0[0x4C];
     s32 flags;
@@ -128,90 +28,20 @@ typedef struct {
     Vec3f aim_pos;
 } VwingVars;
 typedef struct {
-    u8 pad0[0xB8];
-    s32 player;
-    u8 padBC[0xE8 - 0xBC];
-    f32 speed;
-    f32 target_speed;
-    f32 accel_step;
-    f32 decel_step;
-    u8 padF8[0x118 - 0xF8];
-    f32 yaw_gain;
-    u8 pad11C[0x180 - 0x11C];
-    u16 status_flags;
-    u8 pad182[0x190 - 0x182];
-    f32 boost_timer;
-    u8 pad194[0x250 - 0x194];
-    f32 orient[12];
-    u8 pad280[0x2A0 - 0x280];
-} CraftSlot;
-typedef struct {
-    u16 buttons;
-    u8 stickX;
-    u8 stickY;
-    u16 status;
-} PadState;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f right;
-} Mat3x4;
-typedef struct {
     f32 q[4];
 } Quat;
-typedef struct {
-    f32 m[12];
-    u8 pad30[sizeof(CraftVars) - 0x30];
-} CraftOrientSlot;
-typedef struct {
-    u16 status_flags;
-    u8 pad2[sizeof(CraftVars) - 2];
-} CraftStatusSlot;
-typedef struct {
-    u8 pad0[4];
-    u16 mode;
-} CamMode;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(CamMode) cam;
-    u8 pad8[0x13C];
-} PlayerView;
-typedef struct {
-    f32 m[12];
-} Mat3x4Flat;
-typedef struct {
-    u8 pad0[0x28];
-    Mat3x4Flat mtx;
-} ModelInst;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(s32) vars;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(void) inst;
-    u8 pad10[6];
-    u16 id;
-} GameObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    s32 pad4;
-    F5_PTR_CELL(void) draw_list;
-} DrawArgs;
-typedef struct {
-    u16 source_id;
-} HitMsg;
 extern s32 g_GameProgressFlags;
 extern PadState g_PadStates[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlAxes[][2];
-extern u8 g_GameInfo;
+extern GameInfo g_GameInfo;
 extern s32 g_vwing_laser_params;
 extern Vec3f g_vwing_cockpit_gun_offsets[];
 extern PlayerView g_Viewports[];
 extern s32 g_vwing_trail_params;
 extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
-extern CraftVars g_PlayerCraftVars[];
+extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PlayerEntry g_Players[];
 
 extern void * hob_inst_find_node_by_name(void *, void *, void *);
@@ -238,7 +68,7 @@ extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, Mat3x4 *, void *, u16, f32, f32);
+extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, void *, u16, f32, f32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern void Craft_SayWarning(s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
@@ -247,8 +77,8 @@ extern void hud_target_fire(s32, u16, void *, void *, s32, u16, u16);
 extern void craft_contrail_update(s32, f32);
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
-extern void hal_MtxMul(void *, Mat3x4Flat *, void *);
-extern void hal_MtxSetScale(Mat3x4Flat *, f32, f32, f32);
+extern void hal_MtxMul(void *, Mat3x4 *, void *);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern u16 actor_create(void *, void *, s32, s32);
@@ -259,16 +89,16 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void Craft_PlaceAtStart(PlayerCraftVars *, void *);
-extern void Craft_OnHit(PlayerCraftVars *, void *);
-extern void Craft_StopForceEffects(PlayerCraftVars *);
-extern void Craft_FreeAttached(PlayerCraftVars *);
+extern void Craft_PlaceAtStart(CraftVars *, void *);
+extern void Craft_OnHit(CraftVars *, void *);
+extern void Craft_StopForceEffects(CraftVars *);
+extern void Craft_FreeAttached(CraftVars *);
 extern s32 EngineSound_Handler(void *, u16, void *);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(PlayerCraftVars *, s32, void *);
+extern void Trails_Create(CraftVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
 
@@ -277,7 +107,7 @@ static const char s_ro_trl[] = "trl";
 
 void Vwing_Init(void *vars, s32 playerIdx, s16 statusFlags) {
     VwingVars *vv = (VwingVars *)vars;
-    CraftVars *cv = &g_PlayerCraftVars[playerIdx];
+    CraftVars *cv = &g_PlayerCraftVars[playerIdx].craft;
     f32 health;
 
     cv->statusFlags = statusFlags;
@@ -312,12 +142,12 @@ void Vwing_Init(void *vars, s32 playerIdx, s16 statusFlags) {
     cv->hitRollKick = 20.0f;
     cv->rollImpulseDecay = 10.0f;
     cv->hitPitchKick = 10.0f;
-    cv->pitchImpulseMax = 50.0f;
+    cv->pitchImpulseLimit = 50.0f;
     cv->deadzoneX = 0.25f;
     cv->deadzoneY = 0.25f;
     cv->pitchRecoverRate = 0.75f;
     cv->levelRate = 1.75f;
-    cv->rollImpulseMax = 60.0f;
+    cv->rollImpulseLimit = 60.0f;
     cv->pitchImpulseDecay = 5.0f;
     cv->gunIndex = 0;
     cv->refireTimer = 0.0f;
@@ -326,8 +156,8 @@ void Vwing_Init(void *vars, s32 playerIdx, s16 statusFlags) {
     vv->heat = 0.0f;
     vv->overheated = 0;
     vv->wait_release = 0;
-    cv->secondaryRefireTimer = 0.0f;
-    cv->secondaryRefireDelay = 0.2f;
+    cv->secRefireTimer = 0.0f;
+    cv->secRefireDelay = 0.2f;
     cv->boostTimer = 0.0f;
     F5_PTR_SET(vv->flap_node[0], ModelNode, (ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), "f_trns_l", &vv->flap_info[0]));
     F5_PTR_SET(vv->flap_node[1], ModelNode, (ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), "f_trns_r", &vv->flap_info[1]));
@@ -357,19 +187,19 @@ static __inline__ void anim_flap_x(ModelNode *node, NodeAnimInfo *info, f32 pitc
 }
 
 void Vwing_Control(VwingVars *vv, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[vv->craft_idx]; f32 cam_dist = 0.375f;
+    CraftVars *cv = &g_PlayerCraftVars[vv->craft_idx].craft; f32 cam_dist = 0.375f;
 
-    if ((*(&g_PlayerCraftVars[cv->player].statusFlags) & 1) != 0) {
+    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
         Vec3f pos;
         Vec3f v;
         Vec3f side;
         Vec3f up;
         f32 target = cv->targetSpeed;
-        CraftOrientSlot *orientTable = (CraftOrientSlot *)g_PlayerCraftVars[0].orient;
+        f32 *orientTable = g_PlayerCraftVars[0].craft.orient;
 
-        side.x = orientTable[cv->player].m[0];
-        side.y = orientTable[cv->player].m[3];
-        side.z = orientTable[cv->player].m[6];
+        side.x = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[0];
+        side.y = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[3];
+        side.z = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[6];
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
@@ -427,13 +257,13 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
                 cv->boostTimer = 0.0f;
             }
             if ((g_PadStates[vv->craft_idx].buttons & g_CtrlBindings[vv->craft_idx][17]) != 0) {
-                Craft_SayOnce(g_GameInfo != 0xF ? 0x130 : 0x214, 9);
+                Craft_SayOnce(g_GameInfo.level != 0xF ? 0x130 : 0x214, 9);
             }
         } else if ((g_PadStates[vv->craft_idx].buttons & g_CtrlBindings[vv->craft_idx][17]) != 0) {
             f32 *m;
             cv->boostTimer = 12.0f;
 
-            m = g_PlayerCraftVars[vv->craft_idx].orient;
+            m = g_PlayerCraftVars[vv->craft_idx].craft.orient;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
@@ -443,7 +273,7 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
             v.z = m[8];
             sndAddEmitter(NULL, &pos, &v, 20.0f, 0.0f, 0, 0x24, 0x78, 0);
 
-            m = g_PlayerCraftVars[vv->craft_idx].orient;
+            m = g_PlayerCraftVars[vv->craft_idx].craft.orient;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
@@ -453,7 +283,7 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
             v.z = m[8];
             sndAddEmitter(NULL, &pos, &v, 20.0f, 0.0f, 0, 0x24, 0x78, 0);
 
-            Craft_SayOnce(g_GameInfo != 0xF ? 0x12B : 0x20F, 9);
+            Craft_SayOnce(g_GameInfo.level != 0xF ? 0x12B : 0x20F, 9);
             craft_play_force_effect(cv, 8);
             craft_contrail_set_trigger(0, 2, 10.799999f);
         }
@@ -473,19 +303,19 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
     Craft_Fly(cv, dt);
     {
         f32 zoom = 1.0f;
-        Camera_UpdateCraft(vv->craft_idx, cam_dist, 0.375f, g_PlayerCraftVars[vv->craft_idx].orient, zoom, dt);
+        Camera_UpdateCraft(vv->craft_idx, cam_dist, 0.375f, g_PlayerCraftVars[vv->craft_idx].craft.orient, zoom, dt);
     }
     anim_flap_x(F5_PTR_GET(vv->flap_node[0], ModelNode), F5_PTR_GET(vv->flap_info[0], NodeAnimInfo), g_CtrlAxes[cv->player][0] * 45.0f);
     anim_flap_x(F5_PTR_GET(vv->flap_node[1], ModelNode), F5_PTR_GET(vv->flap_info[1], NodeAnimInfo), g_CtrlAxes[cv->player][0] * -45.0f);
 }
 
 void Vwing_FireLasers(VwingVars *vv, u32 gunIndex, f32 spinAngle, u8 playSfx, Vec3f *outPos) {
-    Mat3x4 mat;
+    ObjFrame mat;
     Vec3f v;
     Quat rot;
     Vec3f dir;
     Vec3f axis;
-    CraftVars *c = &g_PlayerCraftVars[vv->craft_idx];
+    CraftVars *c = &g_PlayerCraftVars[vv->craft_idx].craft;
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIndex & 1, &mat, 0, 0);
     if (F5_PTR_GET(g_Viewports[vv->craft_idx].cam, CamMode)->mode == 3) {
@@ -541,7 +371,7 @@ static __inline__ void vwing_cool(VwingVars *vv, f32 dt) {
 void Vwing_Update(VwingVars *vv, f32 dt) {
     Vec3f muzzle;
     u16 target;
-    PlayerCraftVars *cv = &g_Players[vv->craft_idx].craft;
+    CraftVars *cv = &g_Players[vv->craft_idx].craft;
 
     if ((g_Players[cv->player].craft.statusFlags & 1) != 0) {
         if (cv->refireTimer > 0.0f) {
@@ -565,15 +395,15 @@ void Vwing_Update(VwingVars *vv, f32 dt) {
                         vv->heat += dt * 100.0f;
                         if (vv->heat > 100.0f) {
                             vv->overheated = 1;
-                            Craft_SayOnce(g_GameInfo != 0xF ? 0x12E : 0x212, 1);
-                            Craft_SayOnce(g_GameInfo != 0xF ? 0x12F : 0x213, 1);
+                            Craft_SayOnce(g_GameInfo.level != 0xF ? 0x12E : 0x212, 1);
+                            Craft_SayOnce(g_GameInfo.level != 0xF ? 0x12F : 0x213, 1);
                         }
                         sndAddEmitter(NULL, &muzzle, &cv->vel, 20.0f, 0.2f, 0, 1, 0x5A, 0x28);
                     }
                 } else {
                     vwing_cool(vv, dt);
                     vv->wait_release = 1;
-                    Craft_SayOnce(g_GameInfo != 0xF ? 0x12D : 0x211, 1);
+                    Craft_SayOnce(g_GameInfo.level != 0xF ? 0x12D : 0x211, 1);
                 }
             } else {
                 if (vv->heat < 30.0f || vv->overheated == 0) {
@@ -602,7 +432,7 @@ void Vwing_Update(VwingVars *vv, f32 dt) {
             vv->spin = 0.0f;
             vv->shot_count = 0;
             if (g_Players[vv->craft_idx].craft.fireMode == 1) {
-                Craft_SayWarning(g_GameInfo != 0xF ? 0x12C : 0x210, 9);
+                Craft_SayWarning(g_GameInfo.level != 0xF ? 0x12C : 0x210, 9);
             }
         }
     }
@@ -617,8 +447,8 @@ aim:
 }
 
 s32 Vwing_Handler(GameObj *obj, u16 msg, void *param) {
-    s32 *vars = F5_PTR_GET(obj->vars, s32);
-    PlayerCraftVars *cv;
+    VwingVars *vars = F5_PTR_GET(obj->data, VwingVars);
+    CraftVars *cv;
 
     if (msg != 2 && (g_LoopFlags & 4) != 0) {
         return 1;
@@ -629,15 +459,15 @@ s32 Vwing_Handler(GameObj *obj, u16 msg, void *param) {
             u16 status;
             f32 *params = (f32 *)param;
 
-            vars = (s32 *)heap_alloc(0x30, 0);
-            F5_PTR_SET(obj->vars, s32, vars);
+            vars = (VwingVars *)heap_alloc(0x30, 0);
+            F5_PTR_SET(obj->data, VwingVars, vars);
             cv = &g_Players[(s32)params[0]].craft;
             F5_PTR_SET(cv->inst, void, hob_inst_create("vwing"));
             cv->objId = obj->id;
             F5_PTR_SET(obj->inst, void, F5_PTR_GET(cv->inst, void));
             F5_PTR_SET(obj->frame, void, &cv->pos);
             if (params[0] >= 0.0f) {
-                g_Players[(s32)params[0]].player_obj_id = obj->id;
+                g_Players[(s32)params[0]].playerObjId = obj->id;
                 cv->player = (s32)params[0];
                 status = 1;
             } else {
@@ -657,7 +487,7 @@ s32 Vwing_Handler(GameObj *obj, u16 msg, void *param) {
             break;
         }
         case MSG_RESET:
-            cv = &g_Players[*vars].craft;
+            cv = &g_Players[vars->craft_idx].craft;
             cv->invulnTimer = 2.0f;
             cv->statusFlags = (cv->statusFlags & ~0x20) | 0x40;
             Craft_PlaceAtStart(cv, &cv->pos);
@@ -666,7 +496,7 @@ s32 Vwing_Handler(GameObj *obj, u16 msg, void *param) {
             craft_contrail_reset(0);
             break;
         case MSG_DESTROY:
-            cv = &g_Players[*vars].craft;
+            cv = &g_Players[vars->craft_idx].craft;
             Craft_StopForceEffects(cv);
             Craft_FreeAttached(cv);
             heap_free(F5_PTR_GET(cv->shadow, void));
@@ -680,26 +510,26 @@ s32 Vwing_Handler(GameObj *obj, u16 msg, void *param) {
             break;
         case MSG_HIT: {
             HitMsg *hit = (HitMsg *)param;
-            Craft_OnHit(&g_Players[*vars].craft, hit);
-            if (hit->source_id != 0xFFFF) {
-                actor_destroy(hit->source_id);
+            Craft_OnHit(&g_Players[vars->craft_idx].craft, hit);
+            if (hit->sourceId != 0xFFFF) {
+                actor_destroy(hit->sourceId);
             }
             break;
         }
         case MSG_DRAW: {
-            DrawArgs *da = (DrawArgs *)param;
-            cv = &g_Players[*vars].craft;
+            DrawMsgArgs *da = (DrawMsgArgs *)param;
+            cv = &g_Players[vars->craft_idx].craft;
             hob_inst_release_slot(F5_PTR_GET(cv->inst, void));
             if ((cv->statusFlags & 0x100) == 0) {
                 if (F5_PTR_GET(g_Viewports[cv->player].cam, CamMode)->mode != 3) {
                     if ((g_GameProgressFlags & 2) != 0 && (g_LoopFlags & 1) == 0) {
-                        Mat3x4Flat mat;
+                        Mat3x4 mat;
                         hal_MtxSetScale(&mat, 1.4f, 1.4f, 1.4f);
-                        hal_MtxMul(&F5_PTR_GET(cv->inst, ModelInst)->mtx, &mat, &F5_PTR_GET(cv->inst, ModelInst)->mtx);
+                        hal_MtxMul(F5_PTR_GET(cv->inst, ModelInst)->local, &mat, F5_PTR_GET(cv->inst, ModelInst)->local);
                     }
                     Model_Draw(F5_PTR_GET(da->view, void), F5_PTR_GET(cv->inst, void), &cv->pos, 1.0f);
                     if ((cv->statusFlags & 0x80) == 0) {
-                        shadow_mesh_submit(F5_PTR_GET(da->draw_list, void), F5_PTR_GET(da->view, void), &cv->pos, F5_PTR_GET(cv->shadow, void));
+                        shadow_mesh_submit(F5_PTR_GET(da->drawList[1], void), F5_PTR_GET(da->view, void), &cv->pos, F5_PTR_GET(cv->shadow, void));
                     }
                 }
                 hud_target_reticle_update(0, da, &cv->pos);

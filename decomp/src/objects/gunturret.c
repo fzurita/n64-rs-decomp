@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/objects/gunturret (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum TurretKind {
@@ -18,60 +19,6 @@ typedef enum TurretState {
 } TurretState;
 
 typedef struct {
-    u8 pad0[0x6C];
-    u8 healthData[0x20];
-    s32 side;
-    u8 pad90[8];
-    f32 cone[1];
-    f32 turnRate[1];
-    f32 range[1];
-    f32 playerCone[1];
-    f32 playerRange[1];
-    f32 gunPeriod;
-    f32 gunPause;
-    f32 gunShots;
-    f32 gunVariance;
-    f32 gunSpread[4];
-} Cfg;
-typedef struct {
-    u8 pad0[0x34];
-    F5_PTR_CELL(Cfg) cfg;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x70 - 0x3C];
-    s16 type;
-    s16 state;
-    s16 barrel;
-    f32 turnRate;
-    f32 flash;
-    f32 recoil;
-    f32 blastTimer;
-} EnemyData;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(EnemyData) data;
-} GameObj;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
-typedef struct {
-    u8 pad0[0x24];
-    f32 vel[3];
-    s32 model;
-    s32 pad34;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x7C - 0x3C];
-    s32 flash;
-} AiObj;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(AiObj) obj;
-} AiWrap;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
     s16 kind;
     u16 target_id;
     f32 steerInterval;
@@ -82,97 +29,12 @@ typedef struct {
     u8 pad15[11];
 } MissileMsg;
 typedef struct {
-    u8 pad0[0xC0];
-    s32 ammo[1];
-    s32 fire_mode;
-    s32 homing;
-    s32 homing_time[1];
-    f32 max_height;
-} ShipCfg;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
-    s32 model;
-    F5_PTR_CELL(ShipCfg) cfg;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x74 - 0x3C];
-    u16 barrel;
-} ShipVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(ShipVars) vars;
-} TurretArtilleryObj;
-typedef struct {
-    u8 pad0[0xC0];
-    s32 mode;
-    s32 ammo[1];
-    s32 fire_mode;
-    s32 homing;
-    s32 homing_time[1];
-    f32 max_height;
-} TwinTurretCfg;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
-    s32 model;
-    F5_PTR_CELL(TwinTurretCfg) cfg;
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x74 - 0x3C];
-    u16 barrel;
-} TwinTurretVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(TwinTurretVars) vars;
-} TwinTurretObj;
-typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
     f32 min_p;
     f32 max_p;
 } PitchLimits;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    u8 pad18[0xC];
-    Vec3f vel;
-    u8 pad30[8];
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x18];
-    f32 scale;
-    u8 pad58[4];
-    f32 yaw;
-    f32 pitch;
-    u8 pad64[0xC];
-    s16 kind;
-    u8 pad72[6];
-    f32 turn_rate;
-    u8 pad7C[0x10];
-    s32 snd_handle;
-    u8 pad90[0xD0 - 0x90];
-    s16 turnPitch;
-    u8 snd_active;
-} GunTurret;
-typedef struct {
-    f32 m[12];
-} Matrix3x4;
-typedef struct {
-    u8 pad0[0x34];
-    f32 radius;
-    u8 pad38[0xC];
-    f32 sphereScale;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad4[0x24];
-    Matrix3x4 local;
-} ModelInst;
-typedef struct {
-    u8 pad0[0x1C];
-    Matrix3x4 local;
-} ModelNode;
 typedef struct {
     u8 pad0[0x4C];
     u32 flags;
@@ -199,12 +61,41 @@ typedef struct {
     s32 side;
     s32 inRadarList;
     s32 targetMode1;
+    f32 cone[1];
+    f32 turnRate[1];
+    f32 range[1];
+    f32 playerCone[1];
+    f32 playerRange[1];
+    f32 gunPeriod;
+    f32 gunPause;
+    f32 gunShots;
+    f32 gunVariance;
+    union {
+        f32 gunSpread[4];
+        struct {
+            f32 gunSpread0;
+            union {
+                struct {
+                    s32 ammo[1];
+                    s32 fire_mode;
+                    s32 homing;
+                    s32 homing_time[1];
+                    f32 max_height;
+                } artillery;
+                struct {
+                    s32 mode;
+                    s32 ammo[1];
+                    s32 fire_mode;
+                    s32 homing;
+                    s32 homing_time[1];
+                    f32 max_height;
+                } twin;
+            } sub;
+        } ext;
+    } weap;
 } TurretActor;
 typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f vel;
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(TurretActor) actor;
     F5_PTR_CELL(void) ai;
@@ -225,8 +116,12 @@ typedef struct {
     s32 farTicks;
     s16 kind;
     s16 state;
-    u8 pad74[8];
-    f32 flash;
+    u16 barrel;
+    f32 turnRate;
+    union {
+        f32 f;
+        s32 raw;
+    } flash;
     f32 recoil;
     f32 blastTimer;
     s32 blastsLeft;
@@ -234,24 +129,6 @@ typedef struct {
     u16 turnPitch;
     u8 turnSoundOn;
 } TurretVars;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(TurretVars) data;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(ModelInst) inst;
-    u8 pad10[6];
-    u16 id;
-} TurretObj;
-typedef struct {
-    F5_PTR_CELL(void) view;
-} DrawMsgArgs;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    u16 type;
-    u16 damage;
-    F5_PTR_CELL(f32) pos;
-} ObjHitMsg;
 typedef struct {
     s32 side;
     u8 pad4[0x14];
@@ -261,17 +138,6 @@ typedef struct {
     u16 pad0;
     u16 type;
 } ActorQuery;
-typedef struct {
-    u8 pad0[0x24];
-    f32 vel[3];
-    s32 model;
-    s32 pad34;
-    F5_PTR_CELL(void) ai;
-} TurretAimObjB;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(TurretAimObjB) obj;
-} TurretAimWrapB;
 
 extern s32 g_Difficulty;
 extern s32 g_gunturret_shot_spread;
@@ -299,19 +165,19 @@ extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, GunTurret *, f32);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern void pose_to_mtx34_scaled(Mat3x4 *, TurretVars *, f32);
+extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
-extern void ai_predict_target_pos(GunTurret *, Vec3f *, f32, Vec3f *);
+extern void ai_predict_target_pos(TurretVars *, Vec3f *, f32, Vec3f *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void pose_set_euler(void *, f32, f32, f32);
-extern void hal_MtxIdentity(Matrix3x4 *);
-extern void matrix_scale_mul(Matrix3x4 *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(Matrix3x4 *, f32 *);
-extern u16 actor_list_add(u16, TurretObj *);
-extern void actor_list_remove(u16, TurretObj *);
+extern void hal_MtxIdentity(void *);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(void *, f32 *);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
 extern void actor_destroy(u16);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
@@ -323,9 +189,9 @@ extern s32 ai_sub_hp(void *, s32);
 extern s32 ai_acquire_target(void *, s32, s32, f32);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Ai_CountMode1(TurretObj *);
+extern void Ai_CountMode1(GameObj *);
 extern void ai_clear_target(void *);
-extern void actor_entry_mark_dead(TurretObj *);
+extern void actor_entry_mark_dead(GameObj *);
 extern s32 Ai_ForwardHit(void *, void *);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern s32 sndEmitterVoiceID(void *);
@@ -356,16 +222,16 @@ extern void sincos_rotate_buffer_apply(void *, f32);
 extern void sincos_rotate_buffer_scaled(void *, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
-s32 Turret_AimGun_A(AiWrap *wrap);
-s32 Turret_AimGun_C(TurretArtilleryObj *obj);
-s32 Turret_AimGun_D(TwinTurretObj *obj);
-s32 Turret_AimGun_B(TurretAimWrapB *wrap);
+s32 Turret_AimGun_A(GameObj *wrap);
+s32 Turret_AimGun_C(GameObj *obj);
+s32 Turret_AimGun_D(GameObj *obj);
+s32 Turret_AimGun_B(GameObj *wrap);
 
 void Turret_OnAiReset(GameObj *obj) {
-    EnemyData *s = F5_PTR_GET(obj->data, EnemyData);
-    Cfg *cfg;
+    TurretVars *s = F5_PTR_GET(obj->data, TurretVars);
+    TurretActor *cfg;
 
-    if (Ai_InitHealth(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->healthData, F5_PTR_GET(s->cfg, Cfg)) > 0) {
+    if (Ai_InitHealth(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->actor, TurretActor)->health, F5_PTR_GET(s->actor, TurretActor)) > 0) {
         s->state = 0;
     } else {
         s->state = 3;
@@ -374,85 +240,85 @@ void Turret_OnAiReset(GameObj *obj) {
     s->blastTimer = 0.0f;
     s->recoil = 0.0f;
     s->barrel = 0;
-    s->flash = 1.0f;
-    s->turnRate = g_Difficulty[F5_PTR_GET(s->cfg, Cfg)->turnRate];
+    s->flash.f = 1.0f;
+    s->turnRate = g_Difficulty[F5_PTR_GET(s->actor, TurretActor)->turnRate];
 
     {
         s32 d = g_Difficulty;
         ai_target_cone_init(
             F5_PTR_GET(s->ai, void),
-            d[F5_PTR_GET(s->cfg, Cfg)->cone],
-            d[F5_PTR_GET(s->cfg, Cfg)->range],
-            d[F5_PTR_GET(s->cfg, Cfg)->playerCone],
-            d[F5_PTR_GET(s->cfg, Cfg)->playerRange]);
+            d[F5_PTR_GET(s->actor, TurretActor)->cone],
+            d[F5_PTR_GET(s->actor, TurretActor)->range],
+            d[F5_PTR_GET(s->actor, TurretActor)->playerCone],
+            d[F5_PTR_GET(s->actor, TurretActor)->playerRange]);
     }
-    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->cfg, Cfg)->side);
+    Ai_SetMode(F5_PTR_GET(s->ai, void), F5_PTR_GET(s->actor, TurretActor)->side);
 
-    switch (s->type) {
+    switch (s->kind) {
         case TURRET_ARTILLERY:
-            cfg = F5_PTR_GET(s->cfg, Cfg);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_C, 0, 5.0f, 50.0f, g_Difficulty[cfg->gunSpread]);
+            cfg = F5_PTR_GET(s->actor, TurretActor);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_C, 0, 5.0f, 50.0f, g_Difficulty[cfg->weap.gunSpread]);
             break;
         case TURRET_REBEL:
-            cfg = F5_PTR_GET(s->cfg, Cfg);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_B, 0, 10.0f, 15.0f, g_Difficulty[cfg->gunSpread]);
+            cfg = F5_PTR_GET(s->actor, TurretActor);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_B, 0, 10.0f, 15.0f, g_Difficulty[cfg->weap.gunSpread]);
             break;
         case TURRET_TWIN:
-            cfg = F5_PTR_GET(s->cfg, Cfg);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_D, 0, 10.0f, 50.0f, g_Difficulty[cfg->gunSpread]);
+            cfg = F5_PTR_GET(s->actor, TurretActor);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_D, 0, 10.0f, 50.0f, g_Difficulty[cfg->weap.gunSpread]);
             break;
         default:
-            cfg = F5_PTR_GET(s->cfg, Cfg);
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_A, 0, 10.0f, 15.0f, g_Difficulty[cfg->gunSpread]);
+            cfg = F5_PTR_GET(s->actor, TurretActor);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Turret_AimGun_A, 0, 10.0f, 15.0f, g_Difficulty[cfg->weap.gunSpread]);
             break;
     }
 }
 
-s32 Turret_AimGun_A(AiWrap *wrap) {
+s32 Turret_AimGun_A(GameObj *wrap) {
     Mat3x4 mat0;
     Mat3x4 mat1;
     Mat3x4 mat2;
     f32 spd0;
     f32 spd1;
-    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
+    TurretVars *obj = F5_PTR_GET(wrap->data, TurretVars);
 
-    hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a_b", 0, &mat0, &mat2, 0);
-    hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a_b", 1, &mat1, &mat2, 1);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, ModelInst), "a_b", 0, &mat0, &mat2, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, ModelInst), "a_b", 1, &mat1, &mat2, 1);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat0, 0);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat1, 1);
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat0, 0, &spd0) == 1 &&
         ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat1, 0, &spd1) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat0, &g_gunturret_shot_spread, 1, 10.0f, spd0);
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat1, &g_gunturret_shot_spread, 0, 10.0f, spd1);
-        obj->flash = 0;
-        sndAddEmitter(NULL, obj, obj->vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
+        obj->flash.raw = 0;
+        sndAddEmitter(NULL, obj, &obj->frame.vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     }
     return 0;
 }
 
 static const char s_ro_a[] = "a";
 
-s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
+s32 Turret_AimGun_C(GameObj *obj) {
     MissileMsg msg;
     Mat3x4 m0;
     Mat3x4 m1;
     Mat3x4 localMtx;
     f32 dmg0;
     f32 dmg1;
-    ShipVars *sv = F5_PTR_GET(obj->vars, ShipVars);
-    ShipCfg *cfg = F5_PTR_GET(sv->cfg, ShipCfg);
+    TurretVars *sv = F5_PTR_GET(obj->data, TurretVars);
+    TurretActor *cfg = F5_PTR_GET(sv->actor, TurretActor);
     Vec3f *tpos = ai_get_target_pose(F5_PTR_GET(sv->ai, void), &m0);
 
-    if (cfg->max_height * 0.25f < tpos->y) {
+    if (cfg->weap.ext.sub.artillery.max_height * 0.25f < tpos->y) {
         return 0;
     }
     {
-        s32 *ammo_p = &cfg->ammo[g_Difficulty];
+        s32 *ammo_p = &cfg->weap.ext.sub.artillery.ammo[g_Difficulty];
         s32 ret = 0;
         if (*ammo_p > 0) {
             u16 id0;
             u16 id1;
-            s32 n = *ammo_p - ((cfg->fire_mode == 0) ? 2 : 1);
+            s32 n = *ammo_p - ((cfg->weap.ext.sub.artillery.fire_mode == 0) ? 2 : 1);
             *ammo_p = n;
             if (n <= 0) {
                 ret = 1;
@@ -460,17 +326,17 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
             msg.kind = 0;
             id1 = 0xFFFF;
             msg.target_id = ai_get_target_id(F5_PTR_GET(sv->ai, void));
-            msg.steerInterval = (f32)g_Difficulty[cfg->homing_time] * (1.0f / 30.0f);
+            msg.steerInterval = (f32)g_Difficulty[cfg->weap.ext.sub.artillery.homing_time] * (1.0f / 30.0f);
             msg.maxActiveTime = 0;
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 0, &m0, &localMtx, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 1, &m1, &localMtx, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
-            if (cfg->fire_mode == 0) {
+            if (cfg->weap.ext.sub.artillery.fire_mode == 0) {
                 if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, 0, &dmg0) == 1) {
                     id0 = ai_fire_projectile(F5_PTR_GET(sv->ai, void), 0xB, &m0, 0, 0, 5.0f, dmg0);
                     Shockwave_SpawnType(&m0, 0x80);
@@ -493,7 +359,7 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
                     }
                 }
             }
-            if (cfg->homing != 0) {
+            if (cfg->weap.ext.sub.artillery.homing != 0) {
                 if (id0 != 0xFFFF) {
                     actor_send_msg(id0, 0xA, &msg);
                 }
@@ -502,26 +368,26 @@ s32 Turret_AimGun_C(TurretArtilleryObj *obj) {
                 }
             }
             if (id0 != 0xFFFF || id1 != 0xFFFF) {
-                sndAddEmitter(NULL, sv, &sv->vel, 19.0f, 0.5f, 0, 0x2F, 0x7F, 0x28);
+                sndAddEmitter(NULL, sv, &sv->frame.vel, 19.0f, 0.5f, 0, 0x2F, 0x7F, 0x28);
             }
         }
         return ret;
     }
 }
 
-s32 Turret_AimGun_D(TwinTurretObj *obj) {
+s32 Turret_AimGun_D(GameObj *obj) {
     Mat3x4 m0;
     Mat3x4 m1;
     Mat3x4 localMtx;
     MissileMsg msg;
     f32 dmg0;
     f32 dmg1;
-    TwinTurretVars *sv = F5_PTR_GET(obj->vars, TwinTurretVars);
-    TwinTurretCfg *cfg = F5_PTR_GET(sv->cfg, TwinTurretCfg);
+    TurretVars *sv = F5_PTR_GET(obj->data, TurretVars);
+    TurretActor *cfg = F5_PTR_GET(sv->actor, TurretActor);
 
-    if (cfg->mode == 0) {
-        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
-        hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
+    if (cfg->weap.ext.sub.twin.mode == 0) {
+        hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 0, &m0, &localMtx, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 1, &m1, &localMtx, 1);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
         ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
         if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, 0, &dmg0) != 1) {
@@ -532,35 +398,35 @@ s32 Turret_AimGun_D(TwinTurretObj *obj) {
         }
         ai_fire_projectile(F5_PTR_GET(sv->ai, void), 2, &m0, &g_gunturret_shot_spread, 1, 10.0f, dmg0);
         ai_fire_projectile(F5_PTR_GET(sv->ai, void), 2, &m1, &g_gunturret_shot_spread, 0, 10.0f, dmg1);
-        sndAddEmitter(NULL, sv, &sv->vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
+        sndAddEmitter(NULL, sv, &sv->frame.vel, 18.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     } else {
         Vec3f *tpos = ai_get_target_pose(F5_PTR_GET(sv->ai, void), &m0);
         s32 *ammo_p;
-        if (cfg->max_height * 0.25f < tpos->y) {
+        if (cfg->weap.ext.sub.twin.max_height * 0.25f < tpos->y) {
             return 0;
         }
-        ammo_p = &cfg->ammo[g_Difficulty];
+        ammo_p = &cfg->weap.ext.sub.twin.ammo[g_Difficulty];
         if (*ammo_p <= 0) {
             return 0;
         }
         {
             u16 id0;
             u16 id1;
-            *ammo_p -= (cfg->fire_mode == 0) ? 2 : 1;
+            *ammo_p -= (cfg->weap.ext.sub.twin.fire_mode == 0) ? 2 : 1;
             msg.kind = 0;
             id1 = 0xFFFF;
             msg.target_id = ai_get_target_id(F5_PTR_GET(sv->ai, void));
-            msg.steerInterval = (f32)g_Difficulty[cfg->homing_time] * (1.0f / 30.0f);
+            msg.steerInterval = (f32)g_Difficulty[cfg->weap.ext.sub.twin.homing_time] * (1.0f / 30.0f);
             msg.maxActiveTime = 0;
             msg.maxSpeed = 0;
             msg.turnRate = -1.0f;
             msg.avoidGround = 2;
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 0, &m0, &localMtx, 0);
-            hob_inst_get_hardpoint(F5_PTR(void, sv->model), "a_b", 1, &m1, &localMtx, 1);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 0, &m0, &localMtx, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(sv->inst, ModelInst), "a_b", 1, &m1, &localMtx, 1);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m0, 0);
             ai_apply_aim_spread(F5_PTR_GET(sv->ai, void), &m1, 1);
             id0 = 0xFFFF;
-            if (cfg->fire_mode == 0) {
+            if (cfg->weap.ext.sub.twin.fire_mode == 0) {
                 if (ai_check_line_of_fire(F5_PTR_GET(sv->ai, void), &m0, 0, &dmg0) == 1) {
                     id0 = ai_fire_projectile(F5_PTR_GET(sv->ai, void), 0xB, &m0, NULL, 0, 5.0f, dmg0);
                 }
@@ -579,7 +445,7 @@ s32 Turret_AimGun_D(TwinTurretObj *obj) {
                     }
                 }
             }
-            if (cfg->homing != 0) {
+            if (cfg->weap.ext.sub.twin.homing != 0) {
                 if (id0 != 0xFFFF) {
                     actor_send_msg(id0, 0xA, &msg);
                 }
@@ -588,7 +454,7 @@ s32 Turret_AimGun_D(TwinTurretObj *obj) {
                 }
             }
             if (id0 != 0xFFFF || id1 != 0xFFFF) {
-                sndAddEmitter(NULL, sv, &sv->vel, 19.0f, 0.5f, 0, 0x2F, 0x7F, 0x28);
+                sndAddEmitter(NULL, sv, &sv->frame.vel, 19.0f, 0.5f, 0, 0x2F, 0x7F, 0x28);
             }
         }
     }
@@ -614,7 +480,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-void Turret_UpdateMove(GunTurret *turret, f32 dt) {
+void Turret_UpdateMove(TurretVars *turret, f32 dt) {
     Vec3f saved_fwd;
     Mat3x4 rot;
     u8 active;
@@ -625,15 +491,15 @@ void Turret_UpdateMove(GunTurret *turret, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
 
-    saved_fwd = turret->fwd;
+    saved_fwd = turret->frame.fwd;
     sincos_rotate_buffer_apply(&rot, turret->pitch);
     rot_matrix_angle_neg_call(&rot, turret->yaw + 180.0f);
-    hal_MtxTransformPoint(&rot, &saved_fwd, &turret->fwd);
+    hal_MtxTransformPoint(&rot, &saved_fwd, &turret->frame.fwd);
     active = 0;
     if (ai_has_valid_target(F5_PTR_GET(turret->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(turret->ai, void)) == 1) {
         active = 1;
     }
-    turret->fwd = saved_fwd;
+    turret->frame.fwd = saved_fwd;
     if (active == 1) {
         Vec3f *target;
         f32 ang;
@@ -664,7 +530,7 @@ void Turret_UpdateMove(GunTurret *turret, f32 dt) {
             if (ang > 10.0f) {
                 play_snd = 1;
             }
-            max_ang = turret->turn_rate * (dt * 30.0f);
+            max_ang = turret->turnRate * (dt * 30.0f);
             if (ang > max_ang) {
                 ang = max_ang;
             }
@@ -695,19 +561,19 @@ void Turret_UpdateMove(GunTurret *turret, f32 dt) {
                 }
             }
             if (play_snd != 0) {
-                if (turret->snd_active == 0) {
-                    turret->snd_active = 1;
+                if (turret->turnSoundOn == 0) {
+                    turret->turnSoundOn = 1;
                     turret->turnPitch = 0x2000;
-                    sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 8.0f, 0.1f, 7, 0x26, 1, 0x64, 0x28);
+                    sndAddEmitterEx(turret->turnSound, &turret->frame.pos, &turret->frame.vel, 8.0f, 0.1f, 7, 0x26, 1, 0x64, 0x28);
                 }
             } else {
                 goto stop_snd;
             }
         } else {
         stop_snd:
-            if (turret->snd_active == 1) {
-                turret->snd_active = 0;
-                _sndRemoveEmitter(&turret->snd_handle);
+            if (turret->turnSoundOn == 1) {
+                turret->turnSoundOn = 0;
+                _sndRemoveEmitter(turret->turnSound);
             }
         }
     }
@@ -732,14 +598,14 @@ void static_prop_actor_handler(TurretVars *v) {
         break;
     }
     a = F5_PTR_GET(v->actor, TurretActor);
-    hal_MtxSetScale(&F5_PTR_GET(v->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-    sincos_rotate_buffer_scaled(&F5_PTR_GET(v->inst, ModelInst)->local, a->euler.x);
-    rot_matrix_angle_neg_call(&F5_PTR_GET(v->inst, ModelInst)->local, a->euler.y);
-    rot_matrix_angle_fill(&F5_PTR_GET(v->inst, ModelInst)->local, a->euler.z);
-    vec3_add_inplace(&F5_PTR_GET(v->inst, ModelInst)->local, v->pos.x, v->pos.y, v->pos.z);
+    hal_MtxSetScale(F5_PTR_GET(v->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
+    sincos_rotate_buffer_scaled(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.x);
+    rot_matrix_angle_neg_call(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.y);
+    rot_matrix_angle_fill(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.z);
+    vec3_add_inplace(F5_PTR_GET(v->inst, ModelInst)->local, v->frame.pos.x, v->frame.pos.y, v->frame.pos.z);
 }
 
-static __inline__ void node_mtx_begin(Matrix3x4 *m, NodeInfo *info) {
+static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -752,7 +618,7 @@ static __inline__ void node_mtx_begin(Matrix3x4 *m, NodeInfo *info) {
     }
 }
 
-static __inline__ void node_mtx_end(Matrix3x4 *m, NodeInfo *info) {
+static __inline__ void node_mtx_end(f32 *m, NodeInfo *info) {
     if ((info->flags & 9) == 9) {
         vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
@@ -762,7 +628,7 @@ static __inline__ void node_mtx_end(Matrix3x4 *m, NodeInfo *info) {
     }
 }
 
-s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
+s32 Turret_Handler(GameObj *obj, s16 msg, void *data) {
     TurretVars *turret = F5_PTR_GET(obj->data, TurretVars);
 
     switch ((u16)msg) {
@@ -810,19 +676,19 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
             break;
         }
         F5_PTR_SET(turret->inst, ModelInst, hob_inst_create(modelName));
-        turret->pos.x = a->pos.x;
-        turret->pos.y = a->pos.y;
-        turret->pos.z = a->pos.z;
+        turret->frame.pos.x = a->pos.x;
+        turret->frame.pos.y = a->pos.y;
+        turret->frame.pos.z = a->pos.z;
         pose_set_euler(turret, a->euler.x, a->euler.y, a->euler.z);
-        turret->vel.x = turret->vel.y = turret->vel.z = 0.0f;
-        turret->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(turret->inst, ModelInst)->def, ModelDef)->radius) * a->scale.x;
-        hal_MtxSetScale(&F5_PTR_GET(turret->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-        sincos_rotate_buffer_scaled(&F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(&F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(&F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.z);
-        vec3_add_inplace(&F5_PTR_GET(turret->inst, ModelInst)->local, turret->pos.x, turret->pos.y, turret->pos.z);
+        turret->frame.vel.x = turret->frame.vel.y = turret->frame.vel.z = 0.0f;
+        turret->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(turret->inst, ModelInst)->def, ModelDef)->boundingRadius) * a->scale.x;
+        hal_MtxSetScale(F5_PTR_GET(turret->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.z);
+        vec3_add_inplace(F5_PTR_GET(turret->inst, ModelInst)->local, turret->frame.pos.x, turret->frame.pos.y, turret->frame.pos.z);
         F5_PTR_SET(obj->frame, void, turret);
-        F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(turret->inst, ModelInst));
+        F5_PTR_SET(obj->inst, void, F5_PTR_GET(turret->inst, ModelInst));
         if (health > 0) {
             const char *bodyName;
             const char *gunsName;
@@ -851,7 +717,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         } else {
             actor_list_add(g_ObjListIds[10], obj);
         }
-        turret->radius = F5_PTR_GET(F5_PTR_GET(turret->inst, ModelInst)->def, ModelDef)->sphereScale * turret->scale;
+        turret->radius = F5_PTR_GET(F5_PTR_GET(turret->inst, ModelInst)->def, ModelDef)->boundRadius * turret->scale;
         turret->kind = type;
         actor_ai_create(&turret->ai, 0, obj, (void *)Turret_OnAiReset, NULL);
         turret->yaw = 0.0f;
@@ -898,18 +764,18 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
             }
             if (g_ScriptBytes[scriptIndex] == 1) {
                 Vec3f saved;
-                Matrix3x4 m;
+                Mat3x4 m;
                 u8 inRange;
 
                 ai_acquire_target(F5_PTR_GET(turret->ai, void), F5_PTR_GET(turret->actor, TurretActor)->targetMode1, 6, dt);
                 turret->state = 1;
-                Turret_UpdateMove((GunTurret *)turret, dt);
-                saved = turret->fwd;
+                Turret_UpdateMove(turret, dt);
+                saved = turret->frame.fwd;
                 sincos_rotate_buffer_apply(&m, turret->pitch);
                 rot_matrix_angle_neg_call(&m, turret->yaw + 180.0f);
-                hal_MtxTransformPoint(&m, &saved, &turret->fwd);
+                hal_MtxTransformPoint(&m, &saved, &turret->frame.fwd);
                 inRange = ai_is_target_in_alt_cone(F5_PTR_GET(turret->ai, void));
-                turret->fwd = saved;
+                turret->frame.fwd = saved;
                 if (inRange != 0) {
                     ai_update_weapon(F5_PTR_GET(turret->ai, void), dt, 0, 0.0f);
                 }
@@ -921,21 +787,21 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
             if ((f64)turret->blastTimer <= 0.0) {
                 Vec3f pos;
                 turret->blastTimer = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 800.0f)) + (f64)0.1f);
-                pos.x = turret->pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
-                pos.y = (f32)((f64)turret->pos.y - fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) * 4.0f)));
-                pos.z = turret->pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
+                pos.x = turret->frame.pos.x + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
+                pos.y = (f32)((f64)turret->frame.pos.y - fabs((f64)((((f32)(Rand_Next() & 0x7F) - 64.0f) / 320.0f) * 4.0f)));
+                pos.z = turret->frame.pos.z + (((f32)(Rand_Next() & 0x7F) - 64.0f) / 400.0f) * 4.0f;
                 explosion_spawn(&pos);
-                sndAddEmitter(0, &turret->pos, &turret->vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
+                sndAddEmitter(0, &turret->frame.pos, &turret->frame.vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
                 turret->blastsLeft--;
                 if (turret->blastsLeft <= 0) {
                     s32 count;
                     s32 i;
-                    ion_spark_spawn(&turret->pos, turret->radius * 3.0f);
-                    Shockwave_Spawn(&turret->pos);
-                    sndAddEmitter(0, &turret->pos, &turret->vel, 25.0f, 0.8f, 0, 0x25, 0x7F, 0x5A);
+                    ion_spark_spawn(&turret->frame.pos, turret->radius * 3.0f);
+                    Shockwave_Spawn(&turret->frame.pos);
+                    sndAddEmitter(0, &turret->frame.pos, &turret->frame.vel, 25.0f, 0.8f, 0, 0x25, 0x7F, 0x5A);
                     turret->state = 3;
                     static_prop_actor_handler(turret);
-                    F5_PTR_SET(obj->inst, ModelInst, NULL);
+                    F5_PTR_SET(obj->inst, void, NULL);
                     actor_list_remove(turret->objNode, obj);
                     if (turret->kind != 2) {
                         count = (s16)(Rand_Next() % 4) + 3;
@@ -945,9 +811,9 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
                     for (i = 0; i < count; i++) {
                         Vec3f p, v;
                         random_cone_dir(&p, &v, turret->radius * 0.5f, 0x3C, 0, 0);
-                        p.x += turret->pos.x;
-                        p.y += turret->pos.y;
-                        p.z += turret->pos.z;
+                        p.x += turret->frame.pos.x;
+                        p.y += turret->frame.pos.y;
+                        p.z += turret->frame.pos.z;
                         vec3_scale_random_range(&v, 3.0f, 4.0f);
                         if (turret->kind != 2) {
                             f32 spin = (f32)(fabs((f64)(((f32)(Rand_Next() & 0x7F) - 64.0f) / 12.8f)) + 12.0);
@@ -967,19 +833,19 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
         }
         if (turret->kind != 1) {
             f32 step = dt * 4.0f;
-            if (turret->flash < 1.0f) {
-                turret->flash += step;
-                if (turret->flash > 1.0f) {
-                    turret->flash = 1.0f;
+            if (turret->flash.f < 1.0f) {
+                turret->flash.f += step;
+                if (turret->flash.f > 1.0f) {
+                    turret->flash.f = 1.0f;
                     turret->recoil = 0.0f;
-                } else if (turret->flash < 0.2f) {
-                    turret->recoil = turret->flash * 5.0f;
+                } else if (turret->flash.f < 0.2f) {
+                    turret->recoil = turret->flash.f * 5.0f;
                 } else {
-                    turret->recoil = 1.0f - (turret->flash - 0.2f) * 1.25f;
+                    turret->recoil = 1.0f - (turret->flash.f - 0.2f) * 1.25f;
                 }
             }
         }
-        if (level_obj_in_despawn_range(&turret->pos) != 0) {
+        if (level_obj_in_despawn_range(&turret->frame.pos) != 0) {
             turret->farTicks = 0;
         } else {
             turret->farTicks++;
@@ -994,39 +860,39 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
     case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         if (turret->state != 3) {
-            Matrix3x4 *m;
+            f32 *m;
             NodeInfo *info;
 
-            m = &F5_PTR_GET(turret->tnode_Body, ModelNode)->local;
+            m = F5_PTR_GET(turret->tnode_Body, ModelNode)->local;
             info = F5_PTR_GET(turret->turretInfo, NodeInfo);
             node_mtx_begin(m, info);
             rot_matrix_angle_neg_call(m, turret->yaw);
             node_mtx_end(m, info);
 
-            m = &F5_PTR_GET(turret->tnode_Guns, ModelNode)->local;
+            m = F5_PTR_GET(turret->tnode_Guns, ModelNode)->local;
             info = F5_PTR_GET(turret->gunsInfo, NodeInfo);
             node_mtx_begin(m, info);
             sincos_rotate_buffer_scaled(m, turret->pitch);
             node_mtx_end(m, info);
 
-            m = &F5_PTR_GET(turret->tnode_Barrels, ModelNode)->local;
+            m = F5_PTR_GET(turret->tnode_Barrels, ModelNode)->local;
             info = F5_PTR_GET(turret->barrelsInfo, NodeInfo);
             node_mtx_begin(m, info);
             vec3_add_inplace(m, 0.0f, 0.0f, turret->recoil * 4.0f);
             node_mtx_end(m, info);
         }
         if (turret->turnSoundOn != 0) {
-            sndUpdateEmitter(turret->turnSound, &turret->pos, &turret->vel, 100);
+            sndUpdateEmitter(turret->turnSound, &turret->frame.pos, &turret->frame.vel, 100);
             sndFXPitchbend(sndEmitterVoiceID(turret->turnSound), turret->turnPitch);
         }
         Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(turret->inst, ModelInst), turret, turret->radius);
         break;
     }
     case MSG_HIT: {
-        ObjHitMsg *hit = (ObjHitMsg *)data;
+        HitMsg *hit = (HitMsg *)data;
         if (ai_get_hp(F5_PTR_GET(turret->ai, void)) > 0) {
             weapon_hit_fx_spawn(hit);
-            sndAddEmitter(0, &turret->pos, &turret->vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
+            sndAddEmitter(0, &turret->frame.pos, &turret->frame.vel, 24.0f, 0.5f, 0, 0x29, 0x7F, 0x50);
             if (ai_sub_hp(F5_PTR_GET(turret->ai, void), hit->damage) <= 0) {
                 if (turret->turnSoundOn == 1) {
                     turret->turnSoundOn = 0;
@@ -1036,7 +902,7 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
                 turret->blastTimer = 0.0f;
                 turret->blastsLeft = (s16)(Rand_Next() % 3) + 3;
                 if (g_CurrentLevelId != 0x11) {
-                    dust_cloud_emitter_spawn(&turret->pos, 0xFFFF, 1.6f, 0.7f, 1.2f, 1.5f);
+                    dust_cloud_emitter_spawn(&turret->frame.pos, 0xFFFF, 1.6f, 0.7f, 1.2f, 1.5f);
                 }
                 actor_list_remove(turret->targetNode, obj);
                 actor_list_remove(turret->sideNode, obj);
@@ -1085,16 +951,16 @@ s32 Turret_Handler(TurretObj *obj, s16 msg, void *data) {
     return 1;
 }
 
-s32 Turret_AimGun_B(TurretAimWrapB *wrap) {
+s32 Turret_AimGun_B(GameObj *wrap) {
     Mat3x4 mat;
     f32 spd;
-    TurretAimObjB *obj = F5_PTR_GET(wrap->obj, TurretAimObjB);
+    TurretVars *obj = F5_PTR_GET(wrap->data, TurretVars);
 
-    hob_inst_get_hardpoint(F5_PTR(void, obj->model), s_ro_a, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, ModelInst), s_ro_a, 0, &mat, 0, 0);
     ai_apply_aim_spread(F5_PTR_GET(obj->ai, void), &mat, 0);
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, 0, &spd) == 1) {
         ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_gunturret_shot_spread, 1, 10.0f, spd);
-        sndAddEmitter(NULL, obj, obj->vel, 15.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
+        sndAddEmitter(NULL, obj, &obj->frame.vel, 15.0f, 0.5f, 0, 0x15, 0x7F, 0x28);
     }
     return 0;
 }

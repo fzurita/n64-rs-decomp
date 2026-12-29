@@ -1,12 +1,7 @@
 /* Merged Pure-C TU: main/engine/fx/weapons (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
-#include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
 typedef struct {
     Vec3f scale;
     F5_PTR_CELL(void) frame;
@@ -17,40 +12,20 @@ typedef struct {
     u16 damage;
 } WeaponParams;
 typedef struct {
-    u32 pad0;
+    s32 completionTime;
     s32 shotsFired;
 } PlayerStats;
 typedef struct {
-    u16 laserEnemy[4];
-    u16 ion[4];
-    u16 bomb[4];
-    u16 missile[4];
-    u16 seeker[4];
-    u16 rocket[4];
-    u16 pad30[4];
-    u16 laserPlayer[4];
-} DamageTable;
-typedef struct { u8 pad[0xC]; u32 flags; } WeaponHalObject;
-typedef struct { u8 pad[0x10]; F5_PTR_CELL(WeaponHalObject) obj; } WeaponModelRoot;
-typedef struct { u8 pad[0x10]; F5_PTR_CELL(WeaponModelRoot) root; } WeaponModelDef;
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
+    F5_PTR_CELL(void) source;
+    u32 flags;
+} HalObject;
 typedef struct {
     u16 listId;
     u16 node;
     u16 next;
 } Iter;
-typedef struct {
-    u8 pad0[0x24];
-    Vec3f dir;
-} RaySrc;
-typedef struct {
-    u8 pad0[0xC];
-    F5_PTR_CELL(void) model;
-} Entity;
-typedef struct {
-    u8 pad0[0xC];
-    Vec3f hitPos;
-    f32 dist;
-} WorldHit;
 typedef struct {
     f32 x, y, z;
     f32 radius;
@@ -60,13 +35,6 @@ typedef struct {
     s8 colour2;
     f32 rate;
 } DLightParams;
-typedef struct {
-    s32 modelInst;
-    Vec3f pos;
-    Vec3f vel;
-    u8 pad1C[0xB6 - 0x1C];
-    u16 selfId;
-} Mover;
 
 extern u8 g_InFrontend;
 extern PlayerStats g_MissionStats;
@@ -74,7 +42,7 @@ extern s32 g_Difficulty;
 extern F5_PTR_CELL(void) k_weapon_model_names[15];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
-extern F5_PTR_CELL(WeaponModelDef) g_weapon_models[15];
+extern F5_PTR_CELL(ModelDef) g_weapon_models[15];
 extern u8 g_laser_snd_free_count;
 extern s8 g_laser_snd_free_slots[4];
 extern u16 g_weapon_bomb_texmat;
@@ -95,13 +63,13 @@ extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern void hob_model_load(void *, void *, u16, u32);
-extern WeaponModelDef *hob_model_find_simple(void *);
+extern ModelDef *hob_model_find_simple(void *);
 extern void missile_sound_pool_init(void);
 extern void explosions_init(void);
 extern void *asset_load_file(void *);
 extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
-extern Entity *Obj_Get(u16);
+extern GameObj *Obj_Get(u16);
 extern void heap_free(void *);
 extern s32 DLight_Handler(void *, u32, void *);
 extern u16 actor_create(void *, void *, s32, s8);
@@ -248,10 +216,10 @@ void weapons_init(void) {
     hob_model_load("weapons", 0, 0, 0);
     for (i = 0; i < 15; i++) {
         if (F5_PTR_GET(k_weapon_model_names[i], void) != NULL) {
-            F5_PTR_SET(g_weapon_models[i], WeaponModelDef, hob_model_find_simple(F5_PTR_GET(k_weapon_model_names[i], void)));
-            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_weapon_models[i], WeaponModelDef)->root, WeaponModelRoot)->obj, WeaponHalObject)->flags |= 0x10000;
+            F5_PTR_SET(g_weapon_models[i], ModelDef, hob_model_find_simple(F5_PTR_GET(k_weapon_model_names[i], void)));
+            F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_weapon_models[i], ModelDef)->root, ModelNode)->objects, HalObject)->flags |= 0x10000;
         } else {
-            F5_PTR_SET(g_weapon_models[i], WeaponModelDef, NULL);
+            F5_PTR_SET(g_weapon_models[i], ModelDef, NULL);
         }
     }
     g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
@@ -275,24 +243,24 @@ void weapons_init(void) {
     g_ScriptValue = 0.5f;
 }
 
-u16 Weapon_FindTargetAhead(RaySrc *ray, f32 range, u16 ignore_id, u16 list_id, WorldHit *hit) {
+u16 Weapon_FindTargetAhead(ObjFrame *ray, f32 range, u16 ignore_id, u16 list_id, WorldHit *hit) {
     Iter iter;
     Vec3f scaled;
     u16 cur;
     u16 best;
     f32 bestDist;
 
-    scaled.x = ray->dir.x * range;
-    scaled.y = ray->dir.y * range;
+    scaled.x = ray->vel.x * range;
+    scaled.y = ray->vel.y * range;
     best = 0xFFFF;
     bestDist = 2.0f;
-    scaled.z = ray->dir.z * range;
+    scaled.z = ray->vel.z * range;
     for (cur = actor_list_iter_begin(list_id, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (ignore_id == 0xFFFF || ignore_id != cur) {
-            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
+            void *col = F5_PTR_GET(Obj_Get(cur)->inst, void);
             if (col != NULL && coll_ray_vs_model(col, ray, &scaled, hit) != 0) {
-                if (hit->dist < bestDist) {
-                    bestDist = hit->dist;
+                if (hit->frac < bestDist) {
+                    bestDist = hit->frac;
                     best = cur;
                 }
             }
@@ -301,17 +269,17 @@ u16 Weapon_FindTargetAhead(RaySrc *ray, f32 range, u16 ignore_id, u16 list_id, W
     return best;
 }
 
-u16 Weapon_FindTargetNear(RaySrc *ray, u16 owner_id, f32 range, u16 ignore_id, u16 list_id, void *hit) {
+u16 Weapon_FindTargetNear(ObjFrame *ray, u16 owner_id, f32 range, u16 ignore_id, u16 list_id, void *hit) {
     Iter iter;
     Vec3f scaled;
     u16 cur;
 
-    scaled.x = ray->dir.x * range;
-    scaled.y = ray->dir.y * range;
-    scaled.z = ray->dir.z * range;
+    scaled.x = ray->vel.x * range;
+    scaled.y = ray->vel.y * range;
+    scaled.z = ray->vel.z * range;
     for (cur = actor_list_iter_begin(list_id, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
         if (cur != owner_id && (ignore_id == 0xFFFF || ignore_id != cur)) {
-            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
+            void *col = F5_PTR_GET(Obj_Get(cur)->inst, void);
             if (col != NULL && coll_ray_vs_model(col, ray, &scaled, hit) != 0) {
                 return cur;
             }
@@ -357,23 +325,23 @@ void weapon_reload_bomb_sprite(void) {
     g_weapon_bomb_texmat = tex_load_single(sTieBomb, 0, 0);
 }
 
-s32 Missile_FindTarget(Mover *mover, s32 unused, Vec3f *out_pos, u16 list_id) {
+s32 Missile_FindTarget(CraftVars *mover, s32 unused, Vec3f *out_pos, u16 list_id) {
     Iter iter;
     u16 cur;
 
-    g_MissileRayDelta.x = mover->vel.x * 0.5f;
-    g_MissileRayDelta.y = mover->vel.y * 0.5f;
-    g_MissileRayDelta.z = mover->vel.z * 0.5f;
+    g_MissileRayDelta.x = mover->fwd.x * 0.5f;
+    g_MissileRayDelta.y = mover->fwd.y * 0.5f;
+    g_MissileRayDelta.z = mover->fwd.z * 0.5f;
     if (g_MissileRayDelta.x == 0.0f && g_MissileRayDelta.y == 0.0f && g_MissileRayDelta.z == 0.0f) {
         return 0;
     }
     for (cur = actor_list_iter_begin(list_id, &iter); cur != 0xFFFF; cur = List_Next(&iter)) {
-        if (mover->selfId != cur) {
-            void *col = F5_PTR_GET(Obj_Get(cur)->model, void);
+        if (mover->objId != cur) {
+            void *col = F5_PTR_GET(Obj_Get(cur)->inst, void);
             if (col != NULL && coll_ray_vs_model(col, &mover->pos, &g_MissileRayDelta, &g_MissileRayHit) != 0) {
-                out_pos->x = g_MissileRayHit.hitPos.x;
-                out_pos->y = g_MissileRayHit.hitPos.y;
-                out_pos->z = g_MissileRayHit.hitPos.z;
+                out_pos->x = g_MissileRayHit.normal.x;
+                out_pos->y = g_MissileRayHit.normal.y;
+                out_pos->z = g_MissileRayHit.normal.z;
                 return 1;
             }
         }

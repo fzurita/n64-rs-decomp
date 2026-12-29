@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/actors/actor_droid_fighter (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum AtatState {
@@ -24,22 +25,6 @@ typedef enum AtatFallStep {
 } AtatFallStep;
 
 typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    Vec3f pos;
-    f32 rest[9];
-} ObjFrame;
-typedef struct {
-    u8 pad0[0xC];
-    F5_PTR_CELL(void) model;
-} GameObj;
-typedef struct {
-    f32 m[12];
-} Mat3x4;
-typedef struct {
     s16 kind;
     s16 targetId;
     u8 pad4[8];
@@ -48,95 +33,16 @@ typedef struct {
     u8 pad14[0xC];
 } Msg58;
 typedef struct {
-    u8 pad0[0x24];
-    f32 vel[3];
-    s32 model;
-    s32 pad34;
-    F5_PTR_CELL(void) ai;
-} AiObj;
-typedef struct {
-    s32 pad0;
-    F5_PTR_CELL(AiObj) obj;
-} AiWrap;
-typedef struct {
     f32 q[4];
 } Quat;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
-    u8 pad30[8];
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0x18];
-    f32 scale;
-    f32 yaw;
-    f32 pitch;
-    u8 pad60[0x33];
-    u8 snd_active;
-    s32 snd_handle;
-    u8 pad98[0xF8 - 0x98];
-    f32 turn_rate;
-} AtAtTurret;
-typedef struct {
-    u8 pad0[0x18];
-    F5_PTR_CELL(void) child;
-} ModelInstChild;
 typedef struct {
     u8 pad0[0x198];
     u16 myId;
 } AiRecId;
 typedef struct {
-    u8 pad0[0x24]; u8 vel[0xC]; F5_PTR_CELL(ModelInstChild) inst; F5_PTR_CELL(void) l3dParam; F5_PTR_CELL(void) ai; u8 pad3C[0x18]; f32 scale;
-    u8 pad58[0x15]; s8 fallStep; u8 foot; u8 clip; F5_PTR_CELL(void) animData[2]; s32 animObj; s32 animHandle;
-    f32 phase; f32 clipLength; f32 stride; u8 pad8C[4]; s8 nextClip; u8 pad91[0x56]; s8 soundIndex; u8 padE8[8]; f32 soundPhase; f32 nextSound;
-} AtatAnimVars;
-typedef struct {
-    Vec3f pos;
-    f32 m[9];
-} HardpointFrame;
-typedef struct {
     s32 a;
     s32 b;
 } Iter;
-typedef struct {
-    u8 pad0[0x18];
-    s8 kind;
-    u8 pad19[0x07];
-} Msg68;
-typedef struct {
-    u8 pad0[0x30];
-    s32 model;
-    u8 pad34[0x54 - 0x34];
-    f32 scale;
-    u8 pad58[0x6E - 0x58];
-    u8 foot;
-} AtatStompVars;
-typedef struct {
-    Vec3f pos;
-    Vec3f fwd;
-    Vec3f up;
-    Vec3f right;
-} AtatBodyFrame;
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} Color4;
-typedef struct {
-    u8 pad0[0x4C];
-    u32 flags;
-} ObjCfg;
-typedef struct {
-    Vec3f pos;
-    u8 padC[0x18];
-    Vec3f vel;
-    s32 model;
-    F5_PTR_CELL(ObjCfg) cfg;
-    u8 pad38[0x50 - 0x38];
-    f32 radius;
-    f32 scale;
-} BigObj;
 typedef struct {
     f32 radius;
     Vec3f pos;
@@ -173,30 +79,6 @@ typedef struct {
     u32 meshFlags;
     u16 flags;
 } FxDesc;
-typedef struct { u8 pad_0[0x30]; s32 inst; u8 pad_1[0x4]; F5_PTR_CELL(AiRecId) ai; } AtatFallFxVars;
-typedef struct {
-    f32 m[3][4];
-} AtatMtx34;
-typedef struct {
-    Vec3f pos;
-    f32 orient[6];
-    Vec3f vel;
-} ObjBody;
-typedef struct {
-    u8 pad00[0x14];
-    u16 flags;
-    u16 id;
-    u8 pad18[0x04];
-} ObjBase;
-typedef struct {
-    u8 pad00[0x04];
-    F5_PTR_CELL(void) data;
-    F5_PTR_CELL(void) frame;
-    F5_PTR_CELL(void) model;
-    u8 pad10[0x04];
-    u16 flags;
-    u16 id;
-} Obj;
 typedef struct {
     u8 pad00[0x02];
     u8 kind;
@@ -244,16 +126,6 @@ typedef struct {
     f32 downHealth;  /* 0xDC */
 } AtatActor;
 typedef struct {
-    u8 pad00[0x34];
-    f32 radius;      /* 0x34 */
-    u8 pad38[0x0C];
-    f32 sphereScale; /* 0x44 */
-} ModelDef;
-typedef struct {
-    u8 pad00[0x1C];
-    AtatMtx34 local;    /* 0x1C */
-} ModelNode;
-typedef struct {
     u8 pad00[0x4C];
     s32 flags;       /* 0x4C */
     Vec3f pivot;     /* 0x50 */
@@ -261,15 +133,6 @@ typedef struct {
     f32 rot[4];      /* 0x68 */
     Vec3f trans;     /* 0x78 */
 } ModelNodeInfo;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;   /* 0x00 */
-    F5_PTR_CELL(f32) lodDist;    /* 0x04 */
-    u16 flags;       /* 0x08 */
-    u8 pad0A[0x0E];
-    F5_PTR_CELL(void) child;       /* 0x18 */
-    u8 pad1C[0x0C];
-    AtatMtx34 local;    /* 0x28 */
-} ModelInst;
 typedef struct {
     u8 pad00[0x04];
     f32 offsFwd;     /* 0x04 */
@@ -279,10 +142,10 @@ typedef struct {
     f32 maxAlpha;    /* 0x18 */
 } Shadow;
 typedef struct {
-    ObjBody body;            /* 0x00..0x2F */
+    ObjFrame body;           /* 0x00..0x2F */
     F5_PTR_CELL(ModelInst) inst;         /* 0x30 */
     F5_PTR_CELL(AtatActor) l3dParam;     /* 0x34 */
-    F5_PTR_CELL(void) ai;                /* 0x38 */
+    F5_PTR_CELL(AiRecId) ai;             /* 0x38 */
     F5_PTR_CELL(ModelNode) tnodeNeck;    /* 0x3C */
     F5_PTR_CELL(ModelNode) tnodeHead;    /* 0x40 */
     F5_PTR_CELL(ModelNodeInfo) neckInfo; /* 0x44 */
@@ -300,7 +163,7 @@ typedef struct {
     u16 walkerNode;          /* 0x6A */
     u8 scriptKill;           /* 0x6C */
     s8 fallStep;             /* 0x6D */
-    s8 foot;                 /* 0x6E */
+    u8 foot;                 /* 0x6E */
     u8 clip;                 /* 0x6F */
     F5_PTR_CELL(void) animData[2];         /* 0x70 */
     s32 animObj;             /* 0x78 */
@@ -314,35 +177,20 @@ typedef struct {
     u8 destroyed;            /* 0x92 */
     u8 turnSoundOn;          /* 0x93 */
     u8 turnSound[0x44];      /* 0x94 */
-    s32 turnFlags;               /* 0xD8 */
+    s32 turnFlags;           /* 0xD8 */
     f32 savedSpeed;          /* 0xDC */
     u16 bodyTarget;          /* 0xE0 */
     u16 headTarget;          /* 0xE2 */
     s16 farTicks;            /* 0xE4 */
     u8 state;                /* 0xE6 */
     s8 soundIndex;           /* 0xE7 */
-    u16 killReceiver;               /* 0xEA */
+    u16 killReceiver;        /* 0xE8 */
     F5_PTR_CELL(void) killArg;           /* 0xEC */
     f32 soundPhase;          /* 0xF0 */
     f32 nextSound;           /* 0xF4 */
     f32 blowTimer;           /* 0xF8 */
     f32 lodTimer;            /* 0xFC */
 } Atat;
-typedef struct {
-    F5_PTR_CELL(void) view;
-    F5_PTR_CELL(void) pad04;
-    F5_PTR_CELL(void) shadowList;
-} DrawMsgArgs;
-typedef struct {
-    u8 pad00[0x24];
-    F5_PTR_CELL(const char) part;
-} WorldHit;
-typedef struct {
-    u16 sourceId;
-    u8 pad02[0x04];
-    u16 damage;
-    F5_PTR_CELL(WorldHit) pos;
-} ObjHitMsg;
 typedef struct {
     union {
         struct {
@@ -362,7 +210,7 @@ typedef struct {
 } SfxDetachParams;
 typedef struct {
     u8 pad00[0x28];
-    AtatMtx34 view;
+    Mat3x4 view;
 } ActiveCam;
 
 extern F5_PTR_CELL(char) g_atat_tow_corner_locators[];
@@ -408,21 +256,21 @@ extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(void *, void *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
-extern void ai_predict_target_pos(AtAtTurret *, Vec3f *, f32, Vec3f *);
+extern void ai_predict_target_pos(Atat *, Vec3f *, f32, Vec3f *);
 extern void Ai_SaveState(void *, void *);
 extern f64 fabs(f64);
-extern void Shockwave_Spawn(BigObj *);
+extern void Shockwave_Spawn(Atat *);
 extern void ion_spark_spawn(Vec3f *, f32);
-extern void shadow_spawn_static_decal(AtatBodyFrame *, f32, f32, s32);
+extern void shadow_spawn_static_decal(ObjFrame *, f32, f32, s32);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
 extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
-extern u16 dust_cloud_emitter_spawn(AtatBodyFrame *, u16, f32, f32, f32, f32);
+extern u16 dust_cloud_emitter_spawn(ObjFrame *, u16, f32, f32, f32, f32);
 extern u16 glow_pulse_spawn_simple(Vec3f *, u16, f32, f32, f32);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern u16 particle_emitter_create(void *);
@@ -432,16 +280,16 @@ extern float fabsf(float);
 extern void heap_free(void *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
 extern void c_memcpy(void *, const void *, s32);
-extern void hal_MtxMul(AtatMtx34 *, AtatMtx34 *, AtatMtx34 *);
-extern void hal_MtxIdentity(AtatMtx34 *);
-extern void vec3_add_inplace(AtatMtx34 *, f32, f32, f32);
-extern void matrix_scale_mul(AtatMtx34 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(AtatMtx34 *, f32);
-extern void rot_matrix_angle_fill(AtatMtx34 *, f32);
-extern void hal_MtxSetScale(AtatMtx34 *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(AtatMtx34 *, f32 *);
-extern u16 actor_list_add(u16, Obj *);
-extern void actor_list_remove(u16, Obj *);
+extern void hal_MtxMul(void *, void *, void *);
+extern void hal_MtxIdentity(void *);
+extern void vec3_add_inplace(void *, f32, f32, f32);
+extern void matrix_scale_mul(void *, f32, f32, f32);
+extern void sincos_rotate_buffer_scaled(void *, f32);
+extern void rot_matrix_angle_fill(void *, f32);
+extern void hal_MtxSetScale(void *, f32, f32, f32);
+extern void quat_to_matrix_convert_b(void *, f32 *);
+extern u16 actor_list_add(u16, GameObj *);
+extern void actor_list_remove(u16, GameObj *);
 extern void actor_destroy(u16);
 extern u16 Attach_CreateAtLocator(u16, const char *, Vec3f *);
 extern void *Actor_Find(const char *);
@@ -449,14 +297,14 @@ extern s32 level_obj_in_despawn_range(Atat *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
-extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, ModelInst *, ObjBody *, f32);
+extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, ModelInst *, ObjFrame *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void hob_inst_release_slot(ModelInst *);
-extern void pose_set_euler(ObjBody *, f32, f32, f32);
+extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern s32 World_LineOfSight(void *, void *, void *, void *);
 extern Shadow *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, ObjBody *, Shadow *);
+extern void shadow_mesh_submit(void *, void *, ObjFrame *, Shadow *);
 extern void weapon_hit_fx_spawn(void *);
 extern void SfxObj_InitDetachParams(SfxDetachParams *);
 extern u16 SfxObj_Detach(void *, void *, void *);
@@ -474,9 +322,9 @@ extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern s32 ai_get_hp(void *);
 extern s32 ai_sub_hp(void *, s32);
 extern void ai_clear_target(void *);
-extern void actor_entry_mark_dead(Obj *);
+extern void actor_entry_mark_dead(GameObj *);
 extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Ai_CountMode1(Obj *);
+extern void Ai_CountMode1(GameObj *);
 extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
 extern void AiMove_Update(void *, f32);
 extern void ai_path_update_flags(void *, s32, s32);
@@ -498,7 +346,7 @@ extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void rot_matrix_angle_fill_b(void *, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-s32 Atat_AimGun(AiWrap *wrap, s32 barrel);
+s32 Atat_AimGun(GameObj *wrap, s32 barrel);
 
 u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *out_corner) {
     u8 iter[8];
@@ -524,7 +372,7 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
             s32 idx = 0;
             while (F5_PTR_GET(g_atat_tow_corner_locators[idx], char) != NULL) {
                 f32 d;
-                hob_inst_get_hardpoint(F5_PTR_GET(obj->model, void), F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &frame, NULL, 0);
+                hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &frame, NULL, 0);
                 diff.x = player_pos->x - frame.pos.x;
                 diff.y = player_pos->y - frame.pos.y;
                 diff.z = player_pos->z - frame.pos.z;
@@ -551,13 +399,13 @@ u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s
             if ((idx & 3) == 0) {
                 idx = base;
             }
-            hob_inst_get_hardpoint(F5_PTR_GET(best_obj->model, void), F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &out_frames[i], NULL, 0);
+            hob_inst_get_hardpoint(F5_PTR_GET(best_obj->inst, void), F5_PTR_GET(g_atat_tow_corner_locators[idx], char), 0, &out_frames[i], NULL, 0);
         }
     }
     return best_id;
 }
 
-void Atat_OnAiReset(Obj *obj) {
+void Atat_OnAiReset(GameObj *obj) {
     Atat *atat = (Atat *)F5_PTR_GET(obj->data, void);
     AtatActor *actor = F5_PTR_GET(atat->l3dParam, AtatActor);
     s32 health = Ai_InitHealth(F5_PTR_GET(atat->ai, void), actor->health, actor);
@@ -584,16 +432,16 @@ void Atat_OnAiReset(Obj *obj) {
     }
 }
 
-s32 Atat_AimGun(AiWrap *wrap, s32 barrel) {
+s32 Atat_AimGun(GameObj *wrap, s32 barrel) {
     Mat3x4 mat;
     Msg58 msg;
-    AiObj *obj = F5_PTR_GET(wrap->obj, AiObj);
+    Atat *obj = F5_PTR_GET(wrap->data, Atat);
 
     if (barrel == 0) {
-        hob_inst_get_hardpoint(F5_PTR(void, obj->model), "a", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, ModelInst), "a", 0, &mat, 0, 0);
         ai_set_weapon_sub_delay(F5_PTR_GET(obj->ai, void), 1.0f / 15.0f, 0);
     } else {
-        hob_inst_get_hardpoint(F5_PTR(void, obj->model), "b", 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, ModelInst), "b", 0, &mat, 0, 0);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, NULL) == 1) {
         msg.kind = 0;
@@ -601,7 +449,7 @@ s32 Atat_AimGun(AiWrap *wrap, s32 barrel) {
         msg.maxSpeed = 5.0f;
         msg.turnRate = 10.0f;
         actor_send_msg(ai_fire_projectile(F5_PTR_GET(obj->ai, void), 5, &mat, &g_atat_shot_spread, 1, 10.0f, -1.0f), 10, &msg);
-        sndAddEmitter(NULL, obj, obj->vel, 20.0f, 0.4f, 0, 12, 120, 40);
+        sndAddEmitter(NULL, obj, &obj->body.vel, 20.0f, 0.4f, 0, 12, 120, 40);
     }
     return 0;
 }
@@ -625,7 +473,7 @@ static __inline__ f32 signed_angle(Vec3f *u, Vec3f *v) {
     return ang;
 }
 
-void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
+void Atat_UpdateMove(Atat *turret, f32 dt) {
     Mat3x4 mat;
     Mat3x4 inv;
     Vec3f dir;
@@ -657,15 +505,15 @@ void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
             Vec3f axis;
             Quat q;
             if (ang > 5.0f) {
-                if (turret->snd_active == 0) {
-                    turret->snd_active = 1;
-                    sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                if (turret->turnSoundOn == 0) {
+                    turret->turnSoundOn = 1;
+                    sndAddEmitterEx(turret->turnSound, &turret->body.pos, &turret->body.vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
-            } else if (turret->snd_active == 1) {
-                turret->snd_active = 0;
-                _sndRemoveEmitter(&turret->snd_handle);
+            } else if (turret->turnSoundOn == 1) {
+                turret->turnSoundOn = 0;
+                _sndRemoveEmitter(turret->turnSound);
             }
-            max_ang = turret->turn_rate * dt;
+            max_ang = turret->blowTimer * dt;
             if (ang > max_ang) {
                 ang = max_ang;
             }
@@ -697,9 +545,9 @@ void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
                 turret->pitch = -30.0f;
             }
         } else {
-            if (turret->snd_active == 1) {
-                turret->snd_active = 0;
-                _sndRemoveEmitter(&turret->snd_handle);
+            if (turret->turnSoundOn == 1) {
+                turret->turnSoundOn = 0;
+                _sndRemoveEmitter(turret->turnSound);
             }
         }
     } else {
@@ -719,15 +567,15 @@ void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
             Vec3f axis2;
             Quat q2;
             if (ang > 5.0f) {
-                if (turret->snd_active == 0) {
-                    turret->snd_active = 1;
-                    sndAddEmitterEx(&turret->snd_handle, &turret->pos, &turret->vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
+                if (turret->turnSoundOn == 0) {
+                    turret->turnSoundOn = 1;
+                    sndAddEmitterEx(turret->turnSound, &turret->body.pos, &turret->body.vel, 9.0f, 0.1f, 7, 0x48, 1, 0x6E, 0x28);
                 }
-            } else if (turret->snd_active == 1) {
-                turret->snd_active = 0;
-                _sndRemoveEmitter(&turret->snd_handle);
+            } else if (turret->turnSoundOn == 1) {
+                turret->turnSoundOn = 0;
+                _sndRemoveEmitter(turret->turnSound);
             }
-            max_ang = turret->turn_rate * dt;
+            max_ang = turret->blowTimer * dt;
             if (ang > max_ang) {
                 ang = max_ang;
             }
@@ -749,15 +597,15 @@ void Atat_UpdateMove(AtAtTurret *turret, f32 dt) {
             }
             turret->pitch = pitch;
         } else {
-            if (turret->snd_active == 1) {
-                turret->snd_active = 0;
-                _sndRemoveEmitter(&turret->snd_handle);
+            if (turret->turnSoundOn == 1) {
+                turret->turnSoundOn = 0;
+                _sndRemoveEmitter(turret->turnSound);
             }
         }
     }
 }
 
-void Atat_SwitchAnim(AtatAnimVars *atat) {
+void Atat_SwitchAnim(Atat *atat) {
     f32 strideSpeed;
     f32 nextPhase;
     f32 rate;
@@ -769,11 +617,11 @@ void Atat_SwitchAnim(AtatAnimVars *atat) {
     strideSpeed = atat->clipLength * atat->stride;
     atat->stride = 0.101220004f / atat->scale;
     atat->clipLength = 1.0f / strideSpeed;
-    sndAddEmitter(0, atat, atat->vel, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
+    sndAddEmitter(0, atat, &atat->body.vel, 24.0f, 0.8f, 0, 0x5F, 0x7F, 0x7F);
     atat->fallStep = 0;
     Ai_SaveState(F5_PTR_GET(atat->ai, void), F5_PTR_GET(atat->l3dParam, void));
     atat->clipLength = 1.0f / (atat->clipLength * atat->stride);
-    animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInstChild)->child, void), F5_PTR_GET(atat->animData[atat->clip], void));
+    animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->rootNode, void), F5_PTR_GET(atat->animData[atat->clip], void));
     atat->animObj = animObj;
     atat->animHandle = asys_EnableTrack(animObj, 0);
     rate = atat->clipLength;
@@ -794,12 +642,12 @@ void Atat_SwitchAnim(AtatAnimVars *atat) {
 static const char s_ro_sb[] = "sb";
 static const char s_ro_sh[] = "sh";
 
-void Atat_StompNearby(AtatStompVars *atat) {
-    HardpointFrame mat;
+void Atat_StompNearby(Atat *atat) {
+    ObjFrame mat;
     Iter iter;
     Vec3f diff;
     s8 name[4];
-    Msg68 msg;
+    ActorNote msg;
     u16 id;
     Vec3f *pos;
     f32 r;
@@ -808,7 +656,7 @@ void Atat_StompNearby(AtatStompVars *atat) {
     name[1] = 'f';
     name[2] = atat->foot + '1';
     name[3] = '\0';
-    hob_inst_get_hardpoint(F5_PTR(void, atat->model), name, 0, &mat, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), name, 0, &mat, 0, 0);
     for (id = actor_list_iter_begin(g_ObjListTroopers, &iter); id != 0xFFFF; id = List_Next(&iter)) {
         pos = Obj_GetFrame(id);
         diff.y = pos->y - mat.pos.y;
@@ -825,25 +673,25 @@ void Atat_StompNearby(AtatStompVars *atat) {
     atat->foot = (atat->foot + 1) & 3;
 }
 
-void Atat_SpawnEffects_A(BigObj *atat, s32 fxKind) {
+void Atat_SpawnEffects_A(Atat *atat, s32 fxKind) {
     Vec3f p;
     Vec3f v;
     Vec3f center;
     Color4 color = { 0x9C, 0x52, 0x10, 0xFF };
-    AtatBodyFrame mat;
+    ObjFrame mat;
     f32 sz;
     s32 i;
     s32 count;
 
     switch (fxKind) {
     case ATAT_FX_BODY:
-        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sb, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sb, 0, &mat, 0, 0);
         center = mat.pos;
         sz = atat->scale * 23.71073f;
         glow_pulse_spawn_simple(&center, 0xFFFF, sz * 10.0f, sz * 30.0f, 0.5f);
         ion_spark_spawn(&center, atat->radius * 4.0f);
         Shockwave_Spawn(atat);
-        sndAddEmitter(NULL, atat, &atat->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        sndAddEmitter(NULL, atat, &atat->body.vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         if (g_ExpansionPakPresent != 0) {
             count = 0x50;
         do_fx:
@@ -878,14 +726,14 @@ void Atat_SpawnEffects_A(BigObj *atat, s32 fxKind) {
             Sfx_SpawnDebris(&p, &v, a, b, c);
         }
         shadow_spawn_static_decal(&mat, atat->scale * 38.4f, atat->scale * 64.0f, 0xC);
-        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sh, 0, &mat, 0, 0);
         shadow_spawn_static_decal(&mat, atat->scale * 30.0f, atat->scale * 35.0f, 0xC);
         break;
     case ATAT_FX_HEAD:
-        hob_inst_get_hardpoint(F5_PTR(void, atat->model), s_ro_sh, 0, &mat, 0, 0);
+        hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sh, 0, &mat, 0, 0);
         center = mat.pos;
         sz = atat->scale * 23.71073f;
-        sndAddEmitter(NULL, atat, &atat->vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
+        sndAddEmitter(NULL, atat, &atat->body.vel, 24.0f, 0.6f, 0, 0x20, 0x7D, 0x50);
         center.y -= 0.5f;
         ion_spark_spawn(&center, sz * 3.0f);
         shockwave_spawn(2, &center, NULL, NULL, sz * 0.4f, sz * 0.7f, 1.0f, 1.0f);
@@ -906,7 +754,7 @@ void Atat_SpawnEffects_A(BigObj *atat, s32 fxKind) {
         }
         Shockwave_Spawn(atat);
         shadow_spawn_static_decal(&mat, atat->scale * 30.0f, atat->scale * 35.0f, 0xC);
-        F5_PTR_GET(atat->cfg, ObjCfg)->flags |= 0x40000000;
+        F5_PTR_GET(atat->l3dParam, AtatActor)->saved |= 0x40000000;
         break;
     }
 }
@@ -951,7 +799,7 @@ void Atpt_SpawnEffects(Vec3f *pos) {
     particle_emitter_create(&fx);
 }
 
-void Atat_SpawnEffects_B(AtatFallFxVars *atat) {
+void Atat_SpawnEffects_B(Atat *atat) {
     f32 origin[3];
     f32 edgeX[3];
     f32 edgeZ[3];
@@ -964,7 +812,7 @@ void Atat_SpawnEffects_B(AtatFallFxVars *atat) {
     f32 posZ2;
     f32 stepF;
     s32 i;
-    hob_inst_get_hardpoint(F5_PTR(void, atat->inst), s_ro_sb, 0, bodyPos, 0, 0);
+    hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sb, 0, bodyPos, 0, 0);
     spark_arc_spawn_between(F5_PTR_GET(atat->ai, AiRecId)->myId, origin, edgeX, edgeZ, 0.7f);
     i = 0;
     origin[0] = (bodyPos[0] - (edgeX[0] * 0.5f)) - (edgeZ[0] * 0.5f);
@@ -988,7 +836,7 @@ void Atat_SpawnEffects_B(AtatFallFxVars *atat) {
     } while (i < 3);
 }
 
-s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
+s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
     Atat *atat;
     union {
         struct {
@@ -999,18 +847,18 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
         struct {
             ActorNote note;
             u8 pad20[0x20];
-            ObjBody saved;
+            ObjFrame saved;
         } c3;
         struct {
-            AtatMtx34 rot;
-            AtatMtx34 node;
+            Mat3x4 rot;
+            Mat3x4 node;
             Vec3f target;
             u32 pad6C;
             Vec3f from;
             u32 pad7C;
             Vec3f delta;
             u32 pad8C;
-            ObjBody at;
+            ObjFrame at;
         } c4;
         struct {
             u8 pad00[0x90];
@@ -1052,18 +900,18 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
         }
         health = ((AtatActor *)((g_Difficulty * 4) + (u8 *)F5_PTR_GET(atat->l3dParam, AtatActor)))->health[0];
         F5_PTR_SET(atat->inst, ModelInst, hob_inst_create("atat"));
-        F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, f32, &g_atat_lod_dist);
+        F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, void, &g_atat_lod_dist);
         pose_set_euler(&atat->body, a->euler.x, a->euler.y, a->euler.z);
         atat->body.vel.x = atat->body.vel.y = atat->body.vel.z = 0.0f;
-        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->def, ModelDef)->radius;
+        inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->def, ModelDef)->boundingRadius;
         atat->scale = inv * a->scale.x;
-        hal_MtxSetScale(&F5_PTR_GET(atat->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(&F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(&F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(&F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.z);
-        vec3_add_inplace(&F5_PTR_GET(atat->inst, ModelInst)->local, atat->body.pos.x, atat->body.pos.y, atat->body.pos.z);
+        hal_MtxSetScale(F5_PTR_GET(atat->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.z);
+        vec3_add_inplace(F5_PTR_GET(atat->inst, ModelInst)->local, atat->body.pos.x, atat->body.pos.y, atat->body.pos.z);
         F5_PTR_SET(obj->frame, void, &atat->body);
-        F5_PTR_SET(obj->model, void, F5_PTR_GET(atat->inst, ModelInst));
+        F5_PTR_SET(obj->inst, void, F5_PTR_GET(atat->inst, ModelInst));
         if (health > 0) {
             atat->objNode = actor_list_add(g_ObjListIds[14], obj);
             F5_PTR_SET(atat->tnodeNeck, ModelNode, hob_inst_find_node_by_name(F5_PTR_GET(atat->inst, ModelInst), "joint_4", &atat->neckInfo));
@@ -1098,7 +946,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             atat->bodyTarget = 0xFFFF;
             atat->headTarget = 0xFFFF;
         }
-        atat->radius = F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->def, ModelDef)->sphereScale * atat->scale;
+        atat->radius = F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->def, ModelDef)->boundRadius * atat->scale;
         atat->yaw = 0.0f;
         atat->pitch = 0.0f;
         atat->killed = 0;
@@ -1147,7 +995,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             ai_clear_target(F5_PTR_GET(atat->ai, void));
             actor_entry_mark_dead(obj);
         }
-        atat->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->child, void), F5_PTR_GET(atat->animData[atat->clip], void));
+        atat->animObj = asys_Create(F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->rootNode, void), F5_PTR_GET(atat->animData[atat->clip], void));
         atat->animHandle = asys_EnableTrack(atat->animObj, 0);
         atat->clipLength = 1.0f / (F5_PTR_GET(atat->l3dParam, AtatActor)->splineSpeed * atat->stride);
         if (atat->state != 4 && !(F5_PTR_GET(atat->l3dParam, AtatActor)->saved & 0x40000000)) {
@@ -1337,7 +1185,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             atat->lodTimer -= dt;
             if (atat->lodTimer <= 0.0f) {
                 atat->lodTimer = 0.0f;
-                F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, f32, &g_atat_lod_dist);
+                F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, void, &g_atat_lod_dist);
             }
         }
         if (F5_PTR_GET(atat->l3dParam, AtatActor)->removeFar == 0 || level_obj_in_despawn_range(atat) != 0) {
@@ -1359,23 +1207,23 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
         }
         if (Model_IsVisible(F5_PTR_GET(args->view, void), F5_PTR_GET(atat->inst, ModelInst), &atat->body, atat->radius) != 0) {
             if (atat->state != 4) {
-                AtatMtx34 *m;
+                f32 *m;
                 ModelNodeInfo *info;
 
                 stk.c4.target.x = atat->body.pos.x;
                 stk.c4.target.y = atat->body.pos.y - atat->scale * 80.0f;
                 stk.c4.target.z = atat->body.pos.z;
-                m = &F5_PTR_GET(g_ViewCamera, ActiveCam)->view;
-                stk.c4.from.x = m->m[2][1];
-                stk.c4.from.y = m->m[2][2];
-                stk.c4.from.z = m->m[2][3];
+                m = F5_PTR_GET(g_ViewCamera, ActiveCam)->view.m;
+                stk.c4.from.x = m[9];
+                stk.c4.from.y = m[10];
+                stk.c4.from.z = m[11];
                 stk.c4.delta.x = stk.c4.target.x - stk.c4.from.x;
                 stk.c4.delta.y = stk.c4.target.y - stk.c4.from.y;
                 stk.c4.delta.z = stk.c4.target.z - stk.c4.from.z;
                 if (World_LineOfSight(&stk.c4.from, &stk.c4.delta, g_HeightCache, 0) == 0) {
                     asys_Apply(atat->animObj);
                 }
-                m = &F5_PTR_GET(atat->tnodeNeck, ModelNode)->local;
+                m = F5_PTR_GET(atat->tnodeNeck, ModelNode)->local;
                 info = F5_PTR_GET(atat->neckInfo, ModelNodeInfo);
                 vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
                 sincos_rotate_buffer_scaled(m, atat->pitch * 0.5f);
@@ -1384,7 +1232,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
                 c_memcpy(&stk.c4.node, m, 0x30);
                 hal_MtxMul(&stk.c4.node, &stk.c4.rot, m);
 
-                m = &F5_PTR_GET(atat->tnodeHead, ModelNode)->local;
+                m = F5_PTR_GET(atat->tnodeHead, ModelNode)->local;
                 info = F5_PTR_GET(atat->headInfo, ModelNodeInfo);
                 hal_MtxIdentity(m);
                 if (info->flags & 1) {
@@ -1406,24 +1254,24 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
                     vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                 }
             }
-            pose_to_mtx34_scaled(&F5_PTR_GET(atat->inst, ModelInst)->local, &atat->body, atat->scale);
+            pose_to_mtx34_scaled(F5_PTR_GET(atat->inst, ModelInst)->local, &atat->body, atat->scale);
             Model_Draw(F5_PTR_GET(args->view, void), F5_PTR_GET(atat->inst, ModelInst), &atat->body, atat->radius);
         } else {
             hob_inst_release_slot(F5_PTR_GET(atat->inst, ModelInst));
-            pose_to_mtx34_scaled(&F5_PTR_GET(atat->inst, ModelInst)->local, &atat->body, atat->scale);
+            pose_to_mtx34_scaled(F5_PTR_GET(atat->inst, ModelInst)->local, &atat->body, atat->scale);
         }
         if (atat->turnSoundOn != 0) {
             sndUpdateEmitter(atat->turnSound, atat, &atat->body.vel, 0x64);
         }
         if (F5_PTR_GET(atat->shadow, Shadow) != NULL) {
             hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sb, 0, &stk.c4.at, 0, 0);
-            shadow_mesh_submit(F5_PTR_GET(args->shadowList, void), F5_PTR_GET(args->view, void), &stk.c4.at, F5_PTR_GET(atat->shadow, Shadow));
+            shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), &stk.c4.at, F5_PTR_GET(atat->shadow, Shadow));
             return 1;
         }
         break;
     }
     case MSG_HIT: {
-        ObjHitMsg *hit = (ObjHitMsg *)data;
+        HitMsg *hit = (HitMsg *)data;
         weapon_hit_fx_spawn(data);
         sndAddEmitter(0, atat, &atat->body.vel, 20.0f, 0.5f, 0, 0x29, 0x78, 0x50);
         if (ai_get_hp(F5_PTR_GET(atat->ai, void)) > 0) {
@@ -1431,13 +1279,13 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
             f32 factor;
             s32 early;
 
-            if (F5_PTR_GET(hit->pos, WorldHit) != NULL && F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->part, const char) != NULL) {
-                if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->part, const char), "body") == 0) {
+            if (F5_PTR_GET(hit->pos, WorldHit) != NULL && F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->partName, const char) != NULL) {
+                if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->partName, const char), "body") == 0) {
                     factor = atat->state < 2 ? 0.1f : 0.2f;
-                } else if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->part, const char), "head") == 0) {
+                } else if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->partName, const char), "head") == 0) {
                     factor = 0.6f;
                     headHit = 1;
-                } else if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->part, const char), "neck") == 0) {
+                } else if (string_compare_strlen_bound(F5_PTR_GET(F5_PTR_GET(hit->pos, WorldHit)->partName, const char), "neck") == 0) {
                     factor = 1.0f;
                     headHit = 1;
                 } else {
@@ -1497,7 +1345,7 @@ s32 Atat_Handler(Obj *obj, u16 msg, void *data) {
         case NOTE_HALT:
             atat->savedSpeed = ai_path_get_speed(F5_PTR_GET(atat->ai, void));
             ai_path_set_speed(F5_PTR_GET(atat->ai, void), 0.0f, 0.0f, 0.0f, 0);
-            F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, f32, &g_atat_lod_dist_single);
+            F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, void, &g_atat_lod_dist_single);
             atat->lodTimer = 0.0f;
             break;
         case NOTE_GO_ON:

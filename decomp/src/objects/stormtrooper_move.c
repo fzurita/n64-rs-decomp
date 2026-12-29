@@ -1,11 +1,6 @@
 /* @rodata_f32 0x42652ee1=k_trooper_rad_to_deg_track,k_trooper_rad_to_deg_idle 0x3a83126f=k_trooper_aim_eps_track,k_trooper_aim_eps_idle 0x41f00000=k_trooper_turn_fps_track,k_trooper_turn_fps_idle */
 #include "types.h"
-
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
+#include "rs_types.h"
 
 typedef struct {
     f32 x;
@@ -15,11 +10,8 @@ typedef struct {
 } Quatf;
 
 typedef struct {
-    f32 m[12];
-} Mat34f;
-
-typedef struct {
-    u8 pad0[0x38];
+    ObjFrame frame;
+    u8 pad30[8];
     F5_PTR_CELL(void) ai;
     u8 pad3C[0xC];
     f32 yaw;
@@ -28,20 +20,20 @@ typedef struct {
     f32 turnRate;
 } TrooperObj;
 
-extern void hal_MtxTransformPoint(Mat34f *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat34f *, Mat34f *);
+extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern void quat_rotate_vector(Quatf *, Vec3f *, Vec3f *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
 extern void sincos_rotate_buffer_apply(void *, f32);
-extern void rot_matrix_angle_fill_b(Mat34f *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern void quat_from_unit_axis_angle(Quatf *, Vec3f *, f32);
 extern f32 vec3_length(Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void pose_to_mtx34_scaled(Mat34f *, TrooperObj *, f32);
+extern void pose_to_mtx34_scaled(Mat3x4 *, TrooperObj *, f32);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
@@ -49,11 +41,11 @@ extern Vec3f g_trooper_forward;
 
 void Trooper_UpdateMove(TrooperObj *trooper, f32 dt) {
     if (ai_has_valid_target(F5_PTR_GET(trooper->ai, void)) == 1 && ai_is_target_in_cone(F5_PTR_GET(trooper->ai, void)) == 1) {
-        Mat34f m0;
-        Mat34f m1;
+        Mat3x4 m0;
+        Mat3x4 m1;
         Vec3f target;
         Vec3f cur;
-        Mat34f tgtFrame;
+        Mat3x4 tgtFrame;
         Vec3f *tgtPos;
         f32 angle;
 
@@ -106,7 +98,7 @@ void Trooper_UpdateMove(TrooperObj *trooper, f32 dt) {
             trooper->pitch = pitch;
         }
     } else {
-        Mat34f m0;
+        Mat3x4 m0;
         Vec3f target;
         Vec3f cur;
         f32 angle;

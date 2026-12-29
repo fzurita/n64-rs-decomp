@@ -2,80 +2,49 @@
 #include "f5_fpu_intrinsics.h"
 #include "types.h"
 
-typedef struct {
-    f32 x, y, z;
-} Vec3;
-typedef struct {
-    f32 m[3][3];
-    Vec3 t;
-} Mtx34;
-typedef struct ColNode {
-    u32 pad00[2];
-    F5_PTR_CELL(struct ColNode) parent;
-    u32 pad0C[4];
-    Mtx34 local; /* +0x1C */
-} ColNode;
+#include "rs_types.h"
+
 typedef struct {
     u8 type;
     u8 nodeIdx;
-    Vec3 min; /* +0x04 */
-    Vec3 max; /* +0x10 (for cyl: max.x=height, max.y=radSq) */
+    Vec3f min; /* +0x04 */
+    Vec3f max; /* +0x10 (for cyl: max.x=height, max.y=radSq) */
 } ColShape;
 typedef struct {
-    u8 pad00[0x28];
-    F5_PTR_CELL(u8) parts;
-    u8 pad2C[0x2C];
-    F5_PTR_CELL(ColShape) shapes;
-} ModelDef;
-typedef struct {
-    F5_PTR_CELL(ModelDef) def;
-    u8 pad04[0x08];
-    ColNode nodes[1]; /* +0x0C, nodes[0].local at +0x28 */
-} ModelInst;
-typedef struct {
-    Vec3 hitPos;   /* 0x00 */
-    Vec3 normal;   /* 0x0C */
-    f32 t;         /* 0x18 */
-    f32 dist;      /* 0x1C */
-    f32 volume;    /* 0x20 */
-    F5_PTR_CELL(u8) partName;  /* 0x24 */
-} RayHit;
-typedef struct { Vec3 center; f32 r2; } Sphere;
-typedef struct { u8 pad_0x00[0x48]; u8 boundSphere[0x10]; F5_PTR_CELL(void) shapes; } ColDef;
-typedef struct { F5_PTR_CELL(ColDef) def; } ColObj;
-typedef struct { f32 x, y, z, r2; } ColSphere;
-typedef struct { F5_PTR_CELL(u8) def; } ColInstRaw;
+    Vec3f center;
+    f32 r2;
+} Sphere;
 
-extern void hal_MtxMul(Mtx34 *, Mtx34 *, Mtx34 *);
+extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern f32 hal_VecNormalize(void *);
 extern f32 hal_VecNormalizeTo(void *, void *);
-extern void *coll_SphereRayAsm(void *, void *, Vec3 *, Vec3 *);
+extern void *coll_SphereRayAsm(void *, void *, Vec3f *, Vec3f *);
 
-static __inline__ Mtx34 *Object_GetWorldMatrix(ColNode *n, Mtx34 *scratch) {
+static __inline__ Mat3x4 *Object_GetWorldMatrix(ModelNode *n, Mat3x4 *scratch) {
     u32 depth = 0;
-    Mtx34 *acc;
-    Mtx34 *out;
-    if (F5_PTR_GET(n->parent, struct ColNode) == NULL) {
-        return &n->local;
+    Mat3x4 *acc;
+    Mat3x4 *out;
+    if (F5_PTR_GET(n->parent, ModelNode) == NULL) {
+        return (Mat3x4 *)n->local;
     }
-    acc = &n->local;
-    while ((n = F5_PTR_GET(n->parent, struct ColNode)) != NULL) {
+    acc = (Mat3x4 *)n->local;
+    while ((n = F5_PTR_GET(n->parent, ModelNode)) != NULL) {
         depth++;
         out = scratch + (depth & 1);
-        hal_MtxMul(&n->local, acc, out);
+        hal_MtxMul((Mat3x4 *)n->local, acc, out);
         acc = out;
     }
     return out;
 }
 
-s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hit) {
-    Mtx34 mtxBuf[2];
+s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3f *origin, Vec3f *dir, WorldHit *hit) {
+    Mat3x4 mtxBuf[2];
     f32 pMin[4];
     f32 pMax[4];
     s32 curNode = 0;
     ColShape *shape = F5_PTR_GET(F5_PTR_GET(inst->def, ModelDef)->shapes, ColShape);
-    Mtx34 *mtx = &inst->nodes[0].local;
+    Mat3x4 *mtx = (Mat3x4 *)inst->local;
     f32 ax, ay, az;
     f32 d, tMin, tMax, v;
     s32 face;
@@ -83,22 +52,22 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
     while (shape->nodeIdx != 0xFF) {
         if (shape->nodeIdx != curNode) {
             curNode = shape->nodeIdx;
-            mtx = Object_GetWorldMatrix(&inst->nodes[curNode], mtxBuf);
+            mtx = Object_GetWorldMatrix(&((ModelNode *)&inst->drawNext)[curNode], mtxBuf);
         }
         if (shape->type == 0) {
-            hal_MtxTransformPoint(mtx, &shape->min, (Vec3 *)pMin);
+            hal_MtxTransformPoint(mtx, &shape->min, (Vec3f *)pMin);
             pMin[0] -= origin->x;
             pMin[1] -= origin->y;
             pMin[2] -= origin->z;
-            hal_MtxTransformPoint(mtx, &shape->max, (Vec3 *)pMax);
+            hal_MtxTransformPoint(mtx, &shape->max, (Vec3f *)pMax);
             pMax[0] -= origin->x;
             pMax[1] -= origin->y;
             pMax[2] -= origin->z;
 
-            az = 1.0f / sqrtf(mtx->m[0][0] * mtx->m[0][0] + mtx->m[1][0] * mtx->m[1][0] + mtx->m[2][0] * mtx->m[2][0]);
-            ax = mtx->m[0][0] * az;
-            ay = mtx->m[1][0] * az;
-            az = az * mtx->m[2][0];
+            az = 1.0f / sqrtf(mtx->m[0] * mtx->m[0] + mtx->m[3] * mtx->m[3] + mtx->m[6] * mtx->m[6]);
+            ax = mtx->m[0] * az;
+            ay = mtx->m[3] * az;
+            az = az * mtx->m[6];
             d = ax * dir->x + ay * dir->y + az * dir->z;
             if (d != 0.0f) {
                 if (d >= 0.0f) {
@@ -121,10 +90,10 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
                 face = (dir->y != 0.0f) ? 1 : 2;
             }
 
-            az = 1.0f / sqrtf(mtx->m[0][1] * mtx->m[0][1] + mtx->m[1][1] * mtx->m[1][1] + mtx->m[2][1] * mtx->m[2][1]);
-            ax = mtx->m[0][1] * az;
-            ay = mtx->m[1][1] * az;
-            az = az * mtx->m[2][1];
+            az = 1.0f / sqrtf(mtx->m[1] * mtx->m[1] + mtx->m[4] * mtx->m[4] + mtx->m[7] * mtx->m[7]);
+            ax = mtx->m[1] * az;
+            ay = mtx->m[4] * az;
+            az = az * mtx->m[7];
             d = ax * dir->x + ay * dir->y + az * dir->z;
             if (d != 0.0f) {
                 if (d >= 0.0f) {
@@ -159,10 +128,10 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
                 }
             }
 
-            az = 1.0f / sqrtf(mtx->m[0][2] * mtx->m[0][2] + mtx->m[1][2] * mtx->m[1][2] + mtx->m[2][2] * mtx->m[2][2]);
-            ax = mtx->m[0][2] * az;
-            ay = mtx->m[1][2] * az;
-            az = az * mtx->m[2][2];
+            az = 1.0f / sqrtf(mtx->m[2] * mtx->m[2] + mtx->m[5] * mtx->m[5] + mtx->m[8] * mtx->m[8]);
+            ax = mtx->m[2] * az;
+            ay = mtx->m[5] * az;
+            az = az * mtx->m[8];
             d = ax * dir->x + ay * dir->y + az * dir->z;
             if (d != 0.0f) {
                 if (d >= 0.0f) {
@@ -201,37 +170,37 @@ s32 coll_ray_vs_model_prims(ModelInst *inst, Vec3 *origin, Vec3 *dir, RayHit *hi
                 if (tMin < 0.0f) {
                     tMin = 0.0f;
                     hal_VecNormalizeTo(&hit->normal, dir);
-                    hit->hitPos = *origin;
+                    hit->pos = *origin;
                     hit->dist = 0.0f;
-                    hit->t = 0.0f;
+                    hit->frac = 0.0f;
                 } else {
                     if (face >= 3) {
                         face -= 3;
-                        az = -1.0f / sqrtf(mtx->m[0][face] * mtx->m[0][face] + mtx->m[1][face] * mtx->m[1][face] + mtx->m[2][face] * mtx->m[2][face]);
+                        az = -1.0f / sqrtf(mtx->m[face] * mtx->m[face] + (&mtx->m[3])[face] * (&mtx->m[3])[face] + (&mtx->m[6])[face] * (&mtx->m[6])[face]);
                     } else {
-                        az = 1.0f / sqrtf(mtx->m[0][face] * mtx->m[0][face] + mtx->m[1][face] * mtx->m[1][face] + mtx->m[2][face] * mtx->m[2][face]);
+                        az = 1.0f / sqrtf(mtx->m[face] * mtx->m[face] + (&mtx->m[3])[face] * (&mtx->m[3])[face] + (&mtx->m[6])[face] * (&mtx->m[6])[face]);
                     }
-                    hit->normal.x = mtx->m[0][face] * az;
-                    hit->normal.y = mtx->m[1][face] * az;
-                    hit->normal.z = mtx->m[2][face] * az;
-                    hit->t = tMin;
-                    hit->hitPos.x = origin->x + dir->x * tMin;
-                    hit->hitPos.y = origin->y + dir->y * tMin;
-                    hit->hitPos.z = origin->z + dir->z * tMin;
+                    hit->normal.x = mtx->m[face] * az;
+                    hit->normal.y = (&mtx->m[3])[face] * az;
+                    hit->normal.z = (&mtx->m[6])[face] * az;
+                    hit->frac = tMin;
+                    hit->pos.x = origin->x + dir->x * tMin;
+                    hit->pos.y = origin->y + dir->y * tMin;
+                    hit->pos.z = origin->z + dir->z * tMin;
                 }
                 hit->dist = tMin * sqrtf(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
-                pMin[0] = (shape->max.x - shape->min.x) * sqrtf(mtx->m[0][0] * mtx->m[0][0] + mtx->m[1][0] * mtx->m[1][0] + mtx->m[2][0] * mtx->m[2][0]);
-                pMin[1] = (shape->max.y - shape->min.y) * sqrtf(mtx->m[0][1] * mtx->m[0][1] + mtx->m[1][1] * mtx->m[1][1] + mtx->m[2][1] * mtx->m[2][1]);
-                pMin[2] = (shape->max.z - shape->min.z) * sqrtf(mtx->m[0][2] * mtx->m[0][2] + mtx->m[1][2] * mtx->m[1][2] + mtx->m[2][2] * mtx->m[2][2]);
-                hit->volume = pMin[0] * pMin[1] * pMin[2];
+                pMin[0] = (shape->max.x - shape->min.x) * sqrtf(mtx->m[0] * mtx->m[0] + mtx->m[3] * mtx->m[3] + mtx->m[6] * mtx->m[6]);
+                pMin[1] = (shape->max.y - shape->min.y) * sqrtf(mtx->m[1] * mtx->m[1] + mtx->m[4] * mtx->m[4] + mtx->m[7] * mtx->m[7]);
+                pMin[2] = (shape->max.z - shape->min.z) * sqrtf(mtx->m[2] * mtx->m[2] + mtx->m[5] * mtx->m[5] + mtx->m[8] * mtx->m[8]);
+                hit->impact = pMin[0] * pMin[1] * pMin[2];
 find_part:
-                F5_PTR_SET(hit->partName, u8, NULL);
+                F5_PTR_SET(hit->partName, const char, NULL);
                 {
-                    u8 *p = F5_PTR_GET(F5_PTR_GET(inst->def, ModelDef)->parts, u8);
+                    u8 *p = F5_PTR_GET(F5_PTR_GET(inst->def, ModelDef)->nodeNames, u8);
                     if (p != NULL) {
                         while (*p != 0) {
                             if (p[9] == curNode) {
-                                F5_PTR_SET(hit->partName, u8, p);
+                                F5_PTR_SET(hit->partName, const char, (const char *)p);
                                 break;
                             }
                             p += 0xA;
@@ -242,12 +211,12 @@ find_part:
             }
             return 1;
         } else if (shape->type == 1) {
-            hal_MtxTransformPoint(mtx, &shape->min, (Vec3 *)pMax);
+            hal_MtxTransformPoint(mtx, &shape->min, (Vec3f *)pMax);
             pMin[0] = pMax[0] - origin->x;
             pMin[1] = pMax[1] - origin->y;
             pMin[2] = pMax[2] - origin->z;
-            az = shape->max.y * (mtx->m[0][0] * mtx->m[0][0] + mtx->m[1][0] * mtx->m[1][0] + mtx->m[2][0] * mtx->m[2][0]);
-            ay = sqrtf(mtx->m[0][1] * mtx->m[0][1] + mtx->m[1][1] * mtx->m[1][1] + mtx->m[2][1] * mtx->m[2][1]);
+            az = shape->max.y * (mtx->m[0] * mtx->m[0] + mtx->m[3] * mtx->m[3] + mtx->m[6] * mtx->m[6]);
+            ay = sqrtf(mtx->m[1] * mtx->m[1] + mtx->m[4] * mtx->m[4] + mtx->m[7] * mtx->m[7]);
             ay = pMin[1] + shape->max.x * ay;
             if (dir->y != 0.0f) {
                 v = pMin[1] / dir->y;
@@ -267,10 +236,10 @@ find_part:
                     ax = dx2 + ay * ay;
                     if (ax < az) {
                         if (hit != NULL) {
-                            hit->t = tMin;
-                            hit->hitPos.x = origin->x + dir->x * tMin;
-                            hit->hitPos.y = origin->y + dir->y * tMin;
-                            hit->hitPos.z = origin->z + dir->z * tMin;
+                            hit->frac = tMin;
+                            hit->pos.x = origin->x + dir->x * tMin;
+                            hit->pos.y = origin->y + dir->y * tMin;
+                            hit->pos.z = origin->z + dir->z * tMin;
                             hit->normal.x = 0.0f;
                             hit->normal.z = 0.0f;
                             hit->normal.y = (dir->y < 0.0f) ? -1.0f : 1.0f;
@@ -292,13 +261,13 @@ find_part:
             if (d < az && pMin[1] < 0.0f && ay >= 0.0f) {
                 if (hit != NULL) {
                     hit->dist = 0.0f;
-                    hit->t = 0.0f;
-                    hit->hitPos = *origin;
+                    hit->frac = 0.0f;
+                    hit->pos = *origin;
                     hit->normal.x = pMin[0];
                     hit->normal.z = pMin[2];
                     hit->normal.y = 0.0f;
                     hal_VecNormalize(&hit->normal);
-                    hit->volume = az * 3.1415927f * (ay - pMin[1]);
+                    hit->impact = az * 3.1415927f * (ay - pMin[1]);
                     goto find_part;
                 }
                 return 1;
@@ -322,17 +291,17 @@ find_part:
                     goto next_shape;
                 }
                 if (hit != NULL) {
-                    hit->t = v;
-                    hit->hitPos.x = origin->x + dir->x * v;
-                    hit->hitPos.y = origin->y + dir->y * v;
-                    hit->hitPos.z = origin->z + dir->z * v;
-                    hit->normal.x = pMax[0] - hit->hitPos.x;
+                    hit->frac = v;
+                    hit->pos.x = origin->x + dir->x * v;
+                    hit->pos.y = origin->y + dir->y * v;
+                    hit->pos.z = origin->z + dir->z * v;
+                    hit->normal.x = pMax[0] - hit->pos.x;
                     hit->normal.y = 0.0f;
-                    hit->normal.z = pMax[2] - hit->hitPos.z;
+                    hit->normal.z = pMax[2] - hit->pos.z;
                     hal_VecNormalize(&hit->normal);
                     hit->dist = v * sqrtf(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
 cyl_vol:
-                    hit->volume = az * 3.1415927f * shape->max.x * sqrtf(mtx->m[0][1] * mtx->m[0][1] + mtx->m[1][1] * mtx->m[1][1] + mtx->m[2][1] * mtx->m[2][1]);
+                    hit->impact = az * 3.1415927f * shape->max.x * sqrtf(mtx->m[1] * mtx->m[1] + mtx->m[4] * mtx->m[4] + mtx->m[7] * mtx->m[7]);
                     goto find_part;
                 }
                 return 1;
@@ -346,15 +315,15 @@ next_shape:
     return 0;
 }
 
-s32 coll_ray_vs_model(ColObj *obj, Vec3 *origin, Vec3 *dir, RayHit *hit) {
+s32 coll_ray_vs_model(ModelInst *obj, Vec3f *origin, Vec3f *dir, WorldHit *hit) {
     Sphere *s;
     f32 dx, dy, dz;
     f32 dot, dd, aa;
     f32 len;
 
-    s = coll_SphereRayAsm(obj, F5_PTR_GET(obj->def, ColDef)->boundSphere, origin, dir);
+    s = coll_SphereRayAsm(obj, &F5_PTR_GET(obj->def, ModelDef)->radiusSq, origin, dir);
     if (s != NULL) {
-        if (F5_PTR_GET(F5_PTR_GET(obj->def, ColDef)->shapes, void) == NULL) {
+        if (F5_PTR_GET(F5_PTR_GET(obj->def, ModelDef)->shapes, void) == NULL) {
             if (hit != NULL) {
                 dx = s->center.x - origin->x;
                 dy = s->center.y - origin->y;
@@ -366,19 +335,19 @@ s32 coll_ray_vs_model(ColObj *obj, Vec3 *origin, Vec3 *dir, RayHit *hit) {
                 dd = s->r2 - dd + (dot * dot) / aa;
                 dot = dot / len - sqrtf(dd);
                 len = dot / len;
-                hit->t = len;
-                hit->hitPos.x = origin->x + dir->x * hit->t;
-                hit->hitPos.y = origin->y + dir->y * hit->t;
-                hit->hitPos.z = origin->z + dir->z * hit->t;
+                hit->frac = len;
+                hit->pos.x = origin->x + dir->x * hit->frac;
+                hit->pos.y = origin->y + dir->y * hit->frac;
+                hit->pos.z = origin->z + dir->z * hit->frac;
 
-                hit->normal.x = s->center.x - hit->hitPos.x;
-                hit->normal.y = s->center.y - hit->hitPos.y;
-                hit->normal.z = s->center.z - hit->hitPos.z;
+                hit->normal.x = s->center.x - hit->pos.x;
+                hit->normal.y = s->center.y - hit->pos.y;
+                hit->normal.z = s->center.z - hit->pos.z;
                 hal_VecNormalize(&hit->normal);
 
-                hit->dist = sqrtf((dir->x * dir->x + dir->y * dir->y + dir->z * dir->z) * hit->t * hit->t);
-                hit->volume = s->r2 * 4.1887903f * sqrtf(s->r2);
-                F5_PTR_SET(hit->partName, u8, NULL);
+                hit->dist = sqrtf((dir->x * dir->x + dir->y * dir->y + dir->z * dir->z) * hit->frac * hit->frac);
+                hit->impact = s->r2 * 4.1887903f * sqrtf(s->r2);
+                F5_PTR_SET(hit->partName, const char, NULL);
             }
             return 1;
         } else {
@@ -390,8 +359,8 @@ s32 coll_ray_vs_model(ColObj *obj, Vec3 *origin, Vec3 *dir, RayHit *hit) {
     return 0;
 }
 
-f32 coll_ray_vs_model_sphere_t(ColInstRaw *inst, Vec3 *origin, Vec3 *dir) {
-    ColSphere *s = coll_SphereRayAsm(inst, F5_PTR_GET(inst->def, u8) + 0x48, origin, dir);
+f32 coll_ray_vs_model_sphere_t(ModelInst *inst, Vec3f *origin, Vec3f *dir) {
+    Sphere *s = coll_SphereRayAsm(inst, &F5_PTR_GET(inst->def, ModelDef)->radiusSq, origin, dir);
     f32 dx, dy, dz;
     f32 dotx, doty, dotz, dot;
     f32 dx2, dy2, dz2, d2;
@@ -400,15 +369,15 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *inst, Vec3 *origin, Vec3 *dir) {
     if (s == NULL) {
         ret = -1.0f;
     } else {
-        dx = s->x - origin->x;
+        dx = s->center.x - origin->x;
         dotx = dx * dir->x;
         dx2 = dx * dx;
         lx2 = dir->x * dir->x;
-        dy = s->y - origin->y;
+        dy = s->center.y - origin->y;
         doty = dy * dir->y;
         dy2 = dy * dy;
         ly2 = dir->y * dir->y;
-        do { dz = s->z - origin->z; } while (0);
+        do { dz = s->center.z - origin->z; } while (0);
         dotz = dz * dir->z;
         dz2 = dz * dz;
         lz2 = dir->z * dir->z;
@@ -424,6 +393,6 @@ f32 coll_ray_vs_model_sphere_t(ColInstRaw *inst, Vec3 *origin, Vec3 *dir) {
     return ret;
 }
 
-void coll_model_world_center_get(ModelInst *inst, Vec3 *outCenter) {
-    hal_MtxTransformPoint(&inst->nodes[0].local, ((ColDef *)F5_PTR_GET(inst->def, ModelDef))->boundSphere + 4, outCenter);
+void coll_model_world_center_get(ModelInst *inst, Vec3f *outCenter) {
+    hal_MtxTransformPoint(inst->local, &F5_PTR_GET(inst->def, ModelDef)->center, outCenter);
 }

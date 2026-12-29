@@ -1,9 +1,7 @@
 /* Merged Pure-C TU: main/engine/game/space_skybox (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
-typedef struct {
-    u8 r, g, b, a;
-} ColorRGBA;
 typedef struct {
     F5_PTR_CELL(u8) mips[8];
     F5_PTR_CELL(u8) pal;
@@ -38,7 +36,13 @@ typedef struct {
     F5_PTR_CELL(u16) cells;
     F5_PTR_CELL(u16) tcache;
     f32 scaleY;
-    u8 pad14[0x24];
+    Vec3f origin;
+    f32 minX;
+    f32 sizeX;
+    f32 maxX;
+    f32 minZ;
+    f32 sizeZ;
+    f32 maxZ;
     u16 width;
     u16 height;
 } WorldMap;
@@ -63,52 +67,33 @@ typedef struct {
     u16 anim;
     u16 mapNode;
     u8 pad20[16];
-    u8 edgeLod[4];
     u8 lod;
+    u8 edgeLod[4];
     s8 colorShift;
     s16 morph[5];
     s16 samplesPerSide;
     s16 patchSize;
     F5_PTR_CELL(s8) heights;
-    F5_PTR_CELL(ColorRGBA) colorsPtr;
+    F5_PTR_CELL(Color4) colorsPtr;
     u16 material;
     s16 sortFlags;
     f32 midY;
-    union {
-        ColorRGBA colors[25];
-        struct {
-            u8 pad54[3];
-            u8 bakedAlpha;
-        } b;
-    } c;
+    Color4 colors[25];
 } CachedTile;
 typedef struct {
     u16 prev;
     u16 next;
     u16 material;
-    u16 texId;
+    u16 palId;
     u16 codeIdx;
     u8 ready;
 } TileTexSlot;
 typedef struct {
-    u8 pad0[20];
+    u8 pad0[0x14];
     F5_PTR_CELL(TileTexSlot) slot;
-    u32 texId;
+    s32 texId;
     u8 id;
 } DmaReq;
-typedef struct {
-    u8 pad0[4];
-    u16 matId;
-    u16 palId;
-    u16 pad8;
-    s8 ready;
-} TexInfo;
-typedef struct {
-    u8 pad0[0x14];
-    F5_PTR_CELL(TexInfo) info;
-    s32 offset;
-    u8 slot;
-} ReqItem;
 
 extern s32 g_TilePoolCount;
 extern u16 g_CnormFreeCount;
@@ -145,7 +130,7 @@ extern s32 drive_completion_release(s32, s32, void *, s32);
 extern u8 gsys_UnloadResource(s32, s32);
 extern s32 engine_task_destroy(s32);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern ReqItem *drive_sync_wait_result(s32);
+extern DmaReq *drive_sync_wait_result(s32);
 extern void *hal_MaterialLockTexels(u16);
 extern s32 hal_MaterialUnlockTexels(u16, void *);
 extern s32 *hal_PaletteLock(u16);
@@ -175,13 +160,13 @@ void TileCache_Init(s32 poolCount) {
         t->prevCopy = 0xFFFF;
         t->nextCopy = 0xFFFF;
         t->owner = 0xFFFF;
-        F5_PTR_SET(t->colorsPtr, ColorRGBA, t->c.colors);
+        F5_PTR_SET(t->colorsPtr, Color4, t->colors);
         t->colorShift = 0;
         t->sortFlags = 0;
         t->samplesPerSide = 5;
         t->patchSize = 0x80;
         for (j = 24; j >= 0; j--) {
-            t->c.colors[j].a = 0xFF;
+            t->colors[j].a = 0xFF;
         }
         t->norm[4] = 0;
         t->norm[3] = 0;
@@ -277,7 +262,7 @@ void TileTexCache_Init(u32 reserveBytes) {
     for (i = 5; i < g_TileTexCacheCount; i++) {
         sprintf(buf->nameBuf, "ltex_cache_%d", i);
         F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material = hal_MaterialCreateAuto(&buf->matFlags, buf, 0);
-        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].texId = hal_TexGetPalette(F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material);
+        F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].palId = hal_TexGetPalette(F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].material);
         F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[i].codeIdx = 0xFFFF;
     }
 
@@ -550,18 +535,18 @@ void TileCache_Touch(CachedTile *t, f32 use) {
         if (rec->flags & 0x10) {
             t->flags |= 0x80;
         }
-        t->lod = 0;
         t->edgeLod[3] = 0;
         t->edgeLod[2] = 0;
         t->edgeLod[1] = 0;
         t->edgeLod[0] = 0;
+        t->lod = 0;
         t->morph[4] = 0;
         t->morph[3] = 0;
         t->morph[2] = 0;
         t->morph[1] = 0;
         t->morph[0] = 0;
         F5_PTR_SET(t->heights, s8, rec->h);
-        t->c.b.bakedAlpha = 1;
+        t->colors[0].a = 1;
         t->material = 0;
         t->anim = rec->anim;
     }
@@ -699,19 +684,19 @@ void TileTexCache_Free(void) {
 
 void TileTexCache_WorkerThread(s32 *taskId) {
     while (1) {
-        ReqItem *req = drive_sync_wait_result(*taskId);
-        s32 *buf1 = (s32 *)hal_MaterialLockTexels(F5_PTR_GET(req->info, TexInfo)->matId);
-        s32 *buf2 = hal_PaletteLock(F5_PTR_GET(req->info, TexInfo)->palId);
+        DmaReq *req = drive_sync_wait_result(*taskId);
+        s32 *buf1 = (s32 *)hal_MaterialLockTexels(F5_PTR_GET(req->slot, TileTexSlot)->material);
+        s32 *buf2 = hal_PaletteLock(F5_PTR_GET(req->slot, TileTexSlot)->palId);
         s32 i;
         s32 sz = 0x820;
 
-        drive_ring_post_read(*taskId, 0, g_TileTexFileHandle, req->offset * 0x820, sz, buf1);
+        drive_ring_post_read(*taskId, 0, g_TileTexFileHandle, req->texId * 0x820, sz, buf1);
         for (i = 0; i < 8; i++) {
             buf2[i] = buf1[0x200 + i];
         }
-        hal_MaterialUnlockTexels(F5_PTR_GET(req->info, TexInfo)->matId, buf1);
-        hal_PaletteUnlock(F5_PTR_GET(req->info, TexInfo)->palId, buf2);
-        F5_PTR_GET(req->info, TexInfo)->ready = 1;
-        g_TileTexCacheReqBusy[req->slot] = 0;
+        hal_MaterialUnlockTexels(F5_PTR_GET(req->slot, TileTexSlot)->material, buf1);
+        hal_PaletteUnlock(F5_PTR_GET(req->slot, TileTexSlot)->palId, buf2);
+        F5_PTR_GET(req->slot, TileTexSlot)->ready = 1;
+        g_TileTexCacheReqBusy[req->id] = 0;
     }
 }
