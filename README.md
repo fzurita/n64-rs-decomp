@@ -52,7 +52,7 @@ The native source-level PC port (`pc_port/`) compiles the matched C decompilatio
 ### Key `pc_port` Features
 
 - **Custom `gspF5Rogue` RT64 Graphics HLE (Vulkan & D3D12):** Powered by the unified Factor 5 RT64 fork ([`fzurita/rt64` `f5-pc-port`](https://github.com/fzurita/rt64/tree/f5-pc-port)), supporting Factor 5's `gspF5Rogue` heightmap terrain (`0x05`) with edge LOD stitching & geomorphing, HOB/HMT 3D mesh pipelines (`0xB4`/`0xBF`), distance fog, billboards, software JPEG backdrops, **true 16:9 widescreen with edge-anchored HUD** (`G_EX_ASPECT_ADJUST` + `setTexRectMode`), and **8 MiB Expansion Pak Hi-Res (`400×448` / `512×448` / `640×480`) enabled by default**.
-- **Non-Invasive PC Enhancement Patches (`pc_port/patches/decomp/`):** Applied at build time while keeping `decomp/src/matching/` 100% byte-exact on N64:
+- **Non-Invasive PC Enhancement Patches (`pc_port/patches/decomp/`):** Applied at build time while keeping `decomp/src/` 100% byte-exact on N64:
   - `02_fps60.patch`: 60 FPS smooth gameplay pacing (toggleable back to retail 30 FPS).
   - `03_widescreen.patch`: True 16:9 widescreen frustum/terrain/skybox expansion, 1-pixel viewport scissor clamp fix, left/right-edge HUD anchoring, and right-anchored 3D radar alignment.
   - `04_hd_hud.patch`: Anti-aliased I4 font & HUD combiner fix (`RGB = PRIM, A = TEX0*PRIM`) eliminating dark edge fringes.

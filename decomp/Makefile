@@ -45,7 +45,7 @@ disasm:
 hygiene:
 	$(PYTHON) tools/asm_hygiene_check.py --strict
 
-GAME_OBJS := build/main/main_boot_000.o build/main/main_rodata1_000.o build/matching/main/sys/boot_flags.o build/main/main_rodata1_001.o build/matching/main/io/pad_event_daemon.o build/main/main_rodata1_002.o build/matching/main/io/pak_workbuf.o build/main/main_rodata1_003.o build/matching/main/gfx/dl_renderer.o build/matching/main/gfx/vi_fb_mode.o build/main/main_rodata1_004.o build/matching/main/math/math_lib.o build/main/main_rodata1_005.o build/matching/main/gfx/coldtbl_tex.o build/main/main_rodata1_006.o build/matching/main/zlib/inflate.o build/main/main_rodata1_007.o build/matching/main/zlib/infblock.o build/main/main_rodata1_008.o build/matching/main/zlib/infcodes.o build/main/main_rodata1_009.o build/matching/main/zlib/zutil.o build/main/main_rodata1_010.o build/matching/main/libultra/ul20i/aisetfreq.o build/main/main_rodata1_011.o build/matching/main/libultra/gu/cosf.o build/main/main_rodata1_012.o build/matching/main/libultra/ul20i/guMtxIdent.o build/matching/main/libultra/ul20i/guMtxIdentF.o build/matching/main/libultra/ul20i/guMtxF2L.o build/matching/main/libultra/ul20i/guMtxL2F.o build/main/main_rodata1_013.o build/matching/main/libultra/ul20i/guPerspective.o build/matching/main/libultra/ul20i/perspective_f.o build/matching/main/libultra/io/devmgr.o build/main/main_rodata1_014.o build/matching/main/libultra/ul20i/epirawread.o build/main/main_rodata1_015.o build/matching/main/libultra/ul20i/pirawread.o build/main/main_rodata1_016.o build/matching/main/libultra/gu/scale.o build/main/main_rodata1_017.o build/matching/main/libultra/gu/sinf.o build/main/main_rodata1_018.o build/matching/main/libultra/ul20i/sirawread.o build/main/main_rodata1_019.o build/matching/main/libultra/ul20i/sprawdma.o build/main/main_rodata1_020.o build/matching/main/libultra/ul20i/viswapcontext.o build/main/main_rodata1_021.o build/matching/main/libultra/ul20i/xprintf.o build/main/main_rodata1_022.o build/matching/main/libultra/ul20i/xldtob.o build/main/main_rodata1_023.o build/matching/main/sys/engine_boot_early.o build/main/main_text1_000.o build/matching/main/sys/mode_launch.o build/main/main_text1_001.o build/matching/main/io/heap.o build/main/main_text1_002.o build/main/main_text1_003.o build/matching/main/io/overlay_dma.o build/main/main_text1_004.o build/matching/main/io/drive_mount.o build/main/main_text1_005.o build/matching/main/io/gsys_arena.o build/main/main_text1_006.o build/matching/main/io/drive_relay_ring.o build/main/main_text1_007.o build/main/main_text1_008.o build/matching/main/sys/engine_task.o build/main/main_text1_009.o build/matching/main/sys/timer_thread.o build/main/main_text1_010.o build/matching/main/math/math_perspective_string.o build/main/main_text1_011.o build/main/main_text1_012.o build/matching/main/gfx/vi_ucode_slot.o build/main/main_text1_013.o build/main/main_text1_014.o build/matching/main/gfx/rsp_othermode.o build/main/main_text1_015.o build/matching/main/sys/profiler.o build/main/main_text1_016.o build/matching/main/sys/engine_boot.o build/main/main_text1_017.o build/main/rsp_gfx_ucode_000.o build/matching/main/zlib/adler32.o build/main/main_text_lib_000.o build/main/main_text_lib_001.o build/main/main_text_lib_002.o build/matching/main/zlib/inffast.o build/main/main_text_lib_003.o build/matching/main/zlib/inftrees.o build/main/main_text_lib_004.o build/matching/main/zlib/infutil.o build/main/main_text_lib_005.o build/main/main_text_lib_006.o build/matching/main/libultra/ul20i/aisetnextbuf.o build/main/main_text_lib_007.o build/matching/main/libultra/io/ai.o build/main/main_text_lib_008.o build/matching/main/libultra/io/conteeplongread.o build/matching/main/libultra/io/conteeplongwrite.o build/main/main_text_lib_009.o build/matching/main/libultra/io/conteepprobe.o build/main/main_text_lib_010.o build/matching/main/libultra/io/conteepread.o build/matching/main/libultra/io/conteepwrite.o build/main/main_text_lib_011.o build/matching/main/libultra/io/contquery.o build/main/main_text_lib_012.o build/matching/main/libultra/io/contreaddata.o build/main/main_text_lib_013.o build/matching/main/libultra/ul20i/controller.o build/main/main_text_lib_014.o build/matching/main/libultra/os/createmesgqueue.o build/main/main_text_lib_015.o build/matching/main/libultra/os/createthread.o build/matching/main/libultra/os/destroythread.o build/main/main_text_lib_016.o build/matching/main/libultra/io/dpctr.o build/main/main_text_lib_017.o build/matching/main/libultra/io/dpsetstat.o build/main/main_text_lib_018.o build/matching/main/libultra/os/gettime.o build/main/main_text_lib_019.o build/matching/main/libultra/ul20i/initialize.o build/main/main_text_lib_020.o build/matching/main/libultra/ul20i/jammesg.o build/main/main_text_lib_021.o build/matching/main/libultra/io/motor.o build/main/main_text_lib_022.o build/matching/main/libultra/io/contramread.o build/main/main_text_lib_023.o build/matching/main/libultra/io/crc.o build/main/main_text_lib_024.o build/matching/main/libultra/gu/mtxcatl.o build/matching/main/libultra/mgu/mtxxfml.o build/matching/main/libultra/ul20i/mtxcatf.o build/matching/main/libultra/guMtxXFMF.o build/main/main_text_lib_025.o build/main/main_text_lib_026.o build/matching/main/libultra/io/pfsallocatefile.o build/main/main_text_lib_027.o build/matching/main/libultra/ul20i/contpfs.o build/main/main_text_lib_028.o build/matching/main/libultra/io/contramwrite.o build/main/main_text_lib_029.o build/matching/main/libultra/io/pfsdeletefile.o build/main/main_text_lib_030.o build/matching/main/libultra/io/pfsfreeblocks.o build/main/main_text_lib_031.o build/matching/main/libultra/io/pfsgetstatus.o build/main/main_text_lib_032.o build/matching/main/libultra/ul20i/pfsinitpak.o build/main/main_text_lib_033.o build/matching/main/libultra/ul20i/pfschecker.o build/matching/main/libultra/io/pfsisplug.o build/main/main_text_lib_034.o build/matching/main/libultra/ul20i/pfsreadwritefile.o build/main/main_text_lib_035.o build/matching/main/libultra/io/pfsrepairid.o build/main/main_text_lib_036.o build/matching/main/libultra/ul20i/pfssearchfile.o build/main/main_text_lib_037.o build/matching/main/libultra/io/pfsselectbank.o build/main/main_text_lib_038.o build/matching/main/libultra/io/pidma.o build/main/main_text_lib_039.o build/matching/main/libultra/io/pigetcmdq.o build/main/main_text_lib_040.o build/matching/main/libultra/ul20i/pimgr.o build/main/main_text_lib_041.o build/matching/main/libultra/io/epirawdma.o build/main/main_text_lib_042.o build/main/main_text_lib_043.o build/matching/main/libultra/debug/assert.o build/main/main_text_lib_044.o build/matching/main/libultra/io/epirawwrite.o build/main/main_text_lib_045.o build/matching/main/libultra/os/getthreadpri.o build/main/main_text_lib_046.o build/matching/main/libultra/io/piacs.o build/main/main_text_lib_047.o build/matching/main/libultra/io/pirawdma.o build/main/main_text_lib_048.o build/main/main_text_lib_049.o build/matching/main/libultra/osRecvMesg.o build/main/main_text_lib_050.o build/matching/main/libultra/os/resetglobalintmask.o build/main/main_text_lib_051.o build/main/main_text_lib_052.o build/matching/main/libultra/osSendMesg.o build/main/main_text_lib_053.o build/matching/main/libultra/os/seteventmesg.o build/main/main_text_lib_054.o build/matching/main/libultra/os/setglobalintmask.o build/main/main_text_lib_055.o build/matching/main/libultra/os/setthreadpri.o build/matching/main/libultra/os/settimer.o build/main/main_text_lib_056.o build/matching/main/libultra/io/siacs.o build/matching/main/libultra/__osSiRelAccess.o build/main/main_text_lib_057.o build/main/main_text_lib_058.o build/matching/main/libultra/io/sirawdma.o build/main/main_text_lib_059.o build/main/main_text_lib_060.o build/matching/main/libultra/io/si.o build/main/main_text_lib_061.o build/matching/main/libultra/io/sirawwrite.o build/main/main_text_lib_062.o build/matching/main/libultra/libc/sprintf.o build/matching/main/libultra/ul20i/sptask.o build/matching/main/libultra/io/sptaskstartgo.o build/main/main_text_lib_063.o build/matching/main/libultra/io/sp.o build/main/main_text_lib_064.o build/main/main_text_lib_065.o build/matching/main/libultra/io/spsetpc.o build/main/main_text_lib_066.o build/matching/main/libultra/io/spsetstat.o build/main/main_text_lib_067.o build/matching/main/libultra/io/sptaskyield.o build/main/main_text_lib_068.o build/matching/main/libultra/io/sptaskyielded.o build/main/main_text_lib_069.o build/matching/main/libultra/io/spgetstat.o build/main/main_text_lib_070.o build/matching/main/libultra/os/startthread.o build/matching/main/libultra/os/stopthread.o build/matching/main/libultra/libc/strlen.o build/matching/main/libultra/ul20i/strchr.o build/matching/main/libultra/memcpy.o build/main/main_text_lib_071.o build/matching/main/libultra/os/thread.o build/main/main_text_lib_072.o build/matching/main/libultra/ul20i/timerintr.o build/main/main_text_lib_073.o build/matching/main/libultra/io/viblack.o build/main/main_text_lib_074.o build/matching/main/libultra/io/vi.o build/main/main_text_lib_075.o build/matching/main/libultra/io/vigetfield.o build/main/main_text_lib_076.o build/matching/main/libultra/io/vimgr.o build/main/main_text_lib_077.o build/matching/main/libultra/io/pigetstat.o build/matching/main/libultra/os/virtualtophysical.o build/main/main_text_lib_078.o build/matching/main/libultra/io/visetevent.o build/main/main_text_lib_079.o build/matching/main/libultra/io/visetmode.o build/main/main_text_lib_080.o build/matching/main/libultra/io/visetspecial.o build/main/main_text_lib_081.o build/matching/main/libultra/io/viswapbuf.o build/main/main_text_lib_082.o build/main/main_text_lib_083.o build/main/main_text_lib_084.o build/main/main_text_lib_085.o build/matching/main/libultra/ul20i/ldiv.o build/main/main_text_lib_086.o build/matching/main/libultra/libc/xlitob.o build/main/main_text_lib_087.o build/matching/main/libultra/os/yieldthread.o build/main/main_text_lib_088.o build/main/main_data1_000.o build/matching/main/engine/io/motor_rumble.o build/matching/main/engine/sector/actor_mgr.o build/main/main_data1_001.o build/matching/main/engine/game/particles.o build/main/main_data1_002.o build/matching/main/text2/world/world_load.o build/matching/main/text2/world/world_water.o build/main/main_data1_003.o build/matching/main/engine/fx/level_objects.o build/matching/main/engine/game/space_skybox.o build/main/main_data1_004.o build/matching/main/engine/terrain/tile_lighting.o build/main/main_data1_005.o build/matching/main/engine/rs3d/camera_core.o build/main/main_data1_006.o build/matching/main/engine/game/craft_thruster_fx.o build/matching/main/engine/ui/ui_frontend_core.o build/main/main_data1_007.o build/matching/main/engine/fx/tex_loader.o build/main/main_data1_008.o build/matching/main/text2/main/subtitles.o build/main/main_data1_009.o build/matching/main/engine/sys/hob_model.o build/main/main_data1_010.o build/matching/main/engine/math/pose_math.o build/matching/main/engine/terrain/sky_weather.o build/main/main_data1_011.o build/matching/main/engine/fx/weapons_bomb.o build/matching/main/engine/fx/weapons.o build/matching/main/engine/fx/weapons_missile.o build/matching/main/engine/fx/explosions.o build/main/main_data1_012.o build/matching/main/text2/objects/worldobjects.o build/main/main_data1_013.o build/matching/main/engine/fx/frame_timer.o build/main/main_data1_014.o build/matching/main/engine/audio/sound_bank.o build/main/main_data1_015.o build/matching/main/engine/sys/speech_mgr.o build/main/main_data1_016.o build/matching/main/engine/sys/collision.o build/main/main_data1_017.o build/matching/main/engine/sys/collision_2.o build/main/main_data1_018.o build/matching/main/engine/fx/level_config.o build/main/main_data1_019.o build/matching/main/engine/game/craft_shadow.o build/main/main_data1_020.o build/matching/main/text2/frontend/cutscene.o build/matching/main/engine/world/save_manager.o build/main/main_data1_021.o build/matching/main/engine/world/save_eeprom.o build/main/main_data1_022.o build/matching/main/engine/game/debris_fx.o build/main/main_data1_023.o build/matching/main/engine/game/shockwave_fx.o build/main/main_data1_024.o build/matching/main/engine/game/sfx_spawners.o build/main/main_data1_025.o build/matching/main/engine/game/quad_particles.o build/matching/main/engine/game/water_spray_fx.o build/main/main_data1_026.o build/matching/main/text2/objects/power_gen.o build/matching/main/engine/gfx/sfx_obj.o build/matching/main/engine/ui/pad_input.o build/matching/main/engine/sys/hob_tex_downsample.o build/main/main_data1_027.o build/matching/main/text2/objects/shield.o build/main/main_data1_028.o build/matching/main/text2/objects/world_devastator_ai.o build/matching/main/text2/objects/world_devastator.o build/main/main_data1_029.o build/matching/main/text2/frontend/fonts.o build/main/main_data1_030.o build/matching/main/text2/hal/asys.o build/matching/main/musyx/runtime/hw_init.o build/main/main_data1_031.o build/matching/main/musyx/runtime/synth_ticks.o build/matching/main/musyx/runtime/hw_pitch.o build/main/main_data1_032.o build/matching/main/musyx/runtime/synth.o build/matching/main/musyx/runtime/stream_core.o build/matching/main/musyx/runtime/s_3d.o build/main/main_data1_033.o build/matching/main/musyx/runtime/snd_math.o build/main/main_data1_034.o build/matching/main/musyx/runtime/snd_midictrl.o build/main/main_data1_035.o build/matching/main/musyx/runtime/synthmacros.o build/matching/main/audio/speech_player.o build/matching/main/engine/io/ovl_heap.o build/main/main_text2_000.o build/main/main_text2_001.o build/main/main_text2_002.o build/main/main_text2_003.o build/main/main_text2_004.o build/main/main_text2_005.o build/main/main_text2_006.o build/main/main_text2_007.o build/main/main_text2_008.o build/main/main_text2_009.o build/main/main_text2_010.o build/main/main_text2_011.o build/main/main_text2_012.o build/matching/main/engine/game/player_state_reset.o build/main/main_text2_013.o build/matching/main/engine/fx/string_table.o build/main/main_text2_014.o build/main/main_text2_015.o build/main/main_text2_016.o build/main/main_text2_017.o build/matching/main/engine/sector/obj_lists.o build/main/main_text2_018.o build/main/main_text2_019.o build/main/main_text2_020.o build/main/main_text2_021.o build/matching/main/engine/sys/font_mgr.o build/matching/main/engine/fx/asset_load.o build/main/main_text2_022.o build/main/main_text2_023.o build/matching/main/engine/audio/sound_listener_snap.o build/main/main_text2_024.o build/main/main_text2_025.o build/main/main_text2_026.o build/matching/main/engine/game/scorch_decal.o build/main/main_text2_027.o build/main/main_text2_028.o build/main/main_text2_029.o build/main/main_text2_030.o build/main/main_text2_031.o build/main/main_text2_032.o build/main/main_text2_033.o build/main/main_text2_034.o build/main/main_text2_035.o build/main/main_text2_036.o build/matching/main/text2/frontend/cheats.o build/main/main_text2_037.o build/matching/main/text2/frontend/cheats_stub.o build/main/main_text2_038.o build/main/main_text2_039.o build/main/main_text2_040.o build/matching/main/musyx/runtime/seq.o build/main/main_text2_041.o build/main/main_text2_042.o build/main/main_text2_043.o build/matching/main/musyx/runtime/s_data.o build/main/main_text2_044.o build/main/main_text2_045.o build/main/main_text2_046.o build/matching/main/musyx/runtime/snd_service.o build/main/main_text2_047.o build/main/main_text2_048.o build/matching/main/musyx/runtime/synthdata.o build/matching/main/musyx/runtime/synthvoice.o build/matching/main/musyx/runtime/synthvoice_2.o build/main/main_text2_049.o build/main/main_text2_050.o build/matching/main/musyx/runtime/snd_synthapi_2.o build/matching/main/musyx/runtime/snd_volume_api.o build/matching/main/musyx/runtime/snd_fx_api.o build/main/main_text2_051.o build/main/rsp_asp_ucode_000.o build/matching/main/audio/gsm_audio_decode.o build/main/main_text3_000.o build/main/main_data2_000.o build/ovl0/ovl0_rodata_000.o build/matching/ovl0/rs3d/camera_modes.o build/ovl0/ovl0_rodata_001.o build/matching/ovl0/world/l3d_zones.o build/ovl0/ovl0_rodata_002.o build/matching/ovl0/fx/craft_configs.o build/matching/ovl0/rs3d/camera_core.o build/ovl0/ovl0_rodata_003.o build/matching/ovl0/craft/towcable.o build/matching/ovl0/craft/cockpit.o build/ovl0/ovl0_rodata_004.o build/matching/ovl0/craft/xwing.o build/ovl0/ovl0_rodata_005.o build/matching/ovl0/fx/weapons.o build/ovl0/ovl0_rodata_006.o build/matching/ovl0/craft/ywing.o build/ovl0/ovl0_rodata_007.o build/matching/ovl0/craft/vwing.o build/matching/ovl0/craft/falcon.o build/ovl0/ovl0_rodata_008.o build/matching/ovl0/craft/interceptor.o build/ovl0/ovl0_rodata_009.o build/matching/ovl0/craft/t16.o build/ovl0/ovl0_rodata_010.o build/matching/ovl0/craft/koelsch.o build/ovl0/ovl0_rodata_011.o build/matching/ovl0/game/craft_shadow.o build/ovl0/ovl0_rodata_012.o build/matching/ovl0/craft/engine_sound.o build/ovl0/ovl0_rodata_013.o build/matching/ovl0/hud/hud_craft_overlay.o build/ovl0/ovl0_rodata_014.o build/matching/ovl0/gsys/cifr.o build/ovl0/ovl0_rodata_015.o build/matching/ovl0/fx/level_objects.o build/ovl0/ovl0_rodata_016.o build/matching/ovl0/objects/gunturret.o build/ovl0/ovl0_rodata_017.o build/matching/ovl0/objects/probedroid.o build/ovl0/ovl0_rodata_018.o build/matching/ovl0/actors/actor_droid_fighter.o build/matching/ovl0/hud/hud_radar_arrow.o build/ovl0/ovl0_rodata_019.o build/matching/ovl0/objects/shuttle.o build/ovl0/ovl0_rodata_020.o build/matching/ovl0/objects/yachts.o build/ovl0/ovl0_rodata_021.o build/matching/ovl0/objects/tankdroid.o build/ovl0/ovl0_rodata_022.o build/matching/ovl0/objects/wingmen.o build/ovl0/ovl0_rodata_023.o build/matching/ovl0/objects/tie_fighter.o build/ovl0/ovl0_rodata_024.o build/matching/ovl0/actors/actor_aat.o build/ovl0/ovl0_rodata_025.o build/matching/ovl0/actors/actor_bdroid.o build/ovl0/ovl0_rodata_026.o build/matching/ovl0/actors/actor_turret.o build/ovl0/ovl0_rodata_027.o build/matching/ovl0/objects/nondestructibles.o build/ovl0/ovl0_rodata_028.o build/matching/ovl0/fx/craft_collision.o build/ovl0/ovl0_rodata_029.o build/matching/ovl0/objects/stormtrooper.o build/matching/ovl0/objects/genericvehicle.o build/ovl0/ovl0_rodata_030.o build/matching/ovl0/objects/atpt.o build/ovl0/ovl0_rodata_031.o build/matching/ovl0/objects/techitem.o build/ovl0/ovl0_rodata_032.o build/matching/ovl0/objects/soundboxes.o build/ovl0/ovl0_rodata_033.o build/matching/ovl0/main/songmgr.o build/ovl0/ovl0_rodata_034.o build/matching/ovl0/math/ai_targeting.o build/ovl0/ovl0_rodata_035.o build/matching/ovl0/rs3d/ai_flight_path.o build/ovl0/ovl0_rodata_036.o build/matching/ovl0/sys/level_load.o build/ovl0/ovl0_rodata_037.o build/matching/ovl0/sys/level_load_2.o build/ovl0/ovl0_rodata_038.o build/matching/ovl0/hud/hud_target.o build/ovl0/ovl0_rodata_039.o build/matching/ovl0/craft/craft_collide.o build/matching/ovl0/game/craft_thruster_fx.o build/ovl0/ovl0_rodata_040.o build/matching/ovl0/levels/moseisley.o build/ovl0/ovl0_rodata_041.o build/matching/ovl0/levels/barkhesh.o build/ovl0/ovl0_rodata_042.o build/matching/ovl0/levels/nonnah.o build/matching/ovl0/levels/corellia.o build/ovl0/ovl0_rodata_043.o build/matching/ovl0/levels/jademoon.o build/ovl0/ovl0_rodata_044.o build/matching/ovl0/levels/constructionyards.o build/ovl0/ovl0_rodata_045.o build/matching/ovl0/levels/kileii.o build/ovl0/ovl0_rodata_046.o build/matching/ovl0/levels/kessel1.o build/ovl0/ovl0_rodata_047.o build/matching/ovl0/levels/kessel2.o build/ovl0/ovl0_rodata_048.o build/matching/ovl0/levels/taloraan.o build/ovl0/ovl0_rodata_049.o build/matching/ovl0/levels/fest.o build/ovl0/ovl0_rodata_050.o build/matching/ovl0/levels/chandrila.o build/ovl0/ovl0_rodata_051.o build/matching/ovl0/levels/sullust.o build/ovl0/ovl0_rodata_052.o build/matching/ovl0/levels/moffseerdon.o build/ovl0/ovl0_rodata_053.o build/matching/ovl0/levels/calamari.o build/ovl0/ovl0_rodata_054.o build/matching/ovl0/levels/bonus1.o build/ovl0/ovl0_rodata_055.o build/matching/ovl0/levels/bonus2.o build/ovl0/ovl0_rodata_056.o build/ovl0/ovl0_text_000.o build/ovl0/ovl0_text_001.o build/ovl0/ovl0_text_002.o build/ovl0/ovl0_text_003.o build/ovl0/ovl0_text_004.o build/ovl0/ovl0_text_005.o build/ovl0/ovl0_text_006.o build/ovl0/ovl0_text_007.o build/ovl0/ovl0_text_008.o build/ovl0/ovl0_text_009.o build/ovl0/ovl0_text_010.o build/ovl0/ovl0_text_011.o build/ovl0/ovl0_text_012.o build/ovl0/ovl0_text_013.o build/ovl0/ovl0_text_014.o build/ovl0/ovl0_text_015.o build/ovl0/ovl0_text_016.o build/ovl0/ovl0_text_017.o build/ovl0/ovl0_text_018.o build/ovl0/ovl0_text_019.o build/matching/ovl0/objects/radardish_move.o build/ovl0/ovl0_text_020.o build/ovl0/ovl0_text_021.o build/ovl0/ovl0_text_022.o build/ovl0/ovl0_text_023.o build/matching/ovl0/objects/stormtrooper_follow.o build/matching/ovl0/objects/stormtrooper_move.o build/ovl0/ovl0_text_024.o build/ovl0/ovl0_text_025.o build/ovl0/ovl0_text_026.o build/matching/ovl0/rs3d/actor_ai_lifecycle.o build/ovl0/ovl0_text_027.o build/ovl0/ovl0_text_028.o build/matching/ovl0/objects/objgenerator.o build/ovl0/ovl0_text_029.o build/ovl0/ovl0_text_030.o build/matching/ovl0/rs3d/ai_forwardhit.o build/ovl0/ovl0_text_031.o build/ovl0/ovl0_text_032.o build/ovl0/ovl0_text_033.o build/ovl0/ovl0_text_034.o build/ovl0/ovl0_text_035.o build/ovl0/ovl0_text_036.o build/ovl0/ovl0_text_037.o build/ovl0/ovl0_text_038.o build/matching/ovl0/levels/gerrardv.o build/ovl0/ovl0_text_039.o build/ovl0/ovl0_text_040.o build/ovl0/ovl0_text_041.o build/ovl0/ovl0_text_042.o build/ovl0/ovl0_text_043.o build/ovl0/ovl0_text_044.o build/ovl0/ovl0_text_045.o build/ovl0/ovl0_text_046.o build/ovl0/ovl0_text_047.o build/matching/ovl0/levels/bonus3.o build/ovl0/ovl0_text_048.o build/matching/ovl0/levels/bonus4.o build/ovl0/ovl0_text_049.o build/matching/ovl0/levels/unused.o build/ovl0/ovl0_data_000.o build/ovl1/ovl1_rodata_000.o build/matching/ovl1/frontend/select_craft.o build/ovl1/ovl1_rodata_001.o build/matching/ovl1/frontend/select_level.o build/ovl1/ovl1_rodata_002.o build/matching/ovl1/ui/ui_backdrop.o build/ovl1/ovl1_rodata_003.o build/matching/ovl1/libjpeg/f5jpeg.o build/ovl1/ovl1_rodata_004.o build/matching/ovl1/ui/ui_hangar_viewer.o build/ovl1/ovl1_rodata_005.o build/matching/ovl1/frontend/speech_queue.o build/ovl1/ovl1_rodata_006.o build/matching/ovl1/world/medal_info.o build/ovl1/ovl1_rodata_007.o build/matching/ovl1/ui/title_frontend.o build/ovl1/ovl1_rodata_008.o build/matching/ovl1/frontend/main_frontend.o build/ovl1/ovl1_rodata_009.o build/ovl1/ovl1_text_000.o build/ovl1/ovl1_text_001.o build/ovl1/ovl1_text_002.o build/ovl1/ovl1_text_003.o build/ovl1/ovl1_text_004.o build/ovl1/ovl1_text_005.o build/ovl1/ovl1_text_006.o build/ovl1/ovl1_text_007.o build/ovl1/ovl1_data_000.o build/ovl2/ovl2_rodata_000.o build/matching/ovl2/cutscenes.o build/ovl2/ovl2_data_000.o
+GAME_OBJS := build/main/main_boot_000.o build/main/main_rodata1_000.o build/src/sys/boot_flags.o build/main/main_rodata1_001.o build/src/io/pad_event_daemon.o build/main/main_rodata1_002.o build/src/io/pak_workbuf.o build/main/main_rodata1_003.o build/src/gfx/dl_renderer.o build/src/gfx/vi_fb_mode.o build/main/main_rodata1_004.o build/src/math/math_lib.o build/main/main_rodata1_005.o build/src/gfx/coldtbl_tex.o build/main/main_rodata1_006.o build/src/zlib/inflate.o build/main/main_rodata1_007.o build/src/zlib/infblock.o build/main/main_rodata1_008.o build/src/zlib/infcodes.o build/main/main_rodata1_009.o build/src/zlib/zutil.o build/main/main_rodata1_010.o build/src/libultra/io/aisetfreq.o build/main/main_rodata1_011.o build/src/libultra/gu/cosf.o build/main/main_rodata1_012.o build/src/libultra/gu/guMtxIdent.o build/src/libultra/gu/guMtxIdentF.o build/src/libultra/gu/guMtxF2L.o build/src/libultra/gu/guMtxL2F.o build/main/main_rodata1_013.o build/src/libultra/gu/guPerspective.o build/src/libultra/gu/perspective_f.o build/src/libultra/io/devmgr.o build/main/main_rodata1_014.o build/src/libultra/io/epirawread.o build/main/main_rodata1_015.o build/src/libultra/io/pirawread.o build/main/main_rodata1_016.o build/src/libultra/gu/scale.o build/main/main_rodata1_017.o build/src/libultra/gu/sinf.o build/main/main_rodata1_018.o build/src/libultra/io/sirawread.o build/main/main_rodata1_019.o build/src/libultra/io/sprawdma.o build/main/main_rodata1_020.o build/src/libultra/io/viswapcontext.o build/main/main_rodata1_021.o build/src/libultra/libc/xprintf.o build/main/main_rodata1_022.o build/src/libultra/libc/xldtob.o build/main/main_rodata1_023.o build/src/sys/engine_boot_early.o build/main/main_text1_000.o build/src/sys/mode_launch.o build/main/main_text1_001.o build/src/io/heap.o build/main/main_text1_002.o build/main/main_text1_003.o build/src/io/overlay_dma.o build/main/main_text1_004.o build/src/io/drive_mount.o build/main/main_text1_005.o build/src/io/gsys_arena.o build/main/main_text1_006.o build/src/io/drive_relay_ring.o build/main/main_text1_007.o build/main/main_text1_008.o build/src/sys/engine_task.o build/main/main_text1_009.o build/src/sys/timer_thread.o build/main/main_text1_010.o build/src/math/math_perspective_string.o build/main/main_text1_011.o build/main/main_text1_012.o build/src/gfx/vi_ucode_slot.o build/main/main_text1_013.o build/main/main_text1_014.o build/src/gfx/rsp_othermode.o build/main/main_text1_015.o build/src/sys/profiler.o build/main/main_text1_016.o build/src/gfx/debug_font.o build/main/main_text1_017.o build/main/rsp_gfx_ucode_000.o build/src/zlib/adler32.o build/main/main_text_lib_000.o build/main/main_text_lib_001.o build/main/main_text_lib_002.o build/src/zlib/inffast.o build/main/main_text_lib_003.o build/src/zlib/inftrees.o build/main/main_text_lib_004.o build/src/zlib/infutil.o build/main/main_text_lib_005.o build/main/main_text_lib_006.o build/src/libultra/io/aisetnextbuf.o build/main/main_text_lib_007.o build/src/libultra/io/ai.o build/main/main_text_lib_008.o build/src/libultra/io/conteeplongread.o build/src/libultra/io/conteeplongwrite.o build/main/main_text_lib_009.o build/src/libultra/io/conteepprobe.o build/main/main_text_lib_010.o build/src/libultra/io/conteepread.o build/src/libultra/io/conteepwrite.o build/main/main_text_lib_011.o build/src/libultra/io/contquery.o build/main/main_text_lib_012.o build/src/libultra/io/contreaddata.o build/main/main_text_lib_013.o build/src/libultra/io/controller.o build/main/main_text_lib_014.o build/src/libultra/os/createmesgqueue.o build/main/main_text_lib_015.o build/src/libultra/os/createthread.o build/src/libultra/os/destroythread.o build/main/main_text_lib_016.o build/src/libultra/io/dpctr.o build/main/main_text_lib_017.o build/src/libultra/io/dpsetstat.o build/main/main_text_lib_018.o build/src/libultra/os/gettime.o build/main/main_text_lib_019.o build/src/libultra/os/initialize.o build/main/main_text_lib_020.o build/src/libultra/os/jammesg.o build/main/main_text_lib_021.o build/src/libultra/io/motor.o build/main/main_text_lib_022.o build/src/libultra/io/contramread.o build/main/main_text_lib_023.o build/src/libultra/io/crc.o build/main/main_text_lib_024.o build/src/libultra/gu/mtxcatl.o build/src/libultra/gu/mtxxfml.o build/src/libultra/gu/mtxcatf.o build/src/libultra/gu/guMtxXFMF.o build/main/main_text_lib_025.o build/main/main_text_lib_026.o build/src/libultra/io/pfsallocatefile.o build/main/main_text_lib_027.o build/src/libultra/io/contpfs.o build/main/main_text_lib_028.o build/src/libultra/io/contramwrite.o build/main/main_text_lib_029.o build/src/libultra/io/pfsdeletefile.o build/main/main_text_lib_030.o build/src/libultra/io/pfsfreeblocks.o build/main/main_text_lib_031.o build/src/libultra/io/pfsgetstatus.o build/main/main_text_lib_032.o build/src/libultra/io/pfsinitpak.o build/main/main_text_lib_033.o build/src/libultra/io/pfschecker.o build/src/libultra/io/pfsisplug.o build/main/main_text_lib_034.o build/src/libultra/io/pfsreadwritefile.o build/main/main_text_lib_035.o build/src/libultra/io/pfsrepairid.o build/main/main_text_lib_036.o build/src/libultra/io/pfssearchfile.o build/main/main_text_lib_037.o build/src/libultra/io/pfsselectbank.o build/main/main_text_lib_038.o build/src/libultra/io/pidma.o build/main/main_text_lib_039.o build/src/libultra/io/pigetcmdq.o build/main/main_text_lib_040.o build/src/libultra/io/pimgr.o build/main/main_text_lib_041.o build/src/libultra/io/epirawdma.o build/main/main_text_lib_042.o build/main/main_text_lib_043.o build/src/libultra/debug/assert.o build/main/main_text_lib_044.o build/src/libultra/io/epirawwrite.o build/main/main_text_lib_045.o build/src/libultra/os/getthreadpri.o build/main/main_text_lib_046.o build/src/libultra/io/piacs.o build/main/main_text_lib_047.o build/src/libultra/io/pirawdma.o build/main/main_text_lib_048.o build/main/main_text_lib_049.o build/src/libultra/os/osRecvMesg.o build/main/main_text_lib_050.o build/src/libultra/os/resetglobalintmask.o build/main/main_text_lib_051.o build/main/main_text_lib_052.o build/src/libultra/os/osSendMesg.o build/main/main_text_lib_053.o build/src/libultra/os/seteventmesg.o build/main/main_text_lib_054.o build/src/libultra/os/setglobalintmask.o build/main/main_text_lib_055.o build/src/libultra/os/setthreadpri.o build/src/libultra/os/settimer.o build/main/main_text_lib_056.o build/src/libultra/io/siacs.o build/src/libultra/io/__osSiRelAccess.o build/main/main_text_lib_057.o build/main/main_text_lib_058.o build/src/libultra/io/sirawdma.o build/main/main_text_lib_059.o build/main/main_text_lib_060.o build/src/libultra/io/si.o build/main/main_text_lib_061.o build/src/libultra/io/sirawwrite.o build/main/main_text_lib_062.o build/src/libultra/libc/sprintf.o build/src/libultra/io/sptask.o build/src/libultra/io/sptaskstartgo.o build/main/main_text_lib_063.o build/src/libultra/io/sp.o build/main/main_text_lib_064.o build/main/main_text_lib_065.o build/src/libultra/io/spsetpc.o build/main/main_text_lib_066.o build/src/libultra/io/spsetstat.o build/main/main_text_lib_067.o build/src/libultra/io/sptaskyield.o build/main/main_text_lib_068.o build/src/libultra/io/sptaskyielded.o build/main/main_text_lib_069.o build/src/libultra/io/spgetstat.o build/main/main_text_lib_070.o build/src/libultra/os/startthread.o build/src/libultra/os/stopthread.o build/src/libultra/libc/strlen.o build/src/libultra/libc/strchr.o build/src/libultra/libc/memcpy.o build/main/main_text_lib_071.o build/src/libultra/os/thread.o build/main/main_text_lib_072.o build/src/libultra/os/timerintr.o build/main/main_text_lib_073.o build/src/libultra/io/viblack.o build/main/main_text_lib_074.o build/src/libultra/io/vi.o build/main/main_text_lib_075.o build/src/libultra/io/vigetfield.o build/main/main_text_lib_076.o build/src/libultra/io/vimgr.o build/main/main_text_lib_077.o build/src/libultra/io/pigetstat.o build/src/libultra/os/virtualtophysical.o build/main/main_text_lib_078.o build/src/libultra/io/visetevent.o build/main/main_text_lib_079.o build/src/libultra/io/visetmode.o build/main/main_text_lib_080.o build/src/libultra/io/visetspecial.o build/main/main_text_lib_081.o build/src/libultra/io/viswapbuf.o build/main/main_text_lib_082.o build/main/main_text_lib_083.o build/main/main_text_lib_084.o build/main/main_text_lib_085.o build/src/libultra/libc/ldiv.o build/main/main_text_lib_086.o build/src/libultra/libc/xlitob.o build/main/main_text_lib_087.o build/src/libultra/os/yieldthread.o build/main/main_text_lib_088.o build/main/main_data1_000.o build/src/sys/game_loop.o build/src/objects/actor_mgr.o build/main/main_data1_001.o build/src/fx/particles.o build/main/main_data1_002.o build/src/world/world_load.o build/src/world/world_water.o build/main/main_data1_003.o build/src/objects/level_objects.o build/src/world/tile_cache.o build/main/main_data1_004.o build/src/world/tile_lighting.o build/main/main_data1_005.o build/src/camera/camera_core.o build/main/main_data1_006.o build/src/fx/craft_thruster_fx.o build/src/gfx/tex_anim.o build/main/main_data1_007.o build/src/gfx/tex_loader.o build/main/main_data1_008.o build/src/ui/subtitles.o build/main/main_data1_009.o build/src/gfx/hob_model.o build/main/main_data1_010.o build/src/math/pose_math.o build/src/world/sky_weather.o build/main/main_data1_011.o build/src/weapons/weapons_bomb.o build/src/weapons/weapons.o build/src/weapons/weapons_missile.o build/src/fx/explosions.o build/main/main_data1_012.o build/src/objects/worldobjects.o build/main/main_data1_013.o build/src/math/spline_frustum.o build/main/main_data1_014.o build/src/audio/sound_bank.o build/main/main_data1_015.o build/src/audio/speech_mgr.o build/main/main_data1_016.o build/src/world/terrain_collision.o build/main/main_data1_017.o build/src/world/model_collision.o build/main/main_data1_018.o build/src/sys/level_config.o build/main/main_data1_019.o build/src/fx/craft_shadow.o build/main/main_data1_020.o build/src/objects/destroyable.o build/src/io/save_manager.o build/main/main_data1_021.o build/src/io/save_eeprom.o build/main/main_data1_022.o build/src/fx/debris_fx.o build/main/main_data1_023.o build/src/fx/shockwave_fx.o build/main/main_data1_024.o build/src/fx/sfx_spawners.o build/main/main_data1_025.o build/src/fx/water_spray.o build/src/fx/ground_fx.o build/main/main_data1_026.o build/src/objects/power_gen.o build/src/fx/sfx_obj.o build/src/io/pad_input.o build/src/gfx/hob_tex_downsample.o build/main/main_data1_027.o build/src/objects/shield.o build/main/main_data1_028.o build/src/objects/world_devastator_ai.o build/src/objects/world_devastator.o build/main/main_data1_029.o build/src/ui/fonts.o build/main/main_data1_030.o build/src/gfx/asys.o build/src/musyx/hw_init.o build/main/main_data1_031.o build/src/musyx/synth_ticks.o build/src/musyx/hw_pitch.o build/main/main_data1_032.o build/src/musyx/synth.o build/src/musyx/stream_core.o build/src/musyx/s_3d.o build/main/main_data1_033.o build/src/musyx/snd_math.o build/main/main_data1_034.o build/src/musyx/snd_midictrl.o build/main/main_data1_035.o build/src/musyx/synthmacros.o build/src/audio/speech_player.o build/src/io/ovl_heap.o build/main/main_text2_000.o build/main/main_text2_001.o build/main/main_text2_002.o build/main/main_text2_003.o build/main/main_text2_004.o build/main/main_text2_005.o build/main/main_text2_006.o build/main/main_text2_007.o build/main/main_text2_008.o build/main/main_text2_009.o build/main/main_text2_010.o build/main/main_text2_011.o build/main/main_text2_012.o build/src/sys/player_state_reset.o build/main/main_text2_013.o build/src/ui/string_table.o build/main/main_text2_014.o build/main/main_text2_015.o build/main/main_text2_016.o build/main/main_text2_017.o build/src/objects/obj_lists.o build/main/main_text2_018.o build/main/main_text2_019.o build/main/main_text2_020.o build/main/main_text2_021.o build/src/ui/layer_pool.o build/src/io/asset_load.o build/main/main_text2_022.o build/main/main_text2_023.o build/src/audio/sound_listener_snap.o build/main/main_text2_024.o build/main/main_text2_025.o build/main/main_text2_026.o build/src/fx/debris_spawn.o build/main/main_text2_027.o build/main/main_text2_028.o build/main/main_text2_029.o build/main/main_text2_030.o build/main/main_text2_031.o build/main/main_text2_032.o build/main/main_text2_033.o build/main/main_text2_034.o build/main/main_text2_035.o build/main/main_text2_036.o build/src/sys/cheats.o build/main/main_text2_037.o build/src/sys/cheats_stub.o build/main/main_text2_038.o build/main/main_text2_039.o build/main/main_text2_040.o build/src/musyx/seq.o build/main/main_text2_041.o build/main/main_text2_042.o build/main/main_text2_043.o build/src/musyx/s_data.o build/main/main_text2_044.o build/main/main_text2_045.o build/main/main_text2_046.o build/src/musyx/snd_service.o build/main/main_text2_047.o build/main/main_text2_048.o build/src/musyx/synthdata.o build/src/musyx/synthvoice.o build/src/musyx/synthvoice_2.o build/main/main_text2_049.o build/main/main_text2_050.o build/src/musyx/snd_synthapi_2.o build/src/musyx/snd_volume_api.o build/src/musyx/snd_fx_api.o build/main/main_text2_051.o build/main/rsp_asp_ucode_000.o build/src/audio/gsm_audio_decode.o build/main/main_text3_000.o build/main/main_data2_000.o build/ovl0/ovl0_rodata_000.o build/src/math/euler_math.o build/ovl0/ovl0_rodata_001.o build/src/world/l3d_zones.o build/ovl0/ovl0_rodata_002.o build/src/craft/speeder_control.o build/src/craft/speeder.o build/ovl0/ovl0_rodata_003.o build/src/craft/towcable.o build/src/craft/craft_common.o build/ovl0/ovl0_rodata_004.o build/src/craft/xwing.o build/ovl0/ovl0_rodata_005.o build/src/craft/awing.o build/ovl0/ovl0_rodata_006.o build/src/craft/ywing.o build/ovl0/ovl0_rodata_007.o build/src/craft/vwing.o build/src/craft/falcon.o build/ovl0/ovl0_rodata_008.o build/src/craft/interceptor.o build/ovl0/ovl0_rodata_009.o build/src/craft/t16.o build/ovl0/ovl0_rodata_010.o build/src/craft/koelsch.o build/ovl0/ovl0_rodata_011.o build/src/sys/demo_controls.o build/ovl0/ovl0_rodata_012.o build/src/craft/engine_sound.o build/ovl0/ovl0_rodata_013.o build/src/hud/hud_craft_overlay.o build/ovl0/ovl0_rodata_014.o build/src/craft/cockpit.o build/ovl0/ovl0_rodata_015.o build/src/levels/mission_script.o build/ovl0/ovl0_rodata_016.o build/src/objects/gunturret.o build/ovl0/ovl0_rodata_017.o build/src/objects/probedroid.o build/ovl0/ovl0_rodata_018.o build/src/objects/atat.o build/src/objects/atst.o build/ovl0/ovl0_rodata_019.o build/src/objects/shuttle.o build/ovl0/ovl0_rodata_020.o build/src/objects/yachts.o build/ovl0/ovl0_rodata_021.o build/src/objects/tankdroid.o build/ovl0/ovl0_rodata_022.o build/src/objects/wingmen.o build/ovl0/ovl0_rodata_023.o build/src/objects/tie_fighter.o build/ovl0/ovl0_rodata_024.o build/src/objects/radardish.o build/ovl0/ovl0_rodata_025.o build/src/objects/convoy.o build/ovl0/ovl0_rodata_026.o build/src/objects/train.o build/ovl0/ovl0_rodata_027.o build/src/objects/nondestructibles.o build/ovl0/ovl0_rodata_028.o build/src/objects/attackcraft.o build/ovl0/ovl0_rodata_029.o build/src/objects/stormtrooper.o build/src/objects/genericvehicle.o build/ovl0/ovl0_rodata_030.o build/src/objects/atpt.o build/ovl0/ovl0_rodata_031.o build/src/objects/techitem.o build/ovl0/ovl0_rodata_032.o build/src/objects/soundboxes.o build/ovl0/ovl0_rodata_033.o build/src/audio/songmgr.o build/ovl0/ovl0_rodata_034.o build/src/ai/ai_targeting.o build/ovl0/ovl0_rodata_035.o build/src/ai/ai_flight_path.o build/ovl0/ovl0_rodata_036.o build/src/sys/level_load.o build/ovl0/ovl0_rodata_037.o build/src/sys/level_load_2.o build/ovl0/ovl0_rodata_038.o build/src/hud/hud_target.o build/ovl0/ovl0_rodata_039.o build/src/craft/craft_collide.o build/src/craft/contrails.o build/ovl0/ovl0_rodata_040.o build/src/levels/moseisley.o build/ovl0/ovl0_rodata_041.o build/src/levels/barkhesh.o build/ovl0/ovl0_rodata_042.o build/src/levels/nonnah.o build/src/levels/corellia.o build/ovl0/ovl0_rodata_043.o build/src/levels/jademoon.o build/ovl0/ovl0_rodata_044.o build/src/levels/constructionyards.o build/ovl0/ovl0_rodata_045.o build/src/levels/kileii.o build/ovl0/ovl0_rodata_046.o build/src/levels/kessel1.o build/ovl0/ovl0_rodata_047.o build/src/levels/kessel2.o build/ovl0/ovl0_rodata_048.o build/src/levels/taloraan.o build/ovl0/ovl0_rodata_049.o build/src/levels/fest.o build/ovl0/ovl0_rodata_050.o build/src/levels/chandrila.o build/ovl0/ovl0_rodata_051.o build/src/levels/sullust.o build/ovl0/ovl0_rodata_052.o build/src/levels/moffseerdon.o build/ovl0/ovl0_rodata_053.o build/src/levels/calamari.o build/ovl0/ovl0_rodata_054.o build/src/levels/bonus1.o build/ovl0/ovl0_rodata_055.o build/src/levels/bonus2.o build/ovl0/ovl0_rodata_056.o build/ovl0/ovl0_text_000.o build/ovl0/ovl0_text_001.o build/ovl0/ovl0_text_002.o build/ovl0/ovl0_text_003.o build/ovl0/ovl0_text_004.o build/ovl0/ovl0_text_005.o build/ovl0/ovl0_text_006.o build/ovl0/ovl0_text_007.o build/ovl0/ovl0_text_008.o build/ovl0/ovl0_text_009.o build/ovl0/ovl0_text_010.o build/ovl0/ovl0_text_011.o build/ovl0/ovl0_text_012.o build/ovl0/ovl0_text_013.o build/ovl0/ovl0_text_014.o build/ovl0/ovl0_text_015.o build/ovl0/ovl0_text_016.o build/ovl0/ovl0_text_017.o build/ovl0/ovl0_text_018.o build/ovl0/ovl0_text_019.o build/src/objects/radardish_move.o build/ovl0/ovl0_text_020.o build/ovl0/ovl0_text_021.o build/ovl0/ovl0_text_022.o build/ovl0/ovl0_text_023.o build/src/objects/stormtrooper_follow.o build/src/objects/stormtrooper_move.o build/ovl0/ovl0_text_024.o build/ovl0/ovl0_text_025.o build/ovl0/ovl0_text_026.o build/src/ai/actor_ai_lifecycle.o build/ovl0/ovl0_text_027.o build/ovl0/ovl0_text_028.o build/src/objects/objgenerator.o build/ovl0/ovl0_text_029.o build/ovl0/ovl0_text_030.o build/src/ai/ai_forwardhit.o build/ovl0/ovl0_text_031.o build/ovl0/ovl0_text_032.o build/ovl0/ovl0_text_033.o build/ovl0/ovl0_text_034.o build/ovl0/ovl0_text_035.o build/ovl0/ovl0_text_036.o build/ovl0/ovl0_text_037.o build/ovl0/ovl0_text_038.o build/src/levels/gerrardv.o build/ovl0/ovl0_text_039.o build/ovl0/ovl0_text_040.o build/ovl0/ovl0_text_041.o build/ovl0/ovl0_text_042.o build/ovl0/ovl0_text_043.o build/ovl0/ovl0_text_044.o build/ovl0/ovl0_text_045.o build/ovl0/ovl0_text_046.o build/ovl0/ovl0_text_047.o build/src/levels/bonus3.o build/ovl0/ovl0_text_048.o build/src/levels/bonus4.o build/ovl0/ovl0_text_049.o build/src/levels/unused.o build/ovl0/ovl0_data_000.o build/ovl1/ovl1_rodata_000.o build/src/frontend/select_craft.o build/ovl1/ovl1_rodata_001.o build/src/frontend/select_level.o build/ovl1/ovl1_rodata_002.o build/src/frontend/ui_backdrop.o build/ovl1/ovl1_rodata_003.o build/src/libjpeg/f5jpeg.o build/ovl1/ovl1_rodata_004.o build/src/frontend/ui_hangar_viewer.o build/ovl1/ovl1_rodata_005.o build/src/frontend/speech_queue.o build/ovl1/ovl1_rodata_006.o build/src/frontend/medal_info.o build/ovl1/ovl1_rodata_007.o build/src/frontend/title_frontend.o build/ovl1/ovl1_rodata_008.o build/src/frontend/main_frontend.o build/ovl1/ovl1_rodata_009.o build/ovl1/ovl1_text_000.o build/ovl1/ovl1_text_001.o build/ovl1/ovl1_text_002.o build/ovl1/ovl1_text_003.o build/ovl1/ovl1_text_004.o build/ovl1/ovl1_text_005.o build/ovl1/ovl1_text_006.o build/ovl1/ovl1_text_007.o build/ovl1/ovl1_data_000.o build/ovl2/ovl2_rodata_000.o build/src/cutscenes/cutscenes.o build/ovl2/ovl2_data_000.o
 
 $(BUILD)/rs_game.elf: $(GAME_OBJS) linker/rs_rom.ld linker/symbol_addrs.ld
 	@mkdir -p $(dir $@)
@@ -1128,882 +1128,882 @@ $(BUILD)/ovl2/ovl2_data_000.o: $(EXTRACTED)/data/ovl2/ovl2_data_000.s
 	$(AS) -EB -march=vr4300 -mtune=vr4300 -mips3 -32 -no-pad-sections -o $@ $<
 
 # Tier-1 Matched Pure-C Translation Units
-$(BUILD)/matching/main/sys/engine_boot_early.o: src/matching/main/sys/engine_boot_early.c
+$(BUILD)/src/sys/engine_boot_early.o: src/sys/engine_boot_early.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/mode_launch.o: src/matching/main/sys/mode_launch.c
+$(BUILD)/src/sys/mode_launch.o: src/sys/mode_launch.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/heap.o: src/matching/main/io/heap.c
+$(BUILD)/src/io/heap.o: src/io/heap.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/boot_flags.o: src/matching/main/sys/boot_flags.c
+$(BUILD)/src/sys/boot_flags.o: src/sys/boot_flags.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/pad_event_daemon.o: src/matching/main/io/pad_event_daemon.c
+$(BUILD)/src/io/pad_event_daemon.o: src/io/pad_event_daemon.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/overlay_dma.o: src/matching/main/io/overlay_dma.c
+$(BUILD)/src/io/overlay_dma.o: src/io/overlay_dma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/drive_mount.o: src/matching/main/io/drive_mount.c
+$(BUILD)/src/io/drive_mount.o: src/io/drive_mount.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/gsys_arena.o: src/matching/main/io/gsys_arena.c
+$(BUILD)/src/io/gsys_arena.o: src/io/gsys_arena.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/drive_relay_ring.o: src/matching/main/io/drive_relay_ring.c
+$(BUILD)/src/io/drive_relay_ring.o: src/io/drive_relay_ring.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/io/pak_workbuf.o: src/matching/main/io/pak_workbuf.c
+$(BUILD)/src/io/pak_workbuf.o: src/io/pak_workbuf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/engine_task.o: src/matching/main/sys/engine_task.c
+$(BUILD)/src/sys/engine_task.o: src/sys/engine_task.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/timer_thread.o: src/matching/main/sys/timer_thread.c
+$(BUILD)/src/sys/timer_thread.o: src/sys/timer_thread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/math/math_perspective_string.o: src/matching/main/math/math_perspective_string.c
+$(BUILD)/src/math/math_perspective_string.o: src/math/math_perspective_string.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/gfx/dl_renderer.o: src/matching/main/gfx/dl_renderer.c
+$(BUILD)/src/gfx/dl_renderer.o: src/gfx/dl_renderer.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/gfx/vi_fb_mode.o: src/matching/main/gfx/vi_fb_mode.c
+$(BUILD)/src/gfx/vi_fb_mode.o: src/gfx/vi_fb_mode.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/gfx/vi_ucode_slot.o: src/matching/main/gfx/vi_ucode_slot.c
+$(BUILD)/src/gfx/vi_ucode_slot.o: src/gfx/vi_ucode_slot.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/math/math_lib.o: src/matching/main/math/math_lib.c
+$(BUILD)/src/math/math_lib.o: src/math/math_lib.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/gfx/coldtbl_tex.o: src/matching/main/gfx/coldtbl_tex.c
+$(BUILD)/src/gfx/coldtbl_tex.o: src/gfx/coldtbl_tex.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/gfx/rsp_othermode.o: src/matching/main/gfx/rsp_othermode.c
+$(BUILD)/src/gfx/rsp_othermode.o: src/gfx/rsp_othermode.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/profiler.o: src/matching/main/sys/profiler.c
+$(BUILD)/src/sys/profiler.o: src/sys/profiler.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/sys/engine_boot.o: src/matching/main/sys/engine_boot.c
+$(BUILD)/src/gfx/debug_font.o: src/gfx/debug_font.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text1 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/io/ovl_heap.o: src/matching/main/engine/io/ovl_heap.c
+$(BUILD)/src/io/ovl_heap.o: src/io/ovl_heap.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/io/motor_rumble.o: src/matching/main/engine/io/motor_rumble.c
+$(BUILD)/src/sys/game_loop.o: src/sys/game_loop.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sector/actor_mgr.o: src/matching/main/engine/sector/actor_mgr.c
+$(BUILD)/src/objects/actor_mgr.o: src/objects/actor_mgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/particles.o: src/matching/main/engine/game/particles.c
+$(BUILD)/src/fx/particles.o: src/fx/particles.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/world/world_load.o: src/matching/main/text2/world/world_load.c
+$(BUILD)/src/world/world_load.o: src/world/world_load.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/world/world_water.o: src/matching/main/text2/world/world_water.c
+$(BUILD)/src/world/world_water.o: src/world/world_water.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/level_objects.o: src/matching/main/engine/fx/level_objects.c
+$(BUILD)/src/objects/level_objects.o: src/objects/level_objects.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/space_skybox.o: src/matching/main/engine/game/space_skybox.c
+$(BUILD)/src/world/tile_cache.o: src/world/tile_cache.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/terrain/tile_lighting.o: src/matching/main/engine/terrain/tile_lighting.c
+$(BUILD)/src/world/tile_lighting.o: src/world/tile_lighting.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/rs3d/camera_core.o: src/matching/main/engine/rs3d/camera_core.c
+$(BUILD)/src/camera/camera_core.o: src/camera/camera_core.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/craft_thruster_fx.o: src/matching/main/engine/game/craft_thruster_fx.c
+$(BUILD)/src/fx/craft_thruster_fx.o: src/fx/craft_thruster_fx.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/ui/ui_frontend_core.o: src/matching/main/engine/ui/ui_frontend_core.c
+$(BUILD)/src/gfx/tex_anim.o: src/gfx/tex_anim.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/tex_loader.o: src/matching/main/engine/fx/tex_loader.c
+$(BUILD)/src/gfx/tex_loader.o: src/gfx/tex_loader.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/player_state_reset.o: src/matching/main/engine/game/player_state_reset.c
+$(BUILD)/src/sys/player_state_reset.o: src/sys/player_state_reset.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/string_table.o: src/matching/main/engine/fx/string_table.c
+$(BUILD)/src/ui/string_table.o: src/ui/string_table.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/main/subtitles.o: src/matching/main/text2/main/subtitles.c
+$(BUILD)/src/ui/subtitles.o: src/ui/subtitles.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/hob_model.o: src/matching/main/engine/sys/hob_model.c
+$(BUILD)/src/gfx/hob_model.o: src/gfx/hob_model.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/math/pose_math.o: src/matching/main/engine/math/pose_math.c
+$(BUILD)/src/math/pose_math.o: src/math/pose_math.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/terrain/sky_weather.o: src/matching/main/engine/terrain/sky_weather.c
+$(BUILD)/src/world/sky_weather.o: src/world/sky_weather.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sector/obj_lists.o: src/matching/main/engine/sector/obj_lists.c
+$(BUILD)/src/objects/obj_lists.o: src/objects/obj_lists.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/weapons_bomb.o: src/matching/main/engine/fx/weapons_bomb.c
+$(BUILD)/src/weapons/weapons_bomb.o: src/weapons/weapons_bomb.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/weapons.o: src/matching/main/engine/fx/weapons.c
+$(BUILD)/src/weapons/weapons.o: src/weapons/weapons.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/weapons_missile.o: src/matching/main/engine/fx/weapons_missile.c
+$(BUILD)/src/weapons/weapons_missile.o: src/weapons/weapons_missile.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/explosions.o: src/matching/main/engine/fx/explosions.c
+$(BUILD)/src/fx/explosions.o: src/fx/explosions.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/font_mgr.o: src/matching/main/engine/sys/font_mgr.c
+$(BUILD)/src/ui/layer_pool.o: src/ui/layer_pool.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/asset_load.o: src/matching/main/engine/fx/asset_load.c
+$(BUILD)/src/io/asset_load.o: src/io/asset_load.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/objects/worldobjects.o: src/matching/main/text2/objects/worldobjects.c
+$(BUILD)/src/objects/worldobjects.o: src/objects/worldobjects.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/frame_timer.o: src/matching/main/engine/fx/frame_timer.c
+$(BUILD)/src/math/spline_frustum.o: src/math/spline_frustum.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/audio/sound_bank.o: src/matching/main/engine/audio/sound_bank.c
+$(BUILD)/src/audio/sound_bank.o: src/audio/sound_bank.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/audio/sound_listener_snap.o: src/matching/main/engine/audio/sound_listener_snap.c
+$(BUILD)/src/audio/sound_listener_snap.o: src/audio/sound_listener_snap.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/speech_mgr.o: src/matching/main/engine/sys/speech_mgr.c
+$(BUILD)/src/audio/speech_mgr.o: src/audio/speech_mgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/collision.o: src/matching/main/engine/sys/collision.c
+$(BUILD)/src/world/terrain_collision.o: src/world/terrain_collision.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/collision_2.o: src/matching/main/engine/sys/collision_2.c
+$(BUILD)/src/world/model_collision.o: src/world/model_collision.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/fx/level_config.o: src/matching/main/engine/fx/level_config.c
+$(BUILD)/src/sys/level_config.o: src/sys/level_config.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/craft_shadow.o: src/matching/main/engine/game/craft_shadow.c
+$(BUILD)/src/fx/craft_shadow.o: src/fx/craft_shadow.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/scorch_decal.o: src/matching/main/engine/game/scorch_decal.c
+$(BUILD)/src/fx/debris_spawn.o: src/fx/debris_spawn.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/frontend/cutscene.o: src/matching/main/text2/frontend/cutscene.c
+$(BUILD)/src/objects/destroyable.o: src/objects/destroyable.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/world/save_manager.o: src/matching/main/engine/world/save_manager.c
+$(BUILD)/src/io/save_manager.o: src/io/save_manager.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/world/save_eeprom.o: src/matching/main/engine/world/save_eeprom.c
+$(BUILD)/src/io/save_eeprom.o: src/io/save_eeprom.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/debris_fx.o: src/matching/main/engine/game/debris_fx.c
+$(BUILD)/src/fx/debris_fx.o: src/fx/debris_fx.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/shockwave_fx.o: src/matching/main/engine/game/shockwave_fx.c
+$(BUILD)/src/fx/shockwave_fx.o: src/fx/shockwave_fx.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/sfx_spawners.o: src/matching/main/engine/game/sfx_spawners.c
+$(BUILD)/src/fx/sfx_spawners.o: src/fx/sfx_spawners.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/quad_particles.o: src/matching/main/engine/game/quad_particles.c
+$(BUILD)/src/fx/water_spray.o: src/fx/water_spray.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/game/water_spray_fx.o: src/matching/main/engine/game/water_spray_fx.c
+$(BUILD)/src/fx/ground_fx.o: src/fx/ground_fx.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/objects/power_gen.o: src/matching/main/text2/objects/power_gen.c
+$(BUILD)/src/objects/power_gen.o: src/objects/power_gen.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/gfx/sfx_obj.o: src/matching/main/engine/gfx/sfx_obj.c
+$(BUILD)/src/fx/sfx_obj.o: src/fx/sfx_obj.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/ui/pad_input.o: src/matching/main/engine/ui/pad_input.c
+$(BUILD)/src/io/pad_input.o: src/io/pad_input.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/engine/sys/hob_tex_downsample.o: src/matching/main/engine/sys/hob_tex_downsample.c
+$(BUILD)/src/gfx/hob_tex_downsample.o: src/gfx/hob_tex_downsample.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/objects/shield.o: src/matching/main/text2/objects/shield.c
+$(BUILD)/src/objects/shield.o: src/objects/shield.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/objects/world_devastator_ai.o: src/matching/main/text2/objects/world_devastator_ai.c
+$(BUILD)/src/objects/world_devastator_ai.o: src/objects/world_devastator_ai.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/objects/world_devastator.o: src/matching/main/text2/objects/world_devastator.c
+$(BUILD)/src/objects/world_devastator.o: src/objects/world_devastator.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/frontend/cheats.o: src/matching/main/text2/frontend/cheats.c
+$(BUILD)/src/sys/cheats.o: src/sys/cheats.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/frontend/cheats_stub.o: src/matching/main/text2/frontend/cheats_stub.c
+$(BUILD)/src/sys/cheats_stub.o: src/sys/cheats_stub.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/frontend/fonts.o: src/matching/main/text2/frontend/fonts.c
+$(BUILD)/src/ui/fonts.o: src/ui/fonts.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/text2/hal/asys.o: src/matching/main/text2/hal/asys.c
+$(BUILD)/src/gfx/asys.o: src/gfx/asys.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o2_r4k_g32_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/seq.o: src/matching/main/musyx/runtime/seq.c
+$(BUILD)/src/musyx/seq.o: src/musyx/seq.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/hw_init.o: src/matching/main/musyx/runtime/hw_init.c
+$(BUILD)/src/musyx/hw_init.o: src/musyx/hw_init.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synth_ticks.o: src/matching/main/musyx/runtime/synth_ticks.c
+$(BUILD)/src/musyx/synth_ticks.o: src/musyx/synth_ticks.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/hw_pitch.o: src/matching/main/musyx/runtime/hw_pitch.c
+$(BUILD)/src/musyx/hw_pitch.o: src/musyx/hw_pitch.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synth.o: src/matching/main/musyx/runtime/synth.c
+$(BUILD)/src/musyx/synth.o: src/musyx/synth.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/s_data.o: src/matching/main/musyx/runtime/s_data.c
+$(BUILD)/src/musyx/s_data.o: src/musyx/s_data.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/stream_core.o: src/matching/main/musyx/runtime/stream_core.c
+$(BUILD)/src/musyx/stream_core.o: src/musyx/stream_core.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/s_3d.o: src/matching/main/musyx/runtime/s_3d.c
+$(BUILD)/src/musyx/s_3d.o: src/musyx/s_3d.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_math.o: src/matching/main/musyx/runtime/snd_math.c
+$(BUILD)/src/musyx/snd_math.o: src/musyx/snd_math.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_service.o: src/matching/main/musyx/runtime/snd_service.c
+$(BUILD)/src/musyx/snd_service.o: src/musyx/snd_service.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_midictrl.o: src/matching/main/musyx/runtime/snd_midictrl.c
+$(BUILD)/src/musyx/snd_midictrl.o: src/musyx/snd_midictrl.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synthdata.o: src/matching/main/musyx/runtime/synthdata.c
+$(BUILD)/src/musyx/synthdata.o: src/musyx/synthdata.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synthvoice.o: src/matching/main/musyx/runtime/synthvoice.c
+$(BUILD)/src/musyx/synthvoice.o: src/musyx/synthvoice.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synthvoice_2.o: src/matching/main/musyx/runtime/synthvoice_2.c
+$(BUILD)/src/musyx/synthvoice_2.o: src/musyx/synthvoice_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/synthmacros.o: src/matching/main/musyx/runtime/synthmacros.c
+$(BUILD)/src/musyx/synthmacros.o: src/musyx/synthmacros.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_synthapi_2.o: src/matching/main/musyx/runtime/snd_synthapi_2.c
+$(BUILD)/src/musyx/snd_synthapi_2.o: src/musyx/snd_synthapi_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_volume_api.o: src/matching/main/musyx/runtime/snd_volume_api.c
+$(BUILD)/src/musyx/snd_volume_api.o: src/musyx/snd_volume_api.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/musyx/runtime/snd_fx_api.o: src/matching/main/musyx/runtime/snd_fx_api.c
+$(BUILD)/src/musyx/snd_fx_api.o: src/musyx/snd_fx_api.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text2 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/audio/speech_player.o: src/matching/main/audio/speech_player.c
+$(BUILD)/src/audio/speech_player.o: src/audio/speech_player.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o2_r4k_g32_asn64 --section=.main.text3 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/audio/gsm_audio_decode.o: src/matching/main/audio/gsm_audio_decode.c
+$(BUILD)/src/audio/gsm_audio_decode.o: src/audio/gsm_audio_decode.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text3 -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/adler32.o: src/matching/main/zlib/adler32.c
+$(BUILD)/src/zlib/adler32.o: src/zlib/adler32.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/inflate.o: src/matching/main/zlib/inflate.c
+$(BUILD)/src/zlib/inflate.o: src/zlib/inflate.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/infblock.o: src/matching/main/zlib/infblock.c
+$(BUILD)/src/zlib/infblock.o: src/zlib/infblock.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/infcodes.o: src/matching/main/zlib/infcodes.c
+$(BUILD)/src/zlib/infcodes.o: src/zlib/infcodes.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/inffast.o: src/matching/main/zlib/inffast.c
+$(BUILD)/src/zlib/inffast.o: src/zlib/inffast.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/inftrees.o: src/matching/main/zlib/inftrees.c
+$(BUILD)/src/zlib/inftrees.o: src/zlib/inftrees.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/infutil.o: src/matching/main/zlib/infutil.c
+$(BUILD)/src/zlib/infutil.o: src/zlib/infutil.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/zlib/zutil.o: src/matching/main/zlib/zutil.c
+$(BUILD)/src/zlib/zutil.o: src/zlib/zutil.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=kmc_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/aisetfreq.o: src/matching/main/libultra/ul20i/aisetfreq.c
+$(BUILD)/src/libultra/io/aisetfreq.o: src/libultra/io/aisetfreq.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/aisetnextbuf.o: src/matching/main/libultra/ul20i/aisetnextbuf.c
+$(BUILD)/src/libultra/io/aisetnextbuf.o: src/libultra/io/aisetnextbuf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/ai.o: src/matching/main/libultra/io/ai.c
+$(BUILD)/src/libultra/io/ai.o: src/libultra/io/ai.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/conteeplongread.o: src/matching/main/libultra/io/conteeplongread.c
+$(BUILD)/src/libultra/io/conteeplongread.o: src/libultra/io/conteeplongread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/conteeplongwrite.o: src/matching/main/libultra/io/conteeplongwrite.c
+$(BUILD)/src/libultra/io/conteeplongwrite.o: src/libultra/io/conteeplongwrite.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/conteepprobe.o: src/matching/main/libultra/io/conteepprobe.c
+$(BUILD)/src/libultra/io/conteepprobe.o: src/libultra/io/conteepprobe.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/conteepread.o: src/matching/main/libultra/io/conteepread.c
+$(BUILD)/src/libultra/io/conteepread.o: src/libultra/io/conteepread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/conteepwrite.o: src/matching/main/libultra/io/conteepwrite.c
+$(BUILD)/src/libultra/io/conteepwrite.o: src/libultra/io/conteepwrite.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/contquery.o: src/matching/main/libultra/io/contquery.c
+$(BUILD)/src/libultra/io/contquery.o: src/libultra/io/contquery.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/contreaddata.o: src/matching/main/libultra/io/contreaddata.c
+$(BUILD)/src/libultra/io/contreaddata.o: src/libultra/io/contreaddata.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/controller.o: src/matching/main/libultra/ul20i/controller.c
+$(BUILD)/src/libultra/io/controller.o: src/libultra/io/controller.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/gu/cosf.o: src/matching/main/libultra/gu/cosf.c
+$(BUILD)/src/libultra/gu/cosf.o: src/libultra/gu/cosf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/createmesgqueue.o: src/matching/main/libultra/os/createmesgqueue.c
+$(BUILD)/src/libultra/os/createmesgqueue.o: src/libultra/os/createmesgqueue.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/createthread.o: src/matching/main/libultra/os/createthread.c
+$(BUILD)/src/libultra/os/createthread.o: src/libultra/os/createthread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/destroythread.o: src/matching/main/libultra/os/destroythread.c
+$(BUILD)/src/libultra/os/destroythread.o: src/libultra/os/destroythread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/dpctr.o: src/matching/main/libultra/io/dpctr.c
+$(BUILD)/src/libultra/io/dpctr.o: src/libultra/io/dpctr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/dpsetstat.o: src/matching/main/libultra/io/dpsetstat.c
+$(BUILD)/src/libultra/io/dpsetstat.o: src/libultra/io/dpsetstat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/gettime.o: src/matching/main/libultra/os/gettime.c
+$(BUILD)/src/libultra/os/gettime.o: src/libultra/os/gettime.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/initialize.o: src/matching/main/libultra/ul20i/initialize.c
+$(BUILD)/src/libultra/os/initialize.o: src/libultra/os/initialize.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/jammesg.o: src/matching/main/libultra/ul20i/jammesg.c
+$(BUILD)/src/libultra/os/jammesg.o: src/libultra/os/jammesg.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/motor.o: src/matching/main/libultra/io/motor.c
+$(BUILD)/src/libultra/io/motor.o: src/libultra/io/motor.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/contramread.o: src/matching/main/libultra/io/contramread.c
+$(BUILD)/src/libultra/io/contramread.o: src/libultra/io/contramread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/crc.o: src/matching/main/libultra/io/crc.c
+$(BUILD)/src/libultra/io/crc.o: src/libultra/io/crc.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/gu/mtxcatl.o: src/matching/main/libultra/gu/mtxcatl.c
+$(BUILD)/src/libultra/gu/mtxcatl.o: src/libultra/gu/mtxcatl.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/mgu/mtxxfml.o: src/matching/main/libultra/mgu/mtxxfml.c
+$(BUILD)/src/libultra/gu/mtxxfml.o: src/libultra/gu/mtxxfml.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/mtxcatf.o: src/matching/main/libultra/ul20i/mtxcatf.c
+$(BUILD)/src/libultra/gu/mtxcatf.o: src/libultra/gu/mtxcatf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/guMtxXFMF.o: src/matching/main/libultra/guMtxXFMF.c
+$(BUILD)/src/libultra/gu/guMtxXFMF.o: src/libultra/gu/guMtxXFMF.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/guMtxIdent.o: src/matching/main/libultra/ul20i/guMtxIdent.c
+$(BUILD)/src/libultra/gu/guMtxIdent.o: src/libultra/gu/guMtxIdent.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/guMtxIdentF.o: src/matching/main/libultra/ul20i/guMtxIdentF.c
+$(BUILD)/src/libultra/gu/guMtxIdentF.o: src/libultra/gu/guMtxIdentF.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/guMtxF2L.o: src/matching/main/libultra/ul20i/guMtxF2L.c
+$(BUILD)/src/libultra/gu/guMtxF2L.o: src/libultra/gu/guMtxF2L.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/guMtxL2F.o: src/matching/main/libultra/ul20i/guMtxL2F.c
+$(BUILD)/src/libultra/gu/guMtxL2F.o: src/libultra/gu/guMtxL2F.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/guPerspective.o: src/matching/main/libultra/ul20i/guPerspective.c
+$(BUILD)/src/libultra/gu/guPerspective.o: src/libultra/gu/guPerspective.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/perspective_f.o: src/matching/main/libultra/ul20i/perspective_f.c
+$(BUILD)/src/libultra/gu/perspective_f.o: src/libultra/gu/perspective_f.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsallocatefile.o: src/matching/main/libultra/io/pfsallocatefile.c
+$(BUILD)/src/libultra/io/pfsallocatefile.o: src/libultra/io/pfsallocatefile.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/contpfs.o: src/matching/main/libultra/ul20i/contpfs.c
+$(BUILD)/src/libultra/io/contpfs.o: src/libultra/io/contpfs.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/contramwrite.o: src/matching/main/libultra/io/contramwrite.c
+$(BUILD)/src/libultra/io/contramwrite.o: src/libultra/io/contramwrite.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsdeletefile.o: src/matching/main/libultra/io/pfsdeletefile.c
+$(BUILD)/src/libultra/io/pfsdeletefile.o: src/libultra/io/pfsdeletefile.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsfreeblocks.o: src/matching/main/libultra/io/pfsfreeblocks.c
+$(BUILD)/src/libultra/io/pfsfreeblocks.o: src/libultra/io/pfsfreeblocks.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsgetstatus.o: src/matching/main/libultra/io/pfsgetstatus.c
+$(BUILD)/src/libultra/io/pfsgetstatus.o: src/libultra/io/pfsgetstatus.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pfsinitpak.o: src/matching/main/libultra/ul20i/pfsinitpak.c
+$(BUILD)/src/libultra/io/pfsinitpak.o: src/libultra/io/pfsinitpak.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pfschecker.o: src/matching/main/libultra/ul20i/pfschecker.c
+$(BUILD)/src/libultra/io/pfschecker.o: src/libultra/io/pfschecker.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsisplug.o: src/matching/main/libultra/io/pfsisplug.c
+$(BUILD)/src/libultra/io/pfsisplug.o: src/libultra/io/pfsisplug.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pfsreadwritefile.o: src/matching/main/libultra/ul20i/pfsreadwritefile.c
+$(BUILD)/src/libultra/io/pfsreadwritefile.o: src/libultra/io/pfsreadwritefile.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsrepairid.o: src/matching/main/libultra/io/pfsrepairid.c
+$(BUILD)/src/libultra/io/pfsrepairid.o: src/libultra/io/pfsrepairid.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pfssearchfile.o: src/matching/main/libultra/ul20i/pfssearchfile.c
+$(BUILD)/src/libultra/io/pfssearchfile.o: src/libultra/io/pfssearchfile.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pfsselectbank.o: src/matching/main/libultra/io/pfsselectbank.c
+$(BUILD)/src/libultra/io/pfsselectbank.o: src/libultra/io/pfsselectbank.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pidma.o: src/matching/main/libultra/io/pidma.c
+$(BUILD)/src/libultra/io/pidma.o: src/libultra/io/pidma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pigetcmdq.o: src/matching/main/libultra/io/pigetcmdq.c
+$(BUILD)/src/libultra/io/pigetcmdq.o: src/libultra/io/pigetcmdq.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pimgr.o: src/matching/main/libultra/ul20i/pimgr.c
+$(BUILD)/src/libultra/io/pimgr.o: src/libultra/io/pimgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/devmgr.o: src/matching/main/libultra/io/devmgr.c
+$(BUILD)/src/libultra/io/devmgr.o: src/libultra/io/devmgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/epirawdma.o: src/matching/main/libultra/io/epirawdma.c
+$(BUILD)/src/libultra/io/epirawdma.o: src/libultra/io/epirawdma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/epirawread.o: src/matching/main/libultra/ul20i/epirawread.c
+$(BUILD)/src/libultra/io/epirawread.o: src/libultra/io/epirawread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/debug/assert.o: src/matching/main/libultra/debug/assert.c
+$(BUILD)/src/libultra/debug/assert.o: src/libultra/debug/assert.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/epirawwrite.o: src/matching/main/libultra/io/epirawwrite.c
+$(BUILD)/src/libultra/io/epirawwrite.o: src/libultra/io/epirawwrite.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/getthreadpri.o: src/matching/main/libultra/os/getthreadpri.c
+$(BUILD)/src/libultra/os/getthreadpri.o: src/libultra/os/getthreadpri.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/piacs.o: src/matching/main/libultra/io/piacs.c
+$(BUILD)/src/libultra/io/piacs.o: src/libultra/io/piacs.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pirawdma.o: src/matching/main/libultra/io/pirawdma.c
+$(BUILD)/src/libultra/io/pirawdma.o: src/libultra/io/pirawdma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/pirawread.o: src/matching/main/libultra/ul20i/pirawread.c
+$(BUILD)/src/libultra/io/pirawread.o: src/libultra/io/pirawread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/osRecvMesg.o: src/matching/main/libultra/osRecvMesg.c
+$(BUILD)/src/libultra/os/osRecvMesg.o: src/libultra/os/osRecvMesg.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/resetglobalintmask.o: src/matching/main/libultra/os/resetglobalintmask.c
+$(BUILD)/src/libultra/os/resetglobalintmask.o: src/libultra/os/resetglobalintmask.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/gu/scale.o: src/matching/main/libultra/gu/scale.c
+$(BUILD)/src/libultra/gu/scale.o: src/libultra/gu/scale.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/osSendMesg.o: src/matching/main/libultra/osSendMesg.c
+$(BUILD)/src/libultra/os/osSendMesg.o: src/libultra/os/osSendMesg.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/seteventmesg.o: src/matching/main/libultra/os/seteventmesg.c
+$(BUILD)/src/libultra/os/seteventmesg.o: src/libultra/os/seteventmesg.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/setglobalintmask.o: src/matching/main/libultra/os/setglobalintmask.c
+$(BUILD)/src/libultra/os/setglobalintmask.o: src/libultra/os/setglobalintmask.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/setthreadpri.o: src/matching/main/libultra/os/setthreadpri.c
+$(BUILD)/src/libultra/os/setthreadpri.o: src/libultra/os/setthreadpri.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/settimer.o: src/matching/main/libultra/os/settimer.c
+$(BUILD)/src/libultra/os/settimer.o: src/libultra/os/settimer.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/siacs.o: src/matching/main/libultra/io/siacs.c
+$(BUILD)/src/libultra/io/siacs.o: src/libultra/io/siacs.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/__osSiRelAccess.o: src/matching/main/libultra/__osSiRelAccess.c
+$(BUILD)/src/libultra/io/__osSiRelAccess.o: src/libultra/io/__osSiRelAccess.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/gu/sinf.o: src/matching/main/libultra/gu/sinf.c
+$(BUILD)/src/libultra/gu/sinf.o: src/libultra/gu/sinf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sirawdma.o: src/matching/main/libultra/io/sirawdma.c
+$(BUILD)/src/libultra/io/sirawdma.o: src/libultra/io/sirawdma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/sirawread.o: src/matching/main/libultra/ul20i/sirawread.c
+$(BUILD)/src/libultra/io/sirawread.o: src/libultra/io/sirawread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/si.o: src/matching/main/libultra/io/si.c
+$(BUILD)/src/libultra/io/si.o: src/libultra/io/si.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sirawwrite.o: src/matching/main/libultra/io/sirawwrite.c
+$(BUILD)/src/libultra/io/sirawwrite.o: src/libultra/io/sirawwrite.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/libc/sprintf.o: src/matching/main/libultra/libc/sprintf.c
+$(BUILD)/src/libultra/libc/sprintf.o: src/libultra/libc/sprintf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/sptask.o: src/matching/main/libultra/ul20i/sptask.c
+$(BUILD)/src/libultra/io/sptask.o: src/libultra/io/sptask.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o3_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sptaskstartgo.o: src/matching/main/libultra/io/sptaskstartgo.c
+$(BUILD)/src/libultra/io/sptaskstartgo.o: src/libultra/io/sptaskstartgo.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sp.o: src/matching/main/libultra/io/sp.c
+$(BUILD)/src/libultra/io/sp.o: src/libultra/io/sp.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/sprawdma.o: src/matching/main/libultra/ul20i/sprawdma.c
+$(BUILD)/src/libultra/io/sprawdma.o: src/libultra/io/sprawdma.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/spsetpc.o: src/matching/main/libultra/io/spsetpc.c
+$(BUILD)/src/libultra/io/spsetpc.o: src/libultra/io/spsetpc.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/spsetstat.o: src/matching/main/libultra/io/spsetstat.c
+$(BUILD)/src/libultra/io/spsetstat.o: src/libultra/io/spsetstat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sptaskyield.o: src/matching/main/libultra/io/sptaskyield.c
+$(BUILD)/src/libultra/io/sptaskyield.o: src/libultra/io/sptaskyield.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/sptaskyielded.o: src/matching/main/libultra/io/sptaskyielded.c
+$(BUILD)/src/libultra/io/sptaskyielded.o: src/libultra/io/sptaskyielded.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/spgetstat.o: src/matching/main/libultra/io/spgetstat.c
+$(BUILD)/src/libultra/io/spgetstat.o: src/libultra/io/spgetstat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/startthread.o: src/matching/main/libultra/os/startthread.c
+$(BUILD)/src/libultra/os/startthread.o: src/libultra/os/startthread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/stopthread.o: src/matching/main/libultra/os/stopthread.c
+$(BUILD)/src/libultra/os/stopthread.o: src/libultra/os/stopthread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/libc/strlen.o: src/matching/main/libultra/libc/strlen.c
+$(BUILD)/src/libultra/libc/strlen.o: src/libultra/libc/strlen.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/strchr.o: src/matching/main/libultra/ul20i/strchr.c
+$(BUILD)/src/libultra/libc/strchr.o: src/libultra/libc/strchr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_uchar_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/memcpy.o: src/matching/main/libultra/memcpy.c
+$(BUILD)/src/libultra/libc/memcpy.o: src/libultra/libc/memcpy.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/thread.o: src/matching/main/libultra/os/thread.c
+$(BUILD)/src/libultra/os/thread.o: src/libultra/os/thread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/timerintr.o: src/matching/main/libultra/ul20i/timerintr.c
+$(BUILD)/src/libultra/os/timerintr.o: src/libultra/os/timerintr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/viblack.o: src/matching/main/libultra/io/viblack.c
+$(BUILD)/src/libultra/io/viblack.o: src/libultra/io/viblack.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/vi.o: src/matching/main/libultra/io/vi.c
+$(BUILD)/src/libultra/io/vi.o: src/libultra/io/vi.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/vigetfield.o: src/matching/main/libultra/io/vigetfield.c
+$(BUILD)/src/libultra/io/vigetfield.o: src/libultra/io/vigetfield.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/vimgr.o: src/matching/main/libultra/io/vimgr.c
+$(BUILD)/src/libultra/io/vimgr.o: src/libultra/io/vimgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/pigetstat.o: src/matching/main/libultra/io/pigetstat.c
+$(BUILD)/src/libultra/io/pigetstat.o: src/libultra/io/pigetstat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/virtualtophysical.o: src/matching/main/libultra/os/virtualtophysical.c
+$(BUILD)/src/libultra/os/virtualtophysical.o: src/libultra/os/virtualtophysical.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/visetevent.o: src/matching/main/libultra/io/visetevent.c
+$(BUILD)/src/libultra/io/visetevent.o: src/libultra/io/visetevent.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/visetmode.o: src/matching/main/libultra/io/visetmode.c
+$(BUILD)/src/libultra/io/visetmode.o: src/libultra/io/visetmode.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/visetspecial.o: src/matching/main/libultra/io/visetspecial.c
+$(BUILD)/src/libultra/io/visetspecial.o: src/libultra/io/visetspecial.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/io/viswapbuf.o: src/matching/main/libultra/io/viswapbuf.c
+$(BUILD)/src/libultra/io/viswapbuf.o: src/libultra/io/viswapbuf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/viswapcontext.o: src/matching/main/libultra/ul20i/viswapcontext.c
+$(BUILD)/src/libultra/io/viswapcontext.o: src/libultra/io/viswapcontext.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/xprintf.o: src/matching/main/libultra/ul20i/xprintf.c
+$(BUILD)/src/libultra/libc/xprintf.o: src/libultra/libc/xprintf.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/xldtob.o: src/matching/main/libultra/ul20i/xldtob.c
+$(BUILD)/src/libultra/libc/xldtob.o: src/libultra/libc/xldtob.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/ul20i/ldiv.o: src/matching/main/libultra/ul20i/ldiv.c
+$(BUILD)/src/libultra/libc/ldiv.o: src/libultra/libc/ldiv.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/libc/xlitob.o: src/matching/main/libultra/libc/xlitob.c
+$(BUILD)/src/libultra/libc/xlitob.o: src/libultra/libc/xlitob.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_uchar_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/main/libultra/os/yieldthread.o: src/matching/main/libultra/os/yieldthread.c
+$(BUILD)/src/libultra/os/yieldthread.o: src/libultra/os/yieldthread.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_asn64 --section=.main.text_lib -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/rs3d/camera_modes.o: src/matching/ovl0/rs3d/camera_modes.c
+$(BUILD)/src/math/euler_math.o: src/math/euler_math.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/world/l3d_zones.o: src/matching/ovl0/world/l3d_zones.c
+$(BUILD)/src/world/l3d_zones.o: src/world/l3d_zones.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/fx/craft_configs.o: src/matching/ovl0/fx/craft_configs.c
+$(BUILD)/src/craft/speeder_control.o: src/craft/speeder_control.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/rs3d/camera_core.o: src/matching/ovl0/rs3d/camera_core.c
+$(BUILD)/src/craft/speeder.o: src/craft/speeder.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/towcable.o: src/matching/ovl0/craft/towcable.c
+$(BUILD)/src/craft/towcable.o: src/craft/towcable.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/cockpit.o: src/matching/ovl0/craft/cockpit.c
+$(BUILD)/src/craft/craft_common.o: src/craft/craft_common.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/xwing.o: src/matching/ovl0/craft/xwing.c
+$(BUILD)/src/craft/xwing.o: src/craft/xwing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/fx/weapons.o: src/matching/ovl0/fx/weapons.c
+$(BUILD)/src/craft/awing.o: src/craft/awing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/ywing.o: src/matching/ovl0/craft/ywing.c
+$(BUILD)/src/craft/ywing.o: src/craft/ywing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/vwing.o: src/matching/ovl0/craft/vwing.c
+$(BUILD)/src/craft/vwing.o: src/craft/vwing.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/falcon.o: src/matching/ovl0/craft/falcon.c
+$(BUILD)/src/craft/falcon.o: src/craft/falcon.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/interceptor.o: src/matching/ovl0/craft/interceptor.c
+$(BUILD)/src/craft/interceptor.o: src/craft/interceptor.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/t16.o: src/matching/ovl0/craft/t16.c
+$(BUILD)/src/craft/t16.o: src/craft/t16.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/koelsch.o: src/matching/ovl0/craft/koelsch.c
+$(BUILD)/src/craft/koelsch.o: src/craft/koelsch.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/game/craft_shadow.o: src/matching/ovl0/game/craft_shadow.c
+$(BUILD)/src/sys/demo_controls.o: src/sys/demo_controls.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/engine_sound.o: src/matching/ovl0/craft/engine_sound.c
+$(BUILD)/src/craft/engine_sound.o: src/craft/engine_sound.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/hud/hud_craft_overlay.o: src/matching/ovl0/hud/hud_craft_overlay.c
+$(BUILD)/src/hud/hud_craft_overlay.o: src/hud/hud_craft_overlay.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/gsys/cifr.o: src/matching/ovl0/gsys/cifr.c
+$(BUILD)/src/craft/cockpit.o: src/craft/cockpit.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/fx/level_objects.o: src/matching/ovl0/fx/level_objects.c
+$(BUILD)/src/levels/mission_script.o: src/levels/mission_script.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/gunturret.o: src/matching/ovl0/objects/gunturret.c
+$(BUILD)/src/objects/gunturret.o: src/objects/gunturret.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/probedroid.o: src/matching/ovl0/objects/probedroid.c
+$(BUILD)/src/objects/probedroid.o: src/objects/probedroid.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/actors/actor_droid_fighter.o: src/matching/ovl0/actors/actor_droid_fighter.c
+$(BUILD)/src/objects/atat.o: src/objects/atat.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/hud/hud_radar_arrow.o: src/matching/ovl0/hud/hud_radar_arrow.c
+$(BUILD)/src/objects/atst.o: src/objects/atst.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/shuttle.o: src/matching/ovl0/objects/shuttle.c
+$(BUILD)/src/objects/shuttle.o: src/objects/shuttle.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/yachts.o: src/matching/ovl0/objects/yachts.c
+$(BUILD)/src/objects/yachts.o: src/objects/yachts.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/tankdroid.o: src/matching/ovl0/objects/tankdroid.c
+$(BUILD)/src/objects/tankdroid.o: src/objects/tankdroid.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/wingmen.o: src/matching/ovl0/objects/wingmen.c
+$(BUILD)/src/objects/wingmen.o: src/objects/wingmen.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/tie_fighter.o: src/matching/ovl0/objects/tie_fighter.c
+$(BUILD)/src/objects/tie_fighter.o: src/objects/tie_fighter.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/radardish_move.o: src/matching/ovl0/objects/radardish_move.c
+$(BUILD)/src/objects/radardish_move.o: src/objects/radardish_move.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/actors/actor_aat.o: src/matching/ovl0/actors/actor_aat.c
+$(BUILD)/src/objects/radardish.o: src/objects/radardish.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/actors/actor_bdroid.o: src/matching/ovl0/actors/actor_bdroid.c
+$(BUILD)/src/objects/convoy.o: src/objects/convoy.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/actors/actor_turret.o: src/matching/ovl0/actors/actor_turret.c
+$(BUILD)/src/objects/train.o: src/objects/train.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/nondestructibles.o: src/matching/ovl0/objects/nondestructibles.c
+$(BUILD)/src/objects/nondestructibles.o: src/objects/nondestructibles.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/fx/craft_collision.o: src/matching/ovl0/fx/craft_collision.c
+$(BUILD)/src/objects/attackcraft.o: src/objects/attackcraft.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/stormtrooper_follow.o: src/matching/ovl0/objects/stormtrooper_follow.c
+$(BUILD)/src/objects/stormtrooper_follow.o: src/objects/stormtrooper_follow.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/stormtrooper_move.o: src/matching/ovl0/objects/stormtrooper_move.c
+$(BUILD)/src/objects/stormtrooper_move.o: src/objects/stormtrooper_move.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/stormtrooper.o: src/matching/ovl0/objects/stormtrooper.c
+$(BUILD)/src/objects/stormtrooper.o: src/objects/stormtrooper.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/genericvehicle.o: src/matching/ovl0/objects/genericvehicle.c
+$(BUILD)/src/objects/genericvehicle.o: src/objects/genericvehicle.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/atpt.o: src/matching/ovl0/objects/atpt.c
+$(BUILD)/src/objects/atpt.o: src/objects/atpt.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/techitem.o: src/matching/ovl0/objects/techitem.c
+$(BUILD)/src/objects/techitem.o: src/objects/techitem.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/rs3d/actor_ai_lifecycle.o: src/matching/ovl0/rs3d/actor_ai_lifecycle.c
+$(BUILD)/src/ai/actor_ai_lifecycle.o: src/ai/actor_ai_lifecycle.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/soundboxes.o: src/matching/ovl0/objects/soundboxes.c
+$(BUILD)/src/objects/soundboxes.o: src/objects/soundboxes.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/objects/objgenerator.o: src/matching/ovl0/objects/objgenerator.c
+$(BUILD)/src/objects/objgenerator.o: src/objects/objgenerator.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/main/songmgr.o: src/matching/ovl0/main/songmgr.c
+$(BUILD)/src/audio/songmgr.o: src/audio/songmgr.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/rs3d/ai_forwardhit.o: src/matching/ovl0/rs3d/ai_forwardhit.c
+$(BUILD)/src/ai/ai_forwardhit.o: src/ai/ai_forwardhit.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/math/ai_targeting.o: src/matching/ovl0/math/ai_targeting.c
+$(BUILD)/src/ai/ai_targeting.o: src/ai/ai_targeting.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/rs3d/ai_flight_path.o: src/matching/ovl0/rs3d/ai_flight_path.c
+$(BUILD)/src/ai/ai_flight_path.o: src/ai/ai_flight_path.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/sys/level_load.o: src/matching/ovl0/sys/level_load.c
+$(BUILD)/src/sys/level_load.o: src/sys/level_load.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/sys/level_load_2.o: src/matching/ovl0/sys/level_load_2.c
+$(BUILD)/src/sys/level_load_2.o: src/sys/level_load_2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/hud/hud_target.o: src/matching/ovl0/hud/hud_target.c
+$(BUILD)/src/hud/hud_target.o: src/hud/hud_target.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/craft/craft_collide.o: src/matching/ovl0/craft/craft_collide.c
+$(BUILD)/src/craft/craft_collide.o: src/craft/craft_collide.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/game/craft_thruster_fx.o: src/matching/ovl0/game/craft_thruster_fx.c
+$(BUILD)/src/craft/contrails.o: src/craft/contrails.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/moseisley.o: src/matching/ovl0/levels/moseisley.c
+$(BUILD)/src/levels/moseisley.o: src/levels/moseisley.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/barkhesh.o: src/matching/ovl0/levels/barkhesh.c
+$(BUILD)/src/levels/barkhesh.o: src/levels/barkhesh.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/nonnah.o: src/matching/ovl0/levels/nonnah.c
+$(BUILD)/src/levels/nonnah.o: src/levels/nonnah.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/corellia.o: src/matching/ovl0/levels/corellia.c
+$(BUILD)/src/levels/corellia.o: src/levels/corellia.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/gerrardv.o: src/matching/ovl0/levels/gerrardv.c
+$(BUILD)/src/levels/gerrardv.o: src/levels/gerrardv.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/jademoon.o: src/matching/ovl0/levels/jademoon.c
+$(BUILD)/src/levels/jademoon.o: src/levels/jademoon.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/constructionyards.o: src/matching/ovl0/levels/constructionyards.c
+$(BUILD)/src/levels/constructionyards.o: src/levels/constructionyards.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/kileii.o: src/matching/ovl0/levels/kileii.c
+$(BUILD)/src/levels/kileii.o: src/levels/kileii.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/kessel1.o: src/matching/ovl0/levels/kessel1.c
+$(BUILD)/src/levels/kessel1.o: src/levels/kessel1.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/kessel2.o: src/matching/ovl0/levels/kessel2.c
+$(BUILD)/src/levels/kessel2.o: src/levels/kessel2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/taloraan.o: src/matching/ovl0/levels/taloraan.c
+$(BUILD)/src/levels/taloraan.o: src/levels/taloraan.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/fest.o: src/matching/ovl0/levels/fest.c
+$(BUILD)/src/levels/fest.o: src/levels/fest.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/chandrila.o: src/matching/ovl0/levels/chandrila.c
+$(BUILD)/src/levels/chandrila.o: src/levels/chandrila.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/sullust.o: src/matching/ovl0/levels/sullust.c
+$(BUILD)/src/levels/sullust.o: src/levels/sullust.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/moffseerdon.o: src/matching/ovl0/levels/moffseerdon.c
+$(BUILD)/src/levels/moffseerdon.o: src/levels/moffseerdon.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/calamari.o: src/matching/ovl0/levels/calamari.c
+$(BUILD)/src/levels/calamari.o: src/levels/calamari.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/bonus1.o: src/matching/ovl0/levels/bonus1.c
+$(BUILD)/src/levels/bonus1.o: src/levels/bonus1.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/bonus2.o: src/matching/ovl0/levels/bonus2.c
+$(BUILD)/src/levels/bonus2.o: src/levels/bonus2.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/bonus3.o: src/matching/ovl0/levels/bonus3.c
+$(BUILD)/src/levels/bonus3.o: src/levels/bonus3.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/bonus4.o: src/matching/ovl0/levels/bonus4.c
+$(BUILD)/src/levels/bonus4.o: src/levels/bonus4.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl0/levels/unused.o: src/matching/ovl0/levels/unused.c
+$(BUILD)/src/levels/unused.o: src/levels/unused.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl0.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/frontend/select_craft.o: src/matching/ovl1/frontend/select_craft.c
+$(BUILD)/src/frontend/select_craft.o: src/frontend/select_craft.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/frontend/select_level.o: src/matching/ovl1/frontend/select_level.c
+$(BUILD)/src/frontend/select_level.o: src/frontend/select_level.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/ui/ui_backdrop.o: src/matching/ovl1/ui/ui_backdrop.c
+$(BUILD)/src/frontend/ui_backdrop.o: src/frontend/ui_backdrop.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/libjpeg/f5jpeg.o: src/matching/ovl1/libjpeg/f5jpeg.c
+$(BUILD)/src/libjpeg/f5jpeg.o: src/libjpeg/f5jpeg.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/ui/ui_hangar_viewer.o: src/matching/ovl1/ui/ui_hangar_viewer.c
+$(BUILD)/src/frontend/ui_hangar_viewer.o: src/frontend/ui_hangar_viewer.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/frontend/speech_queue.o: src/matching/ovl1/frontend/speech_queue.c
+$(BUILD)/src/frontend/speech_queue.o: src/frontend/speech_queue.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/world/medal_info.o: src/matching/ovl1/world/medal_info.c
+$(BUILD)/src/frontend/medal_info.o: src/frontend/medal_info.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/ui/title_frontend.o: src/matching/ovl1/ui/title_frontend.c
+$(BUILD)/src/frontend/title_frontend.o: src/frontend/title_frontend.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl1/frontend/main_frontend.o: src/matching/ovl1/frontend/main_frontend.c
+$(BUILD)/src/frontend/main_frontend.o: src/frontend/main_frontend.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl1.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@
-$(BUILD)/matching/ovl2/cutscenes.o: src/matching/ovl2/cutscenes.c
+$(BUILD)/src/cutscenes/cutscenes.o: src/cutscenes/cutscenes.c
 	@mkdir -p $(dir $@)
 	$(CC_WRAP) --profile=gcc281_o2_nofix4300_asn64 --section=.ovl2.text -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I . $< -o $@

@@ -1,2819 +1,2819 @@
 {
- "tus": [
-  {
-   "id": "main/sys/engine_boot_early",
-   "src": "src/matching/main/sys/engine_boot_early.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x800012d0",
-   "text_size": 380
-  },
-  {
-   "id": "main/sys/mode_launch",
-   "src": "src/matching/main/sys/mode_launch.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80001450",
-   "text_size": 2872
-  },
-  {
-   "id": "main/io/heap",
-   "src": "src/matching/main/io/heap.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80001f90",
-   "text_size": 3640
-  },
-  {
-   "id": "main/sys/boot_flags",
-   "src": "src/matching/main/sys/boot_flags.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80002dd0",
-   "text_size": 288,
-   "rodata_vma": "0x80000450",
-   "rodata_size": 8,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/io/pad_event_daemon",
-   "src": "src/matching/main/io/pad_event_daemon.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80002ef0",
-   "text_size": 3004,
-   "rodata_vma": "0x80000460",
-   "rodata_size": 4,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/io/overlay_dma",
-   "src": "src/matching/main/io/overlay_dma.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80003ab0",
-   "text_size": 164
-  },
-  {
-   "id": "main/io/drive_mount",
-   "src": "src/matching/main/io/drive_mount.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80003bb0",
-   "text_size": 7932
-  },
-  {
-   "id": "main/io/gsys_arena",
-   "src": "src/matching/main/io/gsys_arena.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80005ab0",
-   "text_size": 488
-  },
-  {
-   "id": "main/io/drive_relay_ring",
-   "src": "src/matching/main/io/drive_relay_ring.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80005ca0",
-   "text_size": 1004
-  },
-  {
-   "id": "main/io/pak_workbuf",
-   "src": "src/matching/main/io/pak_workbuf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80006090",
-   "text_size": 4764,
-   "rodata_vma": "0x80000480",
-   "rodata_size": 152,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/sys/engine_task",
-   "src": "src/matching/main/sys/engine_task.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80007330",
-   "text_size": 1912
-  },
-  {
-   "id": "main/sys/timer_thread",
-   "src": "src/matching/main/sys/timer_thread.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80007ab0",
-   "text_size": 316
-  },
-  {
-   "id": "main/math/math_perspective_string",
-   "src": "src/matching/main/math/math_perspective_string.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80007c30",
-   "text_size": 1000
-  },
-  {
-   "id": "main/gfx/dl_renderer",
-   "src": "src/matching/main/gfx/dl_renderer.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80008020",
-   "text_size": 45328,
-   "rodata_vma": "0x80000520",
-   "rodata_size": 672,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/gfx/vi_fb_mode",
-   "src": "src/matching/main/gfx/vi_fb_mode.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80014260",
-   "text_size": 10688,
-   "rodata_vma": "0x800007c0",
-   "rodata_size": 28,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/gfx/vi_ucode_slot",
-   "src": "src/matching/main/gfx/vi_ucode_slot.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80016c20",
-   "text_size": 192
-  },
-  {
-   "id": "main/math/math_lib",
-   "src": "src/matching/main/math/math_lib.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80016ce0",
-   "text_size": 7576,
-   "rodata_vma": "0x800007e0",
-   "rodata_size": 372,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/gfx/coldtbl_tex",
-   "src": "src/matching/main/gfx/coldtbl_tex.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x80018a80",
-   "text_size": 20824,
-   "rodata_vma": "0x80000960",
-   "rodata_size": 100,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/gfx/rsp_othermode",
-   "src": "src/matching/main/gfx/rsp_othermode.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x8001dbe0",
-   "text_size": 844
-  },
-  {
-   "id": "main/sys/profiler",
-   "src": "src/matching/main/sys/profiler.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x8001df30",
-   "text_size": 1092
-  },
-  {
-   "id": "main/sys/engine_boot",
-   "src": "src/matching/main/sys/engine_boot.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text1",
-   "text_vma": "0x8001e380",
-   "text_size": 1744
-  },
-  {
-   "id": "main/engine/io/ovl_heap",
-   "src": "src/matching/main/engine/io/ovl_heap.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80035290",
-   "text_size": 120
-  },
-  {
-   "id": "main/engine/io/motor_rumble",
-   "src": "src/matching/main/engine/io/motor_rumble.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80035310",
-   "text_size": 1556,
-   "rodata_vma": "0x800314e0",
-   "rodata_size": 32,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sector/actor_mgr",
-   "src": "src/matching/main/engine/sector/actor_mgr.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80035930",
-   "text_size": 7588,
-   "rodata_vma": "0x80031500",
-   "rodata_size": 16,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/particles",
-   "src": "src/matching/main/engine/game/particles.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800376e0",
-   "text_size": 7132,
-   "rodata_vma": "0x80031528",
-   "rodata_size": 160,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/world/world_load",
-   "src": "src/matching/main/text2/world/world_load.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800392c0",
-   "text_size": 14492,
-   "rodata_vma": "0x800315d0",
-   "rodata_size": 256,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/world/world_water",
-   "src": "src/matching/main/text2/world/world_water.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8003cb60",
-   "text_size": 3660,
-   "rodata_vma": "0x800316d0",
-   "rodata_size": 56,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/level_objects",
-   "src": "src/matching/main/engine/fx/level_objects.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8003d9b0",
-   "text_size": 6244,
-   "rodata_vma": "0x80031710",
-   "rodata_size": 464,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/space_skybox",
-   "src": "src/matching/main/engine/game/space_skybox.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8003f220",
-   "text_size": 6308,
-   "rodata_vma": "0x800318e0",
-   "rodata_size": 52,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/terrain/tile_lighting",
-   "src": "src/matching/main/engine/terrain/tile_lighting.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80040ad0",
-   "text_size": 13820,
-   "rodata_vma": "0x80031920",
-   "rodata_size": 152,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/rs3d/camera_core",
-   "src": "src/matching/main/engine/rs3d/camera_core.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800440d0",
-   "text_size": 27852,
-   "rodata_vma": "0x800319d0",
-   "rodata_size": 856,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/craft_thruster_fx",
-   "src": "src/matching/main/engine/game/craft_thruster_fx.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004ada0",
-   "text_size": 4268,
-   "rodata_vma": "0x80031d30",
-   "rodata_size": 288,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/ui/ui_frontend_core",
-   "src": "src/matching/main/engine/ui/ui_frontend_core.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004be50",
-   "text_size": 2204,
-   "rodata_vma": "0x80031e50",
-   "rodata_size": 40,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/tex_loader",
-   "src": "src/matching/main/engine/fx/tex_loader.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004c6f0",
-   "text_size": 1784,
-   "rodata_vma": "0x80031e80",
-   "rodata_size": 64,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/player_state_reset",
-   "src": "src/matching/main/engine/game/player_state_reset.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004cdf0",
-   "text_size": 168
-  },
-  {
-   "id": "main/engine/fx/string_table",
-   "src": "src/matching/main/engine/fx/string_table.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004cea0",
-   "text_size": 908
-  },
-  {
-   "id": "main/text2/main/subtitles",
-   "src": "src/matching/main/text2/main/subtitles.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004d230",
-   "text_size": 2472,
-   "rodata_vma": "0x80031ed4",
-   "rodata_size": 16,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sys/hob_model",
-   "src": "src/matching/main/engine/sys/hob_model.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8004dbe0",
-   "text_size": 13936,
-   "rodata_vma": "0x80031ef0",
-   "rodata_size": 28,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/math/pose_math",
-   "src": "src/matching/main/engine/math/pose_math.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80051250",
-   "text_size": 1860,
-   "rodata_vma": "0x80031f10",
-   "rodata_size": 16,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/terrain/sky_weather",
-   "src": "src/matching/main/engine/terrain/sky_weather.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800519a0",
-   "text_size": 9356,
-   "rodata_vma": "0x80031f20",
-   "rodata_size": 424,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sector/obj_lists",
-   "src": "src/matching/main/engine/sector/obj_lists.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80053e30",
-   "text_size": 76
-  },
-  {
-   "id": "main/engine/fx/weapons_bomb",
-   "src": "src/matching/main/engine/fx/weapons_bomb.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80053e80",
-   "text_size": 7568,
-   "rodata_vma": "0x80032108",
-   "rodata_size": 320,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/weapons",
-   "src": "src/matching/main/engine/fx/weapons.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80055c10",
-   "text_size": 2740,
-   "rodata_vma": "0x80032248",
-   "rodata_size": 232,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/weapons_missile",
-   "src": "src/matching/main/engine/fx/weapons_missile.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800566d0",
-   "text_size": 6308,
-   "rodata_vma": "0x80032330",
-   "rodata_size": 320,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/explosions",
-   "src": "src/matching/main/engine/fx/explosions.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80057f80",
-   "text_size": 3380,
-   "rodata_vma": "0x80032470",
-   "rodata_size": 268,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sys/font_mgr",
-   "src": "src/matching/main/engine/sys/font_mgr.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80058cc0",
-   "text_size": 1344
-  },
-  {
-   "id": "main/engine/fx/asset_load",
-   "src": "src/matching/main/engine/fx/asset_load.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80059200",
-   "text_size": 340
-  },
-  {
-   "id": "main/text2/objects/worldobjects",
-   "src": "src/matching/main/text2/objects/worldobjects.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80059360",
-   "text_size": 4380,
-   "rodata_vma": "0x80032580",
-   "rodata_size": 2604,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/frame_timer",
-   "src": "src/matching/main/engine/fx/frame_timer.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005a480",
-   "text_size": 2432,
-   "rodata_vma": "0x80032fb0",
-   "rodata_size": 168,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/audio/sound_bank",
-   "src": "src/matching/main/engine/audio/sound_bank.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005ae00",
-   "text_size": 1696,
-   "rodata_vma": "0x800334ac",
-   "rodata_size": 100,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/audio/sound_listener_snap",
-   "src": "src/matching/main/engine/audio/sound_listener_snap.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005b4a0",
-   "text_size": 64
-  },
-  {
-   "id": "main/engine/sys/speech_mgr",
-   "src": "src/matching/main/engine/sys/speech_mgr.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005b4e0",
-   "text_size": 4860,
-   "rodata_vma": "0x80033518",
-   "rodata_size": 48,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sys/collision",
-   "src": "src/matching/main/engine/sys/collision.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005c7e0",
-   "text_size": 7504,
-   "rodata_vma": "0x80033550",
-   "rodata_size": 248,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sys/collision_2",
-   "src": "src/matching/main/engine/sys/collision_2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005e530",
-   "text_size": 4532,
-   "rodata_vma": "0x80033650",
-   "rodata_size": 44,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/fx/level_config",
-   "src": "src/matching/main/engine/fx/level_config.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8005fa80",
-   "text_size": 1796,
-   "rodata_vma": "0x80033680",
-   "rodata_size": 88,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/craft_shadow",
-   "src": "src/matching/main/engine/game/craft_shadow.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80060190",
-   "text_size": 4048,
-   "rodata_vma": "0x800336e0",
-   "rodata_size": 72,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/scorch_decal",
-   "src": "src/matching/main/engine/game/scorch_decal.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80061160",
-   "text_size": 72
-  },
-  {
-   "id": "main/text2/frontend/cutscene",
-   "src": "src/matching/main/text2/frontend/cutscene.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800611b0",
-   "text_size": 4552,
-   "rodata_vma": "0x80033750",
-   "rodata_size": 336,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/world/save_manager",
-   "src": "src/matching/main/engine/world/save_manager.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80062380",
-   "text_size": 1104,
-   "rodata_vma": "0x800338a0",
-   "rodata_size": 32,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/world/save_eeprom",
-   "src": "src/matching/main/engine/world/save_eeprom.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800627d0",
-   "text_size": 6076,
-   "rodata_vma": "0x800338e8",
-   "rodata_size": 52,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/debris_fx",
-   "src": "src/matching/main/engine/game/debris_fx.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80063f90",
-   "text_size": 2016,
-   "rodata_vma": "0x80033920",
-   "rodata_size": 92,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/shockwave_fx",
-   "src": "src/matching/main/engine/game/shockwave_fx.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80064770",
-   "text_size": 8368,
-   "rodata_vma": "0x800339a0",
-   "rodata_size": 228,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/sfx_spawners",
-   "src": "src/matching/main/engine/game/sfx_spawners.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80066820",
-   "text_size": 4040,
-   "rodata_vma": "0x80033c64",
-   "rodata_size": 48,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/quad_particles",
-   "src": "src/matching/main/engine/game/quad_particles.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800677f0",
-   "text_size": 2656,
-   "rodata_vma": "0x80033ce8",
-   "rodata_size": 96,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/game/water_spray_fx",
-   "src": "src/matching/main/engine/game/water_spray_fx.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80068250",
-   "text_size": 17360,
-   "rodata_vma": "0x80033d48",
-   "rodata_size": 964,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/objects/power_gen",
-   "src": "src/matching/main/text2/objects/power_gen.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8006c620",
-   "text_size": 6056,
-   "rodata_vma": "0x80034110",
-   "rodata_size": 400,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/gfx/sfx_obj",
-   "src": "src/matching/main/engine/gfx/sfx_obj.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8006ddd0",
-   "text_size": 2648,
-   "rodata_vma": "0x800342a0",
-   "rodata_size": 48,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/ui/pad_input",
-   "src": "src/matching/main/engine/ui/pad_input.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8006e830",
-   "text_size": 1032,
-   "rodata_vma": "0x800342d0",
-   "rodata_size": 32,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/engine/sys/hob_tex_downsample",
-   "src": "src/matching/main/engine/sys/hob_tex_downsample.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8006ec40",
-   "text_size": 1916,
-   "rodata_vma": "0x800342f0",
-   "rodata_size": 8,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/objects/shield",
-   "src": "src/matching/main/text2/objects/shield.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8006f3c0",
-   "text_size": 6700,
-   "rodata_vma": "0x80034300",
-   "rodata_size": 311,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/objects/world_devastator_ai",
-   "src": "src/matching/main/text2/objects/world_devastator_ai.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80070df0",
-   "text_size": 11408,
-   "rodata_vma": "0x8003447c",
-   "rodata_size": 596,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/objects/world_devastator",
-   "src": "src/matching/main/text2/objects/world_devastator.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80073a80",
-   "text_size": 13172,
-   "rodata_vma": "0x800346d0",
-   "rodata_size": 652,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/frontend/cheats",
-   "src": "src/matching/main/text2/frontend/cheats.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80076e00",
-   "text_size": 796
-  },
-  {
-   "id": "main/text2/frontend/cheats_stub",
-   "src": "src/matching/main/text2/frontend/cheats_stub.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80077120",
-   "text_size": 8
-  },
-  {
-   "id": "main/text2/frontend/fonts",
-   "src": "src/matching/main/text2/frontend/fonts.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80077130",
-   "text_size": 11992,
-   "rodata_vma": "0x80034c0c",
-   "rodata_size": 368,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/text2/hal/asys",
-   "src": "src/matching/main/text2/hal/asys.c",
-   "profile": "kmc_o2_r4k_g32_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8007a0e0",
-   "text_size": 5512,
-   "rodata_vma": "0x80034d84",
-   "rodata_size": 28,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/seq",
-   "src": "src/matching/main/musyx/runtime/seq.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8007b670",
-   "text_size": 11280
-  },
-  {
-   "id": "main/musyx/runtime/hw_init",
-   "src": "src/matching/main/musyx/runtime/hw_init.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8007e280",
-   "text_size": 14148,
-   "rodata_vma": "0x80034da0",
-   "rodata_size": 308,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/synth_ticks",
-   "src": "src/matching/main/musyx/runtime/synth_ticks.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x800819d0",
-   "text_size": 128,
-   "rodata_vma": "0x80034ee0",
-   "rodata_size": 16,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/hw_pitch",
-   "src": "src/matching/main/musyx/runtime/hw_pitch.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80081a50",
-   "text_size": 1300,
-   "rodata_vma": "0x80034ef0",
-   "rodata_size": 128,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/synth",
-   "src": "src/matching/main/musyx/runtime/synth.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80081f70",
-   "text_size": 8980,
-   "rodata_vma": "0x80034f80",
-   "rodata_size": 48,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/s_data",
-   "src": "src/matching/main/musyx/runtime/s_data.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80084290",
-   "text_size": 2796
-  },
-  {
-   "id": "main/musyx/runtime/stream_core",
-   "src": "src/matching/main/musyx/runtime/stream_core.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80084d80",
-   "text_size": 1260,
-   "rodata_vma": "0x80034fb0",
-   "rodata_size": 16,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/s_3d",
-   "src": "src/matching/main/musyx/runtime/s_3d.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80085270",
-   "text_size": 6296,
-   "rodata_vma": "0x80034fc0",
-   "rodata_size": 100,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/snd_math",
-   "src": "src/matching/main/musyx/runtime/snd_math.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80086b10",
-   "text_size": 928,
-   "rodata_vma": "0x80035030",
-   "rodata_size": 4,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/snd_service",
-   "src": "src/matching/main/musyx/runtime/snd_service.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80086eb0",
-   "text_size": 588
-  },
-  {
-   "id": "main/musyx/runtime/snd_midictrl",
-   "src": "src/matching/main/musyx/runtime/snd_midictrl.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80087100",
-   "text_size": 5688,
-   "rodata_vma": "0x80035040",
-   "rodata_size": 72,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/synthdata",
-   "src": "src/matching/main/musyx/runtime/synthdata.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80088740",
-   "text_size": 5008
-  },
-  {
-   "id": "main/musyx/runtime/synthvoice",
-   "src": "src/matching/main/musyx/runtime/synthvoice.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x80089ad0",
-   "text_size": 3808
-  },
-  {
-   "id": "main/musyx/runtime/synthvoice_2",
-   "src": "src/matching/main/musyx/runtime/synthvoice_2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8008a9b0",
-   "text_size": 300
-  },
-  {
-   "id": "main/musyx/runtime/synthmacros",
-   "src": "src/matching/main/musyx/runtime/synthmacros.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8008aae0",
-   "text_size": 10872,
-   "rodata_vma": "0x80035090",
-   "rodata_size": 480,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/musyx/runtime/snd_synthapi_2",
-   "src": "src/matching/main/musyx/runtime/snd_synthapi_2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8008d560",
-   "text_size": 848
-  },
-  {
-   "id": "main/musyx/runtime/snd_volume_api",
-   "src": "src/matching/main/musyx/runtime/snd_volume_api.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8008d8b0",
-   "text_size": 560
-  },
-  {
-   "id": "main/musyx/runtime/snd_fx_api",
-   "src": "src/matching/main/musyx/runtime/snd_fx_api.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text2",
-   "text_vma": "0x8008dae0",
-   "text_size": 1284
-  },
-  {
-   "id": "main/audio/speech_player",
-   "src": "src/matching/main/audio/speech_player.c",
-   "profile": "kmc_o2_r4k_g32_asn64",
-   "section": ".main.text3",
-   "text_vma": "0x8008ef30",
-   "text_size": 3808,
-   "rodata_vma": "0x80035270",
-   "rodata_size": 32,
-   "rodata_seg": "main_data1"
-  },
-  {
-   "id": "main/audio/gsm_audio_decode",
-   "src": "src/matching/main/audio/gsm_audio_decode.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text3",
-   "text_vma": "0x8008fe10",
-   "text_size": 6800
-  },
-  {
-   "id": "main/zlib/adler32",
-   "src": "src/matching/main/zlib/adler32.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80020b80",
-   "text_size": 488
-  },
-  {
-   "id": "main/zlib/inflate",
-   "src": "src/matching/main/zlib/inflate.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80020d70",
-   "text_size": 2640,
-   "rodata_vma": "0x80000a40",
-   "rodata_size": 56,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/zlib/infblock",
-   "src": "src/matching/main/zlib/infblock.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800217c0",
-   "text_size": 3884,
-   "rodata_vma": "0x80000a80",
-   "rodata_size": 40,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/zlib/infcodes",
-   "src": "src/matching/main/zlib/infcodes.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800226f0",
-   "text_size": 2104,
-   "rodata_vma": "0x80000ab0",
-   "rodata_size": 40,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/zlib/inffast",
-   "src": "src/matching/main/zlib/inffast.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80022f30",
-   "text_size": 888
-  },
-  {
-   "id": "main/zlib/inftrees",
-   "src": "src/matching/main/zlib/inftrees.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800232b0",
-   "text_size": 2612
-  },
-  {
-   "id": "main/zlib/infutil",
-   "src": "src/matching/main/zlib/infutil.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80023cf0",
-   "text_size": 416
-  },
-  {
-   "id": "main/zlib/zutil",
-   "src": "src/matching/main/zlib/zutil.c",
-   "profile": "kmc_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80023e90",
-   "text_size": 84,
-   "rodata_vma": "0x80000ae8",
-   "rodata_size": 3,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/aisetfreq",
-   "src": "src/matching/main/libultra/ul20i/aisetfreq.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80023ef0",
-   "text_size": 280,
-   "rodata_vma": "0x80000b08",
-   "rodata_size": 16,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/aisetnextbuf",
-   "src": "src/matching/main/libultra/ul20i/aisetnextbuf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024010",
-   "text_size": 136
-  },
-  {
-   "id": "main/libultra/io/ai",
-   "src": "src/matching/main/libultra/io/ai.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800240a0",
-   "text_size": 20
-  },
-  {
-   "id": "main/libultra/io/conteeplongread",
-   "src": "src/matching/main/libultra/io/conteeplongread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800242b0",
-   "text_size": 112
-  },
-  {
-   "id": "main/libultra/io/conteeplongwrite",
-   "src": "src/matching/main/libultra/io/conteeplongwrite.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024320",
-   "text_size": 236
-  },
-  {
-   "id": "main/libultra/io/conteepprobe",
-   "src": "src/matching/main/libultra/io/conteepprobe.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024410",
-   "text_size": 124
-  },
-  {
-   "id": "main/libultra/io/conteepread",
-   "src": "src/matching/main/libultra/io/conteepread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024490",
-   "text_size": 544
-  },
-  {
-   "id": "main/libultra/io/conteepwrite",
-   "src": "src/matching/main/libultra/io/conteepwrite.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800246b0",
-   "text_size": 948
-  },
-  {
-   "id": "main/libultra/io/contquery",
-   "src": "src/matching/main/libultra/io/contquery.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024a70",
-   "text_size": 164
-  },
-  {
-   "id": "main/libultra/io/contreaddata",
-   "src": "src/matching/main/libultra/io/contreaddata.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024b20",
-   "text_size": 468
-  },
-  {
-   "id": "main/libultra/ul20i/controller",
-   "src": "src/matching/main/libultra/ul20i/controller.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80024d00",
-   "text_size": 768
-  },
-  {
-   "id": "main/libultra/gu/cosf",
-   "src": "src/matching/main/libultra/gu/cosf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025000",
-   "text_size": 332,
-   "rodata_vma": "0x80000b60",
-   "rodata_size": 88,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/os/createmesgqueue",
-   "src": "src/matching/main/libultra/os/createmesgqueue.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025150",
-   "text_size": 36
-  },
-  {
-   "id": "main/libultra/os/createthread",
-   "src": "src/matching/main/libultra/os/createthread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025180",
-   "text_size": 208
-  },
-  {
-   "id": "main/libultra/os/destroythread",
-   "src": "src/matching/main/libultra/os/destroythread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025250",
-   "text_size": 212
-  },
-  {
-   "id": "main/libultra/io/dpctr",
-   "src": "src/matching/main/libultra/io/dpctr.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025330",
-   "text_size": 76
-  },
-  {
-   "id": "main/libultra/io/dpsetstat",
-   "src": "src/matching/main/libultra/io/dpsetstat.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025380",
-   "text_size": 20
-  },
-  {
-   "id": "main/libultra/os/gettime",
-   "src": "src/matching/main/libultra/os/gettime.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025d30",
-   "text_size": 124
-  },
-  {
-   "id": "main/libultra/ul20i/initialize",
-   "src": "src/matching/main/libultra/ul20i/initialize.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80025e20",
-   "text_size": 536
-  },
-  {
-   "id": "main/libultra/ul20i/jammesg",
-   "src": "src/matching/main/libultra/ul20i/jammesg.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800261c0",
-   "text_size": 316
-  },
-  {
-   "id": "main/libultra/io/motor",
-   "src": "src/matching/main/libultra/io/motor.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026300",
-   "text_size": 904
-  },
-  {
-   "id": "main/libultra/io/contramread",
-   "src": "src/matching/main/libultra/io/contramread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026690",
-   "text_size": 484
-  },
-  {
-   "id": "main/libultra/io/crc",
-   "src": "src/matching/main/libultra/io/crc.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026bd0",
-   "text_size": 232
-  },
-  {
-   "id": "main/libultra/gu/mtxcatl",
-   "src": "src/matching/main/libultra/gu/mtxcatl.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026cc0",
-   "text_size": 116
-  },
-  {
-   "id": "main/libultra/mgu/mtxxfml",
-   "src": "src/matching/main/libultra/mgu/mtxxfml.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026d34",
-   "text_size": 140
-  },
-  {
-   "id": "main/libultra/ul20i/mtxcatf",
-   "src": "src/matching/main/libultra/ul20i/mtxcatf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026dc0",
-   "text_size": 208
-  },
-  {
-   "id": "main/libultra/guMtxXFMF",
-   "src": "src/matching/main/libultra/guMtxXFMF.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026e90",
-   "text_size": 160
-  },
-  {
-   "id": "main/libultra/ul20i/guMtxIdent",
-   "src": "src/matching/main/libultra/ul20i/guMtxIdent.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80026f30",
-   "text_size": 236,
-   "rodata_vma": "0x80000c40",
-   "rodata_size": 8,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/guMtxIdentF",
-   "src": "src/matching/main/libultra/ul20i/guMtxIdentF.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002701c",
-   "text_size": 80,
-   "rodata_vma": "0x80000c48",
-   "rodata_size": 4,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/guMtxF2L",
-   "src": "src/matching/main/libultra/ul20i/guMtxF2L.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002706c",
-   "text_size": 152,
-   "rodata_vma": "0x80000c4c",
-   "rodata_size": 4,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/guMtxL2F",
-   "src": "src/matching/main/libultra/ul20i/guMtxL2F.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80027104",
-   "text_size": 152,
-   "rodata_vma": "0x80000c50",
-   "rodata_size": 4,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/guPerspective",
-   "src": "src/matching/main/libultra/ul20i/guPerspective.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800271a0",
-   "text_size": 440,
-   "rodata_vma": "0x80000c60",
-   "rodata_size": 40,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/perspective_f",
-   "src": "src/matching/main/libultra/ul20i/perspective_f.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80027358",
-   "text_size": 416,
-   "rodata_vma": "0x80000c88",
-   "rodata_size": 40,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/io/pfsallocatefile",
-   "src": "src/matching/main/libultra/io/pfsallocatefile.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80027500",
-   "text_size": 1064
-  },
-  {
-   "id": "main/libultra/ul20i/contpfs",
-   "src": "src/matching/main/libultra/ul20i/contpfs.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80027930",
-   "text_size": 2716
-  },
-  {
-   "id": "main/libultra/io/contramwrite",
-   "src": "src/matching/main/libultra/io/contramwrite.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800283d0",
-   "text_size": 516
-  },
-  {
-   "id": "main/libultra/io/pfsdeletefile",
-   "src": "src/matching/main/libultra/io/pfsdeletefile.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800285e0",
-   "text_size": 524
-  },
-  {
-   "id": "main/libultra/io/pfsfreeblocks",
-   "src": "src/matching/main/libultra/io/pfsfreeblocks.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800287f0",
-   "text_size": 276
-  },
-  {
-   "id": "main/libultra/io/pfsgetstatus",
-   "src": "src/matching/main/libultra/io/pfsgetstatus.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80028910",
-   "text_size": 500
-  },
-  {
-   "id": "main/libultra/ul20i/pfsinitpak",
-   "src": "src/matching/main/libultra/ul20i/pfsinitpak.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80028b10",
-   "text_size": 492
-  },
-  {
-   "id": "main/libultra/ul20i/pfschecker",
-   "src": "src/matching/main/libultra/ul20i/pfschecker.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80028d00",
-   "text_size": 1792
-  },
-  {
-   "id": "main/libultra/io/pfsisplug",
-   "src": "src/matching/main/libultra/io/pfsisplug.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029400",
-   "text_size": 712
-  },
-  {
-   "id": "main/libultra/ul20i/pfsreadwritefile",
-   "src": "src/matching/main/libultra/ul20i/pfsreadwritefile.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x800296d0",
-   "text_size": 1084
-  },
-  {
-   "id": "main/libultra/io/pfsrepairid",
-   "src": "src/matching/main/libultra/io/pfsrepairid.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029b10",
-   "text_size": 84
-  },
-  {
-   "id": "main/libultra/ul20i/pfssearchfile",
-   "src": "src/matching/main/libultra/ul20i/pfssearchfile.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029b70",
-   "text_size": 388
-  },
-  {
-   "id": "main/libultra/io/pfsselectbank",
-   "src": "src/matching/main/libultra/io/pfsselectbank.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029d00",
-   "text_size": 100
-  },
-  {
-   "id": "main/libultra/io/pidma",
-   "src": "src/matching/main/libultra/io/pidma.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029d70",
-   "text_size": 172
-  },
-  {
-   "id": "main/libultra/io/pigetcmdq",
-   "src": "src/matching/main/libultra/io/pigetcmdq.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029e20",
-   "text_size": 36
-  },
-  {
-   "id": "main/libultra/ul20i/pimgr",
-   "src": "src/matching/main/libultra/ul20i/pimgr.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x80029e50",
-   "text_size": 556
-  },
-  {
-   "id": "main/libultra/io/devmgr",
-   "src": "src/matching/main/libultra/io/devmgr.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a080",
-   "text_size": 928,
-   "rodata_vma": "0x80000cb0",
-   "rodata_size": 28,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/io/epirawdma",
-   "src": "src/matching/main/libultra/io/epirawdma.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a420",
-   "text_size": 472
-  },
-  {
-   "id": "main/libultra/ul20i/epirawread",
-   "src": "src/matching/main/libultra/ul20i/epirawread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a600",
-   "text_size": 408,
-   "rodata_vma": "0x80000d04",
-   "rodata_size": 20,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/debug/assert",
-   "src": "src/matching/main/libultra/debug/assert.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a7a0",
-   "text_size": 8
-  },
-  {
-   "id": "main/libultra/io/epirawwrite",
-   "src": "src/matching/main/libultra/io/epirawwrite.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a7b0",
-   "text_size": 324
-  },
-  {
-   "id": "main/libultra/os/getthreadpri",
-   "src": "src/matching/main/libultra/os/getthreadpri.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a900",
-   "text_size": 24
-  },
-  {
-   "id": "main/libultra/io/piacs",
-   "src": "src/matching/main/libultra/io/piacs.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002a920",
-   "text_size": 236
-  },
-  {
-   "id": "main/libultra/io/pirawdma",
-   "src": "src/matching/main/libultra/io/pirawdma.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002aa10",
-   "text_size": 212
-  },
-  {
-   "id": "main/libultra/ul20i/pirawread",
-   "src": "src/matching/main/libultra/ul20i/pirawread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002aaf0",
-   "text_size": 148,
-   "rodata_vma": "0x80000d74",
-   "rodata_size": 19,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/osRecvMesg",
-   "src": "src/matching/main/libultra/osRecvMesg.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002ab90",
-   "text_size": 300
-  },
-  {
-   "id": "main/libultra/os/resetglobalintmask",
-   "src": "src/matching/main/libultra/os/resetglobalintmask.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002acc0",
-   "text_size": 68
-  },
-  {
-   "id": "main/libultra/gu/scale",
-   "src": "src/matching/main/libultra/gu/scale.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002ad10",
-   "text_size": 220,
-   "rodata_vma": "0x80000d90",
-   "rodata_size": 8,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/osSendMesg",
-   "src": "src/matching/main/libultra/osSendMesg.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002adf0",
-   "text_size": 312
-  },
-  {
-   "id": "main/libultra/os/seteventmesg",
-   "src": "src/matching/main/libultra/os/seteventmesg.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002af30",
-   "text_size": 92
-  },
-  {
-   "id": "main/libultra/os/setglobalintmask",
-   "src": "src/matching/main/libultra/os/setglobalintmask.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002afa0",
-   "text_size": 60
-  },
-  {
-   "id": "main/libultra/os/setthreadpri",
-   "src": "src/matching/main/libultra/os/setthreadpri.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b0a0",
-   "text_size": 192
-  },
-  {
-   "id": "main/libultra/os/settimer",
-   "src": "src/matching/main/libultra/os/settimer.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b160",
-   "text_size": 140
-  },
-  {
-   "id": "main/libultra/io/siacs",
-   "src": "src/matching/main/libultra/io/siacs.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b1f0",
-   "text_size": 196
-  },
-  {
-   "id": "main/libultra/__osSiRelAccess",
-   "src": "src/matching/main/libultra/__osSiRelAccess.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b2b4",
-   "text_size": 40
-  },
-  {
-   "id": "main/libultra/gu/sinf",
-   "src": "src/matching/main/libultra/gu/sinf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b2e0",
-   "text_size": 412,
-   "rodata_vma": "0x80000e20",
-   "rodata_size": 88,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/io/sirawdma",
-   "src": "src/matching/main/libultra/io/sirawdma.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b480",
-   "text_size": 164
-  },
-  {
-   "id": "main/libultra/ul20i/sirawread",
-   "src": "src/matching/main/libultra/ul20i/sirawread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b530",
-   "text_size": 140,
-   "rodata_vma": "0x80000eb4",
-   "rodata_size": 19,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/io/si",
-   "src": "src/matching/main/libultra/io/si.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b5c0",
-   "text_size": 24
-  },
-  {
-   "id": "main/libultra/io/sirawwrite",
-   "src": "src/matching/main/libultra/io/sirawwrite.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b5e0",
-   "text_size": 108
-  },
-  {
-   "id": "main/libultra/libc/sprintf",
-   "src": "src/matching/main/libultra/libc/sprintf.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b650",
-   "text_size": 144
-  },
-  {
-   "id": "main/libultra/ul20i/sptask",
-   "src": "src/matching/main/libultra/ul20i/sptask.c",
-   "profile": "gcc281_o3_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b6e0",
-   "text_size": 440
-  },
-  {
-   "id": "main/libultra/io/sptaskstartgo",
-   "src": "src/matching/main/libultra/io/sptaskstartgo.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b898",
-   "text_size": 44
-  },
-  {
-   "id": "main/libultra/io/sp",
-   "src": "src/matching/main/libultra/io/sp.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b8d0",
-   "text_size": 24
-  },
-  {
-   "id": "main/libultra/ul20i/sprawdma",
-   "src": "src/matching/main/libultra/ul20i/sprawdma.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b8f0",
-   "text_size": 244,
-   "rodata_vma": "0x80000f54",
-   "rodata_size": 18,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/io/spsetpc",
-   "src": "src/matching/main/libultra/io/spsetpc.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002b9f0",
-   "text_size": 44
-  },
-  {
-   "id": "main/libultra/io/spsetstat",
-   "src": "src/matching/main/libultra/io/spsetstat.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002ba20",
-   "text_size": 20
-  },
-  {
-   "id": "main/libultra/io/sptaskyield",
-   "src": "src/matching/main/libultra/io/sptaskyield.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002ba40",
-   "text_size": 28
-  },
-  {
-   "id": "main/libultra/io/sptaskyielded",
-   "src": "src/matching/main/libultra/io/sptaskyielded.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002ba60",
-   "text_size": 76
-  },
-  {
-   "id": "main/libultra/io/spgetstat",
-   "src": "src/matching/main/libultra/io/spgetstat.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bab0",
-   "text_size": 20
-  },
-  {
-   "id": "main/libultra/os/startthread",
-   "src": "src/matching/main/libultra/os/startthread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bae0",
-   "text_size": 272
-  },
-  {
-   "id": "main/libultra/os/stopthread",
-   "src": "src/matching/main/libultra/os/stopthread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bbf0",
-   "text_size": 176
-  },
-  {
-   "id": "main/libultra/libc/strlen",
-   "src": "src/matching/main/libultra/libc/strlen.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bca0",
-   "text_size": 36
-  },
-  {
-   "id": "main/libultra/ul20i/strchr",
-   "src": "src/matching/main/libultra/ul20i/strchr.c",
-   "profile": "gcc281_o2_uchar_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bcc4",
-   "text_size": 56
-  },
-  {
-   "id": "main/libultra/memcpy",
-   "src": "src/matching/main/libultra/memcpy.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bcfc",
-   "text_size": 40
-  },
-  {
-   "id": "main/libultra/os/thread",
-   "src": "src/matching/main/libultra/os/thread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bd30",
-   "text_size": 52
-  },
-  {
-   "id": "main/libultra/ul20i/timerintr",
-   "src": "src/matching/main/libultra/ul20i/timerintr.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002bd70",
-   "text_size": 760
-  },
-  {
-   "id": "main/libultra/io/viblack",
-   "src": "src/matching/main/libultra/io/viblack.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c080",
-   "text_size": 92
-  },
-  {
-   "id": "main/libultra/io/vi",
-   "src": "src/matching/main/libultra/io/vi.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c0e0",
-   "text_size": 236
-  },
-  {
-   "id": "main/libultra/io/vigetfield",
-   "src": "src/matching/main/libultra/io/vigetfield.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c1d0",
-   "text_size": 20
-  },
-  {
-   "id": "main/libultra/io/vimgr",
-   "src": "src/matching/main/libultra/io/vimgr.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c1f0",
-   "text_size": 756
-  },
-  {
-   "id": "main/libultra/io/pigetstat",
-   "src": "src/matching/main/libultra/io/pigetstat.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c4f0",
-   "text_size": 16
-  },
-  {
-   "id": "main/libultra/os/virtualtophysical",
-   "src": "src/matching/main/libultra/os/virtualtophysical.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c500",
-   "text_size": 96
-  },
-  {
-   "id": "main/libultra/io/visetevent",
-   "src": "src/matching/main/libultra/io/visetevent.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c620",
-   "text_size": 88
-  },
-  {
-   "id": "main/libultra/io/visetmode",
-   "src": "src/matching/main/libultra/io/visetmode.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c680",
-   "text_size": 76
-  },
-  {
-   "id": "main/libultra/io/visetspecial",
-   "src": "src/matching/main/libultra/io/visetspecial.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c6d0",
-   "text_size": 344
-  },
-  {
-   "id": "main/libultra/io/viswapbuf",
-   "src": "src/matching/main/libultra/io/viswapbuf.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c830",
-   "text_size": 68
-  },
-  {
-   "id": "main/libultra/ul20i/viswapcontext",
-   "src": "src/matching/main/libultra/ul20i/viswapcontext.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002c880",
-   "text_size": 812,
-   "rodata_vma": "0x800010c8",
-   "rodata_size": 12,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/xprintf",
-   "src": "src/matching/main/libultra/ul20i/xprintf.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002cc60",
-   "text_size": 2492,
-   "rodata_vma": "0x800010e0",
-   "rodata_size": 376,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/xldtob",
-   "src": "src/matching/main/libultra/ul20i/xldtob.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002d620",
-   "text_size": 2660,
-   "rodata_vma": "0x80001260",
-   "rodata_size": 98,
-   "rodata_seg": "main_rodata1"
-  },
-  {
-   "id": "main/libultra/ul20i/ldiv",
-   "src": "src/matching/main/libultra/ul20i/ldiv.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002e090",
-   "text_size": 440
-  },
-  {
-   "id": "main/libultra/libc/xlitob",
-   "src": "src/matching/main/libultra/libc/xlitob.c",
-   "profile": "gcc281_o2_uchar_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002e250",
-   "text_size": 556
-  },
-  {
-   "id": "main/libultra/os/yieldthread",
-   "src": "src/matching/main/libultra/os/yieldthread.c",
-   "profile": "gcc281_o2_asn64",
-   "section": ".main.text_lib",
-   "text_vma": "0x8002e480",
-   "text_size": 72
-  },
-  {
-   "id": "ovl0/rs3d/camera_modes",
-   "src": "src/matching/ovl0/rs3d/camera_modes.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009ae20",
-   "text_size": 2948,
-   "rodata_vma": "0x800960f0",
-   "rodata_size": 168,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/world/l3d_zones",
-   "src": "src/matching/ovl0/world/l3d_zones.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009b9b0",
-   "text_size": 1036,
-   "rodata_vma": "0x800961a0",
-   "rodata_size": 8,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/fx/craft_configs",
-   "src": "src/matching/ovl0/fx/craft_configs.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009bdc0",
-   "text_size": 6224,
-   "rodata_vma": "0x800961e0",
-   "rodata_size": 296,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/rs3d/camera_core",
-   "src": "src/matching/ovl0/rs3d/camera_core.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009d610",
-   "text_size": 4176,
-   "rodata_vma": "0x80096308",
-   "rodata_size": 160,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/towcable",
-   "src": "src/matching/ovl0/craft/towcable.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009e660",
-   "text_size": 4196,
-   "rodata_vma": "0x800963b0",
-   "rodata_size": 80,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/cockpit",
-   "src": "src/matching/ovl0/craft/cockpit.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x8009f6d0",
-   "text_size": 25208,
-   "rodata_vma": "0x80096400",
-   "rodata_size": 1084,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/xwing",
-   "src": "src/matching/ovl0/craft/xwing.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800a5950",
-   "text_size": 5620,
-   "rodata_vma": "0x80096870",
-   "rodata_size": 316,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/fx/weapons",
-   "src": "src/matching/ovl0/fx/weapons.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800a6f50",
-   "text_size": 7420,
-   "rodata_vma": "0x800969c8",
-   "rodata_size": 368,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/ywing",
-   "src": "src/matching/ovl0/craft/ywing.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800a8c50",
-   "text_size": 5156,
-   "rodata_vma": "0x80096b48",
-   "rodata_size": 240,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/vwing",
-   "src": "src/matching/ovl0/craft/vwing.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800aa080",
-   "text_size": 6652,
-   "rodata_vma": "0x80096c40",
-   "rodata_size": 352,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/falcon",
-   "src": "src/matching/ovl0/craft/falcon.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800aba80",
-   "text_size": 6476,
-   "rodata_vma": "0x80096da0",
-   "rodata_size": 364,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/interceptor",
-   "src": "src/matching/ovl0/craft/interceptor.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ad3d0",
-   "text_size": 3848,
-   "rodata_vma": "0x80096f10",
-   "rodata_size": 248,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/t16",
-   "src": "src/matching/ovl0/craft/t16.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ae2e0",
-   "text_size": 3600,
-   "rodata_vma": "0x80097010",
-   "rodata_size": 236,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/koelsch",
-   "src": "src/matching/ovl0/craft/koelsch.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800af0f0",
-   "text_size": 4524,
-   "rodata_vma": "0x80097100",
-   "rodata_size": 268,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/game/craft_shadow",
-   "src": "src/matching/ovl0/game/craft_shadow.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b02a0",
-   "text_size": 2208,
-   "rodata_vma": "0x80097240",
-   "rodata_size": 40,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/engine_sound",
-   "src": "src/matching/ovl0/craft/engine_sound.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b0b40",
-   "text_size": 740,
-   "rodata_vma": "0x80097270",
-   "rodata_size": 8,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/hud/hud_craft_overlay",
-   "src": "src/matching/ovl0/hud/hud_craft_overlay.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b0e30",
-   "text_size": 28452,
-   "rodata_vma": "0x80097318",
-   "rodata_size": 1468,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/gsys/cifr",
-   "src": "src/matching/ovl0/gsys/cifr.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b7d60",
-   "text_size": 3608,
-   "rodata_vma": "0x8009796c",
-   "rodata_size": 104,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/fx/level_objects",
-   "src": "src/matching/ovl0/fx/level_objects.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b8b80",
-   "text_size": 2816,
-   "rodata_vma": "0x800979e0",
-   "rodata_size": 12,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/gunturret",
-   "src": "src/matching/ovl0/objects/gunturret.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800b9680",
-   "text_size": 9424,
-   "rodata_vma": "0x800979f0",
-   "rodata_size": 572,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/probedroid",
-   "src": "src/matching/ovl0/objects/probedroid.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800bbb50",
-   "text_size": 7012,
-   "rodata_vma": "0x80097c30",
-   "rodata_size": 444,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/actors/actor_droid_fighter",
-   "src": "src/matching/ovl0/actors/actor_droid_fighter.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800bd6c0",
-   "text_size": 12708,
-   "rodata_vma": "0x80097e30",
-   "rodata_size": 736,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/hud/hud_radar_arrow",
-   "src": "src/matching/ovl0/hud/hud_radar_arrow.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800c0870",
-   "text_size": 15768,
-   "rodata_vma": "0x80098110",
-   "rodata_size": 996,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/shuttle",
-   "src": "src/matching/ovl0/objects/shuttle.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800c4610",
-   "text_size": 8788,
-   "rodata_vma": "0x80098500",
-   "rodata_size": 600,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/yachts",
-   "src": "src/matching/ovl0/objects/yachts.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800c6870",
-   "text_size": 4380,
-   "rodata_vma": "0x80098760",
-   "rodata_size": 168,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/tankdroid",
-   "src": "src/matching/ovl0/objects/tankdroid.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800c7990",
-   "text_size": 6276,
-   "rodata_vma": "0x80098810",
-   "rodata_size": 296,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/wingmen",
-   "src": "src/matching/ovl0/objects/wingmen.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800c9220",
-   "text_size": 11248,
-   "rodata_vma": "0x80098940",
-   "rodata_size": 876,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/tie_fighter",
-   "src": "src/matching/ovl0/objects/tie_fighter.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800cbe10",
-   "text_size": 7936,
-   "rodata_vma": "0x80098cb0",
-   "rodata_size": 572,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/radardish_move",
-   "src": "src/matching/ovl0/objects/radardish_move.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800cdd10",
-   "text_size": 1008
-  },
-  {
-   "id": "ovl0/actors/actor_aat",
-   "src": "src/matching/ovl0/actors/actor_aat.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ce100",
-   "text_size": 3048,
-   "rodata_vma": "0x80098f38",
-   "rodata_size": 148,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/actors/actor_bdroid",
-   "src": "src/matching/ovl0/actors/actor_bdroid.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800cecf0",
-   "text_size": 10420,
-   "rodata_vma": "0x80099008",
-   "rodata_size": 328,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/actors/actor_turret",
-   "src": "src/matching/ovl0/actors/actor_turret.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d15b0",
-   "text_size": 17668,
-   "rodata_vma": "0x8009918c",
-   "rodata_size": 764,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/nondestructibles",
-   "src": "src/matching/ovl0/objects/nondestructibles.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d5ac0",
-   "text_size": 1036,
-   "rodata_vma": "0x80099490",
-   "rodata_size": 20,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/fx/craft_collision",
-   "src": "src/matching/ovl0/fx/craft_collision.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d5ed0",
-   "text_size": 11632,
-   "rodata_vma": "0x800994e0",
-   "rodata_size": 552,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/stormtrooper_follow",
-   "src": "src/matching/ovl0/objects/stormtrooper_follow.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d8c40",
-   "text_size": 448
-  },
-  {
-   "id": "ovl0/objects/stormtrooper_move",
-   "src": "src/matching/ovl0/objects/stormtrooper_move.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d8e00",
-   "text_size": 1232
-  },
-  {
-   "id": "ovl0/objects/stormtrooper",
-   "src": "src/matching/ovl0/objects/stormtrooper.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800d92d0",
-   "text_size": 4588,
-   "rodata_vma": "0x80099730",
-   "rodata_size": 224,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/genericvehicle",
-   "src": "src/matching/ovl0/objects/genericvehicle.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800da4c0",
-   "text_size": 4288,
-   "rodata_vma": "0x80099810",
-   "rodata_size": 316,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/atpt",
-   "src": "src/matching/ovl0/objects/atpt.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800db580",
-   "text_size": 7876,
-   "rodata_vma": "0x80099950",
-   "rodata_size": 464,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/techitem",
-   "src": "src/matching/ovl0/objects/techitem.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800dd450",
-   "text_size": 1916,
-   "rodata_vma": "0x80099b58",
-   "rodata_size": 32,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/rs3d/actor_ai_lifecycle",
-   "src": "src/matching/ovl0/rs3d/actor_ai_lifecycle.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ddbd0",
-   "text_size": 1500
-  },
-  {
-   "id": "ovl0/objects/soundboxes",
-   "src": "src/matching/ovl0/objects/soundboxes.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800de1b0",
-   "text_size": 1812,
-   "rodata_vma": "0x80099b90",
-   "rodata_size": 36,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/objects/objgenerator",
-   "src": "src/matching/ovl0/objects/objgenerator.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800de8d0",
-   "text_size": 824
-  },
-  {
-   "id": "ovl0/main/songmgr",
-   "src": "src/matching/ovl0/main/songmgr.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800dec10",
-   "text_size": 11300,
-   "rodata_vma": "0x80099bc0",
-   "rodata_size": 52,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/rs3d/ai_forwardhit",
-   "src": "src/matching/ovl0/rs3d/ai_forwardhit.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800e1840",
-   "text_size": 92
-  },
-  {
-   "id": "ovl0/math/ai_targeting",
-   "src": "src/matching/ovl0/math/ai_targeting.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800e18a0",
-   "text_size": 13528,
-   "rodata_vma": "0x80099c00",
-   "rodata_size": 188,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/rs3d/ai_flight_path",
-   "src": "src/matching/ovl0/rs3d/ai_flight_path.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800e4d80",
-   "text_size": 28808,
-   "rodata_vma": "0x80099cc0",
-   "rodata_size": 1352,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/sys/level_load",
-   "src": "src/matching/ovl0/sys/level_load.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ebe10",
-   "text_size": 5232,
-   "rodata_vma": "0x8009a210",
-   "rodata_size": 116,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/sys/level_load_2",
-   "src": "src/matching/ovl0/sys/level_load_2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ed280",
-   "text_size": 1880,
-   "rodata_vma": "0x8009a2d0",
-   "rodata_size": 120,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/hud/hud_target",
-   "src": "src/matching/ovl0/hud/hud_target.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800ed9e0",
-   "text_size": 12528,
-   "rodata_vma": "0x8009a3d8",
-   "rodata_size": 760,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/craft/craft_collide",
-   "src": "src/matching/ovl0/craft/craft_collide.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f0ad0",
-   "text_size": 3820,
-   "rodata_vma": "0x8009a6e4",
-   "rodata_size": 140,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/game/craft_thruster_fx",
-   "src": "src/matching/ovl0/game/craft_thruster_fx.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f19c0",
-   "text_size": 4752,
-   "rodata_vma": "0x8009a770",
-   "rodata_size": 124,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/moseisley",
-   "src": "src/matching/ovl0/levels/moseisley.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f2c50",
-   "text_size": 2320,
-   "rodata_vma": "0x8009a7f0",
-   "rodata_size": 56,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/barkhesh",
-   "src": "src/matching/ovl0/levels/barkhesh.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f3560",
-   "text_size": 812,
-   "rodata_vma": "0x8009a830",
-   "rodata_size": 21,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/nonnah",
-   "src": "src/matching/ovl0/levels/nonnah.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f3890",
-   "text_size": 3528,
-   "rodata_vma": "0x8009a850",
-   "rodata_size": 110,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/corellia",
-   "src": "src/matching/ovl0/levels/corellia.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f4660",
-   "text_size": 2780,
-   "rodata_vma": "0x8009a8c0",
-   "rodata_size": 156,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/gerrardv",
-   "src": "src/matching/ovl0/levels/gerrardv.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f5140",
-   "text_size": 1928
-  },
-  {
-   "id": "ovl0/levels/jademoon",
-   "src": "src/matching/ovl0/levels/jademoon.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f58d0",
-   "text_size": 1272,
-   "rodata_vma": "0x8009a9f0",
-   "rodata_size": 8,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/constructionyards",
-   "src": "src/matching/ovl0/levels/constructionyards.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f5dd0",
-   "text_size": 760,
-   "rodata_vma": "0x8009aa18",
-   "rodata_size": 4,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/kileii",
-   "src": "src/matching/ovl0/levels/kileii.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f60d0",
-   "text_size": 1408,
-   "rodata_vma": "0x8009aa58",
-   "rodata_size": 20,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/kessel1",
-   "src": "src/matching/ovl0/levels/kessel1.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f6650",
-   "text_size": 1312,
-   "rodata_vma": "0x8009aa70",
-   "rodata_size": 92,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/kessel2",
-   "src": "src/matching/ovl0/levels/kessel2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f6b70",
-   "text_size": 3028,
-   "rodata_vma": "0x8009aad0",
-   "rodata_size": 43,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/taloraan",
-   "src": "src/matching/ovl0/levels/taloraan.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f7750",
-   "text_size": 1596,
-   "rodata_vma": "0x8009ab00",
-   "rodata_size": 4,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/fest",
-   "src": "src/matching/ovl0/levels/fest.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f7d90",
-   "text_size": 2628,
-   "rodata_vma": "0x8009ab10",
-   "rodata_size": 124,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/chandrila",
-   "src": "src/matching/ovl0/levels/chandrila.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f87e0",
-   "text_size": 1580,
-   "rodata_vma": "0x8009ab90",
-   "rodata_size": 124,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/sullust",
-   "src": "src/matching/ovl0/levels/sullust.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f8e10",
-   "text_size": 336,
-   "rodata_vma": "0x8009ac34",
-   "rodata_size": 4,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/moffseerdon",
-   "src": "src/matching/ovl0/levels/moffseerdon.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f8f60",
-   "text_size": 2868,
-   "rodata_vma": "0x8009ac40",
-   "rodata_size": 72,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/calamari",
-   "src": "src/matching/ovl0/levels/calamari.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800f9aa0",
-   "text_size": 1584,
-   "rodata_vma": "0x8009ac90",
-   "rodata_size": 76,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/bonus1",
-   "src": "src/matching/ovl0/levels/bonus1.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800fa0d0",
-   "text_size": 1708,
-   "rodata_vma": "0x8009ace0",
-   "rodata_size": 51,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/bonus2",
-   "src": "src/matching/ovl0/levels/bonus2.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800fa780",
-   "text_size": 976,
-   "rodata_vma": "0x8009ad20",
-   "rodata_size": 48,
-   "rodata_seg": "ovl0_rodata"
-  },
-  {
-   "id": "ovl0/levels/bonus3",
-   "src": "src/matching/ovl0/levels/bonus3.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800fab50",
-   "text_size": 1224
-  },
-  {
-   "id": "ovl0/levels/bonus4",
-   "src": "src/matching/ovl0/levels/bonus4.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800fb020",
-   "text_size": 488
-  },
-  {
-   "id": "ovl0/levels/unused",
-   "src": "src/matching/ovl0/levels/unused.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl0.text",
-   "text_vma": "0x800fb210",
-   "text_size": 32
-  },
-  {
-   "id": "ovl1/frontend/select_craft",
-   "src": "src/matching/ovl1/frontend/select_craft.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x8009a300",
-   "text_size": 23004,
-   "rodata_vma": "0x800961ac",
-   "rodata_size": 1677,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/frontend/select_level",
-   "src": "src/matching/ovl1/frontend/select_level.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x8009fce0",
-   "text_size": 14968,
-   "rodata_vma": "0x80096840",
-   "rodata_size": 940,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/ui/ui_backdrop",
-   "src": "src/matching/ovl1/ui/ui_backdrop.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800a3760",
-   "text_size": 8632,
-   "rodata_vma": "0x80096bf0",
-   "rodata_size": 420,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/libjpeg/f5jpeg",
-   "src": "src/matching/ovl1/libjpeg/f5jpeg.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800a5920",
-   "text_size": 12892,
-   "rodata_vma": "0x80096e30",
-   "rodata_size": 316,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/ui/ui_hangar_viewer",
-   "src": "src/matching/ovl1/ui/ui_hangar_viewer.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800a8b80",
-   "text_size": 8684,
-   "rodata_vma": "0x80096fb8",
-   "rodata_size": 720,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/frontend/speech_queue",
-   "src": "src/matching/ovl1/frontend/speech_queue.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800aad70",
-   "text_size": 568,
-   "rodata_vma": "0x80097290",
-   "rodata_size": 8,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/world/medal_info",
-   "src": "src/matching/ovl1/world/medal_info.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800aafb0",
-   "text_size": 916,
-   "rodata_vma": "0x800972ac",
-   "rodata_size": 16,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/ui/title_frontend",
-   "src": "src/matching/ovl1/ui/title_frontend.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800ab350",
-   "text_size": 70348,
-   "rodata_vma": "0x80099208",
-   "rodata_size": 3952,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl1/frontend/main_frontend",
-   "src": "src/matching/ovl1/frontend/main_frontend.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl1.text",
-   "text_vma": "0x800bc620",
-   "text_size": 4352,
-   "rodata_vma": "0x8009a180",
-   "rodata_size": 372,
-   "rodata_seg": "ovl1_rodata"
-  },
-  {
-   "id": "ovl2/cutscenes",
-   "src": "src/matching/ovl2/cutscenes.c",
-   "profile": "gcc281_o2_nofix4300_asn64",
-   "section": ".ovl2.text",
-   "text_vma": "0x80096d50",
-   "text_size": 39232,
-   "rodata_vma": "0x80096108",
-   "rodata_size": 3144,
-   "rodata_seg": "ovl2_rodata"
-  }
- ]
+  "tus": [
+    {
+      "id": "sys/engine_boot_early",
+      "src": "src/sys/engine_boot_early.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x800012d0",
+      "text_size": 380
+    },
+    {
+      "id": "sys/mode_launch",
+      "src": "src/sys/mode_launch.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80001450",
+      "text_size": 2872
+    },
+    {
+      "id": "io/heap",
+      "src": "src/io/heap.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80001f90",
+      "text_size": 3640
+    },
+    {
+      "id": "sys/boot_flags",
+      "src": "src/sys/boot_flags.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80002dd0",
+      "text_size": 288,
+      "rodata_vma": "0x80000450",
+      "rodata_size": 8,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "io/pad_event_daemon",
+      "src": "src/io/pad_event_daemon.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80002ef0",
+      "text_size": 3004,
+      "rodata_vma": "0x80000460",
+      "rodata_size": 4,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "io/overlay_dma",
+      "src": "src/io/overlay_dma.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80003ab0",
+      "text_size": 164
+    },
+    {
+      "id": "io/drive_mount",
+      "src": "src/io/drive_mount.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80003bb0",
+      "text_size": 7932
+    },
+    {
+      "id": "io/gsys_arena",
+      "src": "src/io/gsys_arena.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80005ab0",
+      "text_size": 488
+    },
+    {
+      "id": "io/drive_relay_ring",
+      "src": "src/io/drive_relay_ring.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80005ca0",
+      "text_size": 1004
+    },
+    {
+      "id": "io/pak_workbuf",
+      "src": "src/io/pak_workbuf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80006090",
+      "text_size": 4764,
+      "rodata_vma": "0x80000480",
+      "rodata_size": 152,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "sys/engine_task",
+      "src": "src/sys/engine_task.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80007330",
+      "text_size": 1912
+    },
+    {
+      "id": "sys/timer_thread",
+      "src": "src/sys/timer_thread.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80007ab0",
+      "text_size": 316
+    },
+    {
+      "id": "math/math_perspective_string",
+      "src": "src/math/math_perspective_string.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80007c30",
+      "text_size": 1000
+    },
+    {
+      "id": "gfx/dl_renderer",
+      "src": "src/gfx/dl_renderer.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80008020",
+      "text_size": 45328,
+      "rodata_vma": "0x80000520",
+      "rodata_size": 672,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "gfx/vi_fb_mode",
+      "src": "src/gfx/vi_fb_mode.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80014260",
+      "text_size": 10688,
+      "rodata_vma": "0x800007c0",
+      "rodata_size": 28,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "gfx/vi_ucode_slot",
+      "src": "src/gfx/vi_ucode_slot.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80016c20",
+      "text_size": 192
+    },
+    {
+      "id": "math/math_lib",
+      "src": "src/math/math_lib.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80016ce0",
+      "text_size": 7576,
+      "rodata_vma": "0x800007e0",
+      "rodata_size": 372,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "gfx/coldtbl_tex",
+      "src": "src/gfx/coldtbl_tex.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x80018a80",
+      "text_size": 20824,
+      "rodata_vma": "0x80000960",
+      "rodata_size": 100,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "gfx/rsp_othermode",
+      "src": "src/gfx/rsp_othermode.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x8001dbe0",
+      "text_size": 844
+    },
+    {
+      "id": "sys/profiler",
+      "src": "src/sys/profiler.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x8001df30",
+      "text_size": 1092
+    },
+    {
+      "id": "gfx/debug_font",
+      "src": "src/gfx/debug_font.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text1",
+      "text_vma": "0x8001e380",
+      "text_size": 1744
+    },
+    {
+      "id": "io/ovl_heap",
+      "src": "src/io/ovl_heap.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80035290",
+      "text_size": 120
+    },
+    {
+      "id": "sys/game_loop",
+      "src": "src/sys/game_loop.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80035310",
+      "text_size": 1556,
+      "rodata_vma": "0x800314e0",
+      "rodata_size": 32,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/actor_mgr",
+      "src": "src/objects/actor_mgr.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80035930",
+      "text_size": 7588,
+      "rodata_vma": "0x80031500",
+      "rodata_size": 16,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/particles",
+      "src": "src/fx/particles.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800376e0",
+      "text_size": 7132,
+      "rodata_vma": "0x80031528",
+      "rodata_size": 160,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/world_load",
+      "src": "src/world/world_load.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800392c0",
+      "text_size": 14492,
+      "rodata_vma": "0x800315d0",
+      "rodata_size": 256,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/world_water",
+      "src": "src/world/world_water.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8003cb60",
+      "text_size": 3660,
+      "rodata_vma": "0x800316d0",
+      "rodata_size": 56,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/level_objects",
+      "src": "src/objects/level_objects.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8003d9b0",
+      "text_size": 6244,
+      "rodata_vma": "0x80031710",
+      "rodata_size": 464,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/tile_cache",
+      "src": "src/world/tile_cache.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8003f220",
+      "text_size": 6308,
+      "rodata_vma": "0x800318e0",
+      "rodata_size": 52,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/tile_lighting",
+      "src": "src/world/tile_lighting.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80040ad0",
+      "text_size": 13820,
+      "rodata_vma": "0x80031920",
+      "rodata_size": 152,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "camera/camera_core",
+      "src": "src/camera/camera_core.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800440d0",
+      "text_size": 27852,
+      "rodata_vma": "0x800319d0",
+      "rodata_size": 856,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/craft_thruster_fx",
+      "src": "src/fx/craft_thruster_fx.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004ada0",
+      "text_size": 4268,
+      "rodata_vma": "0x80031d30",
+      "rodata_size": 288,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "gfx/tex_anim",
+      "src": "src/gfx/tex_anim.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004be50",
+      "text_size": 2204,
+      "rodata_vma": "0x80031e50",
+      "rodata_size": 40,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "gfx/tex_loader",
+      "src": "src/gfx/tex_loader.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004c6f0",
+      "text_size": 1784,
+      "rodata_vma": "0x80031e80",
+      "rodata_size": 64,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "sys/player_state_reset",
+      "src": "src/sys/player_state_reset.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004cdf0",
+      "text_size": 168
+    },
+    {
+      "id": "ui/string_table",
+      "src": "src/ui/string_table.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004cea0",
+      "text_size": 908
+    },
+    {
+      "id": "ui/subtitles",
+      "src": "src/ui/subtitles.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004d230",
+      "text_size": 2472,
+      "rodata_vma": "0x80031ed4",
+      "rodata_size": 16,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "gfx/hob_model",
+      "src": "src/gfx/hob_model.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8004dbe0",
+      "text_size": 13936,
+      "rodata_vma": "0x80031ef0",
+      "rodata_size": 28,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "math/pose_math",
+      "src": "src/math/pose_math.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80051250",
+      "text_size": 1860,
+      "rodata_vma": "0x80031f10",
+      "rodata_size": 16,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/sky_weather",
+      "src": "src/world/sky_weather.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800519a0",
+      "text_size": 9356,
+      "rodata_vma": "0x80031f20",
+      "rodata_size": 424,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/obj_lists",
+      "src": "src/objects/obj_lists.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80053e30",
+      "text_size": 76
+    },
+    {
+      "id": "weapons/weapons_bomb",
+      "src": "src/weapons/weapons_bomb.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80053e80",
+      "text_size": 7568,
+      "rodata_vma": "0x80032108",
+      "rodata_size": 320,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "weapons/weapons",
+      "src": "src/weapons/weapons.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80055c10",
+      "text_size": 2740,
+      "rodata_vma": "0x80032248",
+      "rodata_size": 232,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "weapons/weapons_missile",
+      "src": "src/weapons/weapons_missile.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800566d0",
+      "text_size": 6308,
+      "rodata_vma": "0x80032330",
+      "rodata_size": 320,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/explosions",
+      "src": "src/fx/explosions.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80057f80",
+      "text_size": 3380,
+      "rodata_vma": "0x80032470",
+      "rodata_size": 268,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "ui/layer_pool",
+      "src": "src/ui/layer_pool.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80058cc0",
+      "text_size": 1344
+    },
+    {
+      "id": "io/asset_load",
+      "src": "src/io/asset_load.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80059200",
+      "text_size": 340
+    },
+    {
+      "id": "objects/worldobjects",
+      "src": "src/objects/worldobjects.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80059360",
+      "text_size": 4380,
+      "rodata_vma": "0x80032580",
+      "rodata_size": 2604,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "math/spline_frustum",
+      "src": "src/math/spline_frustum.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005a480",
+      "text_size": 2432,
+      "rodata_vma": "0x80032fb0",
+      "rodata_size": 168,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "audio/sound_bank",
+      "src": "src/audio/sound_bank.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005ae00",
+      "text_size": 1696,
+      "rodata_vma": "0x800334ac",
+      "rodata_size": 100,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "audio/sound_listener_snap",
+      "src": "src/audio/sound_listener_snap.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005b4a0",
+      "text_size": 64
+    },
+    {
+      "id": "audio/speech_mgr",
+      "src": "src/audio/speech_mgr.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005b4e0",
+      "text_size": 4860,
+      "rodata_vma": "0x80033518",
+      "rodata_size": 48,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/terrain_collision",
+      "src": "src/world/terrain_collision.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005c7e0",
+      "text_size": 7504,
+      "rodata_vma": "0x80033550",
+      "rodata_size": 248,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "world/model_collision",
+      "src": "src/world/model_collision.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005e530",
+      "text_size": 4532,
+      "rodata_vma": "0x80033650",
+      "rodata_size": 44,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "sys/level_config",
+      "src": "src/sys/level_config.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8005fa80",
+      "text_size": 1796,
+      "rodata_vma": "0x80033680",
+      "rodata_size": 88,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/craft_shadow",
+      "src": "src/fx/craft_shadow.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80060190",
+      "text_size": 4048,
+      "rodata_vma": "0x800336e0",
+      "rodata_size": 72,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/debris_spawn",
+      "src": "src/fx/debris_spawn.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80061160",
+      "text_size": 72
+    },
+    {
+      "id": "objects/destroyable",
+      "src": "src/objects/destroyable.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800611b0",
+      "text_size": 4552,
+      "rodata_vma": "0x80033750",
+      "rodata_size": 336,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "io/save_manager",
+      "src": "src/io/save_manager.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80062380",
+      "text_size": 1104,
+      "rodata_vma": "0x800338a0",
+      "rodata_size": 32,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "io/save_eeprom",
+      "src": "src/io/save_eeprom.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800627d0",
+      "text_size": 6076,
+      "rodata_vma": "0x800338e8",
+      "rodata_size": 52,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/debris_fx",
+      "src": "src/fx/debris_fx.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80063f90",
+      "text_size": 2016,
+      "rodata_vma": "0x80033920",
+      "rodata_size": 92,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/shockwave_fx",
+      "src": "src/fx/shockwave_fx.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80064770",
+      "text_size": 8368,
+      "rodata_vma": "0x800339a0",
+      "rodata_size": 228,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/sfx_spawners",
+      "src": "src/fx/sfx_spawners.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80066820",
+      "text_size": 4040,
+      "rodata_vma": "0x80033c64",
+      "rodata_size": 48,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/water_spray",
+      "src": "src/fx/water_spray.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800677f0",
+      "text_size": 2656,
+      "rodata_vma": "0x80033ce8",
+      "rodata_size": 96,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/ground_fx",
+      "src": "src/fx/ground_fx.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80068250",
+      "text_size": 17360,
+      "rodata_vma": "0x80033d48",
+      "rodata_size": 964,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/power_gen",
+      "src": "src/objects/power_gen.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8006c620",
+      "text_size": 6056,
+      "rodata_vma": "0x80034110",
+      "rodata_size": 400,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "fx/sfx_obj",
+      "src": "src/fx/sfx_obj.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8006ddd0",
+      "text_size": 2648,
+      "rodata_vma": "0x800342a0",
+      "rodata_size": 48,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "io/pad_input",
+      "src": "src/io/pad_input.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8006e830",
+      "text_size": 1032,
+      "rodata_vma": "0x800342d0",
+      "rodata_size": 32,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "gfx/hob_tex_downsample",
+      "src": "src/gfx/hob_tex_downsample.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8006ec40",
+      "text_size": 1916,
+      "rodata_vma": "0x800342f0",
+      "rodata_size": 8,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/shield",
+      "src": "src/objects/shield.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8006f3c0",
+      "text_size": 6700,
+      "rodata_vma": "0x80034300",
+      "rodata_size": 311,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/world_devastator_ai",
+      "src": "src/objects/world_devastator_ai.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80070df0",
+      "text_size": 11408,
+      "rodata_vma": "0x8003447c",
+      "rodata_size": 596,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "objects/world_devastator",
+      "src": "src/objects/world_devastator.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80073a80",
+      "text_size": 13172,
+      "rodata_vma": "0x800346d0",
+      "rodata_size": 652,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "sys/cheats",
+      "src": "src/sys/cheats.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80076e00",
+      "text_size": 796
+    },
+    {
+      "id": "sys/cheats_stub",
+      "src": "src/sys/cheats_stub.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80077120",
+      "text_size": 8
+    },
+    {
+      "id": "ui/fonts",
+      "src": "src/ui/fonts.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80077130",
+      "text_size": 11992,
+      "rodata_vma": "0x80034c0c",
+      "rodata_size": 368,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "gfx/asys",
+      "src": "src/gfx/asys.c",
+      "profile": "kmc_o2_r4k_g32_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8007a0e0",
+      "text_size": 5512,
+      "rodata_vma": "0x80034d84",
+      "rodata_size": 28,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/seq",
+      "src": "src/musyx/seq.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8007b670",
+      "text_size": 11280
+    },
+    {
+      "id": "musyx/hw_init",
+      "src": "src/musyx/hw_init.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8007e280",
+      "text_size": 14148,
+      "rodata_vma": "0x80034da0",
+      "rodata_size": 308,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/synth_ticks",
+      "src": "src/musyx/synth_ticks.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x800819d0",
+      "text_size": 128,
+      "rodata_vma": "0x80034ee0",
+      "rodata_size": 16,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/hw_pitch",
+      "src": "src/musyx/hw_pitch.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80081a50",
+      "text_size": 1300,
+      "rodata_vma": "0x80034ef0",
+      "rodata_size": 128,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/synth",
+      "src": "src/musyx/synth.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80081f70",
+      "text_size": 8980,
+      "rodata_vma": "0x80034f80",
+      "rodata_size": 48,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/s_data",
+      "src": "src/musyx/s_data.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80084290",
+      "text_size": 2796
+    },
+    {
+      "id": "musyx/stream_core",
+      "src": "src/musyx/stream_core.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80084d80",
+      "text_size": 1260,
+      "rodata_vma": "0x80034fb0",
+      "rodata_size": 16,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/s_3d",
+      "src": "src/musyx/s_3d.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80085270",
+      "text_size": 6296,
+      "rodata_vma": "0x80034fc0",
+      "rodata_size": 100,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/snd_math",
+      "src": "src/musyx/snd_math.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80086b10",
+      "text_size": 928,
+      "rodata_vma": "0x80035030",
+      "rodata_size": 4,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/snd_service",
+      "src": "src/musyx/snd_service.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80086eb0",
+      "text_size": 588
+    },
+    {
+      "id": "musyx/snd_midictrl",
+      "src": "src/musyx/snd_midictrl.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80087100",
+      "text_size": 5688,
+      "rodata_vma": "0x80035040",
+      "rodata_size": 72,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/synthdata",
+      "src": "src/musyx/synthdata.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80088740",
+      "text_size": 5008
+    },
+    {
+      "id": "musyx/synthvoice",
+      "src": "src/musyx/synthvoice.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x80089ad0",
+      "text_size": 3808
+    },
+    {
+      "id": "musyx/synthvoice_2",
+      "src": "src/musyx/synthvoice_2.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8008a9b0",
+      "text_size": 300
+    },
+    {
+      "id": "musyx/synthmacros",
+      "src": "src/musyx/synthmacros.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8008aae0",
+      "text_size": 10872,
+      "rodata_vma": "0x80035090",
+      "rodata_size": 480,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "musyx/snd_synthapi_2",
+      "src": "src/musyx/snd_synthapi_2.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8008d560",
+      "text_size": 848
+    },
+    {
+      "id": "musyx/snd_volume_api",
+      "src": "src/musyx/snd_volume_api.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8008d8b0",
+      "text_size": 560
+    },
+    {
+      "id": "musyx/snd_fx_api",
+      "src": "src/musyx/snd_fx_api.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text2",
+      "text_vma": "0x8008dae0",
+      "text_size": 1284
+    },
+    {
+      "id": "audio/speech_player",
+      "src": "src/audio/speech_player.c",
+      "profile": "kmc_o2_r4k_g32_asn64",
+      "section": ".main.text3",
+      "text_vma": "0x8008ef30",
+      "text_size": 3808,
+      "rodata_vma": "0x80035270",
+      "rodata_size": 32,
+      "rodata_seg": "main_data1"
+    },
+    {
+      "id": "audio/gsm_audio_decode",
+      "src": "src/audio/gsm_audio_decode.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text3",
+      "text_vma": "0x8008fe10",
+      "text_size": 6800
+    },
+    {
+      "id": "zlib/adler32",
+      "src": "src/zlib/adler32.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80020b80",
+      "text_size": 488
+    },
+    {
+      "id": "zlib/inflate",
+      "src": "src/zlib/inflate.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80020d70",
+      "text_size": 2640,
+      "rodata_vma": "0x80000a40",
+      "rodata_size": 56,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "zlib/infblock",
+      "src": "src/zlib/infblock.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800217c0",
+      "text_size": 3884,
+      "rodata_vma": "0x80000a80",
+      "rodata_size": 40,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "zlib/infcodes",
+      "src": "src/zlib/infcodes.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800226f0",
+      "text_size": 2104,
+      "rodata_vma": "0x80000ab0",
+      "rodata_size": 40,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "zlib/inffast",
+      "src": "src/zlib/inffast.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80022f30",
+      "text_size": 888
+    },
+    {
+      "id": "zlib/inftrees",
+      "src": "src/zlib/inftrees.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800232b0",
+      "text_size": 2612
+    },
+    {
+      "id": "zlib/infutil",
+      "src": "src/zlib/infutil.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80023cf0",
+      "text_size": 416
+    },
+    {
+      "id": "zlib/zutil",
+      "src": "src/zlib/zutil.c",
+      "profile": "kmc_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80023e90",
+      "text_size": 84,
+      "rodata_vma": "0x80000ae8",
+      "rodata_size": 3,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/aisetfreq",
+      "src": "src/libultra/io/aisetfreq.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80023ef0",
+      "text_size": 280,
+      "rodata_vma": "0x80000b08",
+      "rodata_size": 16,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/aisetnextbuf",
+      "src": "src/libultra/io/aisetnextbuf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024010",
+      "text_size": 136
+    },
+    {
+      "id": "libultra/io/ai",
+      "src": "src/libultra/io/ai.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800240a0",
+      "text_size": 20
+    },
+    {
+      "id": "libultra/io/conteeplongread",
+      "src": "src/libultra/io/conteeplongread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800242b0",
+      "text_size": 112
+    },
+    {
+      "id": "libultra/io/conteeplongwrite",
+      "src": "src/libultra/io/conteeplongwrite.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024320",
+      "text_size": 236
+    },
+    {
+      "id": "libultra/io/conteepprobe",
+      "src": "src/libultra/io/conteepprobe.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024410",
+      "text_size": 124
+    },
+    {
+      "id": "libultra/io/conteepread",
+      "src": "src/libultra/io/conteepread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024490",
+      "text_size": 544
+    },
+    {
+      "id": "libultra/io/conteepwrite",
+      "src": "src/libultra/io/conteepwrite.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800246b0",
+      "text_size": 948
+    },
+    {
+      "id": "libultra/io/contquery",
+      "src": "src/libultra/io/contquery.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024a70",
+      "text_size": 164
+    },
+    {
+      "id": "libultra/io/contreaddata",
+      "src": "src/libultra/io/contreaddata.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024b20",
+      "text_size": 468
+    },
+    {
+      "id": "libultra/io/controller",
+      "src": "src/libultra/io/controller.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80024d00",
+      "text_size": 768
+    },
+    {
+      "id": "libultra/gu/cosf",
+      "src": "src/libultra/gu/cosf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025000",
+      "text_size": 332,
+      "rodata_vma": "0x80000b60",
+      "rodata_size": 88,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/os/createmesgqueue",
+      "src": "src/libultra/os/createmesgqueue.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025150",
+      "text_size": 36
+    },
+    {
+      "id": "libultra/os/createthread",
+      "src": "src/libultra/os/createthread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025180",
+      "text_size": 208
+    },
+    {
+      "id": "libultra/os/destroythread",
+      "src": "src/libultra/os/destroythread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025250",
+      "text_size": 212
+    },
+    {
+      "id": "libultra/io/dpctr",
+      "src": "src/libultra/io/dpctr.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025330",
+      "text_size": 76
+    },
+    {
+      "id": "libultra/io/dpsetstat",
+      "src": "src/libultra/io/dpsetstat.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025380",
+      "text_size": 20
+    },
+    {
+      "id": "libultra/os/gettime",
+      "src": "src/libultra/os/gettime.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025d30",
+      "text_size": 124
+    },
+    {
+      "id": "libultra/os/initialize",
+      "src": "src/libultra/os/initialize.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80025e20",
+      "text_size": 536
+    },
+    {
+      "id": "libultra/os/jammesg",
+      "src": "src/libultra/os/jammesg.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800261c0",
+      "text_size": 316
+    },
+    {
+      "id": "libultra/io/motor",
+      "src": "src/libultra/io/motor.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026300",
+      "text_size": 904
+    },
+    {
+      "id": "libultra/io/contramread",
+      "src": "src/libultra/io/contramread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026690",
+      "text_size": 484
+    },
+    {
+      "id": "libultra/io/crc",
+      "src": "src/libultra/io/crc.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026bd0",
+      "text_size": 232
+    },
+    {
+      "id": "libultra/gu/mtxcatl",
+      "src": "src/libultra/gu/mtxcatl.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026cc0",
+      "text_size": 116
+    },
+    {
+      "id": "libultra/gu/mtxxfml",
+      "src": "src/libultra/gu/mtxxfml.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026d34",
+      "text_size": 140
+    },
+    {
+      "id": "libultra/gu/mtxcatf",
+      "src": "src/libultra/gu/mtxcatf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026dc0",
+      "text_size": 208
+    },
+    {
+      "id": "libultra/gu/guMtxXFMF",
+      "src": "src/libultra/gu/guMtxXFMF.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026e90",
+      "text_size": 160
+    },
+    {
+      "id": "libultra/gu/guMtxIdent",
+      "src": "src/libultra/gu/guMtxIdent.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80026f30",
+      "text_size": 236,
+      "rodata_vma": "0x80000c40",
+      "rodata_size": 8,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/gu/guMtxIdentF",
+      "src": "src/libultra/gu/guMtxIdentF.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002701c",
+      "text_size": 80,
+      "rodata_vma": "0x80000c48",
+      "rodata_size": 4,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/gu/guMtxF2L",
+      "src": "src/libultra/gu/guMtxF2L.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002706c",
+      "text_size": 152,
+      "rodata_vma": "0x80000c4c",
+      "rodata_size": 4,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/gu/guMtxL2F",
+      "src": "src/libultra/gu/guMtxL2F.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80027104",
+      "text_size": 152,
+      "rodata_vma": "0x80000c50",
+      "rodata_size": 4,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/gu/guPerspective",
+      "src": "src/libultra/gu/guPerspective.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800271a0",
+      "text_size": 440,
+      "rodata_vma": "0x80000c60",
+      "rodata_size": 40,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/gu/perspective_f",
+      "src": "src/libultra/gu/perspective_f.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80027358",
+      "text_size": 416,
+      "rodata_vma": "0x80000c88",
+      "rodata_size": 40,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/pfsallocatefile",
+      "src": "src/libultra/io/pfsallocatefile.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80027500",
+      "text_size": 1064
+    },
+    {
+      "id": "libultra/io/contpfs",
+      "src": "src/libultra/io/contpfs.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80027930",
+      "text_size": 2716
+    },
+    {
+      "id": "libultra/io/contramwrite",
+      "src": "src/libultra/io/contramwrite.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800283d0",
+      "text_size": 516
+    },
+    {
+      "id": "libultra/io/pfsdeletefile",
+      "src": "src/libultra/io/pfsdeletefile.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800285e0",
+      "text_size": 524
+    },
+    {
+      "id": "libultra/io/pfsfreeblocks",
+      "src": "src/libultra/io/pfsfreeblocks.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800287f0",
+      "text_size": 276
+    },
+    {
+      "id": "libultra/io/pfsgetstatus",
+      "src": "src/libultra/io/pfsgetstatus.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80028910",
+      "text_size": 500
+    },
+    {
+      "id": "libultra/io/pfsinitpak",
+      "src": "src/libultra/io/pfsinitpak.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80028b10",
+      "text_size": 492
+    },
+    {
+      "id": "libultra/io/pfschecker",
+      "src": "src/libultra/io/pfschecker.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80028d00",
+      "text_size": 1792
+    },
+    {
+      "id": "libultra/io/pfsisplug",
+      "src": "src/libultra/io/pfsisplug.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029400",
+      "text_size": 712
+    },
+    {
+      "id": "libultra/io/pfsreadwritefile",
+      "src": "src/libultra/io/pfsreadwritefile.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x800296d0",
+      "text_size": 1084
+    },
+    {
+      "id": "libultra/io/pfsrepairid",
+      "src": "src/libultra/io/pfsrepairid.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029b10",
+      "text_size": 84
+    },
+    {
+      "id": "libultra/io/pfssearchfile",
+      "src": "src/libultra/io/pfssearchfile.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029b70",
+      "text_size": 388
+    },
+    {
+      "id": "libultra/io/pfsselectbank",
+      "src": "src/libultra/io/pfsselectbank.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029d00",
+      "text_size": 100
+    },
+    {
+      "id": "libultra/io/pidma",
+      "src": "src/libultra/io/pidma.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029d70",
+      "text_size": 172
+    },
+    {
+      "id": "libultra/io/pigetcmdq",
+      "src": "src/libultra/io/pigetcmdq.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029e20",
+      "text_size": 36
+    },
+    {
+      "id": "libultra/io/pimgr",
+      "src": "src/libultra/io/pimgr.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x80029e50",
+      "text_size": 556
+    },
+    {
+      "id": "libultra/io/devmgr",
+      "src": "src/libultra/io/devmgr.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a080",
+      "text_size": 928,
+      "rodata_vma": "0x80000cb0",
+      "rodata_size": 28,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/epirawdma",
+      "src": "src/libultra/io/epirawdma.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a420",
+      "text_size": 472
+    },
+    {
+      "id": "libultra/io/epirawread",
+      "src": "src/libultra/io/epirawread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a600",
+      "text_size": 408,
+      "rodata_vma": "0x80000d04",
+      "rodata_size": 20,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/debug/assert",
+      "src": "src/libultra/debug/assert.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a7a0",
+      "text_size": 8
+    },
+    {
+      "id": "libultra/io/epirawwrite",
+      "src": "src/libultra/io/epirawwrite.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a7b0",
+      "text_size": 324
+    },
+    {
+      "id": "libultra/os/getthreadpri",
+      "src": "src/libultra/os/getthreadpri.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a900",
+      "text_size": 24
+    },
+    {
+      "id": "libultra/io/piacs",
+      "src": "src/libultra/io/piacs.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002a920",
+      "text_size": 236
+    },
+    {
+      "id": "libultra/io/pirawdma",
+      "src": "src/libultra/io/pirawdma.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002aa10",
+      "text_size": 212
+    },
+    {
+      "id": "libultra/io/pirawread",
+      "src": "src/libultra/io/pirawread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002aaf0",
+      "text_size": 148,
+      "rodata_vma": "0x80000d74",
+      "rodata_size": 19,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/os/osRecvMesg",
+      "src": "src/libultra/os/osRecvMesg.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002ab90",
+      "text_size": 300
+    },
+    {
+      "id": "libultra/os/resetglobalintmask",
+      "src": "src/libultra/os/resetglobalintmask.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002acc0",
+      "text_size": 68
+    },
+    {
+      "id": "libultra/gu/scale",
+      "src": "src/libultra/gu/scale.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002ad10",
+      "text_size": 220,
+      "rodata_vma": "0x80000d90",
+      "rodata_size": 8,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/os/osSendMesg",
+      "src": "src/libultra/os/osSendMesg.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002adf0",
+      "text_size": 312
+    },
+    {
+      "id": "libultra/os/seteventmesg",
+      "src": "src/libultra/os/seteventmesg.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002af30",
+      "text_size": 92
+    },
+    {
+      "id": "libultra/os/setglobalintmask",
+      "src": "src/libultra/os/setglobalintmask.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002afa0",
+      "text_size": 60
+    },
+    {
+      "id": "libultra/os/setthreadpri",
+      "src": "src/libultra/os/setthreadpri.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b0a0",
+      "text_size": 192
+    },
+    {
+      "id": "libultra/os/settimer",
+      "src": "src/libultra/os/settimer.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b160",
+      "text_size": 140
+    },
+    {
+      "id": "libultra/io/siacs",
+      "src": "src/libultra/io/siacs.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b1f0",
+      "text_size": 196
+    },
+    {
+      "id": "libultra/io/__osSiRelAccess",
+      "src": "src/libultra/io/__osSiRelAccess.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b2b4",
+      "text_size": 40
+    },
+    {
+      "id": "libultra/gu/sinf",
+      "src": "src/libultra/gu/sinf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b2e0",
+      "text_size": 412,
+      "rodata_vma": "0x80000e20",
+      "rodata_size": 88,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/sirawdma",
+      "src": "src/libultra/io/sirawdma.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b480",
+      "text_size": 164
+    },
+    {
+      "id": "libultra/io/sirawread",
+      "src": "src/libultra/io/sirawread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b530",
+      "text_size": 140,
+      "rodata_vma": "0x80000eb4",
+      "rodata_size": 19,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/si",
+      "src": "src/libultra/io/si.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b5c0",
+      "text_size": 24
+    },
+    {
+      "id": "libultra/io/sirawwrite",
+      "src": "src/libultra/io/sirawwrite.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b5e0",
+      "text_size": 108
+    },
+    {
+      "id": "libultra/libc/sprintf",
+      "src": "src/libultra/libc/sprintf.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b650",
+      "text_size": 144
+    },
+    {
+      "id": "libultra/io/sptask",
+      "src": "src/libultra/io/sptask.c",
+      "profile": "gcc281_o3_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b6e0",
+      "text_size": 440
+    },
+    {
+      "id": "libultra/io/sptaskstartgo",
+      "src": "src/libultra/io/sptaskstartgo.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b898",
+      "text_size": 44
+    },
+    {
+      "id": "libultra/io/sp",
+      "src": "src/libultra/io/sp.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b8d0",
+      "text_size": 24
+    },
+    {
+      "id": "libultra/io/sprawdma",
+      "src": "src/libultra/io/sprawdma.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b8f0",
+      "text_size": 244,
+      "rodata_vma": "0x80000f54",
+      "rodata_size": 18,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/io/spsetpc",
+      "src": "src/libultra/io/spsetpc.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002b9f0",
+      "text_size": 44
+    },
+    {
+      "id": "libultra/io/spsetstat",
+      "src": "src/libultra/io/spsetstat.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002ba20",
+      "text_size": 20
+    },
+    {
+      "id": "libultra/io/sptaskyield",
+      "src": "src/libultra/io/sptaskyield.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002ba40",
+      "text_size": 28
+    },
+    {
+      "id": "libultra/io/sptaskyielded",
+      "src": "src/libultra/io/sptaskyielded.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002ba60",
+      "text_size": 76
+    },
+    {
+      "id": "libultra/io/spgetstat",
+      "src": "src/libultra/io/spgetstat.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bab0",
+      "text_size": 20
+    },
+    {
+      "id": "libultra/os/startthread",
+      "src": "src/libultra/os/startthread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bae0",
+      "text_size": 272
+    },
+    {
+      "id": "libultra/os/stopthread",
+      "src": "src/libultra/os/stopthread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bbf0",
+      "text_size": 176
+    },
+    {
+      "id": "libultra/libc/strlen",
+      "src": "src/libultra/libc/strlen.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bca0",
+      "text_size": 36
+    },
+    {
+      "id": "libultra/libc/strchr",
+      "src": "src/libultra/libc/strchr.c",
+      "profile": "gcc281_o2_uchar_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bcc4",
+      "text_size": 56
+    },
+    {
+      "id": "libultra/libc/memcpy",
+      "src": "src/libultra/libc/memcpy.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bcfc",
+      "text_size": 40
+    },
+    {
+      "id": "libultra/os/thread",
+      "src": "src/libultra/os/thread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bd30",
+      "text_size": 52
+    },
+    {
+      "id": "libultra/os/timerintr",
+      "src": "src/libultra/os/timerintr.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002bd70",
+      "text_size": 760
+    },
+    {
+      "id": "libultra/io/viblack",
+      "src": "src/libultra/io/viblack.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c080",
+      "text_size": 92
+    },
+    {
+      "id": "libultra/io/vi",
+      "src": "src/libultra/io/vi.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c0e0",
+      "text_size": 236
+    },
+    {
+      "id": "libultra/io/vigetfield",
+      "src": "src/libultra/io/vigetfield.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c1d0",
+      "text_size": 20
+    },
+    {
+      "id": "libultra/io/vimgr",
+      "src": "src/libultra/io/vimgr.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c1f0",
+      "text_size": 756
+    },
+    {
+      "id": "libultra/io/pigetstat",
+      "src": "src/libultra/io/pigetstat.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c4f0",
+      "text_size": 16
+    },
+    {
+      "id": "libultra/os/virtualtophysical",
+      "src": "src/libultra/os/virtualtophysical.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c500",
+      "text_size": 96
+    },
+    {
+      "id": "libultra/io/visetevent",
+      "src": "src/libultra/io/visetevent.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c620",
+      "text_size": 88
+    },
+    {
+      "id": "libultra/io/visetmode",
+      "src": "src/libultra/io/visetmode.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c680",
+      "text_size": 76
+    },
+    {
+      "id": "libultra/io/visetspecial",
+      "src": "src/libultra/io/visetspecial.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c6d0",
+      "text_size": 344
+    },
+    {
+      "id": "libultra/io/viswapbuf",
+      "src": "src/libultra/io/viswapbuf.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c830",
+      "text_size": 68
+    },
+    {
+      "id": "libultra/io/viswapcontext",
+      "src": "src/libultra/io/viswapcontext.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002c880",
+      "text_size": 812,
+      "rodata_vma": "0x800010c8",
+      "rodata_size": 12,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/libc/xprintf",
+      "src": "src/libultra/libc/xprintf.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002cc60",
+      "text_size": 2492,
+      "rodata_vma": "0x800010e0",
+      "rodata_size": 376,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/libc/xldtob",
+      "src": "src/libultra/libc/xldtob.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002d620",
+      "text_size": 2660,
+      "rodata_vma": "0x80001260",
+      "rodata_size": 98,
+      "rodata_seg": "main_rodata1"
+    },
+    {
+      "id": "libultra/libc/ldiv",
+      "src": "src/libultra/libc/ldiv.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002e090",
+      "text_size": 440
+    },
+    {
+      "id": "libultra/libc/xlitob",
+      "src": "src/libultra/libc/xlitob.c",
+      "profile": "gcc281_o2_uchar_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002e250",
+      "text_size": 556
+    },
+    {
+      "id": "libultra/os/yieldthread",
+      "src": "src/libultra/os/yieldthread.c",
+      "profile": "gcc281_o2_asn64",
+      "section": ".main.text_lib",
+      "text_vma": "0x8002e480",
+      "text_size": 72
+    },
+    {
+      "id": "math/euler_math",
+      "src": "src/math/euler_math.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009ae20",
+      "text_size": 2948,
+      "rodata_vma": "0x800960f0",
+      "rodata_size": 168,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "world/l3d_zones",
+      "src": "src/world/l3d_zones.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009b9b0",
+      "text_size": 1036,
+      "rodata_vma": "0x800961a0",
+      "rodata_size": 8,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/speeder_control",
+      "src": "src/craft/speeder_control.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009bdc0",
+      "text_size": 6224,
+      "rodata_vma": "0x800961e0",
+      "rodata_size": 296,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/speeder",
+      "src": "src/craft/speeder.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009d610",
+      "text_size": 4176,
+      "rodata_vma": "0x80096308",
+      "rodata_size": 160,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/towcable",
+      "src": "src/craft/towcable.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009e660",
+      "text_size": 4196,
+      "rodata_vma": "0x800963b0",
+      "rodata_size": 80,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/craft_common",
+      "src": "src/craft/craft_common.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x8009f6d0",
+      "text_size": 25208,
+      "rodata_vma": "0x80096400",
+      "rodata_size": 1084,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/xwing",
+      "src": "src/craft/xwing.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800a5950",
+      "text_size": 5620,
+      "rodata_vma": "0x80096870",
+      "rodata_size": 316,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/awing",
+      "src": "src/craft/awing.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800a6f50",
+      "text_size": 7420,
+      "rodata_vma": "0x800969c8",
+      "rodata_size": 368,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/ywing",
+      "src": "src/craft/ywing.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800a8c50",
+      "text_size": 5156,
+      "rodata_vma": "0x80096b48",
+      "rodata_size": 240,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/vwing",
+      "src": "src/craft/vwing.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800aa080",
+      "text_size": 6652,
+      "rodata_vma": "0x80096c40",
+      "rodata_size": 352,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/falcon",
+      "src": "src/craft/falcon.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800aba80",
+      "text_size": 6476,
+      "rodata_vma": "0x80096da0",
+      "rodata_size": 364,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/interceptor",
+      "src": "src/craft/interceptor.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ad3d0",
+      "text_size": 3848,
+      "rodata_vma": "0x80096f10",
+      "rodata_size": 248,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/t16",
+      "src": "src/craft/t16.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ae2e0",
+      "text_size": 3600,
+      "rodata_vma": "0x80097010",
+      "rodata_size": 236,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/koelsch",
+      "src": "src/craft/koelsch.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800af0f0",
+      "text_size": 4524,
+      "rodata_vma": "0x80097100",
+      "rodata_size": 268,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "sys/demo_controls",
+      "src": "src/sys/demo_controls.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b02a0",
+      "text_size": 2208,
+      "rodata_vma": "0x80097240",
+      "rodata_size": 40,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/engine_sound",
+      "src": "src/craft/engine_sound.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b0b40",
+      "text_size": 740,
+      "rodata_vma": "0x80097270",
+      "rodata_size": 8,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "hud/hud_craft_overlay",
+      "src": "src/hud/hud_craft_overlay.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b0e30",
+      "text_size": 28452,
+      "rodata_vma": "0x80097318",
+      "rodata_size": 1468,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/cockpit",
+      "src": "src/craft/cockpit.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b7d60",
+      "text_size": 3608,
+      "rodata_vma": "0x8009796c",
+      "rodata_size": 104,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/mission_script",
+      "src": "src/levels/mission_script.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b8b80",
+      "text_size": 2816,
+      "rodata_vma": "0x800979e0",
+      "rodata_size": 12,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/gunturret",
+      "src": "src/objects/gunturret.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800b9680",
+      "text_size": 9424,
+      "rodata_vma": "0x800979f0",
+      "rodata_size": 572,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/probedroid",
+      "src": "src/objects/probedroid.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800bbb50",
+      "text_size": 7012,
+      "rodata_vma": "0x80097c30",
+      "rodata_size": 444,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/atat",
+      "src": "src/objects/atat.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800bd6c0",
+      "text_size": 12708,
+      "rodata_vma": "0x80097e30",
+      "rodata_size": 736,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/atst",
+      "src": "src/objects/atst.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800c0870",
+      "text_size": 15768,
+      "rodata_vma": "0x80098110",
+      "rodata_size": 996,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/shuttle",
+      "src": "src/objects/shuttle.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800c4610",
+      "text_size": 8788,
+      "rodata_vma": "0x80098500",
+      "rodata_size": 600,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/yachts",
+      "src": "src/objects/yachts.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800c6870",
+      "text_size": 4380,
+      "rodata_vma": "0x80098760",
+      "rodata_size": 168,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/tankdroid",
+      "src": "src/objects/tankdroid.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800c7990",
+      "text_size": 6276,
+      "rodata_vma": "0x80098810",
+      "rodata_size": 296,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/wingmen",
+      "src": "src/objects/wingmen.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800c9220",
+      "text_size": 11248,
+      "rodata_vma": "0x80098940",
+      "rodata_size": 876,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/tie_fighter",
+      "src": "src/objects/tie_fighter.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800cbe10",
+      "text_size": 7936,
+      "rodata_vma": "0x80098cb0",
+      "rodata_size": 572,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/radardish_move",
+      "src": "src/objects/radardish_move.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800cdd10",
+      "text_size": 1008
+    },
+    {
+      "id": "objects/radardish",
+      "src": "src/objects/radardish.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ce100",
+      "text_size": 3048,
+      "rodata_vma": "0x80098f38",
+      "rodata_size": 148,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/convoy",
+      "src": "src/objects/convoy.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800cecf0",
+      "text_size": 10420,
+      "rodata_vma": "0x80099008",
+      "rodata_size": 328,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/train",
+      "src": "src/objects/train.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d15b0",
+      "text_size": 17668,
+      "rodata_vma": "0x8009918c",
+      "rodata_size": 764,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/nondestructibles",
+      "src": "src/objects/nondestructibles.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d5ac0",
+      "text_size": 1036,
+      "rodata_vma": "0x80099490",
+      "rodata_size": 20,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/attackcraft",
+      "src": "src/objects/attackcraft.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d5ed0",
+      "text_size": 11632,
+      "rodata_vma": "0x800994e0",
+      "rodata_size": 552,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/stormtrooper_follow",
+      "src": "src/objects/stormtrooper_follow.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d8c40",
+      "text_size": 448
+    },
+    {
+      "id": "objects/stormtrooper_move",
+      "src": "src/objects/stormtrooper_move.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d8e00",
+      "text_size": 1232
+    },
+    {
+      "id": "objects/stormtrooper",
+      "src": "src/objects/stormtrooper.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800d92d0",
+      "text_size": 4588,
+      "rodata_vma": "0x80099730",
+      "rodata_size": 224,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/genericvehicle",
+      "src": "src/objects/genericvehicle.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800da4c0",
+      "text_size": 4288,
+      "rodata_vma": "0x80099810",
+      "rodata_size": 316,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/atpt",
+      "src": "src/objects/atpt.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800db580",
+      "text_size": 7876,
+      "rodata_vma": "0x80099950",
+      "rodata_size": 464,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/techitem",
+      "src": "src/objects/techitem.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800dd450",
+      "text_size": 1916,
+      "rodata_vma": "0x80099b58",
+      "rodata_size": 32,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "ai/actor_ai_lifecycle",
+      "src": "src/ai/actor_ai_lifecycle.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ddbd0",
+      "text_size": 1500
+    },
+    {
+      "id": "objects/soundboxes",
+      "src": "src/objects/soundboxes.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800de1b0",
+      "text_size": 1812,
+      "rodata_vma": "0x80099b90",
+      "rodata_size": 36,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "objects/objgenerator",
+      "src": "src/objects/objgenerator.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800de8d0",
+      "text_size": 824
+    },
+    {
+      "id": "audio/songmgr",
+      "src": "src/audio/songmgr.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800dec10",
+      "text_size": 11300,
+      "rodata_vma": "0x80099bc0",
+      "rodata_size": 52,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "ai/ai_forwardhit",
+      "src": "src/ai/ai_forwardhit.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800e1840",
+      "text_size": 92
+    },
+    {
+      "id": "ai/ai_targeting",
+      "src": "src/ai/ai_targeting.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800e18a0",
+      "text_size": 13528,
+      "rodata_vma": "0x80099c00",
+      "rodata_size": 188,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "ai/ai_flight_path",
+      "src": "src/ai/ai_flight_path.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800e4d80",
+      "text_size": 28808,
+      "rodata_vma": "0x80099cc0",
+      "rodata_size": 1352,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "sys/level_load",
+      "src": "src/sys/level_load.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ebe10",
+      "text_size": 5232,
+      "rodata_vma": "0x8009a210",
+      "rodata_size": 116,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "sys/level_load_2",
+      "src": "src/sys/level_load_2.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ed280",
+      "text_size": 1880,
+      "rodata_vma": "0x8009a2d0",
+      "rodata_size": 120,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "hud/hud_target",
+      "src": "src/hud/hud_target.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800ed9e0",
+      "text_size": 12528,
+      "rodata_vma": "0x8009a3d8",
+      "rodata_size": 760,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/craft_collide",
+      "src": "src/craft/craft_collide.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f0ad0",
+      "text_size": 3820,
+      "rodata_vma": "0x8009a6e4",
+      "rodata_size": 140,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "craft/contrails",
+      "src": "src/craft/contrails.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f19c0",
+      "text_size": 4752,
+      "rodata_vma": "0x8009a770",
+      "rodata_size": 124,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/moseisley",
+      "src": "src/levels/moseisley.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f2c50",
+      "text_size": 2320,
+      "rodata_vma": "0x8009a7f0",
+      "rodata_size": 56,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/barkhesh",
+      "src": "src/levels/barkhesh.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f3560",
+      "text_size": 812,
+      "rodata_vma": "0x8009a830",
+      "rodata_size": 21,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/nonnah",
+      "src": "src/levels/nonnah.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f3890",
+      "text_size": 3528,
+      "rodata_vma": "0x8009a850",
+      "rodata_size": 110,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/corellia",
+      "src": "src/levels/corellia.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f4660",
+      "text_size": 2780,
+      "rodata_vma": "0x8009a8c0",
+      "rodata_size": 156,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/gerrardv",
+      "src": "src/levels/gerrardv.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f5140",
+      "text_size": 1928
+    },
+    {
+      "id": "levels/jademoon",
+      "src": "src/levels/jademoon.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f58d0",
+      "text_size": 1272,
+      "rodata_vma": "0x8009a9f0",
+      "rodata_size": 8,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/constructionyards",
+      "src": "src/levels/constructionyards.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f5dd0",
+      "text_size": 760,
+      "rodata_vma": "0x8009aa18",
+      "rodata_size": 4,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/kileii",
+      "src": "src/levels/kileii.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f60d0",
+      "text_size": 1408,
+      "rodata_vma": "0x8009aa58",
+      "rodata_size": 20,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/kessel1",
+      "src": "src/levels/kessel1.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f6650",
+      "text_size": 1312,
+      "rodata_vma": "0x8009aa70",
+      "rodata_size": 92,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/kessel2",
+      "src": "src/levels/kessel2.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f6b70",
+      "text_size": 3028,
+      "rodata_vma": "0x8009aad0",
+      "rodata_size": 43,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/taloraan",
+      "src": "src/levels/taloraan.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f7750",
+      "text_size": 1596,
+      "rodata_vma": "0x8009ab00",
+      "rodata_size": 4,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/fest",
+      "src": "src/levels/fest.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f7d90",
+      "text_size": 2628,
+      "rodata_vma": "0x8009ab10",
+      "rodata_size": 124,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/chandrila",
+      "src": "src/levels/chandrila.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f87e0",
+      "text_size": 1580,
+      "rodata_vma": "0x8009ab90",
+      "rodata_size": 124,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/sullust",
+      "src": "src/levels/sullust.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f8e10",
+      "text_size": 336,
+      "rodata_vma": "0x8009ac34",
+      "rodata_size": 4,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/moffseerdon",
+      "src": "src/levels/moffseerdon.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f8f60",
+      "text_size": 2868,
+      "rodata_vma": "0x8009ac40",
+      "rodata_size": 72,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/calamari",
+      "src": "src/levels/calamari.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800f9aa0",
+      "text_size": 1584,
+      "rodata_vma": "0x8009ac90",
+      "rodata_size": 76,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/bonus1",
+      "src": "src/levels/bonus1.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800fa0d0",
+      "text_size": 1708,
+      "rodata_vma": "0x8009ace0",
+      "rodata_size": 51,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/bonus2",
+      "src": "src/levels/bonus2.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800fa780",
+      "text_size": 976,
+      "rodata_vma": "0x8009ad20",
+      "rodata_size": 48,
+      "rodata_seg": "ovl0_rodata"
+    },
+    {
+      "id": "levels/bonus3",
+      "src": "src/levels/bonus3.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800fab50",
+      "text_size": 1224
+    },
+    {
+      "id": "levels/bonus4",
+      "src": "src/levels/bonus4.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800fb020",
+      "text_size": 488
+    },
+    {
+      "id": "levels/unused",
+      "src": "src/levels/unused.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl0.text",
+      "text_vma": "0x800fb210",
+      "text_size": 32
+    },
+    {
+      "id": "frontend/select_craft",
+      "src": "src/frontend/select_craft.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x8009a300",
+      "text_size": 23004,
+      "rodata_vma": "0x800961ac",
+      "rodata_size": 1677,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/select_level",
+      "src": "src/frontend/select_level.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x8009fce0",
+      "text_size": 14968,
+      "rodata_vma": "0x80096840",
+      "rodata_size": 940,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/ui_backdrop",
+      "src": "src/frontend/ui_backdrop.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800a3760",
+      "text_size": 8632,
+      "rodata_vma": "0x80096bf0",
+      "rodata_size": 420,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "libjpeg/f5jpeg",
+      "src": "src/libjpeg/f5jpeg.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800a5920",
+      "text_size": 12892,
+      "rodata_vma": "0x80096e30",
+      "rodata_size": 316,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/ui_hangar_viewer",
+      "src": "src/frontend/ui_hangar_viewer.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800a8b80",
+      "text_size": 8684,
+      "rodata_vma": "0x80096fb8",
+      "rodata_size": 720,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/speech_queue",
+      "src": "src/frontend/speech_queue.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800aad70",
+      "text_size": 568,
+      "rodata_vma": "0x80097290",
+      "rodata_size": 8,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/medal_info",
+      "src": "src/frontend/medal_info.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800aafb0",
+      "text_size": 916,
+      "rodata_vma": "0x800972ac",
+      "rodata_size": 16,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/title_frontend",
+      "src": "src/frontend/title_frontend.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800ab350",
+      "text_size": 70348,
+      "rodata_vma": "0x80099208",
+      "rodata_size": 3952,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "frontend/main_frontend",
+      "src": "src/frontend/main_frontend.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl1.text",
+      "text_vma": "0x800bc620",
+      "text_size": 4352,
+      "rodata_vma": "0x8009a180",
+      "rodata_size": 372,
+      "rodata_seg": "ovl1_rodata"
+    },
+    {
+      "id": "cutscenes/cutscenes",
+      "src": "src/cutscenes/cutscenes.c",
+      "profile": "gcc281_o2_nofix4300_asn64",
+      "section": ".ovl2.text",
+      "text_vma": "0x80096d50",
+      "text_size": 39232,
+      "rodata_vma": "0x80096108",
+      "rodata_size": 3144,
+      "rodata_seg": "ovl2_rodata"
+    }
+  ]
 }

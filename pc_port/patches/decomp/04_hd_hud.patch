@@ -1,5 +1,5 @@
---- a/main/gfx/coldtbl_tex.c
-+++ b/main/gfx/coldtbl_tex.c
+--- a/gfx/coldtbl_tex.c
++++ b/gfx/coldtbl_tex.c
 @@ -1244,7 +1244,22 @@
      }
  
@@ -24,8 +24,8 @@
      dl++;
  
      DL_CHECK(dl);
---- a/main/gfx/dl_renderer.c
-+++ b/main/gfx/dl_renderer.c
+--- a/gfx/dl_renderer.c
++++ b/gfx/dl_renderer.c
 @@ -4041,6 +4041,269 @@
  
  s32 g_pc_cur_texrect_mode = 0;
@@ -312,8 +312,8 @@
          for (mat = min_mat; mat <= max_mat; mat++) {
              if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
                  node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
---- a/ovl1/ui/title_frontend.c
-+++ b/ovl1/ui/title_frontend.c
+--- a/frontend/title_frontend.c
++++ b/frontend/title_frontend.c
 @@ -3020,8 +3020,12 @@
          if (state == 2) {
              StarMesh *mesh = F5_PTR_GET(star->mesh, StarMesh);

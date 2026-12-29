@@ -13,7 +13,7 @@ Contributions are welcome across all areas of the repository:
      - **Never** commit retail ROM images, extracted assets, IPL3 binaries, RSP microcode binaries, or raw retail `.s` data dumps.
 
 2. **`pc_port/` (Native Source-Level PC Port):**
-   - Keep `decomp/src/matching/` 100% byte-exact on N64 whenever adding PC host fixes or enhancements.
+   - Keep `decomp/src/` 100% byte-exact on N64 whenever adding PC host fixes or enhancements.
    - Submit RT64 changes to the shared [`fzurita/rt64`](https://github.com/fzurita/rt64/tree/f5-pc-port) (`f5-pc-port`) fork and bump the pinned `RT64_SHA` in `pc_port/tools/vendor_rt64.sh`.
    - Test Linux (`build_stub`, `build_offline`, `build_interactive`) and Windows MinGW (`build_win`) builds when modifying host/runtime code.
 

@@ -34,11 +34,11 @@ make hygiene
 
 | Path | Description |
 |---|---|
-| `src/matching/` | 293 unified retail C translation units (`main/`, `ovl0/`, `ovl1/`, `ovl2/`) |
+| `src/` | 293 unified retail C translation units organized by subsystem (`ai/`, `audio/`, `camera/`, `craft/`, `cutscenes/`, `frontend/`, `fx/`, `gfx/`, `hud/`, `io/`, `levels/`, `libjpeg/`, `libultra/`, `math/`, `musyx/`, `objects/`, `sys/`, `ui/`, `weapons/`, `world/`, `zlib/`) |
 | `include/` | Shared C89 struct, enum, and function headers (LP64-safe via `F5_PTR_CELL`/`F5_PTR` macros in `types.h`) |
 | `linker/` | `rs_rom.ld` (Main + 3 Overlays at `0x800960e0`) and `symbol_addrs.ld` |
 | `config/` | Pure-metadata build recipes (`rom_extract_manifest.json`, `segments.json`, `tu_map.json`, `asset_codecs.json`, `functions.json`) — zero ROM bytes |
-| `tools/` | `extract_assets.py`, `pack_rom.py`, `sn64_cc_wrap.py`, `asm_hygiene_check.py`, `check_all_dw.py`, `decomp_audit.py` |
+| `tools/` | Build & verification scripts (`gen_build.py`, `extract_assets.py`, `pack_rom.py`, `sn64_cc_wrap.py`, `asm_hygiene_check.py`, `check_all_dw.py`, `romforge/`); historical matching scripts live in `tools/matching/` |
 | `docs/` | `MATCHING_TRICKS.md` (GCC Pure-C matching levers) |
 | `extracted/` | *(gitignored)* Populated by `make extract` from the user's retail `.z64` |
 | `build/` | *(gitignored)* Built `.o` objects, `rs_game.elf`, and verified 16 MiB `rs.z64` |

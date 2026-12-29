@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """make_compat_copies.py — minimal host-runtime compat overlays for RS64's
-293 unified retail TUs in decomp/src/matching/.
+293 unified retail TUs in decomp/src/.
 
 Only generates compat overlays for the tiny handful of TUs that need host-LP64
-or host-concurrency adjustments while keeping decomp/src/matching/ 100% N64
+or host-concurrency adjustments while keeping decomp/src/ 100% N64
 VERIFY_ROM GREEN:
-  H1  main/libultra/io/devmgr.c        : 4B OSDevMgr.dma/edma call casts
-  H2  main/libultra/io/contreaddata.c  : PIF recv button BE16 -> host mask swap
-  H3  main/libultra/ul20i/guMtxIdent.c : rename static inline helper to avoid extern clash
-  H4  main/libultra/ul20i/guPerspective.c : rename static inline helper to avoid extern clash
-  H5  main/io/drive_mount.c            : route intra-TU drive_dma_* calls via --wrap hooks
+  H1  libultra/io/devmgr.c        : 4B OSDevMgr.dma/edma call casts
+  H2  libultra/io/contreaddata.c  : PIF recv button BE16 -> host mask swap
+  H3  libultra/gu/guMtxIdent.c    : rename static inline helper to avoid extern clash
+  H4  libultra/gu/guPerspective.c : rename static inline helper to avoid extern clash
+  H5  io/drive_mount.c            : route intra-TU drive_dma_* calls via --wrap hooks
 """
 import argparse
 import os
@@ -38,7 +38,7 @@ int pc_state_heap_rw(int save, void *buf, unsigned int *io_len)
 def transform_file(rel: str, text: str):
     fired = []
 
-    if rel == "main/libultra/io/devmgr.c":
+    if rel == "libultra/io/devmgr.c":
         if OSDEVMGR_OLD in text:
             text = text.replace(OSDEVMGR_OLD, OSDEVMGR_NEW)
             fired.append("H1-devmgr-4B")
@@ -50,7 +50,7 @@ def transform_file(rel: str, text: str):
                 text = text.replace(old, new)
                 fired.append("H1-devmgr-call")
 
-    if rel == "main/libultra/io/contreaddata.c":
+    if rel == "libultra/io/contreaddata.c":
         if OSDEVMGR_OLD in text:
             text = text.replace(OSDEVMGR_OLD, OSDEVMGR_NEW)
             fired.append("H2-devmgr-4B")
@@ -60,25 +60,25 @@ def transform_file(rel: str, text: str):
             text = text.replace(old, new, 1)
             fired.append("H2-contread-bswap16")
 
-    if rel == "main/libultra/ul20i/guMtxIdent.c":
+    if rel == "libultra/gu/guMtxIdent.c":
         for fn in ("guMtxIdentF", "guMtxF2L"):
             if f"static inline void {fn}(" in text:
                 text = text.replace(f"static inline void {fn}(", f"static inline void _pc_{fn}(")
                 text = text.replace(f"{fn}(mf", f"_pc_{fn}(mf")
                 fired.append(f"H3-{fn}-static")
 
-    if rel == "main/libultra/ul20i/guPerspective.c":
+    if rel == "libultra/gu/guPerspective.c":
         for fn in ("guPerspectiveF", "guMtxF2L"):
             if f"static inline void {fn}(" in text:
                 text = text.replace(f"static inline void {fn}(", f"static inline void _pc_{fn}(")
                 text = text.replace(f"{fn}(mf", f"_pc_{fn}(mf")
                 fired.append(f"H4-{fn}-static")
 
-    if rel == "main/io/heap.c":
+    if rel == "io/heap.c":
         text = text + HEAP_STATE_STUB
         fired.append("H5-heap-state")
 
-    if rel == "main/io/drive_mount.c":
+    if rel == "io/drive_mount.c":
         # Route intra-TU calls through linker --wrap hooks if present
         for fn in ("drive_dma_read_slot_request", "drive_dma_remainder_chunk_pump"):
             if f"{fn}(" in text:
@@ -90,16 +90,16 @@ def transform_file(rel: str, text: str):
 def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--src-dir", default=os.path.normpath(os.path.join(here, "../../decomp/src/matching")))
+    ap.add_argument("--src-dir", default=os.path.normpath(os.path.join(here, "../../decomp/src")))
     ap.add_argument("--out-dir", default=os.path.normpath(os.path.join(here, "../src/matched_compat")))
     a = ap.parse_args()
 
     targets = [
-        "main/libultra/io/devmgr.c",
-        "main/libultra/io/contreaddata.c",
-        "main/libultra/ul20i/guMtxIdent.c",
-        "main/libultra/ul20i/guPerspective.c",
-        "main/io/heap.c",
+        "libultra/io/devmgr.c",
+        "libultra/io/contreaddata.c",
+        "libultra/gu/guMtxIdent.c",
+        "libultra/gu/guPerspective.c",
+        "io/heap.c",
     ]
     os.makedirs(a.out_dir, exist_ok=True)
     for rel in targets:

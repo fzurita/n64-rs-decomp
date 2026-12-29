@@ -52,7 +52,7 @@ own legally obtained retail `.z64` ROM (`NRSE`, USA Rev A, `16,777,216 B`,
 `decomp/` stores **zero** retail ROM bytes, game assets, IPL3 binaries, RSP
 microcode binaries, raw `.data` word dumps, or retail hand-written assembly
 bodies. It commits only:
-1. Human-authored Pure-C sources (`decomp/src/matching/**`) and headers (`decomp/include/`).
+1. Human-authored Pure-C sources (`decomp/src/**`) and headers (`decomp/include/`).
 2. Pure-metadata extraction recipes (`decomp/config/rom_extract_manifest.json`,
    `decomp/config/segments.json`, `decomp/config/asset_codecs.json`, `decomp/config/tu_map.json`)
    containing zero ROM payload bytes.

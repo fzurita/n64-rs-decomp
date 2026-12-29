@@ -8,7 +8,7 @@ import sys
 
 DECOMP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROM_PATH = os.path.join(os.path.dirname(DECOMP_DIR), "Star Wars - Rogue Squadron (USA) (Rev A).z64")
-sys.path.insert(0, os.path.join(DECOMP_DIR, "tools"))
+sys.path.insert(0, os.path.join(DECOMP_DIR, "tools", "matching"))
 import port_from_ijim as pfi
 
 
@@ -29,7 +29,7 @@ def main():
 
     bad = 0
     for t in tu_map:
-        obj = os.path.join(DECOMP_DIR, "build", "matching", t["id"] + ".o")
+        obj = os.path.join(DECOMP_DIR, "build", "src", t["id"] + ".o")
         if not os.path.exists(obj):
             print(f"MISSING_O: {t['id']}")
             bad += 1

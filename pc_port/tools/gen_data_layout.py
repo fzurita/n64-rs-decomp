@@ -17,9 +17,9 @@ Sources combined in priority order:
   1. Raw binary blobs (RSP ucodes, msx_hw_ucode_data, palette/bitmaps) -> width 1
   2. Explicit mixed-field RS64 struct layouts (OSViMode, __OSViContext, OSDevMgr,
      BootCfg, etc.) -> exact per-field widths
-  3. C extern declarations across decomp/src/matching/**/*.c (char/u8/s8 -> 1,
+  3. C extern declarations across decomp/src/**/*.c (char/u8/s8 -> 1,
      u16/s16 -> 2, u32/s32/f32/F5_PTR_CELL -> 4, u64/s64/f64 -> 8)
-  4. Compiled .rodata string literals (from build/matching/**/*.o .rodata strings
+  4. Compiled .rodata string literals (from build/src/**/*.o .rodata strings
      & NUL-terminated printable ASCII detection in .rodata/.data) -> width 1
   5. Fallback for remaining 4-byte aligned data -> width 4 (and trailing <4B -> 1).
 """
@@ -276,7 +276,9 @@ def main() -> int:
     ap.add_argument("--ld", default=os.path.normpath(os.path.join(
         here, "../../decomp/linker/symbol_addrs.ld")))
     ap.add_argument("--src-dir", default=os.path.normpath(os.path.join(
-        here, "../../decomp/src/matching")))
+        here, "../../decomp/src")))
+    ap.add_argument("--tu-map", default=os.path.normpath(os.path.join(
+        here, "../../decomp/config/tu_map.json")))
     ap.add_argument("--out", default=os.path.normpath(os.path.join(
         here, "../src/loader/pc_data_layout_table.c")))
     a = ap.parse_args()
@@ -296,18 +298,20 @@ def main() -> int:
 
     # 2. Scan extern scalar/array types per overlay domain (main=-1, ovl0=0, ovl1=1, ovl2=2)
     #    so overlay symbols sharing the 0x80096190+ VRAM window never pollute each other.
+    src_ovl_map = {}
+    if os.path.isfile(a.tu_map):
+        for tu in json.load(open(a.tu_map)).get("tus", []):
+            sec = tu.get("section", "")
+            oid = 0 if sec.startswith(".ovl0.") else (1 if sec.startswith(".ovl1.") else (2 if sec.startswith(".ovl2.") else -1))
+            src_rel = tu.get("src", "")
+            if src_rel.startswith("src/"):
+                src_rel = src_rel[len("src/"):]
+            src_ovl_map[src_rel] = oid
     sym_width_votes_by_ovl = {-1: {}, 0: {}, 1: {}, 2: {}}
     sym_owner_ovls = {}
     for cpath in sorted(glob.glob(os.path.join(a.src_dir, "**/*.c"), recursive=True)):
         rel = os.path.relpath(cpath, a.src_dir).replace("\\", "/")
-        if rel.startswith("ovl0/"):
-            c_ovl = 0
-        elif rel.startswith("ovl1/"):
-            c_ovl = 1
-        elif rel.startswith("ovl2/"):
-            c_ovl = 2
-        else:
-            c_ovl = -1
+        c_ovl = src_ovl_map.get(rel, -1)
         txt = open(cpath, errors="ignore").read()
         for m in EXT_RE.finditer(txt):
             ty, nm, arr = m.group(1), m.group(2), m.group(3)

@@ -172,7 +172,7 @@ endif()
 
 # --- Matched game sources (293 unified retail TUs directly from ../decomp) -
 if(PC_PORT_MATCHED_SOURCES)
-  set(_ROM_MATCH_SRC "${CMAKE_CURRENT_SOURCE_DIR}/../decomp/src/matching")
+  set(_ROM_MATCH_SRC "${CMAKE_CURRENT_SOURCE_DIR}/../decomp/src")
   set(_COMPAT_DIR    "${CMAKE_CURRENT_SOURCE_DIR}/src/matched_compat")
   set(_DECOMP_PATCH_DIR   "${CMAKE_CURRENT_SOURCE_DIR}/patches/decomp")
   set(_PATCHED_DECOMP_DIR "${CMAKE_CURRENT_BINARY_DIR}/patched_decomp")
@@ -210,57 +210,57 @@ if(PC_PORT_MATCHED_SOURCES)
   # Exclude guest libc/libm, msgq, thread, and raw-pointer ul20i TUs replaced
   # by host libc/libm + pc_hle_os / pc_hle_thread / pc_hle_libultra.
   set(_EXCLUDED_RELS
-    main/libultra/gu/cosf.c
-    main/libultra/gu/sinf.c
-    main/libultra/libc/sprintf.c
-    main/libultra/libc/strlen.c
-    main/libultra/libc/xlitob.c
-    main/libultra/memcpy.c
-    main/libultra/ul20i/ldiv.c
-    main/libultra/ul20i/strchr.c
-    main/libultra/ul20i/xldtob.c
-    main/libultra/ul20i/xprintf.c
-    main/libultra/os/createmesgqueue.c
-    main/libultra/os/gettime.c
-    main/libultra/ul20i/jammesg.c
-    main/libultra/osRecvMesg.c
-    main/libultra/osSendMesg.c
-    main/libultra/os/virtualtophysical.c
-    main/libultra/io/pigetcmdq.c
-    main/libultra/io/vimgr.c
-    main/libultra/io/conteepread.c
-    main/libultra/io/conteepwrite.c
-    main/libultra/io/contramread.c
-    main/libultra/io/contramwrite.c
-    main/libultra/io/motor.c
-    main/libultra/io/pfsallocatefile.c
-    main/libultra/io/pfsdeletefile.c
-    main/libultra/io/pfsfreeblocks.c
-    main/libultra/io/pfsgetstatus.c
-    main/libultra/io/pfsrepairid.c
-    main/libultra/io/pfsselectbank.c
-    main/libultra/ul20i/contpfs.c
-    main/libultra/ul20i/controller.c
-    main/libultra/ul20i/initialize.c
-    main/libultra/ul20i/pfschecker.c
-    main/libultra/ul20i/pfsinitpak.c
-    main/libultra/ul20i/pfsreadwritefile.c
-    main/libultra/ul20i/pfssearchfile.c
-    main/libultra/ul20i/pimgr.c
-    main/libultra/ul20i/sptask.c
-    main/libultra/ul20i/timerintr.c
-    main/libultra/ul20i/viswapcontext.c
+    libultra/gu/cosf.c
+    libultra/gu/sinf.c
+    libultra/libc/sprintf.c
+    libultra/libc/strlen.c
+    libultra/libc/xlitob.c
+    libultra/libc/memcpy.c
+    libultra/libc/ldiv.c
+    libultra/libc/strchr.c
+    libultra/libc/xldtob.c
+    libultra/libc/xprintf.c
+    libultra/os/createmesgqueue.c
+    libultra/os/gettime.c
+    libultra/os/jammesg.c
+    libultra/os/osRecvMesg.c
+    libultra/os/osSendMesg.c
+    libultra/os/virtualtophysical.c
+    libultra/io/pigetcmdq.c
+    libultra/io/vimgr.c
+    libultra/io/conteepread.c
+    libultra/io/conteepwrite.c
+    libultra/io/contramread.c
+    libultra/io/contramwrite.c
+    libultra/io/motor.c
+    libultra/io/pfsallocatefile.c
+    libultra/io/pfsdeletefile.c
+    libultra/io/pfsfreeblocks.c
+    libultra/io/pfsgetstatus.c
+    libultra/io/pfsrepairid.c
+    libultra/io/pfsselectbank.c
+    libultra/io/contpfs.c
+    libultra/io/controller.c
+    libultra/os/initialize.c
+    libultra/io/pfschecker.c
+    libultra/io/pfsinitpak.c
+    libultra/io/pfsreadwritefile.c
+    libultra/io/pfssearchfile.c
+    libultra/io/pimgr.c
+    libultra/io/sptask.c
+    libultra/os/timerintr.c
+    libultra/io/viswapcontext.c
   )
   if(PC_PORT_HLE_THREADS)
     list(APPEND _EXCLUDED_RELS
-      main/libultra/os/createthread.c
-      main/libultra/os/destroythread.c
-      main/libultra/os/getthreadpri.c
-      main/libultra/os/setthreadpri.c
-      main/libultra/os/startthread.c
-      main/libultra/os/stopthread.c
-      main/libultra/os/thread.c
-      main/libultra/os/yieldthread.c
+      libultra/os/createthread.c
+      libultra/os/destroythread.c
+      libultra/os/getthreadpri.c
+      libultra/os/setthreadpri.c
+      libultra/os/startthread.c
+      libultra/os/stopthread.c
+      libultra/os/thread.c
+      libultra/os/yieldthread.c
     )
   endif()
 

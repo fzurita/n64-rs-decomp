@@ -1,5 +1,5 @@
---- a/main/text2/world/world_load.c
-+++ b/main/text2/world/world_load.c
+--- a/world/world_load.c
++++ b/world/world_load.c
 @@ -332,6 +332,23 @@
  extern F5_PTR_CELL(void) g_GridTiles[64][64];
  extern WorldMap world_hmap;

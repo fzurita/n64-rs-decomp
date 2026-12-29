@@ -6,8 +6,8 @@ decomp/config/segments.json — ZERO retail code or data bytes are embedded:
   * section descriptors (guest VA, size, exact ROM file offset, kind, ovl_id)
     for all main and ovl0/ovl1/ovl2 sections plus main & overlay BSS spans;
   * overlay-tagged guest-VA -> symbol-name fnptr rows for every text symbol
-    (using build/matching/*.o membership so overlapping ovl0/ovl1/ovl2 VAs
-    are tagged with their exact ovl_id in {-1, 0, 1, 2}).
+    (using tu_map.json + build/src/*.o membership so overlapping ovl0/ovl1/ovl2
+    VAs are tagged with their exact ovl_id in {-1, 0, 1, 2}).
 
 Usage: gen_embedded_elf.py <rs_game.elf> <segments.json> <out.c>
 """
@@ -42,7 +42,7 @@ def section_kind(name: str, seg_kind: str) -> int:
 
 def collect_matching_sym_ovl(decomp_dir: str) -> dict:
     """Map every defined C text symbol name -> ovl_id (-1, 0, 1, 2) from
-    decomp/build/matching/{main,ovl0,ovl1,ovl2}/**/*.o."""
+    config/tu_map.json + decomp/build/src/**/*.o."""
     sym_ovl = {}
     nm_bin = os.path.join(decomp_dir, "../.toolchain/binutils/usr/bin/mips-linux-gnu-nm")
     env = os.environ.copy()
@@ -53,9 +53,16 @@ def collect_matching_sym_ovl(decomp_dir: str) -> dict:
         nm_bin = "nm"
         env = os.environ.copy()
 
-    match_root = os.path.join(decomp_dir, "build/matching")
-    for sub, oid in [("main", -1), ("ovl0", 0), ("ovl1", 1), ("ovl2", 2)]:
-        objs = sorted(glob.glob(os.path.join(match_root, sub, "**/*.o"), recursive=True))
+    objs_by_ovl = {-1: [], 0: [], 1: [], 2: []}
+    tu_map_path = os.path.join(decomp_dir, "config/tu_map.json")
+    for tu in json.load(open(tu_map_path)).get("tus", []):
+        oid = section_ovl_id(tu.get("section", ""))
+        obj = os.path.join(decomp_dir, "build/src", tu["id"] + ".o")
+        if os.path.exists(obj):
+            objs_by_ovl[oid].append(obj)
+
+    for oid in (-1, 0, 1, 2):
+        objs = sorted(objs_by_ovl[oid])
         if not objs:
             continue
         for i in range(0, len(objs), 100):

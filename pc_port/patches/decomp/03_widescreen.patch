@@ -1,5 +1,5 @@
---- a/main/text2/world/world_load.c
-+++ b/main/text2/world/world_load.c
+--- a/world/world_load.c
++++ b/world/world_load.c
 @@ -961,7 +961,10 @@
      rad = __sinf(rad) / __cosf(rad);
      v.z = 3.0f / rad;
@@ -24,8 +24,8 @@
      g_WorldMaxTiles = maxTiles;
      sprintf(g_WorldName, "level/lv_%c", g_CurrentLevelId < 10 ? g_CurrentLevelId + '0' : g_CurrentLevelId + 'W');
      F5_PTR_SET(world_map, HmpHeader, NULL);
---- a/main/math/math_lib.c
-+++ b/main/math/math_lib.c
+--- a/math/math_lib.c
++++ b/math/math_lib.c
 @@ -266,7 +266,7 @@
                  radius *= k;
              px = p.x * k;
@@ -44,8 +44,8 @@
              py = p.y * k;
              {
                  s32 ret = 0;
---- a/main/engine/terrain/sky_weather.c
-+++ b/main/engine/terrain/sky_weather.c
+--- a/world/sky_weather.c
++++ b/world/sky_weather.c
 @@ -755,7 +755,7 @@
      s32 i, end, start;
      SkySegNode *a = sky->a;
@@ -55,8 +55,8 @@
          start = 0;
          end = 7;
      } else {
---- a/main/gfx/dl_renderer.c
-+++ b/main/gfx/dl_renderer.c
+--- a/gfx/dl_renderer.c
++++ b/gfx/dl_renderer.c
 @@ -1594,6 +1594,10 @@
      u8 cr = ((HalCtxClear *)&coldtbl_ptr)->clearR;
      u8 cg = ((HalCtxClear *)&coldtbl_ptr)->clearG;
@@ -179,8 +179,8 @@
      }
  
      {
---- a/ovl0/hud/hud_craft_overlay.c
-+++ b/ovl0/hud/hud_craft_overlay.c
+--- a/hud/hud_craft_overlay.c
++++ b/hud/hud_craft_overlay.c
 @@ -1227,6 +1227,10 @@
                  if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                      if (!inCockpit) {
@@ -214,8 +214,8 @@
                  sv->spr[0].rgba.c[3] = 0xFF;
                  sv->spr[0].x = (f32)(-F5_PTR_GET(args->view, HalView)->width / 2);
                  sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
---- a/ovl1/ui/ui_backdrop.c
-+++ b/ovl1/ui/ui_backdrop.c
+--- a/frontend/ui_backdrop.c
++++ b/frontend/ui_backdrop.c
 @@ -987,7 +987,8 @@
          l->x = -((f32)view->width / 2.0f);
          l->y = -((f32)view->height / 2.0f);
@@ -226,8 +226,8 @@
          ui_layer_list_insert_sorted(pool, l, 0);
          LayerPool_SetVisible(pool, l, 1);
      }
---- a/main/sys/engine_boot.c
-+++ b/main/sys/engine_boot.c
+--- a/gfx/debug_font.c
++++ b/gfx/debug_font.c
 @@ -188,6 +188,7 @@
                      dl->w1 = 0;
                      dl = dl_chunk_new();
