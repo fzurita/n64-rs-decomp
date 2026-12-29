@@ -34,7 +34,6 @@ typedef struct {
 } HalMaterial;
 typedef struct {
     s16 flags;
-    u16 pad2;
     f32 scaleU;
     f32 scaleV;
     s32 extraFlags;

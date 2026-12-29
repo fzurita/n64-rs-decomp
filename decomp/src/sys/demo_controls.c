@@ -32,7 +32,6 @@ typedef struct {
     s8 stick_x;
     s8 stick_y;
     u8 connected;
-    u8 pad5;
 } PadState;
 
 extern s32 g_DemoFrame;

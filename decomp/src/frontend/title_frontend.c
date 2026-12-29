@@ -265,13 +265,11 @@ typedef struct SaveSlot {
     u8 active;
     u8 isSpecial;
     u8 isLoaded;
-    u8 pad17;
     f32 fade;
     f32 scale;
     u8 reqId;
     char bgName[0x20];
     u8 state;
-    u8 pad42[2];
     f32 rot;
 } SaveSlot;
 typedef struct MenuOff {
@@ -282,7 +280,6 @@ typedef struct MenuPage {
     F5_PTR_CELL(char) title;
     u8 pageId;
     u8 backPage;
-    u8 pad06[2];
     F5_PTR_CELL(char) items[8];
     u8 itemType[8];
     MenuOff offset[8];
@@ -294,7 +291,6 @@ typedef struct MenuPage {
     u8 count;
     s16 baseY;
     u16 activeMask;
-    u8 pad9A[2];
     f32 shadow;
     f32 phase;
     u8 padA4[0x54];
@@ -303,7 +299,6 @@ typedef struct OptDef {
     u16 offText;
     u16 onText;
     u8 global;
-    u8 pad05;
     u16 bit;
     u16 page;
     u8 pad0A;
@@ -311,7 +306,6 @@ typedef struct OptDef {
 } OptDef;
 typedef struct GalleryEntry {
     u16 textId;
-    u8 pad02[2];
     F5_PTR_CELL(char) picture;
     u16 width;
     u16 height;
@@ -393,7 +387,6 @@ typedef struct {
     F5_PTR_CELL(SaveData) data;
     char name[4];
     u8 active;
-    u8 pad15[3];
     f32 fade;
     f32 scale;
     u8 pad20[0x28];
@@ -409,7 +402,6 @@ typedef struct BgSlot {
     u8 pad04[0x11];
     u8 isSpecial;
     u8 ready;
-    u8 pad17;
     f32 fade;
     f32 scale;
     u8 reqId;
@@ -513,7 +505,6 @@ typedef struct {
     f32 posScale;
     u8 pad0C[9];
     u8 active;
-    u8 pad16[2];
     f32 fade;
     f32 scale;
     u8 pad20[0x24];
@@ -523,7 +514,6 @@ typedef struct MenuPageLayout {
     F5_PTR_CELL(char) title;
     u8 pageId;
     u8 backPage;
-    u8 pad06[2];
     F5_PTR_CELL(char) items[8];
     u8 itemType[8];
     MenuOff offset[8];
@@ -535,7 +525,6 @@ typedef struct MenuPageLayout {
     u8 count;
     s16 baseY;
     u16 activeMask;
-    u8 pad9A[2];
     f32 scrollY;
     u8 padA0[4];
     s32 fadeTimer;
@@ -600,7 +589,6 @@ typedef struct MenuUpdateState {
     u8 count;
     u8 pad96[2];
     u16 mask;
-    u16 pad9A;
     f32 shadow;
     f32 phase;
     u8 padA4[0xC];
@@ -675,7 +663,6 @@ typedef struct OptDefState {
     u16 offText;
     u16 onText;
     u8 kind;
-    u8 pad05;
     u16 bit;
     u32 param;
 } OptDefState;
@@ -716,7 +703,6 @@ typedef struct WipeState {
     F5_PTR_CELL(ImgObj) imgA;
     F5_PTR_CELL(ImgObj) imgB;
     u8 dir;
-    u8 pad0D[3];
     s32 lastCol;
 } WipeState;
 typedef struct {
@@ -784,7 +770,6 @@ typedef struct Star {
     F5_PTR_CELL(StarBackdrop) shown;
     F5_PTR_CELL(StarBackdrop) next;
     u8 mode;
-    u8 pad0D[3];
     s32 lastCol;
     F5_PTR_CELL(StarfieldMesh) mesh;
 } Star;
@@ -847,7 +832,6 @@ typedef struct {
 typedef struct {
     u8 pad0[8];
     u16 count;
-    u8 pad0A[2];
     F5_PTR_CELL(u16) mats;
     F5_PTR_CELL(Pos16) pos;
     u8 pad14[4];
@@ -1020,7 +1004,6 @@ typedef struct {
     F5_PTR_CELL(void) data;
     char name[4];
     u8 active;
-    u8 pad15[3];
     f32 fade;
     f32 scale;
     u8 pad20[0x28];
@@ -1038,7 +1021,6 @@ typedef struct HighScoreScreenState {
     u8 phase;
     s8 first;
     s8 dir;
-    u8 pad03;
     f32 time;
     f32 posX[20];
     f32 posY[20];
@@ -1217,7 +1199,6 @@ typedef struct CreditsScrollState {
     u32 mask;
     u8 pad14;
     u8 active;
-    u8 pad16[2];
     F5_PTR_CELL(u8) leftBuf;
     F5_PTR_CELL(u8) rightBuf;
     F5_PTR_CELL(u8) centerBufs[14];
@@ -1283,7 +1264,6 @@ typedef struct {
     u32 titlePtr;
     u8 screen;
     u8 back;
-    u8 pad06[2];
     F5_PTR_CELL(char) items[8];
     u8 kind[8];
     MenuPos pos[8];
@@ -1294,7 +1274,6 @@ typedef struct {
     u8 count;
     s16 baseY;
     u16 mask;
-    u8 pad9A[2];
     f32 shadow;
     f32 phase;
     u8 padA4[0x0C];
@@ -1334,7 +1313,6 @@ typedef struct {
 typedef struct {
     u8 state;
     u8 idx;
-    u8 pad02[2];
     f32 timer;
     f32 alpha;
     f32 rot;
@@ -1389,7 +1367,6 @@ typedef struct StarCfg {
     u8 tapCount;
     u8 mixLevel;
     u8 coeffsOn;
-    u8 pad1D;
     u16 coeff0;
     u16 coeff1;
     u16 coeff2;
@@ -1459,7 +1436,6 @@ typedef struct SliderWidget {
     BarLayer layers[2];
     u8 shadow[0x14];
     s8 flag74;
-    u8 pad75[3];
 } SliderWidget;
 typedef struct JukeboxLoadReq {
     u8 pad00[0x14];
@@ -1493,7 +1469,6 @@ typedef struct {
 typedef struct Shuttle {
     u8 state;
     s8 modelIdx;
-    u8 pad02[2];
     s32 phase;
     s32 timer;
     s32 aux;

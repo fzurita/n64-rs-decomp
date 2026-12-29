@@ -34,13 +34,11 @@ typedef struct Backdrop {
     u16 tileW;
     u16 tileH;
     u16 bpp;
-    u16 pad06;
     u32 numTiles;
     F5_PTR_CELL(TileSurf) surf;
     F5_PTR_CELL(ImgFmt) fmt;
     F5_PTR_CELL(u16) aux;
     u8 id;
-    u8 pad19[3];
     u32 flags;
     u8 pad20[0x14];
     u16 offX;
@@ -55,7 +53,6 @@ typedef struct JpegInfo {
     u16 tileW;
     u16 tileH;
     u16 flags;
-    u16 pad06;
     s32 fmt;
     s32 pad0C;
     u8 pad10[0x18];
@@ -85,13 +82,11 @@ typedef struct BackdropSub {
     u16 tileW;
     u16 tileH;
     u16 bpp;
-    u16 pad06;
     s32 numTiles;
     F5_PTR_CELL(TileSurf) surf;
     F5_PTR_CELL(ImgFmt) fmt;
     F5_PTR_CELL(u16) aux;
     u8 id;
-    u8 pad19[3];
     s32 flags;
     u8 pad20[0x14];
     s16 offX;
@@ -109,13 +104,11 @@ typedef struct TiledBackdrop {
     u16 tileW;
     u16 tileH;
     u16 bpp;
-    u16 pad06;
     u32 numTiles;
     F5_PTR_CELL(TileSurf) surf;
     F5_PTR_CELL(ImgHdr) img;
     F5_PTR_CELL(u16) aux;
     u8 id;
-    u8 pad19[3];
     u32 flags;
     u8 pad20[0x18];
 } TiledBackdrop;
@@ -131,7 +124,6 @@ typedef struct TexDef {
     u16 w;
     u16 h;
     u8 mipCount;
-    u8 pad2D;
     u16 fmt;
     u8 pad30[4];
 } TexDef;
@@ -161,7 +153,6 @@ typedef struct FadeBackdrop {
     u16 tileW;
     u16 tileH;
     u16 bpp;
-    u16 pad06;
     u32 numTiles;
     F5_PTR_CELL(TileSurf) surf;
     F5_PTR_CELL(void) fmt;
@@ -328,7 +319,6 @@ typedef struct {
     F5_PTR_CELL(BackdropFmtHdr) fmtHdr;
     u8 pad14[4];
     u8 id;
-    u8 pad19[3];
     s32 flags;
 } BackdropPage;
 typedef struct {

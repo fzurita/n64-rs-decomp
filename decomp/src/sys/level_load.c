@@ -10,7 +10,6 @@ typedef struct {
     s32 cheatFlags;
     s32 flags;
     u8 demoIndex;
-    u8 pad15[3];
     s32 progressFlags;
     u8 pad1C[6];
     s16 field22;
@@ -41,7 +40,6 @@ typedef struct { f32 x, y, z; } Vec3;
 typedef s32 (*LoopEventFn)(u8, f32);
 typedef struct {
     u8 id;
-    u8 pad[3];
     F5_FPTR_CELL(LoopEventFn) fn;
 } LoopEvent;
 typedef struct {
@@ -79,7 +77,6 @@ typedef struct {
 } HalView;
 typedef struct {
     u8 active;
-    u8 pad1[3];
     F5_PTR_CELL(CamObj) camera;
     HalView view;
     F5_PTR_CELL(void) drawList[4];

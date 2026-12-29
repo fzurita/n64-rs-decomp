@@ -84,7 +84,6 @@ typedef struct {
     u16 targetList;
     u16 targetNode;
     u8 homing;
-    u8 pad_11d[3];
 } LaserVars;
 typedef struct {
     u8 pad_00[4];
@@ -105,17 +104,14 @@ typedef struct {
     u16 ownerId;
     s16 flags;
     u16 damage;
-    u16 pad;
 } ProjectileParams;
 typedef struct {
     Vec3 pos;
     f32 radius;
     u16 flags;
-    u16 pad;
     F5_PTR_CELL(void) palette;
     u8 colour;
     u8 colour2;
-    u8 pad_1a[2];
     f32 rate;
 } DLightParams;
 typedef struct {
@@ -200,7 +196,6 @@ typedef struct {
     u16 damage;
     u8 weaponType;
     u8 hit;
-    u16 padDA;
 } BombVars;
 typedef struct {
     u32 pad0;
@@ -266,7 +261,6 @@ typedef struct {
     u16 cur;
     u16 next;
     s16 nextNext;
-    u16 pad6;
     Vec3f delta;
 } RayIter;
 typedef struct {

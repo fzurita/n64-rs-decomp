@@ -29,7 +29,6 @@ typedef struct {
     u8 saveSlot;
     u8 pad05[2];
     char pilotName[1][4];
-    u8 pad0B;
     u32 cheatFlags[1];
     u8 pad10[8];
     u32 progressWords[1];
@@ -41,7 +40,6 @@ typedef struct {
     u8 pad06[6];
     u32 progressFlags;
     u8 highScoreId;
-    u8 pad11[3];
 } ProfileProgress;
 typedef struct {
     u8 name0;
@@ -50,7 +48,6 @@ typedef struct {
     s8 mission;
     s16 packedScore;
     u8 ownerId;
-    u8 pad07;
 } HighScoreEntry;
 typedef struct {
     u8 pad00[0x14];

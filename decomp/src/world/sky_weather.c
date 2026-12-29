@@ -64,7 +64,6 @@ typedef struct {
     u8 cellSlots[50];
     u8 freeNodes[50];
     s8 numFree;
-    u8 pad2BAD[3];
     CloudLayer layers[4];
 } CloudVars;
 typedef struct {

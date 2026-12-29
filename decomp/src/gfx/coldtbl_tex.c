@@ -90,7 +90,6 @@ typedef struct TexCacheNode {
     u8 stateId;
     u8 blendMode;
     u8 outMode;
-    u8 padF;
     u32 flags;
     F5_PTR_CELL(DLChunk) chunk;
 } TexCacheNode;
@@ -108,7 +107,6 @@ typedef struct {
     f32 scaleV;
     s32 blendParam;
     s8 alphaMode;
-    u8 pad11[3];
 } MatProps;
 typedef struct {
     u16 flags;
@@ -137,20 +135,16 @@ typedef struct {
 typedef struct {
     u16 matIdx;
     u8 ownsBuffer;
-    u8 pad3;
     u16 texFlags;
     ColorRGBA colorKey;
-    u8 padA[2];
     s32 bufferSize;
     F5_PTR_CELL(void) texels;
 } HalTexLock;
 typedef struct {
     u16 matIdx;
     u8 ownsBuffer;
-    u8 pad3;
     u16 texFlags;
     ColorRGBA colorKey;
-    u8 padA[2];
     s32 bufferSize;
     s32 texels;
 } HalTexLockRaw;

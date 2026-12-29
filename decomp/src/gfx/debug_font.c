@@ -21,7 +21,6 @@ typedef struct {
     u16 x;
     u16 y;
     u8 ch;
-    u8 pad5;
 } DbgCharSlot;
 typedef struct 
 {
@@ -52,7 +51,6 @@ typedef struct
   u16 w;
   u16 h;
   u8 mipCount;
-  u8 pad2d;
   u16 flags;
   u8 keyR;
   u8 keyG;
@@ -64,7 +62,6 @@ typedef struct DbgFontChar
     s16 x;
     s16 y;
     u8 ch;
-    u8 pad_05;
 } DbgFontChar;
 typedef struct DbgFontAsset
 {
@@ -95,7 +92,6 @@ typedef struct TexRelayDesc
     u16 tile_h;
     s8 mips;
     u8 fmt;
-    u8 pad_2e[0x2];
     s32 flags;
     F5ColorRGBA color;
     u8 pad_38[0x4];

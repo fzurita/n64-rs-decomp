@@ -15,7 +15,6 @@ typedef struct {
 } HalTexInfo;
 typedef struct {
     u16 numTex;
-    u16 pad2;
     HalTexInfo tex[1];
 } TexTable;
 typedef struct {
@@ -25,7 +24,6 @@ typedef struct {
 } HalMaterial;
 typedef struct {
     u16 numMaterials;
-    u16 pad2;
     F5_PTR_CELL(TexTable) textures;
     HalMaterial mat[1];
 } HmtFile;
@@ -57,7 +55,6 @@ typedef struct {
 } ModelSkeleton;
 typedef struct {
     u16 numNodes;
-    u16 pad2;
     F5_PTR_CELL(HalObject) obj[1];
 } ModelLodList;
 typedef struct {
@@ -78,18 +75,16 @@ typedef struct {
 } ModelDef;
 typedef struct {
     u16 numModels;
-    u16 pad2;
     s32 headerSize;
     ModelDef model[1];
 } HobFile;
 typedef struct {
     u16 next;
-    u16 pad2;
     F5_PTR_CELL(ModelDef) def;
     F5_PTR_CELL(HobFile) block;
 } ModelDirEntry;
 typedef struct { u8 name[0x38]; u16 flags; } ModelDefLookup;
-typedef struct { u16 next; u16 pad; F5_PTR_CELL(ModelDefLookup) def; u32 block; } DirEntryLookup;
+typedef struct { u16 next; F5_PTR_CELL(ModelDefLookup) def; u32 block; } DirEntryLookup;
 typedef struct DrawNode DrawNode;
 struct DrawNode {
     F5_PTR_CELL(DrawNode) next;
@@ -128,7 +123,6 @@ typedef struct {
 } ModelAsset;
 typedef struct {
     u16 next;
-    u16 pad2;
     F5_PTR_CELL(ModelAsset) asset;
     u32 pad8;
 } HashEntry;
@@ -157,7 +151,7 @@ typedef struct {
     u32 flags;
     u8 pad18[0x34];
 } CloneHalNode;
-typedef struct { u16 numNodes; u16 pad; F5_PTR_CELL(CloneHalObj) obj[1]; } CloneLodList;
+typedef struct { u16 numNodes; F5_PTR_CELL(CloneHalObj) obj[1]; } CloneLodList;
 typedef struct {
     u8 name[0x10];
     F5_PTR_CELL(HalNode) root;
@@ -175,14 +169,14 @@ typedef struct {
     CloneHalNode node;
     CloneHalObj obj;
 } CloneModelInst;
-typedef struct { u16 next; u16 pad; F5_PTR_CELL(CloneModelDef) def; u32 block; } CloneDirEntry;
+typedef struct { u16 next; F5_PTR_CELL(CloneModelDef) def; u32 block; } CloneDirEntry;
 typedef struct { u8 pad[0xC]; u32 flags; } ChunkHalObj;
-typedef struct { u16 numNodes; u16 pad; F5_PTR_CELL(ChunkHalObj) obj[1]; } ChunkLodList;
+typedef struct { u16 numNodes; F5_PTR_CELL(ChunkHalObj) obj[1]; } ChunkLodList;
 typedef struct { u8 pad0[0x18]; F5_PTR_CELL(ChunkLodList) lod[4]; u8 pad28[0x12]; u16 refCount; } DestroyModelDef;
 typedef struct { F5_PTR_CELL(DestroyModelDef) def; F5_PTR_CELL(void) lodDist; u16 flags; u8 lod; u8 sphereSlot; } DestroyModelInst;
 typedef struct { u8 pad0[0x18]; F5_PTR_CELL(ChunkLodList) lod[4]; u8 pad28[0x10]; u16 flags; } EvictModelDef;
 typedef struct { F5_PTR_CELL(EvictModelDef) def; } EvictModelInst;
-typedef struct { u16 next; u16 pad; F5_PTR_CELL(EvictModelDef) def; u32 block; } EvictDirEntry;
+typedef struct { u16 next; F5_PTR_CELL(EvictModelDef) def; u32 block; } EvictDirEntry;
 typedef struct LodDrawNode LodDrawNode;
 struct LodDrawNode {
     F5_PTR_CELL(LodDrawNode) next;
@@ -209,7 +203,6 @@ typedef struct {
     F5_PTR_CELL(LodInfo) lods[4];
     u8 pad28[0x10];
     u16 flags;
-    u16 pad3A;
     u32 frame;
 } DrawModelDef;
 typedef struct {
@@ -232,7 +225,6 @@ typedef struct {
     F5_PTR_CELL(LodTable) lods[4];
     u8 pad28[0x10];
     u16 flags;
-    u16 pad3A;
     u32 blinkFrame;
     u32 pad40;
     f32 sphereScale;

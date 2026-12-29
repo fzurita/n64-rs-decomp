@@ -25,14 +25,12 @@ typedef struct SpeechSlot {
     u8 pan;
     u8 span;
     u8 prio;
-    u8 pad_1205[3];
     u32 rate;
     s32 streamId;
     F5_PTR_CELL(s16) buffer;
     u32 bufferSamples;
     u8 stopCountdown;
     u8 auxVol;
-    u8 pad_121A[2];
     u32 samplesPlayed;
     f32 durationSec;
     u32 id;

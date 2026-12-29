@@ -17,7 +17,6 @@ typedef struct {
     u32 size;
     s32 packedSize;
     u8 flags;
-    u8 pad_d;
     u16 dirSize;
     u8 name[16];
 } GsysResEntry;
@@ -29,21 +28,17 @@ typedef struct {
     s32 nodeCount;
     u16 readInhibit;
     u8 active;
-    u8 pad4f;
 } GsysResGroup;
 typedef struct {
     u8 active;
-    u8 pad1[3];
     F5_PTR_CELL(GsysResEntry) file;
     u32 reserved;
     u16 flags;
-    u16 pad_e;
     s32 groupIdx;
     s32 cacheData;
 } GsysResSlot;
 typedef struct {
     u16 status;
-    u16 pad2;
     u32 pad4;
     u32 pad8;
     s32 result;
@@ -78,7 +73,6 @@ typedef struct {
             F5_PTR_CELL(GsysResEntry) entry;
             s32 driveIdx;
             u16 flags;
-            u16 pad22;
             u32 pad24;
         } open;
         struct {
@@ -94,7 +88,6 @@ typedef struct {
     u16 seq;
     F5_PTR_CELL(GsysResRequest) req;
     u16 flags;
-    u16 pad0A;
     s32 dmaSlot;
     F5_PTR_CELL(u8) nextIn;
     u32 availIn;
@@ -121,7 +114,6 @@ typedef struct {
     u32 prevTotalOut;
     u32 outRem;
     u8 oddFlag;
-    u8 pad71[3];
 } GsysResJob;
 typedef struct {
     u8 pad[0x31];

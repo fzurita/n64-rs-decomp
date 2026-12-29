@@ -35,7 +35,6 @@ typedef struct PoolLayerObjRS {
 } PoolLayerObjRS;
 typedef struct SdirEntryRS {
     u16 sampleId;
-    u16 pad02;
     u32 offset;
     u32 rateKey;
     u32 lenFormat;

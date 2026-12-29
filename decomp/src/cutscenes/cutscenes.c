@@ -503,7 +503,6 @@ typedef struct {
     u16 video_height;
     u16 video_bpp;
     u8 video_buffers;
-    u8 pad19[3];
     s32 sound_freq;
     u8 sound_voices;
     u8 sound_sfxVoices;
@@ -613,7 +612,6 @@ typedef struct {
     f32 end;
     u16 slot;
     u8 active;
-    u8 pad13;
 } CsWingRot;
 typedef struct {
     u8 pad0[0x48];
@@ -727,17 +725,14 @@ typedef struct {
     s16 sizeStart;
     s16 sizeEnd;
     s16 maxParticles;
-    u16 pad76;
     u32 meshFlags;
     u16 flags;
-    u16 pad7E;
 } ParticleEmitterParams;
 typedef struct {
     u8 pad0[0xC];
     f32 accel[3];
     u8 pad18[8];
     u8 isPoint;
-    u8 pad21[3];
 } SparkForce;
 typedef struct {
     u32 model[8];
@@ -812,13 +807,11 @@ typedef struct {
     u16 tileW;
     u16 tileH;
     u16 mipCount;
-    u16 pad6;
     u32 numTiles;
     F5_PTR_CELL(BackdropFontLayer) layer;
     F5_PTR_CELL(HalImage) image;
     F5_PTR_CELL(u16) materialIDs;
     u8 index;
-    u8 pad19[3];
     u32 flags;
     u8 pad20[0x18];
 } Backdrop;
@@ -842,13 +835,11 @@ typedef struct {
     u16 tileW;
     u16 tileH;
     u16 mipCount;
-    u16 pad6;
     u32 numTiles;
     F5_PTR_CELL(BackdropFontLayer) layer;
     F5_PTR_CELL(void) image;
     F5_PTR_CELL(u16) materialIDs;
     u8 index;
-    u8 pad19[3];
     u32 flags;
     u8 pad20[0x18];
 } FadeBackdrop;
@@ -879,7 +870,6 @@ typedef struct {
     f32 end;
     s16 slot;
     u8 active;
-    u8 pad13;
 } WingEntry;
 typedef struct {
     u8 pad[0x1C];

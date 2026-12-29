@@ -55,7 +55,6 @@ typedef struct {
     s16 dir[3];
     u8 pad_1e[2];
     u16 active;
-    u8 pad_22[2];
     f32 rx;
     f32 ry;
     f32 rz;
@@ -89,7 +88,6 @@ typedef struct {
     s16 dir[3];
     u16 pad_1E;
     u16 flags;
-    u16 pad_22;
     Vec3 spin;
     f32 age;
     f32 rate;
@@ -144,7 +142,6 @@ typedef struct {
     u8 pad_148[0x32];
     u16 farTicks;
     u8 state;
-    u8 pad_17D[3];
 } ShieldVars;
 typedef struct {
     u8 pad_0[0x4];
@@ -158,7 +155,6 @@ typedef struct {
     u16 sourceId;
     u16 pad_2;
     u16 type;
-    u16 pad_6;
     F5_PTR_CELL(void) pos;
 } HitMsg;
 typedef struct {
@@ -207,7 +203,6 @@ typedef struct {
     s16 dir[3];
     u16 pad1E;
     u16 flags;
-    u16 pad22;
     Vec3f spin;
     f32 age;
     f32 rate;
@@ -235,7 +230,6 @@ typedef struct {
     ShieldFxBody body;
     Vec3f scale;
     u16 parent;
-    u16 pad3E;
     F5_PTR_CELL(char) model;
 } ShieldFxParams;
 typedef struct {
@@ -258,7 +252,6 @@ typedef struct {
     u16 sourceId;
     u16 pad02;
     u16 type;
-    u16 pad06;
     F5_PTR_CELL(WorldHit) hit;
 } ObjHitMsg;
 

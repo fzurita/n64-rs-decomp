@@ -15,7 +15,6 @@ typedef struct {
     F5_PTR_CELL(void) layer;
     u8 priority;
     u8 visible;
-    u16 pad;
 } LayerPoolItem;
 typedef struct {
     F5_PTR_CELL(LayerPoolItem) items;
@@ -26,7 +25,6 @@ typedef struct {
     F5_PTR_CELL(FontLayer) layer;
     u8 priority;
     u8 visible;
-    u16 pad;
 } FontLayerItem;
 typedef struct {
     F5_PTR_CELL(FontLayerItem) items;
@@ -42,7 +40,6 @@ typedef struct {
     s32 id;
     u8 priority;
     u8 visible;
-    u16 pad;
 } LayerIdItem;
 typedef struct {
     F5_PTR_CELL(LayerIdItem) entries;

@@ -228,7 +228,6 @@ typedef struct {
     s32 roll_rate;
     u8 pad144[0x180 - 0x144];
     u16 status_flags;
-    u16 pad182;
     f32 timer;
     u8 pad188[0x1C0 - 0x188];
     s32 pad_rec;
@@ -268,7 +267,6 @@ typedef struct {
     s32 snd_handle;
     u8 pad20C[0x24C - 0x20C];
     u8 snd_active;
-    u8 pad24D[3];
     f32 orient[12];
     u8 pad280[0x29C - 0x280];
 } CraftDieSlot;
@@ -317,7 +315,6 @@ typedef struct {
     f32 speed;
     u8 padEC[0x180 - 0xEC];
     u16 status_flags;
-    u16 pad182;
     f32 timer;
 } CraftCrashedObj;
 typedef struct {
@@ -333,7 +330,6 @@ typedef struct {
     ObjBody body;
     u8 zones[0x80];
     u16 craftType;
-    u8 padB6[2];
     s32 player;
     u8 padBC[3];
     u8 padPort;
@@ -369,7 +365,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     u8 pad154[0x2C];
     s16 invulnDone;
-    u8 pad182[2];
     f32 invulnTimer;
     u8 pad188[0x38];
     s32 ffHandle;
@@ -408,7 +403,6 @@ typedef struct {
     s32 velZBits;
     u8 pad_1[0x80];
     u16 craftType;
-    u8 pad_2[0x2];
     s32 player;
     u8 pad_3[0xC];
     f32 crashGrace;

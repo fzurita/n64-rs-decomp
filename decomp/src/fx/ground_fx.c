@@ -37,10 +37,8 @@ typedef struct {
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
-    u16 pad76;
     u32 meshFlags;
     u16 flags;
-    u16 pad7e;
 } SfxEmitterParams;
 typedef struct {
     f32 radius;       // 0x00 (sp+0x10)
@@ -68,11 +66,9 @@ typedef struct {
     u16 pad6e;        // 0x6e (sp+0x7e)
     u16 sizeStart;    // 0x70 (sp+0x80)
     u16 sizeEnd;      // 0x72 (sp+0x82)
-    u16 maxParticles; // 0x74 (sp+0x84)
-    u16 pad76;        // 0x76 (sp+0x86)
+    u16 maxParticles;        // 0x76 (sp+0x86)
     u32 meshFlags;    // 0x78 (sp+0x88)
-    u16 flags;        // 0x7c (sp+0x8c)
-    u16 pad7e;        // 0x7e (sp+0x8e)
+    u16 flags;        // 0x7e (sp+0x8e)
 } SfxEmitterParamsInt;
 typedef struct { f32 m[9]; Vec3 t; } Mat43;
 typedef struct { u8 pad_0[0x28]; Mat43 view; } Viewport;
@@ -145,7 +141,6 @@ typedef struct {
     F5_PTR_CELL(u8) colB;
     f32 size;
     u16 id;
-    u16 pad;
 } EmberParams;
 typedef struct {
     F5_PTR_CELL(void) dims;
@@ -267,11 +262,9 @@ typedef struct {
     Vec3 pos;
     f32 radius;
     u16 flags;
-    u16 pad12;
     s32 palette;
     u8 colour;
     u8 colour2;
-    u16 pad1A;
     f32 rate;
 } DLightParams;
 typedef struct {
@@ -337,7 +330,7 @@ typedef struct {
 } SparkObjFrame;
 typedef struct { s32 x, y, z; } Vec3i;
 typedef struct { f32 x, y, z; f32 vx, vy, vz; } HitPosVel;
-typedef struct { u32 ids; u16 type; u16 pad; F5_PTR_CELL(HitPosVel) pos; } WeaponHitInfo;
+typedef struct { u32 ids; u16 type; F5_PTR_CELL(HitPosVel) pos; } WeaponHitInfo;
 typedef struct {
     u8 pad00[0x10];
     Vec3 pos;
@@ -427,7 +420,6 @@ typedef struct {
     f32 scale;
     f32 k;
     u16 objId;
-    u16 pad_0x2e;
 } CraftWakeAltParams;
 typedef struct {
     F5_PTR_CELL(Vec3) pos;
@@ -435,7 +427,6 @@ typedef struct {
     F5_PTR_CELL(void) colB;
     f32 size;
     u16 id;
-    u16 pad_0x12;
 } WakeEmberParams;
 typedef struct {
     f32 surfaceScale;

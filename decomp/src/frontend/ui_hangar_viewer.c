@@ -73,7 +73,6 @@ typedef struct {
     f32 routePos;
     u8 sound[0x44];
     u8 vol;
-    u8 pad4D[3];
     Vec3 pos;
     Vec3 rot;
     Vec3 prevPos;
@@ -124,7 +123,6 @@ typedef struct ReverbCfg {
     u8 tapCount;
     u8 mixLevel;
     u8 coeffsOn;
-    u8 pad1D;
     u16 coeff0;
     u16 coeff1;
     u16 coeff2;

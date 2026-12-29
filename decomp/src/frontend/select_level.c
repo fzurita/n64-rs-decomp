@@ -33,7 +33,6 @@ typedef struct HalLight {
     F5_PTR_CELL(struct HalLight) next;
     F5_PTR_CELL(struct HalLight) prev;
     u8 type;
-    u8 pad09[3];
     Vec3 pos;
     Vec3 dir;
     Vec3 color;

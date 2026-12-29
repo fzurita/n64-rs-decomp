@@ -32,7 +32,6 @@ typedef struct {
     u8 soundVoices;
     u8 soundSfxVoices;
     u8 soundChannels;
-    u8 pad0B;
     u16 soundFreq;
     u16 soundFlags;
     u16 dlPoolBKb;
@@ -40,7 +39,6 @@ typedef struct {
     u16 dlPoolCKb;
     u16 renderFlags;
     u8 videoMode;
-    u8 pad19;
 } ScreenMode;
 typedef struct {
     u8 pad0[0x10];
@@ -50,12 +48,10 @@ typedef struct {
     u16 colorDepth;
     u8 videoMode;
     u8 interlaced;
-    u8 pad1A[2];
     s32 soundFreq;
     u8 soundVoices;
     u8 soundSfxVoices;
     u8 soundChannels;
-    u8 pad23;
     u16 soundFlags;
     u8 pad26[6];
     s32 halHeader;
@@ -82,7 +78,6 @@ typedef struct {
             s32 cheatFlags;
             u32 flags10;
             u8 demoIdx;
-            u8 pad15[3];
             u32 flags18;
             u8 pad1C[7];
             u8 lowMem;

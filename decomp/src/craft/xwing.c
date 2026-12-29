@@ -56,7 +56,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     u16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -67,7 +66,6 @@ typedef struct {
     s32 secondaryType;
     f32 secondaryParam;
     u16 statusFlags;
-    u16 pad182;
     f32 invulnTimer;
     u8 pad188[0x250 - 0x188];
     u8 orient[0x50];
@@ -84,7 +82,6 @@ typedef struct {
     F5_PTR_CELL(void) shadow;
     u8 padC0[0x158 - 0xC0];
     u16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -94,7 +91,6 @@ typedef struct {
     s32 secondaryType;
     s32 pad17C;
     u16 statusFlags;
-    u16 pad182;
     f32 invulnTimer;
     u8 pad188[0x29C - 0x188];
 } PlayerCraftVars;

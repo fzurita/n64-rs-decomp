@@ -43,13 +43,11 @@ typedef struct {
     u16 id;
     u8 pad18[2];
     u8 lock;
-    u8 pad1B;
 } MsgGameObj;
 typedef struct { F5_PTR_CELL(MsgGameObj) obj; u16 next; u16 prev; } MsgPoolNode;
 typedef struct Slab {
     s8 top;
     s8 freeIds[64];
-    u8 pad41[3];
     F5_PTR_CELL(struct Slab) prev;
     F5_PTR_CELL(struct Slab) next;
     u8 data[0x2000];
@@ -141,7 +139,6 @@ typedef struct {
 typedef struct {
     F5_PTR_CELL(GameObj) obj;
     u16 next;
-    u16 pad6;
 } RefEntry;
 typedef struct {
     F5_PTR_CELL(void) handler;

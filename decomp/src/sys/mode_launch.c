@@ -30,9 +30,7 @@ typedef struct {
     u8 voiceNum;
     u8 maxMusic;
     u8 maxSFX;
-    u8 pad07;
     u16 flags;
-    u16 pad0A;
     u32 hwArg;
 } Cfg2;
 typedef void (*BootEntryFn)(s32 *);
@@ -42,7 +40,6 @@ typedef struct BootCfg {
     s32 timer_cb;
     s32 timer_ms;
     Cfg0 cfg0;
-    u16 pad1A;
     Cfg2 cfg2;
     Cfg1 cfg1;
 } BootCfg;

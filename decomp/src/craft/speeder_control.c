@@ -50,7 +50,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 pad15a;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -120,10 +119,8 @@ typedef struct {
     u8 cablesLeft;
     u8 pad30[0x10C - 0x30];
     u16 aimId;
-    u16 pad10E;
     Vec3f aimPos;
     u8 secondaryLatch;
-    u8 pad11D[3];
 } SpeederVars;
 typedef struct {
     u16 cur;

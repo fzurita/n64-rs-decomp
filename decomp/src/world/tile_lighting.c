@@ -32,7 +32,6 @@ typedef struct {
     u8 type;
     u8 negative;
     u8 isBox;
-    u8 padF;
     Vec3f pos;
     f32 radius;
 } TileLight;
@@ -98,7 +97,6 @@ typedef struct {
     u8 type;
     u8 padD;
     u8 isBox;
-    u8 padF;
     Vec3f pos;
     f32 radius;
     u16 nodes[64];
@@ -106,7 +104,6 @@ typedef struct {
     F5_PTR_CELL(Color4) palette;
     u8 startIdx;
     u8 endIdx;
-    u16 padAA;
     f32 speed;
     f32 frame;
 } LightVars;

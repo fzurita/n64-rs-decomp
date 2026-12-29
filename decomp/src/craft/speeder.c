@@ -28,16 +28,13 @@ typedef struct {
     Vec3f anchor_vel;
     u8 pad60[0xF0 - 0x60];
     u16 leg_id;
-    u16 padF2;
     u32 leg_corner;
     f32 wrap_time;
     Vec3f attach_pos;
     u8 cable_flags;
     u8 pad109;
     u8 laps;
-    u8 pad10B;
     u16 aim_id;
-    u16 pad10E;
     Vec3f aim_pos;
     u8 secondary_latch;
 } SpeederVars;
@@ -71,11 +68,9 @@ typedef struct {
 } PlayerView;
 typedef struct {
     u16 obj_id;
-    u16 pad2;
     s32 serial;
     u8 pad8[0x10];
     u8 kind;
-    u8 pad19[3];
 } TowMsg;
 typedef struct {
     u16 buttons;
@@ -103,7 +98,6 @@ typedef struct {
     s32 secondary_type;
     s32 pad17C;
     u16 status_flags;
-    u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
 } PlayerCraftSlot;

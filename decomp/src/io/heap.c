@@ -28,7 +28,6 @@ typedef struct HeapSaveState {
 } HeapSaveState;
 typedef struct HeapHdr {
     u16 flags;
-    u16 pad2;
     u32 size;
 } HeapHdr;
 typedef struct SysCfg {

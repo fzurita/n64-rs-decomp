@@ -41,7 +41,6 @@ typedef struct {
     s16 type;
     s16 state;
     s16 barrel;
-    s16 pad76;
     f32 turnRate;
     f32 flash;
     f32 recoil;
@@ -234,7 +233,6 @@ typedef struct {
     u8 turnSound[0x44];
     u16 turnPitch;
     u8 turnSoundOn;
-    u8 padD3;
 } TurretVars;
 typedef struct {
     u32 pad0;

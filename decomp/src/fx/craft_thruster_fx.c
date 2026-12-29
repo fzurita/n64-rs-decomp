@@ -113,7 +113,6 @@ typedef struct {
 } GlowTexFile;
 typedef struct {
     s16 flags;
-    s16 pad2;
     f32 scaleU;
     f32 scaleV;
     s32 extraFlags;

@@ -7,7 +7,6 @@ typedef struct DmaReq {
     s32 dst;
     s32 mq;
     u8 type;
-    u8 pad[3];
 } DmaReq;
 typedef struct {
     u32 transfer_size;
@@ -20,7 +19,6 @@ typedef struct {
     F5_PTR_CELL(void) dst_addr;
     F5_PTR_CELL(void) tail_mq;
     u8 is_tail;
-    u8 pad11[3];
 } DriveRelayEntry;
 
 extern s32 drive_result_relay_ring_ptr_value;

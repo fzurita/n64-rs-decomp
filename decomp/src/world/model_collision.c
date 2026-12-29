@@ -18,7 +18,6 @@ typedef struct ColNode {
 typedef struct {
     u8 type;
     u8 nodeIdx;
-    u16 pad02;
     Vec3 min; /* +0x04 */
     Vec3 max; /* +0x10 (for cyl: max.x=height, max.y=radSq) */
 } ColShape;

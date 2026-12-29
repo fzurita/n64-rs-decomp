@@ -45,7 +45,6 @@ typedef struct {
     u8 pad2[0x16];
     f32 range;
     s8 mode;
-    u8 pad1D[3];
 } ShotModifyMsg;
 typedef struct {
     u8 pad0[0x24];
@@ -82,7 +81,6 @@ typedef struct {
     s32 snd_handle;
     u8 pad6C[0xF0 - 0x6C];
     u8 snd_active;
-    u8 padF1[3];
     f32 turn_rate;
 } TurretObj;
 typedef struct {

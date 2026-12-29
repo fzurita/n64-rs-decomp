@@ -5,7 +5,6 @@ typedef struct MsgHdr {
     u16 pad0;
     u16 seq;
     u8 flags;
-    u8 pad5[3];
     F5_PTR_CELL(void) reply_mq;
     s32 result;
 } MsgHdr;

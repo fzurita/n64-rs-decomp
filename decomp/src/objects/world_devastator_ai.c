@@ -159,7 +159,6 @@ typedef struct {
     f32 param0c;
     f32 homingLimit;
     u8 mode;
-    u8 pad_0x15[3];
     f32 homeDelay;
     f32 pad_0x1c;
 } DevShellModMsg;
@@ -177,7 +176,6 @@ typedef struct {
     f32 radiusSq;
     f32 strength;
     u8 isPoint;
-    u8 pad[3];
 } ParticleForce;
 typedef struct {
     Vec3 pos;
@@ -233,7 +231,6 @@ typedef struct {
     f32 scale;
     u8 cfg[0x10];
     u16 parentId;
-    u16 pad_0x46;
 } ShieldArg;
 typedef struct {
     u8 pad_0x00[0x19];
@@ -250,7 +247,6 @@ typedef struct {
     Mat43 mtx;
     Vec3 scale;
     u16 parentId;
-    u16 pad_0x3e;
     F5_PTR_CELL(char) name;
     u32 pad_0x44;
 } ShldArg;
@@ -281,10 +277,8 @@ typedef struct {
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
-    u16 pad76;
     u32 meshFlags;
     u16 flags;
-    u16 pad7e;
 } SfxEmitterParams;
 typedef struct { f32 x, y, z; f32 pad; } Vec4;
 typedef struct {
@@ -365,10 +359,8 @@ typedef struct {
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
-    u16 pad_76;
     u32 meshFlags;
     u16 flags;
-    u16 pad_7E;
 } EmitterParams;
 
 extern s32 g_Difficulty;

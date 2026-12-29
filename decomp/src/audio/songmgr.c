@@ -18,8 +18,7 @@ typedef struct {
     s32 handle;     /* 0x00 */
     u16 groupId;    /* 0x04 */
     u16 songId;     /* 0x06 */
-    u8 vol;         /* 0x08 */
-    u8 pad_9;       /* 0x09 */
+    u8 vol;       /* 0x09 */
     s16 active;     /* 0x0A */
     u8 flagC;       /* 0x0C */
     u8 flagD;       /* 0x0D */
@@ -33,30 +32,25 @@ typedef struct {
     s32 key;        /* 0x00 */
     s32 handle;     /* 0x04 */
     u32 age;        /* 0x08 */
-    u8 paused;      /* 0x0C */
-    u8 pad[3];      /* 0x0D..0x0F */
+    u8 paused;      /* 0x0D..0x0F */
 } SongCache;
 typedef struct {
     s32 oldHandle;  /* 0x00 */
-    u16 fadeOut;    /* 0x04 */
-    u16 pad_6;      /* 0x06 */
+    u16 fadeOut;      /* 0x06 */
     s32 newHandle;  /* 0x08 */
-    u16 fadeIn;     /* 0x0C */
-    u16 pad_E;      /* 0x0E */
+    u16 fadeIn;      /* 0x0E */
     F5_PTR_CELL(void) data; /* 0x10 */
     u16 groupId;    /* 0x14 */
     u16 songId;     /* 0x16 */
     u8 vol;         /* 0x18 */
     u8 pad_19[0xD]; /* 0x19..0x25 */
-    s8 flags;       /* 0x26 */
-    u8 pad_27;      /* 0x27 */
+    s8 flags;      /* 0x27 */
 } XFadeParams;
 typedef struct {
     s32 sid;
     u16 groupId;
     u16 songId;
     u8 volume;
-    u8 pad9;
     s16 songIndex;
     u8 stopOld;
     u8 muteOld;
@@ -101,7 +95,6 @@ typedef struct {
     u16 groupId;
     u16 songId;
     u8 volume;
-    u8 pad9;
     u16 songIndex;
 } SavedSongEntry;
 typedef struct {
@@ -150,7 +143,6 @@ typedef struct {
     u8 condFlagIdx;
     u8 condFlagVal;
     u8 condCounterIdx;
-    u8 pad36[2];
     s32 condCounterVal;
 } MusicBoxParams;
 typedef struct { s32 key; s32 handle; s32 age; s32 muted; } SongSlot;
@@ -166,7 +158,6 @@ typedef struct {
     s16 groupId;
     u16 songId;
     s8 volume;
-    u8 pad9;
     s16 songIndex;
     s8 stopOld;
     s8 muteOld;

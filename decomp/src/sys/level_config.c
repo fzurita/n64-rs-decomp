@@ -22,7 +22,6 @@ typedef struct {
     u16 dlPoolAKb;
     u16 dlPoolBKb;
     u16 dlPoolCKb;
-    u16 pad_0a;
     s32 terrainFlags;
     s32 extraFlags;
     s32 skyDomeFlags;
@@ -33,9 +32,7 @@ typedef struct {
     u8 skyHorizonR;
     u8 skyHorizonG;
     u8 skyHorizonB;
-    u8 pad_2b;
     s16 skySkirtHeight;
-    u8 pad_2e[2];
 } LevelConfigEntry;
 
 typedef struct {

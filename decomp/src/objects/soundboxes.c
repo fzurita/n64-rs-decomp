@@ -131,7 +131,6 @@ typedef struct {
     s8 timerActive;
     s8 inside;
     s8 hasInner;
-    u8 pad4F;
 } SoundBoxInst;
 typedef struct {
     u8 pad0[4];

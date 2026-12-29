@@ -130,7 +130,6 @@ typedef struct {
     f32 pitch[2];
     u8 pad84[0x15];
     u8 kind;
-    u8 pad9A[2];
     f32 trackingSpeed;
 } Obj;
 typedef struct {
@@ -287,7 +286,6 @@ typedef struct {
     u8 engine[0x44];
     u8 engineOn;
     u8 engineVolume;
-    u8 padFA[2];
     f32 wakeTimer;
     u8 glowsType;
     u8 glowsRest[0x37];

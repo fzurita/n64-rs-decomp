@@ -50,7 +50,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -61,7 +60,6 @@ typedef struct {
     s32 secondaryType;
     s32 secondaryCharge;
     u16 statusFlags;
-    u16 pad182;
     f32 invulnTimer;
     u8 pad188[0xC8];
     u8 orient[0x50];
@@ -70,7 +68,6 @@ typedef struct {
     s32 craft_idx;
     f32 speed_scale;
     u16 aim_id;
-    u16 padA;
     f32 aim_pos[3];
 } InterceptorInitVars;
 typedef struct {
@@ -101,7 +98,6 @@ typedef struct {
     s32 craft_idx;
     s32 pad4;
     u16 target_id;
-    u16 padA;
     Vec3f target_pos;
 } LaserArg;
 typedef struct {
@@ -117,7 +113,6 @@ typedef struct {
     s32 craft_idx;
     s32 pad4;
     u16 aim_id;
-    u16 padA;
     Vec3f aim_pos;
 } CraftObjVars;
 typedef struct {
@@ -129,7 +124,6 @@ typedef struct {
     F5_PTR_CELL(void) shadow;
     u8 padC0[0x158 - 0xC0];
     u16 gun_idx;
-    u16 pad15A;
     s32 fire_mode;
     f32 refire_timer;
     f32 refire_delay;
@@ -139,7 +133,6 @@ typedef struct {
     s32 secondary_type;
     s32 pad17C;
     u16 status_flags;
-    u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x29C - 0x188];
 } CraftUpdateSlot;

@@ -37,7 +37,6 @@ typedef struct STUDIO_IN_RS {
     u8 count;
     u8 mix_level;
     u8 coeffs_on;
-    u8 pad_1d;
     u16 coeff[4];
 } STUDIO_IN_RS;
 typedef struct STUDIO_OBJ_RS {
@@ -55,7 +54,6 @@ typedef struct HW_VOICE_RS {
     u8 keyOn;
     u16 flags;
     u16 pitch;
-    u16 pad_06;
     f64 pos;
     u32 curOff;
     u32 startOff;
@@ -64,7 +62,6 @@ typedef struct HW_VOICE_RS {
     u16 dtime;
     f32 slevel;
     u16 rtime;
-    u16 pad_2A;
     u32 addr;
     u32 length;
     u32 loopStart;
@@ -72,7 +69,6 @@ typedef struct HW_VOICE_RS {
     u32 loopMode;
     s16 new[4];
     u16 envTime;
-    u16 pad_4A;
     f32 curLevel;
     u32 envPos;
     f32 envTarget;
@@ -82,7 +78,6 @@ typedef struct HW_VOICE_RS {
     u8 pad_5E[2];
     u8 channel;
     u8 breakFlag;
-    u8 pad_62[6];
 } HW_VOICE_RS;
 typedef struct VoiceRtSampleEntry {
     u32 flags;

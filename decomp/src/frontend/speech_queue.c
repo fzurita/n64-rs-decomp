@@ -11,7 +11,6 @@ typedef struct {
     u8 handle;
     u8 active;
     u8 stopping;
-    u8 pad1F;
     f32 fade;
 } SpeechQueue;
 typedef struct {
@@ -24,7 +23,6 @@ typedef struct {
     s8 handle;
     s8 active;
     s8 stopping;
-    s8 pad1F;
     s32 fadeRaw;
 } SpeechQueueInit;
 

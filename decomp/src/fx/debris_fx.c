@@ -32,10 +32,8 @@ typedef struct {
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
-    u16 pad76;
     u32 meshFlags;
     u16 flags;
-    u16 pad7e;
 } SfxEmitterParams;
 typedef struct {
     f32 x, y, z;

@@ -170,10 +170,8 @@ typedef struct {
     u16 sizeStart;
     u16 sizeEnd;
     u16 maxParticles;
-    u8 pad76[2];
     u32 meshFlags;
     u16 flags;
-    u16 pad7E;
 } FxDesc;
 typedef struct { u8 pad_0[0x30]; s32 inst; u8 pad_1[0x4]; F5_PTR_CELL(AiRecId) ai; } AtatFallFxVars;
 typedef struct {
@@ -323,8 +321,7 @@ typedef struct {
     s16 farTicks;            /* 0xE4 */
     u8 state;                /* 0xE6 */
     s8 soundIndex;           /* 0xE7 */
-    u16 killReceiver;        /* 0xE8 */
-    u16 padEA;               /* 0xEA */
+    u16 killReceiver;               /* 0xEA */
     F5_PTR_CELL(void) killArg;           /* 0xEC */
     f32 soundPhase;          /* 0xF0 */
     f32 nextSound;           /* 0xF4 */
@@ -350,7 +347,6 @@ typedef struct {
     union {
         struct {
             u16 id;
-            u16 pad02;
             F5_PTR_CELL(void) arg;
         } kill;
         s32 side;

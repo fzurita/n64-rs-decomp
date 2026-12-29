@@ -42,7 +42,6 @@ typedef struct ViColdTblState {
     volatile u8 gfx_task_pending;
     volatile u8 rsp_task_state;
     volatile u8 rsp_task2_pending;
-    u8 pad69[3];
     F5_FPTR_CELL(ViCbFn) cbs[4];
     u8 pad7c[0x14];
     volatile u8 sealed_frame_ready;
@@ -50,7 +49,6 @@ typedef struct ViColdTblState {
 } ViColdTblState;
 typedef struct ViTaskMsg {
     u8 kind;
-    u8 pad[3];
     s32 payload;
 } ViTaskMsg;
 typedef struct {
@@ -131,7 +129,6 @@ typedef struct {
 } ViLatchCfg;
 typedef struct {
     u8 kind;
-    u8 pad[3];
     F5_PTR_CELL(void) ptr;
 } ViTaskPtrMsg;
 typedef struct SlotState {

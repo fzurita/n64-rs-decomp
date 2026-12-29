@@ -15,7 +15,6 @@ typedef struct {
     u16 owner;
     u16 target;
     u16 damage;
-    u16 pad1E;
 } WeaponParams;
 typedef struct {
     u32 pad0;
@@ -56,11 +55,9 @@ typedef struct {
     f32 x, y, z;
     f32 radius;
     s16 flags;
-    s16 pad12;
     F5_PTR_CELL(void) palette;
     s8 colour;
     s8 colour2;
-    s16 pad1A;
     f32 rate;
 } DLightParams;
 typedef struct {

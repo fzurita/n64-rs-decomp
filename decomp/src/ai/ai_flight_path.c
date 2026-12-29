@@ -294,7 +294,6 @@ typedef struct {
     u8 waitFlag;
     u8 waitFlagValue;
     u8 waitCounter;
-    u8 padFF;
     s32 waitCount;
     f32 waitTime;
 } AiPathUpdate;
@@ -437,8 +436,7 @@ typedef struct {
     s16 newDirCount;    /* 0x92 */
     s8 escapeDir;       /* 0x94 */
     s8 lastDir;         /* 0x95 */
-    u8 escaping;        /* 0x96 */
-    u8 pad_97[0x1];     /* 0x97 */
+    u8 escaping;     /* 0x97 */
     ObjBody idleTarget; /* 0x98..0xC7 (ai+0xA0..0xCF) */
     Vec3 areaPos;       /* 0xC8 */
     Vec3 areaCentre;    /* 0xD4 */
@@ -567,7 +565,6 @@ typedef struct {
     f32 range;
     f32 minClear;
     u8 grid[7][3];
-    u8 pad25[3];
 } AiSenseFull;
 typedef struct {
     Vec3 pos;
@@ -602,7 +599,6 @@ typedef struct {
     s8 escapeDir;
     s8 lastDir;
     s8 escaping;
-    u8 pad97;
     ObjBodyFull idleTarget;
     Vec3 areaPos;
     Vec3 areaCentre;
@@ -673,7 +669,6 @@ typedef struct {
     u8 waitFlag;
     u8 waitFlagValue;
     u8 waitCounter;
-    u8 padFF;
     s32 waitCount;
     f32 waitTime;
 } AiPathFull;
@@ -691,7 +686,6 @@ typedef struct {
     F5_PTR_CELL(void) area;
     s8 turning;
     s8 aligned;
-    u8 pad36[2];
 } AiRoamFull;
 typedef struct {
     u8 pad0[8];
@@ -814,7 +808,6 @@ typedef struct {
     s8 kind;
     s8 cancelled;
     u8 active;
-    u8 padF;
 } DeferredCallAdd;
 typedef struct {
     s32 cb;

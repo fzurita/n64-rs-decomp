@@ -37,7 +37,6 @@ typedef struct {
     u8 pad34[4];
     F5_PTR_CELL(VehicleAi) ai;
     s16 kind;
-    u16 pad3E;
     f32 radius;
     f32 scale;
 } VehicleFxVars;

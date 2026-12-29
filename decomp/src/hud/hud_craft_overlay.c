@@ -130,7 +130,6 @@ typedef struct {
     s16 radarPos[4][2];
     Rgba colour[9];
     u16 introTime;
-    u16 pad22A;
     F5_PTR_CELL(DrawNode) radarNode;
     F5_PTR_CELL(void) radar;
     s32 player;
@@ -188,7 +187,6 @@ typedef struct {
     s32 player;
     u8 pad238[0x20];
     u8 state;
-    u8 pad259[3];
     f32 fade;
     f32 spin;
     u8 pad264[0x7BC - 0x264];
@@ -233,7 +231,6 @@ typedef struct {
     u8 menu_id;
     u8 btn_lock;
     u8 save_timer;
-    u8 padD6D[3];
     f32 blink_t;
     f32 anim_t;
     f32 repeat_t;
@@ -349,7 +346,6 @@ typedef struct {
     F5_PTR_CELL(LogoModelInst) logo;
     F5_PTR_CELL(LogoWnd) logoWnd;
     u8 menuState;
-    u8 pad259[3];
     f32 menuFade;
     f32 logoSpin;
     HudMenuSprite menuSpr[16];
@@ -357,7 +353,6 @@ typedef struct {
     u8 pad7C4;
     u8 speakingGoal;
     s16 menuPos[300][2];
-    u8 padC76[2];
     HudMenuNode menuNode;
     u8 padCC4[0x83];
     u8 menuRgba3;
@@ -476,10 +471,8 @@ typedef struct {
     s16 numBlips;
     u8 padDBA[0xE];
     s16 marker;
-    u16 padDCA;
     f32 markerFade;
     s8 hasCockpitRim;
-    u8 padDD1[3];
 } RadarState;
 typedef struct {
     u8 pad0[0x14];
@@ -537,7 +530,6 @@ typedef struct {
     f32 markerSpread;
     f32 markerAlpha;
     s16 marker;
-    u16 padDCA;
     f32 markerFade;
 } RadarMarkerState;
 typedef struct {

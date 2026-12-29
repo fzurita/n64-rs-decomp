@@ -112,7 +112,6 @@ typedef struct {
     f32 spinRate;
     u8 pad5C[0x7D];
     u8 breaksUp;
-    u8 padDA[0x2];
     f32 vacDotMin;
     f32 vacMaxDist;
     f32 vacStrength;
@@ -171,7 +170,6 @@ typedef struct {
     u8 flagValue;
     u8 padB[0xD];
     u8 kind;
-    u8 pad19[0x3];
 } ActorNote;
 typedef struct {
     f32 waitTime;
@@ -181,11 +179,9 @@ typedef struct {
     u8 flagValue;
     u8 padB[0xD];
     u8 kind;
-    u8 pad19[0x3];
 } WaitNote;
 typedef struct {
     u16 objId;
-    u16 pad2;
     Vec3 pos;
 } LandedMsg;
 typedef struct {
@@ -244,10 +240,8 @@ typedef struct {
     u16 objNode;
     u16 groupNode;
     s16 dying;
-    u16 padAE;
     f32 explosionTimer;
     s16 explosionsLeft;
-    u16 padB6;
 } WdevGunVars;
 typedef struct {
     F5_PTR_CELL(void) pad0;
@@ -368,7 +362,6 @@ typedef struct {
     u16 sourceId;
     u16 pad02;
     u16 type;
-    u16 pad06;
     F5_PTR_CELL(Vec3) pos;
 } VortexHitMsg;
 typedef struct {
@@ -398,7 +391,6 @@ typedef struct {
     u8 pad_2[0x68];
     s8 firstGone;
     s8 breaksUp;
-    u8 pad_3[0x2];
     f32 pullCone;
     f32 pullRange;
     f32 pullForce;

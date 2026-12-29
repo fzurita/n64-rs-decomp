@@ -99,7 +99,6 @@ typedef struct {
     s32 width;
     u8 pad04[0x0C];
     s16 bpp;
-    u8 pad12[0x02];
     u32 depthBuf;
     u8 pad18[0x1C];
     u8 clearR;
@@ -245,7 +244,6 @@ typedef struct {
 } ViLatchCfg;
 typedef struct {
     u8 kind;
-    u8 pad[3];
     F5_PTR_CELL(void) ptr;
 } EngineMsg8;
 typedef struct {
@@ -326,7 +324,6 @@ typedef struct {
 typedef struct Light {
     u8 pad_0[0x8];
     u8 type;
-    u8 pad_9[3];
     f32 pos[3];
     f32 dir[3];
     u8 pad_24[0xC];
@@ -496,7 +493,6 @@ typedef struct TransPolyEntry {
     u32 mat;
     F5_PTR_CELL(void) obj;
     u8 onlyTrans;
-    u8 pad11[3];
 } TransPolyEntry;
 typedef struct {
     F5_PTR_CELL(TransPolyEntry) trans[0x40];
@@ -641,7 +637,6 @@ typedef struct HalSprite {
     s16 dir_x;
     s16 dir_y;
     s16 dir_z;
-    u16 pad1a;
     f32 angle_deg;
     f32 width;
     f32 height;
@@ -716,7 +711,6 @@ typedef struct TransSpriteEntry {
     F5_PTR_CELL(void) mtx;
     F5_PTR_CELL(HalObject) obj;
     u8 no_solid;
-    u8 pad[3];
 } TransSpriteEntry;
 typedef struct ColdTblState {
     u8 pad00[0x3b];
@@ -928,8 +922,7 @@ typedef struct {
     s32 height;       /* 0x04 */
     f32 aspect;       /* 0x08 */
     s32 modeHeight;   /* 0x0C */
-    s16 bpp;          /* 0x10 */
-    u16 pad12;        /* 0x12 */
+    s16 bpp;        /* 0x12 */
     s32 depthBuf;     /* 0x14 */
     s32 mtxBufBase;   /* 0x18 */
     s32 mtxBufEnd;    /* 0x1C */
@@ -954,13 +947,11 @@ typedef struct {
     u8 clearDepth;    /* 0x3A */
     u8 fogR;          /* 0x3B */
     u8 fogG;          /* 0x3C */
-    u8 fogB;          /* 0x3D */
-    u8 pad3E[2];      /* 0x3E */
+    u8 fogB;      /* 0x3E */
     f32 fogNear;      /* 0x40 */
     f32 fogFar;       /* 0x44 */
     u8 pad48[0xC];    /* 0x48 */
-    u8 clipRectEnabled; /* 0x54 */
-    u8 pad55[3];      /* 0x55 */
+    u8 clipRectEnabled;      /* 0x55 */
     s32 cpuFrameTicks; /* 0x58 */
     u8 pad5C[4];      /* 0x5C */
     u8 curFbIndex;    /* 0x60 */
@@ -972,8 +963,7 @@ typedef struct {
     volatile u8 gfxTaskPending; /* 0x66 */
     volatile u8 rspTaskState;   /* 0x67 */
     u8 pad68[0x14];   /* 0x68 */
-    u16 maxMat;       /* 0x7C */
-    u16 pad7E;        /* 0x7E */
+    u16 maxMat;        /* 0x7E */
     u32 texBuckets;   /* 0x80 */
     s32 sortPoolScale; /* 0x84 */
     volatile s32 mtxRingAddr0; /* 0x88 */
@@ -1038,7 +1028,6 @@ typedef struct HalCtxFogRange {
     s8 r;
     s8 g;
     s8 b;
-    u8 pad3e[2];
     f32 fogNear;
     f32 fogFar;
 } HalCtxFogRange;

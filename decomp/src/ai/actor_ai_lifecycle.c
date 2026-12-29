@@ -11,7 +11,6 @@ typedef struct {
 struct AiVarsPage {
     u8 freeCount;
     u8 slotFree[4];
-    u8 pad5[3];
     F5_PTR_CELL(AiVarsPage) prev;
     F5_PTR_CELL(AiVarsPage) next;
     AiVarsSlot slots[4];

@@ -12,12 +12,10 @@ typedef enum SfxSprayType {
 typedef struct { u8 pad0[0xC]; s32 accelX; f32 accelY; s32 accelZ; u8 pad18[8]; u8 isPoint; u8 pad21[0xF]; } ParticleForce;
 typedef struct {
     s16 flags;
-    u16 pad2;
     f32 scaleU;
     f32 scaleV;
     s32 extraFlags;
     u8 active;
-    u8 pad11[3];
     u32 name[4];
 } HalMaterialDesc;
 typedef struct { u8 pad[8]; F5_PTR_CELL(void) obj; } ModelNode;

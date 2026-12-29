@@ -173,7 +173,6 @@ typedef struct {
     s32 removeWhenFar;
     s32 path_off;
     s32 speed[3];
-    u8 pad94[0];
 } TieActorBase;
 typedef struct {
     u16 baseType;

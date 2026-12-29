@@ -16,7 +16,6 @@ typedef struct {
     u8 motor_on;
     u8 motor_active;
     u8 state_flags;
-    u8 pad6D[3];
     F5_PTR_CELL(PadRampSpec) ramp;
     f32 phase_timer;
     f32 motor_on_dur;

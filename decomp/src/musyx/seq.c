@@ -92,15 +92,12 @@ typedef struct RS_SEQ_INST_N64 {
       u16 cf_sid2;
       u8 vol2;
       u8 cf_studio2;
-      u8 pad_a1a[2];
       u32 trackMute2[2];
       u16 speed2;
       u8 xfFlags;
-      u8 pad_a27;
       u32 syncSeqIdPtr;
       u8 syncActive;
       u8 defStudio;
-      u8 pad_tail_a2e[2];
     } flat;
   } syncCrossU;
 } RS_SEQ_INST_N64;

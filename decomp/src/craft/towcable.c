@@ -35,7 +35,6 @@ typedef struct {
     u8 modelMtx[0x8C];
     u8 active;
     u8 settled;
-    u8 padF6[2];
 } TowSegment;
 typedef struct {
     u8 state;

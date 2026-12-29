@@ -190,7 +190,6 @@ typedef struct {
 typedef struct {
     u16 otherId;
     u8 handled;
-    u8 pad3;
 } ContactMsg;
 
 extern s32 g_Difficulty;

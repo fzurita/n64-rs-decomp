@@ -313,7 +313,6 @@ typedef struct {
     u8 pad74[4];
     s32 meshFlags;
     u16 flags;
-    u16 pad7E;
 } ParticleEmitterParams;
 typedef struct {
     F5_PTR_CELL(void) view;
@@ -335,7 +334,6 @@ typedef struct {
             u8 counter;
             u8 flag;
             u8 flagValue;
-            u8 padB;
         } wait;
         struct {
             u32 flags;

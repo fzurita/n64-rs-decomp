@@ -10,12 +10,11 @@ typedef enum CockpitLightPhase {
     COCKPIT_LIGHT_FADE_OUT = 3
 } CockpitLightPhase;
 
-typedef struct { s32 name; u8 blink; u8 pad[3]; } CockpitLightEntry;
+typedef struct { s32 name; u8 blink; } CockpitLightEntry;
 typedef struct { f32 first; u8 pad[12]; } CockpitBlinkRow;
 typedef struct {
     F5_PTR_CELL(u8) name;
     u8 pattern;
-    u8 pad5[3];
 } LightDef;
 typedef struct {
     u8 data[0x48];

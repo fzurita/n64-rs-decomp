@@ -105,7 +105,6 @@ typedef struct {
     u16 mode;
     u16 type;
     u16 flags;
-    u16 pad6;
     f32 speed;
     Vec3f pos;
     Vec3f euler;
@@ -116,8 +115,7 @@ typedef struct Camera Camera;
 struct Camera {
     u16 flags;            /* +0x00 */
     u16 type;             /* +0x02 */
-    u16 mode;             /* +0x04 */
-    u16 pad06;
+    u16 mode;
     s32 slot;             /* +0x08 */
     s32 vp;               /* +0x0C */
     Vec3f pos;            /* +0x10 */
@@ -154,8 +152,7 @@ struct Camera {
     f32 lookPitchMax;     /* +0xE8 */
     f32 respawnTimer;     /* +0xEC */
     F5_PTR_CELL(char) respawnRef;     /* +0xF0 */
-    u16 targetRef;        /* +0xF4 */
-    u16 padF6;
+    u16 targetRef;
 };
 typedef struct CameraChase CameraChase;
 struct CameraChase {
@@ -197,7 +194,6 @@ struct CameraView {
     u16 flags;
     u16 type;
     u16 mode;
-    u16 pad06;
     s32 slot;
     s32 viewport;
     Vec3f pos;
@@ -235,7 +231,6 @@ struct CameraView {
     f32 respawnTimer;
     F5_PTR_CELL(void) respawnRef;
     u16 targetRef;
-    u16 padF6;
 };
 typedef struct CameraHandOff CameraHandOff;
 struct CameraHandOff {
@@ -292,13 +287,11 @@ typedef struct {
 } ViewportView;
 typedef struct {
     u8 active;
-    u8 pad1[3];
     F5_PTR_CELL(Camera) cam;
     ViewportView view;
 } Viewport;
 typedef struct {
     u8 active;
-    u8 pad1;
     u16 objHandle;
     u8 pad4[4];
     u8 bodyPos[0xB0];
@@ -321,7 +314,6 @@ typedef struct {
 } CraftCamInfo;
 typedef struct {
     u8 active;
-    u8 pad1[3];
     CraftCamInfo craft;
 } PlayerEntry;
 typedef struct {
@@ -367,7 +359,6 @@ typedef struct {
     s32 state0;
     s32 state1;
     s8 active;
-    u8 pad9[3];
     s32 vecA0;
     s32 vecA1;
     s32 vecA2;

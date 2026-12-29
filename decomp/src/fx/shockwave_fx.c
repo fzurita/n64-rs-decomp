@@ -127,8 +127,7 @@ typedef struct {
 typedef struct {
     u16 ownerId;         /* 0x00 */
     s16 life;            /* 0x02 */
-    u8 nodeIdx;          /* 0x04 */
-    u8 pad05[3];
+    u8 nodeIdx;
     s32 partIdx;         /* 0x08 */
     f32 halfWidth;       /* 0x0C */
     F5_PTR_CELL(Vec3) offset;        /* 0x10 */
@@ -150,7 +149,6 @@ typedef struct LightNode {
     u8 count;
     u8 sub;
     u8 frameSlot;
-    u8 pad_0x07;
     F5_PTR_CELL(struct LightNode) children;
     u8 pad_0x0c[0x0c];
     s16 sprFlags;

@@ -85,7 +85,6 @@ typedef struct {
     u16 parent;
     s16 count;
     u8 sub;
-    u8 pad5[3];
     s32 index;
     f32 width;
     F5_PTR_CELL(Vec3f) offset;
@@ -106,7 +105,6 @@ typedef struct SfxGlow {
     u8 count;
     u8 sub;
     u8 frameSlot;
-    u8 pad7;
     F5_PTR_CELL(struct SfxGlow) more;
     u8 padC[0x2C];
 } SfxGlow;

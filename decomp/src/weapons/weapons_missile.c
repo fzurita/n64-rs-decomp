@@ -74,7 +74,6 @@ typedef struct {
     F5_PTR_CELL(void) self;
     u16 selfId;
     u8 skipFlagged;
-    u8 pad2B;
     u16 out[32];
 } PickQuery;
 typedef struct {
@@ -131,12 +130,10 @@ typedef struct {
 typedef struct {
     Vec3 pos;        /* +0x00 */
     f32 radius;      /* +0x0C */
-    s16 flags;       /* +0x10 */
-    u16 pad12;
+    s16 flags;
     F5_PTR_CELL(void) palette;   /* +0x14 */
     u8 colour;       /* +0x18 */
-    u8 colour2;      /* +0x19 */
-    u16 pad1A;
+    u8 colour2;
     f32 rate;        /* +0x1C */
 } DLightParams;
 typedef struct {
@@ -157,8 +154,7 @@ typedef struct {
     f32 maxActiveTime; /* +0x08 */
     f32 maxSpeed;      /* +0x0C */
     f32 turnRate;      /* +0x10 */
-    u8 mode;           /* +0x14 */
-    u8 pad15[3];
+    u8 mode;
     f32 value;         /* +0x18 */
 } MissileModifyMsg;
 typedef struct {

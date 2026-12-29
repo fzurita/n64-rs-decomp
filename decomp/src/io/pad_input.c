@@ -6,7 +6,6 @@ typedef struct {
     s8 stickX;
     s8 stickY;
     u8 connected;
-    u8 pad5;
 } PadState;
 typedef struct {
     u8 level;

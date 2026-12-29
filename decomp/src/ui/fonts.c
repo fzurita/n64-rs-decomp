@@ -45,7 +45,6 @@ typedef struct {
     F5_PTR_CELL(u8) charList;
     F5_PTR_CELL(char) fileName;
     u8 monospace;
-    u8 pad15[3];
     F5_PTR_CELL(u8) widthTable;
     s8 spaceExtra;
     u8 numMips;
@@ -55,18 +54,15 @@ typedef struct {
     F5_PTR_CELL(u16) matAlpha;
     F5_PTR_CELL(u16) matSolid;
     u16 maxLayers;
-    u16 pad2E;
     u32 visibleMask;
     F5_PTR_CELL(FontLayer) layers[20];
     u8 solidState[20];
     u8 pad98[0x50];
     u16 maxChars;
-    u16 padEA;
     F5_PTR_CELL(s16) offsetPool;
     F5_PTR_CELL(u16) matPool;
     F5_PTR_CELL(void) pool;
     u8 idChar;
-    u8 padF9[3];
     F5_PTR_CELL(s16) tabStops;
     s16 numTabStops;
     u8 useSolid;
@@ -86,10 +82,8 @@ typedef struct {
     u16 width;
     u16 height;
     u8 mipCount;
-    u8 pad_2d;
     u16 flags;
     u8 colourKey[3];
-    u8 pad_33;
 } HalFxTexInfo;
 typedef struct {
     u8 pad_0[4];
@@ -102,7 +96,6 @@ typedef struct {
 typedef struct {
     u8 pad_0[8];
     u16 cols;
-    u8 pad_a[2];
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(void) positions;
     s32 flags;
@@ -127,7 +120,6 @@ typedef struct {
 typedef struct {
     u8 pad_0[8];
     u16 cols;
-    u8 pad_a[2];
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(s16) positions;
     u8 pad_14[4];
@@ -152,7 +144,6 @@ typedef struct {
 typedef struct {
     u8 pad00[0x08];
     u16 cols;
-    u16 pad0A;
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(Offset2) positions;
     u32 pad14;
@@ -169,10 +160,8 @@ typedef struct {
     F5_PTR_CELL(u8) charList;
     F5_PTR_CELL(char) fileName;
     u8 monospace;
-    u8 pad15[3];
     F5_PTR_CELL(u8) widthTable;
     s8 spaceExtra;
-    u8 pad1D[3];
     F5_PTR_CELL(u8) mapping;
     F5_PTR_CELL(u16) matAlpha;
     F5_PTR_CELL(u16) matSolid;
@@ -209,7 +198,6 @@ typedef struct {
     u8 solidState[20];
     s16 layerOrigin[20][2];
     u16 maxChars;
-    u16 pad_0xea;
     F5_PTR_CELL(s16) offsetPool;
     F5_PTR_CELL(u16) materialPool;
     F5_PTR_CELL(void) pool;
@@ -217,28 +205,24 @@ typedef struct {
 typedef struct {
     u8 front;
     s8 direction;
-    u8 pad_0x02[2];
     f32 alpha;
     u8 font;
     u8 layer;
     s16 x;
     s16 y;
     u8 rate;
-    u8 pad_0x0f;
     F5_PTR_CELL(char) text;
     F5_PTR_CELL(void) pool;
 } FontFade;
 typedef struct {
     u8 front;
     s8 direction;
-    u8 pad_0x02[2];
     f32 alpha;
     u8 font;
     u8 layer;
     s16 x;
     s16 y;
     u8 rate;
-    u8 pad_0x0f;
     F5_PTR_CELL(char) text;
     F5_PTR_CELL(void) pool;
 } FontFadeState;
@@ -262,7 +246,6 @@ typedef struct {
 typedef struct {
     u8 pad_0[8];
     u16 cols;
-    u8 pad_a[2];
     F5_PTR_CELL(void) tiles;
     F5_PTR_CELL(void) positions;
     s32 flags;
@@ -303,7 +286,6 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x8];
     u16 cols;
-    u8 pad_A[0x2];
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(s16) positions;
     u8 pad_14[0x4];
@@ -335,9 +317,7 @@ typedef struct {
     u8 rate;
     u8 GlowLen;
     u8 alpha;
-    u8 pad_49;
     s16 glowOffsets[256][2];
-    u8 pad_44A[0x2];
     F5_PTR_CELL(FontGlowHeader) glowLayer;
     F5_PTR_CELL(void) pool;
     u8 erasing;
@@ -369,14 +349,12 @@ typedef struct {
     f32 scaleY;
     u8 rgba[4];
     u16 matID;
-    u16 pad_32;
 } GlowLayer;
 typedef struct {
     u16 count;
     s16 fixedWidth;
     u8 pad4[0x10];
     u8 isFixed;
-    u8 pad15[3];
     F5_PTR_CELL(u8) widths;
     u8 pad1C[8];
     F5_PTR_CELL(u16) mat1;
@@ -403,7 +381,6 @@ typedef struct { u8 pad0[0x2C]; u16 count; u8 pad2E[6]; F5_PTR_CELL(void) layers
 typedef struct {
     u8 pad0[8];
     u16 count;
-    u16 padA;
     F5_PTR_CELL(u16) idx;
     F5_PTR_CELL(u32) verts;
     u32 flags;
@@ -417,7 +394,6 @@ typedef struct {
     u8 solidState[0x14];
     s16 pos[20][2];
     u16 maxChars;
-    u16 padEA;
     F5_PTR_CELL(u32) vertBuf;
     F5_PTR_CELL(u16) idxBuf;
     F5_PTR_CELL(void) layer;

@@ -505,7 +505,6 @@ typedef struct DSPhostDPop {
 
 typedef struct FILTERInfo {
   u8 on;
-  u8 pad_02[1];
   u16 coefA;
   u16 coefB;
 } FILTERInfo;
@@ -546,7 +545,6 @@ typedef struct GROUP_DATA {
 
 typedef struct HW_STREAM_VOICE_N64 {
   u8 active;
-  u8 pad_01[3];
   F5Ptr32 cb; /* fnptr: u32 (*)(s16 *, u32, s16 *, u32, u32) */
   u32 buf;
   u32 len;
@@ -578,7 +576,6 @@ typedef struct HW_VOICE {
   u8 studio;
   u8 next_in_studio;
   u8 prev_in_studio;
-  u8 pad5D[3];
 } HW_VOICE;
 
 typedef struct HW_VOICE_ADSR_N64 {
@@ -606,7 +603,6 @@ typedef struct HW_VOICE_ADSR_N64 {
   f32 envStart;
   u16 envTime;
   u8 envState;
-  u8 pad57;
   u32 pad58[2];
 } HW_VOICE_ADSR_N64;
 
@@ -622,7 +618,6 @@ typedef struct HW_VOICE_INIT_N64 {
   u16 dtime;
   f32 slevel;
   u16 rtime;
-  u16 pad26;
   u32 addr;
   u32 len;
   u32 loopStart;
@@ -650,7 +645,6 @@ typedef struct HW_VOICE_N64 {
   u8 studio;
   u8 next_in_studio;
   u8 prev_in_studio;
-  u8 pad_5d[3];
 } HW_VOICE_N64;
 
 typedef struct KEYMAP {
@@ -895,7 +889,6 @@ typedef struct SAMPLE_BLK_N64 {
   u32 buf;
   u32 key;
   u16 alloc_state;
-  u16 pad;
 } SAMPLE_BLK_N64;
 
 typedef struct SAMPLE_HEADER {
@@ -913,7 +906,6 @@ typedef struct SAMPLE_INFO {
   u32 loop;
   u32 loopLength;
   u8 compType;
-  u8 pad_tail_19[3];
 } SAMPLE_INFO;
 
 typedef struct SAMPLE_INFO_N64 {
@@ -955,7 +947,6 @@ typedef struct SND_3DINFO {
   u8 vol;
   u8 pan;
   u8 span;
-  u8 pad_04[1];
   u16 doppler;
 } SND_3DINFO;
 
@@ -992,39 +983,31 @@ typedef struct SND_AUX_INFO {
 typedef struct SND_CROSSFADE {
   SND_SEQID seqId1;
   u16 time1;
-  u8 pad_08[2];
   SND_SEQID seqId2;
   u16 time2;
-  u8 pad_10[2];
   u32 arrfile2;
   SND_GROUPID gid2;
   SND_SONGID sid2;
   u8 vol2;
   u8 studio2;
-  u8 pad_1c[2];
   u32 trackMute2[2];
   u16 speed2;
   u8 flags;
-  u8 pad_tail_27[1];
 } SND_CROSSFADE;
 
 typedef struct SND_CROSSFADE_N64 {
   u32 seqId1;
   u16 time1;
-  u8 pad_08[2];
   u32 seqId2;
   u16 time2;
-  u8 pad_10[2];
   u32 arrfile2;
   u16 gid2;
   u16 sid2;
   u8 vol2;
   u8 studio2;
-  u8 pad_1c[2];
   u32 trackMute2[2];
   u16 speed2;
   u8 flags;
-  u8 pad_tail_27[1];
 } SND_CROSSFADE_N64;
 
 typedef struct SND_FMATRIX {
@@ -1058,7 +1041,6 @@ typedef struct SND_PLAYBACKINFO {
   u8 bits;
   s8 deviceName[256];
   s8 versionText[256];
-  u8 pad_tail_206[2];
 } SND_PLAYBACKINFO;
 
 typedef struct SND_SEQVOLDEF {
@@ -1140,7 +1122,6 @@ typedef struct STREAM_SPLIT_OUT {
 typedef struct STUDIO_HALF {
   u32 buf;
   s16 vol;
-  u16 pad6;
 } STUDIO_HALF;
 
 typedef struct STUDIO_IN_N64 {
@@ -1152,7 +1133,6 @@ typedef struct STUDIO_IN_N64 {
   u8 pitch_a;
   u8 pitch_b;
   u8 coeffs_on;
-  u8 pad_1f;
   u16 coeff[4];
 } STUDIO_IN_N64;
 
@@ -1171,10 +1151,8 @@ typedef struct STUDIO_OBJ_N64 {
 typedef struct STUDIO_VOL_N64 {
   u32 buf;
   s16 vol4;
-  u16 pad_06;
   u32 pad_08;
   s16 volC;
-  u16 pad_0e;
 } STUDIO_VOL_N64;
 
 typedef struct STUD_INFO {
@@ -1190,7 +1168,6 @@ typedef struct SYNTHMasterFader {
   f32 deltaTime;
   u8 type;
   u8 seqMode;
-  u16 pad;
   f32 pauseVol;
   u8 seqId_pad[4];
   f32 pauseTime;
@@ -1206,7 +1183,6 @@ typedef struct SYNTHMasterFader_n64 {
   u32 seqId;
   u8 type;
   u8 seqMode;
-  u16 pad_16;
   u32 pauseVol;
   u32 pauseTarget;
   s32 pauseDelta;
@@ -1217,7 +1193,6 @@ typedef struct SYNTH_INFO_N64 {
   u32 mixFrq;
   u8 initialized;
   u8 studioNum;
-  u8 pad[2];
 } SYNTH_INFO_N64;
 
 typedef struct SYNTH_LFO {
@@ -1232,7 +1207,6 @@ typedef struct SYNTH_QUEUE {
   u32 prev;
   u8 voice;
   u8 jobTabIndex;
-  u8 pad_tail_0a[2];
 } SYNTH_QUEUE;
 
 typedef struct SYNTH_ROOTLIST {
@@ -1322,7 +1296,6 @@ typedef struct VSampleInfo {
   u32 loopBufferAddr;
   u32 loopBufferLength;
   u8 inLoopBuffer;
-  u8 pad_tail_09[3];
 } VSampleInfo;
 
 typedef struct _PBADDR {
@@ -1493,13 +1466,11 @@ typedef struct CPAT {
   SEQ_STREAM pitchBend;
   SEQ_STREAM modulation;
   u8 midi;
-  u8 pad_tail_29[3];
 } CPAT;
 
 typedef struct CTRL_DEST {
   CTRL_SOURCE source[4];
   u8 numSource;
-  u8 pad_11;
 } CTRL_DEST;
 
 typedef struct DSPADPCMplusInfo {
@@ -1514,7 +1485,6 @@ typedef struct DSPADPCMplusInfo {
 
 typedef struct DSPinput {
   u8 studio;
-  u8 pad_02[1];
   u16 vol;
   u16 volA;
   u16 volB;
@@ -1589,7 +1559,6 @@ typedef struct SDIR_DATA_INTER {
 
 typedef struct SND_PARAMETER_INFO {
   u8 numPara;
-  u8 pad_04[3];
   u32 paraArray;
 } SND_PARAMETER_INFO;
 
@@ -1633,7 +1602,6 @@ typedef struct SND_ROOM {
   SND_FVECTOR pos;
   f32 distance;
   u8 studio;
-  u8 pad_20[3];
   F5Ptr32 activateReverb;
   F5Ptr32 deActivateReverb;
   u32 user;
@@ -1645,7 +1613,6 @@ typedef struct STREAM_INFO {
   u32 flags;
   u8 state;
   u8 type;
-  u8 pad_0c[2];
   F5Ptr32 updateFunction;
   u32 buffer;
   u32 size;
@@ -1679,7 +1646,6 @@ typedef struct SynthInfo {
   u8 voiceNum;
   u8 maxMusic;
   u8 maxSFX;
-  u8 pad_tail_213[1];
 } SynthInfo;
 
 typedef struct TRACK {
@@ -1747,7 +1713,6 @@ typedef struct _SND_CHORUS_WORK {
   u32 lastRight[3];
   u32 lastSur[3];
   u8 currentLast;
-  u8 pad_10[3];
   s32 oldLeft[4];
   s32 oldRight[4];
   s32 oldSur[4];
@@ -1912,15 +1877,12 @@ typedef struct SEQ_INST_N64 {
       u16 cf_sid2;
       u8 vol2;
       u8 cf_studio2;
-      u8 pad_a1a[2];
       u32 trackMute2[2];
       u16 speed2;
       u8 xfFlags;
-      u8 pad_a27;
       u32 syncSeqIdPtr;
       u8 syncActive;
       u8 defStudio;
-      u8 pad_tail_a2e[2];
     } flat;
   } syncCrossU;
 } SEQ_INST_N64;
@@ -1935,7 +1897,6 @@ typedef struct SND_AUX_CHORUS {
 typedef struct SND_AUX_REVERBHI {
   _SND_REVHI_WORK rv;
   bool8 tempDisableFX;
-  u8 pad_1b8[3];
   f32 coloration;
   f32 mix;
   f32 time;
@@ -1947,7 +1908,6 @@ typedef struct SND_AUX_REVERBHI {
 typedef struct SND_AUX_REVERBSTD {
   _SND_REVSTD_WORK rv;
   bool8 tempDisableFX;
-  u8 pad_130[3];
   f32 coloration;
   f32 mix;
   f32 time;
@@ -1963,7 +1923,6 @@ typedef struct SND_DOOR {
   f32 dampen;
   u8 fxVol;
   u8 destStudio;
-  u8 pad_20[2];
   u32 a;
   u32 b;
   u32 flags;
@@ -1987,9 +1946,7 @@ typedef struct SND_EMITTER {
   u32 group;
   SND_FXID fxid;
   u8 studio;
-  u8 pad_48[1];
   u16 VolLevelCnt;
-  u8 pad_4c[2];
   f32 fade;
 } SND_EMITTER;
 
@@ -2129,7 +2086,6 @@ typedef struct SEQ_SECTION {
   u16 speed;
   u16 loopCnt;
   u8 loopDisable;
-  u8 pad_tail_29[3];
 } SEQ_SECTION;
 
 typedef struct SEQ_INSTANCE {

@@ -60,15 +60,12 @@ typedef struct {
     u8 cheat100;              /* 0x05 */
     u8 fireOnRelease;         /* 0x06 */
     u8 released;              /* 0x07 */
-    u8 gauge;                 /* 0x08 */
-    u8 pad9;                  /* 0x09 */
-    u16 mid[10];              /* 0x0A..0x1D */
-    u8 pad1E[2];              /* 0x1E..0x1F */
+    u8 gauge;                  /* 0x09 */
+    u16 mid[10];              /* 0x1E..0x1F */
     f32 timer;                /* 0x20 */
     f32 power;                /* 0x24 */
     HudSprite hudSprites[10]; /* 0x28..0x207 */
-    u16 lockTarget;           /* 0x208 */
-    u8 pad20A[2];             /* 0x20A..0x20B */
+    u16 lockTarget;             /* 0x20A..0x20B */
     f32 lockTimer;            /* 0x20C */
     u8 locked;                /* 0x210 */
     u8 quickShot;             /* 0x211 */
@@ -76,12 +73,10 @@ typedef struct {
     f32 lockSwitchTime;       /* 0x214 */
     f32 holdTime;             /* 0x218 */
     Vec3 targetPos;           /* 0x21C */
-    u8 launchPoint;           /* 0x228 */
-    u8 pad229[3];             /* 0x229..0x22B */
+    u8 launchPoint;             /* 0x229..0x22B */
     f32 charge;               /* 0x22C */
     u8 emitter[0x44];         /* 0x230..0x273 */
-    u8 emitterActive;         /* 0x274 */
-    u8 pad275[3];             /* 0x275..0x277 */
+    u8 emitterActive;             /* 0x275..0x277 */
 } SecondarySlot;
 typedef struct {
     u8 pad_0[0x8];
@@ -109,8 +104,7 @@ typedef struct {
     CamView view;           /* 0x28 */
 } Camera;
 typedef struct {
-    u8 active;              /* 0x00 */
-    u8 pad_1[3];
+    u8 active;
     F5_PTR_CELL(Camera) cam; /* 0x04 */
     u8 pad_8[0x13C];
 } Viewport;

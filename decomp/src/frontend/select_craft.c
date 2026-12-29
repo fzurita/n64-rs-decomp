@@ -55,7 +55,6 @@ typedef struct HalLight {
     F5_PTR_CELL(struct HalLight) next;
     F5_PTR_CELL(struct HalLight) prev;
     u8 type;
-    u8 pad09[3];
     f32 worldPosDir[6];
     f32 color[3];
     u32 rangeCone[2];
@@ -112,7 +111,6 @@ typedef struct HangarCraftEntry {
     u8 pad271[2];
     u8 volume;
     u8 firstCopy;
-    u8 pad275[3];
 } HangarCraftEntry;
 typedef struct HangarRoute {
     Spline3 spline;
@@ -151,7 +149,6 @@ typedef struct HangarShadowEntry {
     Vec3f rot;
     u8 pad24[0x1C];
     u16 flags;
-    u16 pad42;
     u32 pad44;
     HangarShadowNode shadowNode;
     u8 shadow[0x188];

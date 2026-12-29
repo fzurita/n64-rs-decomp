@@ -75,7 +75,6 @@ typedef struct {
     u8 pad_a3[5];
     u8 language;
     u8 expansionPak;
-    u8 pad_aa[2];
     s32 nabooKey;
 } SaveDataCommit;
 typedef struct {
@@ -83,7 +82,6 @@ typedef struct {
     u8 magic;
     u8 seenBits[6];
     u8 expansionPak;
-    u8 pad_aa[2];
     s32 nabooKey;
 } SaveDataUnlock;
 typedef struct {
@@ -128,7 +126,6 @@ typedef struct {
     u8 expansionPak;
     u8 pad_24[8];
     u8 eepromError;
-    u8 pad_2d[3];
 } GameInfoInit;
 typedef struct {
     u8 lives;
@@ -147,7 +144,6 @@ typedef struct {
     s8 saveSlot;
     u8 pad5[2];
     u8 pilotName[4];
-    u8 padB;
     u32 cheatFlags[1];
     u8 pad10[8];
     u32 progressFlags;
@@ -159,10 +155,8 @@ typedef struct {
     u8 rank;
     u8 missionsCompleted;
     u8 medals[5];
-    u8 pad_b;
     s32 progressFlags;
     u8 ownerId;
-    u8 pad_11[3];
 } SaveSlot;
 typedef struct {
     u8 pad_0;
@@ -256,7 +250,6 @@ typedef struct {
     u8 magic;
     u8 pad_a3[6];
     u8 expansionPak;
-    u8 pad_aa[2];
     s32 nabooKey;
 } SaveDataFlush;
 typedef struct {
@@ -276,13 +269,12 @@ typedef struct {
     s8 mission;
     s16 packedScore;
     u8 ownerId;
-    u8 pad7;
 } HighScoreSetEntry;
 typedef struct {
     u8 pad[0x52];
     HighScoreSetEntry arr[16];
 } SaveDataHighScoreSet;
-typedef struct { u8 pad[4]; u16 packedScore; u8 ownerId; u8 pad7; } HighScoreScoreEntry;
+typedef struct { u8 pad[4]; u16 packedScore; u8 ownerId; } HighScoreScoreEntry;
 typedef struct { u8 pad[0x52]; HighScoreScoreEntry arr[16]; } SaveDataHighScoreRank;
 typedef struct {
     u8 level;

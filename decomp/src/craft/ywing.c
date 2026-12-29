@@ -48,7 +48,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -86,7 +85,6 @@ typedef struct {
 typedef struct {
     s32 player;
     u16 target_id;
-    u16 pad6;
     f32 target_yaw;
     f32 cur_yaw;
     F5_PTR_CELL(NodeAnimInfo) node_info;
@@ -119,7 +117,6 @@ typedef struct {
     F5_PTR_CELL(void) shadow;
     u8 padC0[0x158 - 0xC0];
     u16 gun_idx;
-    u16 pad15A;
     s32 fire_mode;
     f32 refire_timer;
     f32 refire_delay;
@@ -129,7 +126,6 @@ typedef struct {
     s32 secondary_type;
     s32 pad17C;
     u16 status_flags;
-    u16 pad182;
     f32 invuln_timer;
     u8 pad188[0x28E - 0x188];
     u16 cockpit_id;

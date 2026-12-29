@@ -44,7 +44,6 @@ typedef struct {
     F5_PTR_CELL(ModelNamedObj) entries[4];
     u8 count;
     u8 quads;
-    u8 pad12[2];
     F5_PTR_CELL(TrailGlowVert) verts[4][4];
     TrailGlowVert rest[4][4];
     TrailGlowVert center[4];
@@ -76,13 +75,11 @@ typedef struct {
     F5_PTR_CELL(void) node;
     u8 sub;
     u8 flags;
-    u16 pad6;
     f32 width;
     f32 life;
 } TrailDef;
 typedef struct {
     u8 count;
-    u8 pad1[3];
     F5_PTR_CELL(TrailDef) defs;
 } TrailParams;
 typedef struct {

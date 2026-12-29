@@ -96,7 +96,6 @@ typedef struct {
     u16 off;
     u16 count;
     u16 code;
-    u16 padA;
     f32 phase;
     f32 speed;
 } AnimTrack;
@@ -106,7 +105,6 @@ typedef struct {
     u16 first;
     u16 count;
     u16 code;
-    u16 padA;
     f32 phase;
     f32 rate;
 } TexAnimState;

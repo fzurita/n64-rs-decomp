@@ -45,7 +45,6 @@ typedef struct AsysTrackState {
     f32 time;
     f32 length;
     u8 enabled;
-    u8 pad[3];
     F5_PTR_CELL(AsysNodeState) nodes;
 } AsysTrackState;
 typedef struct AsysSlot {
@@ -55,7 +54,6 @@ typedef struct AsysSlot {
     F5_PTR_CELL(AsysTrackState) state;
     u8 inUse;
     u8 ownsTargets;
-    u8 pad[2];
 } AsysSlot;
 
 extern AsysSlot g_asysSlots[ASYS_MAX];

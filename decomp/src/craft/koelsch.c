@@ -48,7 +48,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -84,7 +83,6 @@ typedef struct {
 typedef struct {
     s32 craft_idx;
     u8 sec_gun;
-    u8 pad5;
     u16 aim_id;
     Vec3f aim_pos;
     F5_PTR_CELL(NodeAnimInfo) flap_info[2];
@@ -148,7 +146,6 @@ typedef struct {
 typedef struct {
     s32 craft_idx;
     u8 pad4;
-    u8 pad5;
     u16 aim_id;
     Vec3f aim_pos;
 } CraftObjVars;
@@ -162,7 +159,6 @@ typedef struct {
     s32 player;
     u8 padBC[0x158 - 0xBC];
     u16 gun_idx;
-    u16 pad15A;
     s32 fire_mode;
     f32 refire_timer;
     f32 refire_delay;

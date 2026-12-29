@@ -176,7 +176,6 @@ typedef struct {
     f32 radiusSq;
     f32 strength;
     u8 isPoint;
-    u8 pad21[3];
 } ParticleForce;
 typedef struct HalSpriteUpdate HalSpriteUpdate;
 struct HalSpriteUpdate {
@@ -207,7 +206,6 @@ typedef struct {
     u16 colorPos;
     u16 colorSpeed;
     s16 sizeSpeed;
-    u16 pad32;
     HalSpriteUpdate spr;
     F5_PTR_CELL(u16) frames;
     F5_PTR_CELL(Color4) colors;
@@ -219,7 +217,6 @@ typedef struct {
     f32 drag;
     u8 pad58[0xD8];
     u16 particles;
-    u16 pad132;
     F5_PTR_CELL(ParticleForce) forces[1];
 } ParticleEmitterUpdate;
 typedef struct {
@@ -260,10 +257,8 @@ typedef struct {
     s16 sizeStart;
     s16 sizeEnd;
     s16 maxParticles;
-    s16 pad76;
     s32 meshFlags;
     u16 flags;
-    u16 pad7E;
 } ParticleEmitterParams;
 typedef struct {
     f32 posX;
@@ -309,7 +304,6 @@ typedef struct {
     s16 sizeStart;
     s16 sizeEnd;
     s16 maxParticles;
-    s16 pad76;
     s32 meshFlags;
     s16 flags;
 } ParticleEmitterInitParams;

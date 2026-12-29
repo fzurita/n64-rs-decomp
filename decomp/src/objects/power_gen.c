@@ -134,7 +134,6 @@ typedef struct {
 } HitMsg;
 typedef struct {
     u16 objId;
-    u16 pad2;
     Vec3 pos;
 } LandedMsg;
 typedef struct {

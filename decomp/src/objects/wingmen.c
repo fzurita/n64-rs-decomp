@@ -135,10 +135,8 @@ typedef struct {
     f32 t1;
     u8 pad8[4];
     u8 flag0;
-    u8 padD[3];
     f32 t2;
     u8 flag1;
-    u8 pad15[3];
     f32 t3;
     u8 flag2;
 } SpeechState;
@@ -171,10 +169,8 @@ typedef struct {
     s16 sizeStart;
     s16 sizeEnd;
     s16 maxParticles;
-    u8 pad76[2];
     u32 meshFlags;
     u16 flags;
-    u8 pad7E[2];
 } ParticleCfg;
 typedef struct {
     u8 pad0[0x198];
@@ -205,11 +201,9 @@ typedef struct {
     f32 scale;
     u8 pad48[8];
     u16 engine_obj;
-    u16 pad52;
     f32 timer;
     f32 height_off;
     u8 state;
-    u8 pad5D[3];
     f32 snd_timer;
     f32 ground_y;
 } CrashObj;

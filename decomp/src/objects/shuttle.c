@@ -72,7 +72,6 @@ typedef struct {
     F5_PTR_CELL(void) ai;
     u8 pad3C[0x5C - 0x3C];
     s16 barrel;
-    s16 pad5E;
     f32 wingAngle;
     u8 pad64[0xC5 - 0x64];
     u8 kind;

@@ -64,7 +64,6 @@ struct DrawPatch {
     F5_PTR_CELL(DrawPatch) prev;
     u8 pad8[8];
     u8 lod[5];
-    u8 pad15;
     u16 morph[5];
 };
 typedef struct {
@@ -231,7 +230,6 @@ typedef struct {
     HalObject farObj;
     HalObject nearObj;
     u16 skyObj;
-    u16 pad106;
     s32 frames;
     Vec3f lastDir;
 } WorldVars;

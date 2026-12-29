@@ -28,7 +28,6 @@ struct ModelNode {
 };
 typedef struct {
     u16 ref;
-    u16 pad02;
     F5_PTR_CELL(ModelNode) node;
     Frame frame;
     Vec3f vel;
@@ -43,7 +42,6 @@ typedef struct {
 } SfxDetach;
 typedef struct {
     u16 objId;
-    u16 pad02;
     F5_PTR_CELL(char) nodeName;
     Vec3f vel;
     f32 gravity;
@@ -70,7 +68,6 @@ typedef struct {
 } DrawMsgArgs;
 typedef struct {
     u16 id;
-    u16 pad02;
     Vec3f pos;
 } DetachLandedMsg;
 typedef struct {

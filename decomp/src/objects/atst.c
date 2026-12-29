@@ -270,7 +270,6 @@ typedef struct {
     u16 radarNode;
     u16 center;
     s8 animReady;
-    u8 pad7D;
     s16 clip;
     F5_PTR_CELL(void) animData[3];
     s32 animObj;
@@ -387,7 +386,6 @@ typedef struct {
     f32 pitchImpulseDecay;
     f32 pitchImpulseLimit;
     s16 gunIndex;
-    u16 pad15A;
     s32 fireMode;
     f32 refireTimer;
     f32 refireDelay;
@@ -398,7 +396,6 @@ typedef struct {
     s32 secondaryType;
     f32 secondaryCharge;
     u16 statusFlags;
-    u16 pad182;
     f32 invulnTimer;
     f32 pad188;
     f32 explodeTimer;
@@ -421,7 +418,6 @@ typedef struct {
     F5_PTR_CELL(u8) types;
     u16 self_id;
     s8 skipFlag100;
-    u8 pad2B;
     u16 hit_id;
     u8 pad2E[0x70 - 0x2E];
 } SearchQuery;
@@ -527,7 +523,6 @@ typedef struct {
     f32 recoil_z;
     f32 fire_cd;
     s8 fire_side;
-    u8 pad5D[3];
     f32 speed;
     f32 aim_cd;
     f32 target_yaw;

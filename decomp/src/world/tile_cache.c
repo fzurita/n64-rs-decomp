@@ -89,14 +89,12 @@ typedef struct {
     u16 texId;
     u16 codeIdx;
     u8 ready;
-    u8 pad0B;
 } TileTexSlot;
 typedef struct {
     u8 pad0[20];
     F5_PTR_CELL(TileTexSlot) slot;
     u32 texId;
     u8 id;
-    u8 pad1D[3];
 } DmaReq;
 typedef struct {
     u8 pad0[4];

@@ -6,7 +6,6 @@ typedef struct FontLayer {
     F5_PTR_CELL(struct FontLayer) next;
     F5_PTR_CELL(struct FontLayer) prev;
     u16 cols;
-    u16 padA;
     F5_PTR_CELL(u16) tiles;
     F5_PTR_CELL(s16) positions;
     u32 flags;
@@ -36,7 +35,6 @@ typedef struct {
     u8 page;
     u8 lineCount;
     u8 lineHeight;
-    u8 pad6[2];
     s32 speechId;
     s16 yOffset;
     u16 glyphsDone;

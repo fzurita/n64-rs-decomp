@@ -130,10 +130,8 @@ typedef struct {
 typedef struct {
     s16 count;
     u16 ids[8];
-    u16 pad12;
     f32 range;
     s16 done;
-    u16 pad1A;
     f32 curHit;
     f32 dists[8];
     s32 iter[2];
@@ -149,7 +147,6 @@ typedef struct {
     F5_PTR_CELL(u8) lists;
     u16 ignoreId;
     u8 skipFlag100;
-    u8 pad2B;
     u16 ids[32];
 } AiConeQuery;
 typedef struct {
@@ -163,7 +160,6 @@ typedef struct {
     u8 pad2[0x16];
     f32 homingTime;
     s8 homingMode;
-    u8 pad1D[3];
 } MsgFire;
 typedef struct { u8 pad[0xC]; u16 kills; } MissionStats;
 
