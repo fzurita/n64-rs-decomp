@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/synthvoice_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: musyx/synthvoice_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_constants.h"
 #include "musyx_types.h"
 

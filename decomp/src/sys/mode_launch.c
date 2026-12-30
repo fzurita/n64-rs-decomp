@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/sys/mode_launch (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: sys/mode_launch (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct DmaReq {

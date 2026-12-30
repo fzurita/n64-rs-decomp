@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/bonus4 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/bonus4 (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern const char k_bonus4_music_box_settings[];

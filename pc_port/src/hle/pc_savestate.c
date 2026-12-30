@@ -608,7 +608,7 @@ void pc_state_request_save(const char *path, int slot)
     if (!path || !path[0]) return;
     /* Full-VM deterministic save state (IJPCSTAT): captures RDRAM, KUSEG
      * data/BSS, RCP DMEM/IMEM, MMIO, SPDMA, and all guest fibers cleanly
-     * across every BFN level, cutscene, and menu screen. */
+     * across every RS64 level, cutscene, and menu screen. */
     post_req(1, path, slot);
 }
 

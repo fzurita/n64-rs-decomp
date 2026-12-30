@@ -8,13 +8,13 @@
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR AMD64)
 
-find_program(IJIM_MINGW_C   NAMES x86_64-w64-mingw32-gcc-posix   REQUIRED)
-find_program(IJIM_MINGW_CXX NAMES x86_64-w64-mingw32-g++-posix   REQUIRED)
-find_program(IJIM_MINGW_RC  NAMES x86_64-w64-mingw32-windres     REQUIRED)
+find_program(RS_MINGW_C   NAMES x86_64-w64-mingw32-gcc-posix   REQUIRED)
+find_program(RS_MINGW_CXX NAMES x86_64-w64-mingw32-g++-posix   REQUIRED)
+find_program(RS_MINGW_RC  NAMES x86_64-w64-mingw32-windres     REQUIRED)
 
-set(CMAKE_C_COMPILER   ${IJIM_MINGW_C})
-set(CMAKE_CXX_COMPILER ${IJIM_MINGW_CXX})
-set(CMAKE_RC_COMPILER  ${IJIM_MINGW_RC})
+set(CMAKE_C_COMPILER   ${RS_MINGW_C})
+set(CMAKE_CXX_COMPILER ${RS_MINGW_CXX})
+set(CMAKE_RC_COMPILER  ${RS_MINGW_RC})
 
 set(CMAKE_FIND_ROOT_PATH /usr/x86_64-w64-mingw32)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)

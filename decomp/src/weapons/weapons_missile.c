@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/fx/weapons_missile (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: weapons/weapons_missile (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"

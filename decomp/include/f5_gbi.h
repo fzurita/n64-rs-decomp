@@ -1,5 +1,5 @@
-#ifndef BFN_F5_GBI_H
-#define BFN_F5_GBI_H
+#ifndef RS_F5_GBI_H
+#define RS_F5_GBI_H
 
 /*
  * N64 RDP / Fast3D and Factor 5 Naboo microcode display-list opcodes
@@ -66,4 +66,4 @@
 #define F5_G_OTHERMODE_DETAIL   F5_GBI_CMD(G_SETOTHERMODE_H, 0x000D01U) /* 0xBA000D01 */
 #define F5_G_SETPRIMCOLOR_LOD   F5_GBI_CMD(G_SETPRIMCOLOR,   0x008800U) /* 0xFA008800 */
 
-#endif /* BFN_F5_GBI_H */
+#endif /* RS_F5_GBI_H */

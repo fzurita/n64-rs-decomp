@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/io/overlay_dma (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/overlay_dma (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

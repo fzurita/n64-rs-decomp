@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/ui/ui_backdrop (30 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: frontend/ui_backdrop (30 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 

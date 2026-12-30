@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/barkhesh (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/barkhesh (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_barkhesh_init_flag;

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/snd_synthapi_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: musyx/snd_synthapi_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "rs_constants.h"
 

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/io/drive_mount (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/drive_mount (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "f5_main_types.h"
 #include "f5_main_ext_types.h"

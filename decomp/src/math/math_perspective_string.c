@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/math/math_perspective_string (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: math/math_perspective_string (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 strlen(const u8 *);

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/sys/engine_boot_early (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: sys/engine_boot_early (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/world/save_eeprom (41 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/save_eeprom (41 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 
@@ -34,7 +34,7 @@ typedef struct {
     u8 controlScheme;
     u8 language;
     u8 pilotName[4];
-    u8 unk0B;
+    u8 pad0B;
     u32 cheatFlags[1];
     union {
         s32 flags;
@@ -47,13 +47,13 @@ typedef struct {
             u32 sfxOff : 1;
             u32 speechOff : 1;
             u32 noSubtitles : 1;
-            u32 unkBit5 : 2;
+            u32 reservedBit5 : 2;
             u32 mono : 1;
-            u32 unkBit8 : 24;
+            u32 reservedBit8 : 24;
 #else
-            u32 unkBit8 : 24;
+            u32 reservedBit8 : 24;
             u32 mono : 1;
-            u32 unkBit5 : 2;
+            u32 reservedBit5 : 2;
             u32 noSubtitles : 1;
             u32 speechOff : 1;
             u32 sfxOff : 1;
@@ -65,14 +65,14 @@ typedef struct {
     u8 demoIndex;
     u8 demoSet;
     u8 inputLocked;
-    u8 unk17;
+    u8 pad17;
     u32 progressFlags[2];
     u8 vol[3];
     u8 expansionPak;
-    u8 unk24[4];
+    u8 reserved24[4];
     s32 nabooKey;
     u8 eepromError;
-    u8 unk2D[3];
+    u8 pad2D[3];
 } GameInfoSave;
 
 typedef struct {

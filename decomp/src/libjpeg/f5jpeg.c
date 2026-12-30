@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/libjpeg/f5jpeg (21 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: libjpeg/f5jpeg (21 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 enum JpegMarker {

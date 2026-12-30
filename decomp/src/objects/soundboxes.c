@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/objects/soundboxes (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: objects/soundboxes (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

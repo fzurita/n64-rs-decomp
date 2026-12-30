@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/craft_thruster_fx (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: fx/craft_thruster_fx (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/sfx_spawners (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: fx/sfx_spawners (14 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

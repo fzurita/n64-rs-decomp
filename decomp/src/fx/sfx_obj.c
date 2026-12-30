@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/gfx/sfx_obj (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: fx/sfx_obj (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "rs_enums.h"
 

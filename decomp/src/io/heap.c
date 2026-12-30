@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/io/heap (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/heap (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

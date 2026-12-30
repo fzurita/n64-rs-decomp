@@ -1,5 +1,5 @@
-#ifndef BFN_N64_HW_H
-#define BFN_N64_HW_H
+#ifndef RS_N64_HW_H
+#define RS_N64_HW_H
 
 /*
  * Standard N64 R4300 MIPS memory-segment constants and RCP hardware MMIO
@@ -104,4 +104,4 @@
 #define IO_READ(addr)        (*(vu32 *)((u32)(addr) | KSEG1))
 #define IO_WRITE(addr, data) (*(vu32 *)((u32)(addr) | KSEG1) = (u32)(data))
 
-#endif /* BFN_N64_HW_H */
+#endif /* RS_N64_HW_H */

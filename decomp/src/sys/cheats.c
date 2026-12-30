@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/text2/frontend/cheats (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: sys/cheats (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 

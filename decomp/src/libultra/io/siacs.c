@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/libultra/io/siacs (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: libultra/io/siacs (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 __osSiAccessQueueEnabled;

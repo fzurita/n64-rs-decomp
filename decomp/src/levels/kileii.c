@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/kileii (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/kileii (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 k_kileii_cut_cam_2;

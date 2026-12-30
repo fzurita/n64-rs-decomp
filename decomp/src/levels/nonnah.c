@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/nonnah (23 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/nonnah (23 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_nonnah_site1_cutscene_done;

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/water_spray_fx (29 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: fx/ground_fx (29 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"

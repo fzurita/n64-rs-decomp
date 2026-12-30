@@ -1,4 +1,4 @@
-/* Object generator handler (ovl0/objects/objgenerator) */
+/* Object generator handler (objects/objgenerator) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

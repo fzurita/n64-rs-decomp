@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/fest (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/fest (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_fest_music_phase1_done;

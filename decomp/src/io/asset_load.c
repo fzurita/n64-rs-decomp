@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/fx/asset_load (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/asset_load (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_data_drive;

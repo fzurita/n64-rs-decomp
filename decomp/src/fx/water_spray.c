@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/game/quad_particles (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: fx/water_spray (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

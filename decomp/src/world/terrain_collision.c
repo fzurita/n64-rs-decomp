@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/sys/collision (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: world/terrain_collision (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "f5_fpu_intrinsics.h"
 #include "types.h"
 

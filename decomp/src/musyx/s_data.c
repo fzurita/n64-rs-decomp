@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/s_data (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: musyx/s_data (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
 

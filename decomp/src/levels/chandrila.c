@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/chandrila (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/chandrila (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern f32 g_chandrila_train_music_timer;

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl1/world/medal_info (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: frontend/medal_info (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef struct {

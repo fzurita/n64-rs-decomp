@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/hw_pitch (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: musyx/hw_pitch (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "rs_constants.h"
 

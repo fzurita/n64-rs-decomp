@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/musyx/runtime/seq (31 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: musyx/seq (31 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
 #include "rs_constants.h"

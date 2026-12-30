@@ -1,5 +1,5 @@
-#ifndef IJIM_TYPES_H
-#define IJIM_TYPES_H
+#ifndef RS_BASE_TYPES_H
+#define RS_BASE_TYPES_H
 
 typedef unsigned char u8;
 typedef signed char s8;

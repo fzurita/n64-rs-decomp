@@ -1,9 +1,9 @@
-#ifndef BFN_CONSTANTS_H
-#define BFN_CONSTANTS_H
+#ifndef RS_CONSTANTS_H
+#define RS_CONSTANTS_H
 
 /*
  * Common sentinel values, IEEE-754 single-precision math/trig constants,
- * and fixed-point scale factors for BFN64 (NNAE, N64).
+ * and fixed-point scale factors for Star Wars: Rogue Squadron (NRSE, N64).
  *
  * All float macros preserve the exact IEEE-754 single-precision bit pattern
  * emitted in the retail ROM so GCC 2.95.1 / IDO 5.3 codegen stays byte-exact.
@@ -31,4 +31,4 @@
 #define FX_INV_4096         0.00024414062f   /* 1 / 4096  (2^-12) */
 #define FX_INV_32768        0.000030517578f  /* 1 / 32768 (2^-15) */
 
-#endif /* BFN_CONSTANTS_H */
+#endif /* RS_CONSTANTS_H */

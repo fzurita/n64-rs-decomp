@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/text2/objects/worldobjects (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: objects/worldobjects (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

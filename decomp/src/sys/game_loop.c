@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/io/motor_rumble (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: sys/game_loop (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
 

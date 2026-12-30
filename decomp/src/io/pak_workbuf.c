@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/io/pak_workbuf (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/pak_workbuf (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 typedef enum PakPfsErr {

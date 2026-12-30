@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/math/math_lib (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: math/math_lib (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

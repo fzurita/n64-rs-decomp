@@ -1,6 +1,6 @@
 /* Win32 MinGW <execinfo.h> shim (used only by cross toolchain via -isystem). */
-#ifndef BFN_WIN32_SHIM_EXECINFO_H
-#define BFN_WIN32_SHIM_EXECINFO_H
+#ifndef RS_WIN32_SHIM_EXECINFO_H
+#define RS_WIN32_SHIM_EXECINFO_H
 
 #include <stdio.h>
 #include <stddef.h>
@@ -26,4 +26,4 @@ static __inline__ void backtrace_symbols_fd(void *const *buffer, int size, int f
     (void)fd;
 }
 
-#endif /* BFN_WIN32_SHIM_EXECINFO_H */
+#endif /* RS_WIN32_SHIM_EXECINFO_H */

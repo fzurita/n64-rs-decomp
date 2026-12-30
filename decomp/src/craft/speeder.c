@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/rs3d/camera_core (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: craft/speeder (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

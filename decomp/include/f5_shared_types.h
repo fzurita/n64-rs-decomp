@@ -1,6 +1,6 @@
 /* f5_shared_types.h - Cross-segment canonical Factor 5 engine structs shared by main and overlay TUs. */
-#ifndef IJIM_F5_SHARED_TYPES_H
-#define IJIM_F5_SHARED_TYPES_H
+#ifndef RS_F5_SHARED_TYPES_H
+#define RS_F5_SHARED_TYPES_H
 
 #include "types.h"
 
@@ -137,25 +137,4 @@ typedef enum EngineNextState {
     ENGINE_STATE_TEAM_PHOTO    = 7
 } EngineNextState;
 
-/* Retail level indices (mode_cell_ptr: l00..l16) */
-typedef enum LevelId {
-    LEVEL_ID_CANYONLANDS = 0,
-    LEVEL_ID_BABYLON     = 1,
-    LEVEL_ID_TIANSHAN    = 2,
-    LEVEL_ID_SHAMBHALA   = 3,
-    LEVEL_ID_LAGOON      = 4,
-    LEVEL_ID_VOLCANO     = 5,
-    LEVEL_ID_TEMPLE      = 6,
-    LEVEL_ID_JEEP        = 7,
-    LEVEL_ID_TEOTIHUACAN = 8,
-    LEVEL_ID_OLMEC       = 9,
-    LEVEL_ID_VIP         = 10,
-    LEVEL_ID_MEROE       = 11,
-    LEVEL_ID_SOLOMON     = 12,
-    LEVEL_ID_NUB         = 13,
-    LEVEL_ID_INFERNAL    = 14,
-    LEVEL_ID_AETHERIUM   = 15,
-    LEVEL_ID_PERU        = 16
-} LevelId;
-
-#endif
+#endif /* RS_F5_SHARED_TYPES_H */

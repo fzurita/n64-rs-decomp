@@ -1,11 +1,11 @@
 /* pc_config.h — [ws5Pack] persistent user config for pc_port_boot.
  *
- * File: `ijim_pc.cfg`, INI-style `key=value` lines (`#` comments).
+ * File: `rs_pc.cfg`, INI-style `key=value` lines (`#` comments).
  * Discovery (first existing wins):
  *   1. $IJIM_PC_CONFIG (explicit path; "off"/"none"/"0" disables config)
- *   2. <exe_dir>/ijim_pc.cfg            (portable deploy subdir)
- *   3. $XDG_CONFIG_HOME/ijim/ijim_pc.cfg else ~/.config/ijim/ijim_pc.cfg
- *      (Windows: %LOCALAPPDATA%\ijim\ijim_pc.cfg)
+ *   2. <exe_dir>/rs_pc.cfg              (portable deploy subdir)
+ *   3. $XDG_CONFIG_HOME/rs64/rs_pc.cfg else ~/.config/rs64/rs_pc.cfg
+ *      (Windows: %LOCALAPPDATA%\rs64\rs_pc.cfg)
  * Absent file => built-in defaults, which preserve pre-ws5Pack behavior
  * exactly (headless determinism untouched; verified by virtsig legs).
  *
@@ -20,7 +20,7 @@
  * ints) for buttons a b z start l r cu cd cl cr and stick
  * stick_up/down/left/right (keyboard only).
  * Save: pc_config_save() writes atomically (tmp sibling + rename) to
- * the loaded path, else <exe_dir>/ijim_pc.cfg.
+ * the loaded path, else <exe_dir>/rs_pc.cfg.
  */
 #ifndef PC_CONFIG_H
 #define PC_CONFIG_H

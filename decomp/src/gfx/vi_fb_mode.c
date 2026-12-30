@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/gfx/vi_fb_mode (26 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: gfx/vi_fb_mode (26 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "f5_main_types.h"

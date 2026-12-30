@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/engine/ui/pad_input (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/pad_input (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 

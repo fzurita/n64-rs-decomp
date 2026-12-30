@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: main/text2/hal/asys (16 TUs, profile=kmc_o2_r4k_g32_asn64) */
+/* Merged Pure-C TU: gfx/asys (16 TUs, profile=kmc_o2_r4k_g32_asn64) */
 #include "types.h"
 #include "rs_types.h"
 

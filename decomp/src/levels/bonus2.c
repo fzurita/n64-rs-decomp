@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/bonus2 (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/bonus2 (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 Script_AddEvent(s32, u8, u8, u8, s32);

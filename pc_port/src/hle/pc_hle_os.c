@@ -94,9 +94,9 @@ void pc_queue_unlock(void)
 #define PC_KUSEG_END              0x80000000u
 #define PC_BYTE_MASK              0xFF
 
-extern uint32_t os_run_queue;          /* data_symbols.S: BFN 0x4004ecc8 */
-extern uint32_t os_running_thread;     /* data_symbols.S: BFN 0x4004ecd0 */
-extern uint32_t __OSGlobalIntMask;     /* data_symbols.S: BFN 0x4004ec50 */
+extern uint32_t os_run_queue;          /* data_symbols.S */
+extern uint32_t os_running_thread;     /* data_symbols.S */
+extern uint32_t __OSGlobalIntMask;     /* data_symbols.S */
 
 /* os_disable_interrupts — os_disable_interrupts.s:3-9:
  * SR &= ~2 (clear IE), return old SR & 1. */

@@ -1,4 +1,4 @@
-/* Merged Pure-C TU: ovl0/levels/moseisley (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: levels/moseisley (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
 extern s32 g_moseisley_intro_started;
