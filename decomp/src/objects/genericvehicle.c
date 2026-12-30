@@ -18,18 +18,6 @@ typedef enum VehicleState {
 } VehicleState;
 
 typedef struct {
-    u8 pad0[0x198];
-    u16 myId;
-} VehicleAi;
-typedef struct {
-    u8 pad0[0x4];
-    f32 offsFwd;
-    u8 pad8[0x8];
-    f32 heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} Shadow;
-typedef struct {
     f32 enable;
     f32 heightShift;
     f32 length;
@@ -40,9 +28,7 @@ typedef struct {
     u16 type;
 } VehicleShadowDef;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x28];
     F5_PTR_CELL(void) modelName;
@@ -78,7 +64,7 @@ typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(VehicleActor) actor;
-    F5_PTR_CELL(VehicleAi) ai;
+    F5_PTR_CELL(AiRec) ai;
     s16 kind;
     s16 state;
     f32 radius;
@@ -188,7 +174,7 @@ void Vehicle_SpawnEffects(GenvVars *fx) {
     s32 i;
     s32 count;
 
-    actor_local_to_world_pos(F5_PTR_GET(fx->ai, VehicleAi)->myId, &hitDir, 0);
+    actor_local_to_world_pos(F5_PTR_GET(fx->ai, AiRec)->myId, &hitDir, 0);
     coll_model_world_center_get(F5_PTR_GET(fx->inst, void), &center);
     switch (fx->kind) {
     case VEHICLE_LIGHT:
@@ -259,16 +245,16 @@ s32 Vehicle_Handler(GameObj *obj, u16 msg, void *data) {
             F5_PTR_SET(genv->actor, VehicleActor, a);
             F5_PTR_SET(genv->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->modelName, void)));
             genv->kind = a->kind;
-            genv->body.pos.x = a->pos.x;
-            genv->body.pos.y = a->pos.y;
-            genv->body.pos.z = a->pos.z;
-            pose_set_euler(genv, a->euler.x, a->euler.y, a->euler.z);
+            genv->body.pos.x = a->hdr.pos.x;
+            genv->body.pos.y = a->hdr.pos.y;
+            genv->body.pos.z = a->hdr.pos.z;
+            pose_set_euler(genv, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
             genv->body.vel.x = genv->body.vel.y = genv->body.vel.z = 0.0f;
             genv->scale = a->scale.x;
             hal_MtxSetScale(F5_PTR_GET(genv->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-            sincos_rotate_buffer_scaled(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(F5_PTR_GET(genv->inst, ModelInst)->local, a->euler.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(genv->inst, ModelInst)->local, a->hdr.euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(genv->inst, ModelInst)->local, a->hdr.euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(genv->inst, ModelInst)->local, a->hdr.euler.z);
             vec3_add_inplace(F5_PTR_GET(genv->inst, ModelInst)->local, genv->body.pos.x, genv->body.pos.y, genv->body.pos.z);
             genv->radius = F5_PTR_GET(F5_PTR_GET(genv->inst, ModelInst)->def, ModelDef)->boundRadius * genv->scale;
             F5_PTR_SET(obj->frame, void, genv);

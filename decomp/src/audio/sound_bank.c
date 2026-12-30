@@ -1,17 +1,19 @@
 /* Merged Pure-C TU: main/engine/audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
-#include "rs_math.h"
 typedef struct { s32 id; F5_PTR_CELL(void) data; } LoadedSongSlot;
 typedef struct { s32 id; F5_PTR_CELL(char) name; } SongNameEntry;
 typedef struct {
-    u8 pad0[0x2C];
+    CamMode header;
+    u8 pad08[0x20];
+    f32 rightX;
     f32 downX;
     f32 dirX;
-    u8 pad34[4];
+    f32 rightY;
     f32 downY;
     f32 dirY;
-    u8 pad40[4];
+    f32 rightZ;
     f32 downZ;
     f32 dirZ;
     Vec3f pos;

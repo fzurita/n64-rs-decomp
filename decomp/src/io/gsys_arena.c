@@ -7,12 +7,6 @@ typedef struct HeapBlock {
     s32 size;
     F5_PTR_CELL(s32) owner;
 } HeapBlock;
-typedef struct MemNode {
-    F5_PTR_CELL(struct MemNode) next;
-    F5_PTR_CELL(struct MemNode) prev;
-    u32 size;
-    s32 flags;
-} MemNode;
 
 extern F5_PTR_CELL(HeapBlock) g_ArenaHead;
 extern F5_PTR_CELL(HeapBlock) g_ArenaEnd;
@@ -48,29 +42,29 @@ s32 gsys_ArenaGetFree(void) {
 }
 
 void *gsys_ArenaAlloc(s32 size, s32 flags) {
-    MemNode *cur;
+    HeapBlock *cur;
     u32 need;
     void *ret;
 
     if (F5_PTR_GET(g_ArenaHead, HeapBlock) != NULL) {
-        cur = (MemNode *)F5_PTR_GET(g_ArenaHead, HeapBlock);
+        cur = F5_PTR_GET(g_ArenaHead, HeapBlock);
         need = ((size + 0xF) & ~0xF) + 0x10;
-        while (F5_PTR_GET(cur->next, MemNode) != NULL) {
-            if (cur->size >= need && cur->flags == 0) {
-                MemNode *split = (MemNode *)((u8 *)cur + need);
+        while (F5_PTR_GET(cur->next, HeapBlock) != NULL) {
+            if ((u32)cur->size >= need && F5_PTR_GET(cur->owner, s32) == NULL) {
+                HeapBlock *split = (HeapBlock *)((u8 *)cur + need);
                 ret = cur + 1;
-                split->size = cur->size - need;
-                F5_PTR_SET(split->prev, MemNode, cur);
-                F5_PTR_SET(split->next, MemNode, F5_PTR_GET(cur->next, MemNode));
-                split->flags = 0;
+                split->size = (u32)cur->size - need;
+                F5_PTR_SET(split->prev, HeapBlock, cur);
+                F5_PTR_SET(split->next, HeapBlock, F5_PTR_GET(cur->next, HeapBlock));
+                F5_PTR_SET(split->owner, s32, NULL);
                 g_ArenaFree -= need;
-                F5_PTR_SET(F5_PTR_GET(cur->next, MemNode)->prev, MemNode, cur);
+                F5_PTR_SET(F5_PTR_GET(cur->next, HeapBlock)->prev, HeapBlock, cur);
                 cur->size = need;
-                cur->flags = flags;
-                F5_PTR_SET(cur->next, MemNode, split);
+                F5_PTR_SET(cur->owner, s32, F5_PTR(s32, flags));
+                F5_PTR_SET(cur->next, HeapBlock, split);
                 goto done;
             }
-            cur = F5_PTR_GET(cur->next, MemNode);
+            cur = F5_PTR_GET(cur->next, HeapBlock);
         }
         ret = NULL;
 done:

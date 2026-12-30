@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: ovl0/main/songmgr (26 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 typedef enum SongIndexSpecial {
@@ -14,20 +15,6 @@ typedef enum SongBoxSlot {
     BOX_SONG_LEAVE    = 3
 } SongBoxSlot;
 
-typedef struct {
-    s32 handle;     /* 0x00 */
-    u16 groupId;    /* 0x04 */
-    u16 songId;     /* 0x06 */
-    u8 vol;       /* 0x09 */
-    s16 active;     /* 0x0A */
-    u8 flagC;       /* 0x0C */
-    u8 flagD;       /* 0x0D */
-    u8 resume;      /* 0x0E */
-    u8 flagF;       /* 0x0F */
-    u16 fadeOut;    /* 0x10 */
-    u16 fadeIn;     /* 0x12 */
-    u8 pad_14[0x10];/* 0x14..0x23 */
-} SongInfo;
 typedef struct {
     s32 key;        /* 0x00 */
     s32 handle;     /* 0x04 */
@@ -61,12 +48,6 @@ typedef struct {
     s32 pad14[4];
 } SongEntry;
 typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
-    u8 pad8[0x14];
-} StackEntry;
-typedef struct {
     u16 groupId;
     u16 songId;
     u8 volume;
@@ -94,13 +75,6 @@ typedef struct {
     s32 sid;
     u16 groupId;
     u16 songId;
-    u8 volume;
-    u16 songIndex;
-} SavedSongEntry;
-typedef struct {
-    s32 sid;
-    u16 groupId;
-    u16 songId;
     u16 songIndex;
     u8 volume;
     u8 padB[0x11];
@@ -111,12 +85,6 @@ typedef struct {
     u16 resId;
     s16 next;
 } SongSortNode;
-typedef struct {
-    u8 pad0[0x34];
-    s32 flags;
-    u8 pad38[4];
-    u32 deps[4];
-} LevelSongObj;
 typedef struct {
     u8 pad0[0x30];
     u32 count;
@@ -145,27 +113,16 @@ typedef struct {
     u8 condCounterIdx;
     s32 condCounterVal;
 } MusicBoxParams;
-typedef struct { s32 key; s32 handle; s32 age; s32 muted; } SongSlot;
 typedef struct {
-    u8 pad0[0x3C];
+    LevelActor base;
+    Vec3f boxSize;
+    s32 flags;
+    u32 pad38;
     s32 songs[4];
     s32 pad4C;
     f32 fadeIn;
     f32 fadeOut;
 } TriggerBox;
-typedef struct {
-    s32 sid;
-    s16 groupId;
-    u16 songId;
-    s8 volume;
-    s16 songIndex;
-    s8 stopOld;
-    s8 muteOld;
-    s8 resumeCached;
-    s8 startMuted;
-    s16 fadeOut;
-    s16 fadeIn;
-} SongReq;
 
 extern u8 g_smCrossfading;
 extern u8 g_smStopping;
@@ -766,19 +723,19 @@ void SongMgr_LoadLevelSongs(void) {
     used = heap_alloc(total, 0);
     mem_fill_byte_fast(used, 0, total);
     for (i = 0; (u32)i < F5_PTR_GET(g_TrigGrid, LevelSongTable)->count; i++) {
-        LevelSongObj *obj = F5_PTR_IDX_LOAD(F5_PTR_GET(g_TrigGrid, LevelSongTable)->objs, i, LevelSongObj);
+        TriggerBox *obj = F5_PTR_IDX_LOAD(F5_PTR_GET(g_TrigGrid, LevelSongTable)->objs, i, TriggerBox);
         if ((obj->flags & 0x80) != 0) {
-            if (obj->deps[0] >= 2) {
-                used[obj->deps[0] - 2] = 1;
+            if ((u32)obj->songs[0] >= 2U) {
+                used[(u32)obj->songs[0] - 2] = 1;
             }
-            if (obj->deps[1] >= 2) {
-                used[obj->deps[1] - 2] = 1;
+            if ((u32)obj->songs[1] >= 2U) {
+                used[(u32)obj->songs[1] - 2] = 1;
             }
-            if (obj->deps[2] >= 2) {
-                used[obj->deps[2] - 2] = 1;
+            if ((u32)obj->songs[2] >= 2U) {
+                used[(u32)obj->songs[2] - 2] = 1;
             }
-            if (obj->deps[3] >= 2) {
-                used[obj->deps[3] - 2] = 1;
+            if ((u32)obj->songs[3] >= 2U) {
+                used[(u32)obj->songs[3] - 2] = 1;
             }
         }
     }

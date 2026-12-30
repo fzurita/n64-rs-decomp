@@ -32,32 +32,7 @@ typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
-    u8 pad0[0x198];
-    u16 obj_id;
-} ObjAI;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 quat[4];
-    Vec3f trans;
-} NodeInfo;
-typedef struct {
-    u8 pad0[4];
-    f32 offsFwd;
-    u8 pad8[8];
-    union {
-        f32 f;
-        s32 raw;
-    } heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} ShadowObj;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f rot;
+    LevelActor hdr;
     Vec3f scale;
     u8 zones[0x6C - 0x34];
     s32 health[1];
@@ -85,12 +60,8 @@ typedef struct {
     f32 aimTurn[1];
 } AtstActor;
 typedef struct {
-    u8 pad0[2];
-    u8 noHealth;
-} AppearObj;
-typedef struct {
     F5_PTR_CELL(u8) name;
-    F5_PTR_CELL(AppearObj) appearObj;
+    F5_PTR_CELL(LevelActor) appearObj;
     F5_PTR_CELL(Vec3f) appearPos;
     F5_PTR_CELL(AtstActor) cloneParam;
 } SpawnAltParams;
@@ -107,19 +78,15 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 typedef struct {
-    u8 pad0[0x28];
-    Mat3x4 view;
-} ViewportCam;
-typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(AtstActor) actor;
-    F5_PTR_CELL(ObjAI) ai;
+    F5_PTR_CELL(AiRec) ai;
     F5_PTR_CELL(ModelNode) tnode_Body;
     F5_PTR_CELL(ModelNode) tnode_Guns;
-    F5_PTR_CELL(NodeInfo) headInfo;
-    F5_PTR_CELL(NodeInfo) gunsInfo;
-    F5_PTR_CELL(ShadowObj) shadow;
+    F5_PTR_CELL(ModelNodeInfo) headInfo;
+    F5_PTR_CELL(ModelNodeInfo) gunsInfo;
+    F5_PTR_CELL(Shadow) shadow;
     f32 radius;
     f32 scale;
     f32 yaw;
@@ -197,8 +164,8 @@ typedef struct {
     F5_PTR_CELL(ModelInst) model;
     F5_PTR_CELL(ModelNode) part1;
     F5_PTR_CELL(ModelNode) part2;
-    F5_PTR_CELL(NodeInfo) part1_def;
-    F5_PTR_CELL(NodeInfo) part2_def;
+    F5_PTR_CELL(ModelNodeInfo) part1_def;
+    F5_PTR_CELL(ModelNodeInfo) part2_def;
     f32 scale;
     f32 yaw;
     f32 pitch;
@@ -264,7 +231,7 @@ extern s32 g_CurrentLevelId;
 extern s32 g_atst_lod_dist_lores;
 extern u8 g_InFrontend;
 extern s32 g_HeightCache;
-extern F5_PTR_CELL(ViewportCam) g_ViewCamera;
+extern F5_PTR_CELL(f32) g_ViewCamera;
 extern u16 g_ObjListIds[];
 extern u16 g_ObjListMisc;
 extern u16 g_ObjListSolid;
@@ -338,7 +305,7 @@ extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
 extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
 extern void asys_Free(s32);
 extern void asys_DisableTrack(s32);
-extern void Ai_SaveState(ObjAI *, AtstActor *);
+extern void Ai_SaveState(AiRec *, AtstActor *);
 extern s32 asys_EnableTrack(s32, s32);
 extern void asys_SetLength(s32, f32);
 extern float fabsf(float);
@@ -675,9 +642,9 @@ void Atst_SwapModel(AtstVars *obj) {
         hob_inst_destroy(F5_PTR_GET(obj->inst, ModelInst));
         F5_PTR_SET(obj->inst, ModelInst, hob_inst_create("atstdest"));
         pose_to_mtx34_scaled(F5_PTR_GET(obj->inst, ModelInst)->local, obj, obj->scale);
-        F5_PTR_SET(((GameObj *)Obj_Get(F5_PTR_GET(obj->ai, ObjAI)->obj_id))->inst, void, F5_PTR_GET(obj->inst, ModelInst));
+        F5_PTR_SET(((GameObj *)Obj_Get(F5_PTR_GET(obj->ai, AiRec)->myId))->inst, void, F5_PTR_GET(obj->inst, ModelInst));
         obj->state = 2;
-        Ai_SaveState(F5_PTR_GET(obj->ai, ObjAI), F5_PTR_GET(obj->actor, AtstActor));
+        Ai_SaveState(F5_PTR_GET(obj->ai, AiRec), F5_PTR_GET(obj->actor, AtstActor));
         break;
     case ATST_WRECK_DECAL:
         shadow_spawn_static_decal(obj, obj->scale * 1.75f, obj->scale * 2.25f, 0xC);
@@ -751,7 +718,7 @@ static __inline__ s32 update_follow(AtstVars *atst) {
     return ret;
 }
 
-static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
+static __inline__ void node_mtx_begin(f32 *m, ModelNodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -760,15 +727,15 @@ static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
         matrix_scale_mul(m, info->scale.x, info->scale.y, info->scale.z);
     }
     if (info->flags & 4) {
-        quat_to_matrix_convert_b(m, info->quat);
+        quat_to_matrix_convert_b(m, info->rot);
     }
 }
 
-static __inline__ void node_mtx_end(f32 *m, NodeInfo *info) {
+static __inline__ void node_mtx_end(f32 *m, ModelNodeInfo *info) {
     if ((info->flags & 9) == 9) {
-        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if (info->flags & 1) {
         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
@@ -789,14 +756,14 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
         gameObj->flags |= 0x100;
         if ((gameObj->flags & 0x20) == 0) {
             F5_PTR_SET(atst->actor, AtstActor, a);
-            atst->body.pos.x = a->pos.x;
-            atst->body.pos.y = a->pos.y;
-            atst->body.pos.z = a->pos.z;
+            atst->body.pos.x = a->hdr.pos.x;
+            atst->body.pos.y = a->hdr.pos.y;
+            atst->body.pos.z = a->hdr.pos.z;
             pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
         } else {
             a = F5_PTR_GET(alt->cloneParam, AtstActor);
             F5_PTR_SET(atst->actor, AtstActor, a);
-            if (F5_PTR_GET(alt->appearObj, AppearObj)->noHealth == 3) {
+            if (F5_PTR_GET(alt->appearObj, LevelActor)->noHealth == 3) {
                 atst->body.pos = *F5_PTR_GET(alt->appearPos, Vec3f);
                 pathName = F5_PTR_GET(alt->name, u8);
             } else {
@@ -809,15 +776,15 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
         health = *(&F5_PTR_GET(atst->actor, AtstActor)->health[g_Difficulty]);
         F5_PTR_SET(atst->inst, ModelInst, hob_inst_create((health > 0) ? "atst" : "atstdest"));
         F5_PTR_SET(F5_PTR_GET(atst->inst, ModelInst)->lodDist, void, (g_ExpansionPakPresent[0] != 0) ? (void *)&g_atst_lod_dist_hires : (void *)&g_atst_lod_dist_lores);
-        pose_set_euler(atst, a->rot.x, a->rot.y, a->rot.z);
+        pose_set_euler(atst, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         atst->body.vel.x = atst->body.vel.y = atst->body.vel.z = 0.0f;
         inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atst->inst, ModelInst)->def, ModelDef)->boundingRadius;
         atst->scale = inv * a->scale.x;
         atst->gunHeight = (atst->scale / 0.25f) * -0.520477f;
         hal_MtxSetScale(F5_PTR_GET(atst->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(atst->inst, ModelInst)->local, a->rot.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(atst->inst, ModelInst)->local, a->rot.y);
-        rot_matrix_angle_fill(F5_PTR_GET(atst->inst, ModelInst)->local, a->rot.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(atst->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(atst->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(atst->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(atst->inst, ModelInst)->local, atst->body.pos.x, atst->body.pos.y, atst->body.pos.z);
         F5_PTR_SET(gameObj->frame, void, atst);
         F5_PTR_SET(gameObj->inst, void, F5_PTR_GET(atst->inst, ModelInst));
@@ -847,11 +814,11 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
         atst->pitch = 0.0f;
         atst->farTicks = 0;
         atst->turnSoundOn = 0;
-        F5_PTR_SET(atst->shadow, ShadowObj, shadow_mesh_alloc(atst->scale * 0.7f, atst->scale * 0.9f, 0xA));
-        F5_PTR_GET(atst->shadow, ShadowObj)->fadeHeight = 1.0f;
-        F5_PTR_GET(atst->shadow, ShadowObj)->offsFwd = atst->scale * -0.65f;
-        F5_PTR_GET(atst->shadow, ShadowObj)->heightShift.f = 0.0f;
-        F5_PTR_GET(atst->shadow, ShadowObj)->maxAlpha = 0.6f;
+        F5_PTR_SET(atst->shadow, Shadow, shadow_mesh_alloc(atst->scale * 0.7f, atst->scale * 0.9f, 0xA));
+        F5_PTR_GET(atst->shadow, Shadow)->fadeHeight = 1.0f;
+        F5_PTR_GET(atst->shadow, Shadow)->offsFwd = atst->scale * -0.65f;
+        F5_PTR_GET(atst->shadow, Shadow)->heightShift = 0.0f;
+        F5_PTR_GET(atst->shadow, Shadow)->maxAlpha = 0.6f;
         actor_ai_create(&atst->ai, 0, gameObj, Atst_OnAiReset, (msg != 1) ? (void *)alt : NULL);
         if (health > 0) {
             if (*pathName != '-') {
@@ -891,8 +858,8 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
             atst->turnSoundOn = 0;
             _sndRemoveEmitter(atst->turnSound);
         }
-        if (F5_PTR_GET(atst->shadow, ShadowObj) != NULL) {
-            heap_free(F5_PTR_GET(atst->shadow, ShadowObj));
+        if (F5_PTR_GET(atst->shadow, Shadow) != NULL) {
+            heap_free(F5_PTR_GET(atst->shadow, Shadow));
         }
         if (atst->center != 0xFFFF) {
             actor_destroy(atst->center);
@@ -997,12 +964,12 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
                 Vec3f from;
                 Vec3f delta;
                 f32 *m;
-                NodeInfo *info;
+                ModelNodeInfo *info;
 
                 target.x = atst->body.pos.x - (atst->body.fwd.x * atst->scale * 0.3f);
                 target.y = atst->body.pos.y - (atst->scale * 2.6f);
                 target.z = atst->body.pos.z - (atst->body.fwd.z * atst->scale * 0.3f);
-                m = F5_PTR_GET(g_ViewCamera, ViewportCam)->view.m;
+                m = F5_PTR_GET(g_ViewCamera, f32) + 10;
                 from.x = m[9];
                 from.y = m[10];
                 from.z = m[11];
@@ -1019,7 +986,7 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
                 hal_MtxMul(&node, &rot, m);
 
                 m = F5_PTR_GET(atst->tnode_Guns, ModelNode)->local;
-                info = F5_PTR_GET(atst->gunsInfo, NodeInfo);
+                info = F5_PTR_GET(atst->gunsInfo, ModelNodeInfo);
                 node_mtx_begin(m, info);
                 vec3_add_inplace(m, 0.0f, 0.0f, atst->recoil * 8.0f);
                 node_mtx_end(m, info);
@@ -1036,8 +1003,8 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
             hob_inst_release_slot(F5_PTR_GET(atst->inst, ModelInst));
             pose_to_mtx34_scaled(F5_PTR_GET(atst->inst, ModelInst)->local, atst, atst->scale);
         }
-        if (F5_PTR_GET(atst->shadow, ShadowObj) != NULL) {
-            shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), atst, F5_PTR_GET(atst->shadow, ShadowObj));
+        if (F5_PTR_GET(atst->shadow, Shadow) != NULL) {
+            shadow_mesh_submit(F5_PTR_GET(args->drawList[1], void), F5_PTR_GET(args->view, void), atst, F5_PTR_GET(atst->shadow, Shadow));
         }
         break;
     }
@@ -1062,10 +1029,10 @@ s32 Atst_Handler(GameObj *gameObj, u16 msg, void *param) {
             }
             if (ai_sub_hp(F5_PTR_GET(atst->ai, void), hit->damage) <= 0) {
                 Atst_SwapModel(atst);
-                if (F5_PTR_GET(atst->shadow, ShadowObj) != NULL) {
-                    heap_free(F5_PTR_GET(atst->shadow, ShadowObj));
+                if (F5_PTR_GET(atst->shadow, Shadow) != NULL) {
+                    heap_free(F5_PTR_GET(atst->shadow, Shadow));
                 }
-                F5_PTR_SET(atst->shadow, ShadowObj, NULL);
+                F5_PTR_SET(atst->shadow, Shadow, NULL);
                 actor_list_remove(atst->targetNode, gameObj);
                 actor_list_remove(atst->sideNode, gameObj);
                 if (atst->radarNode != 0xFFFF) {
@@ -1508,7 +1475,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
         CraftVars *pc = &g_PlayerCraftVars[0];
         switch (msg) {
         case MSG_CREATE: {
-            ShadowObj *sh;
+            Shadow *sh;
             f32 rate;
             F5_PTR_SET(data->saved_cam, void, heap_alloc(0x168, 0));
             c_memcpy(F5_PTR_GET(data->saved_cam, void), g_craft_cam_table_xwing, 0x168);
@@ -1533,7 +1500,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
             data->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->boundingRadius) * 0.2f;
             sh = shadow_mesh_alloc(0.18f, 0.18f, 0xA);
             sh->fadeHeight = 1.0f;
-            sh->heightShift.raw = 0;
+            sh->heightShift = 0.0f;
             sh->offsFwd = -0.08f;
             sh->maxAlpha = 0.5f;
             F5_PTR_SET(pc->shadow, void, sh);
@@ -1587,7 +1554,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
             if (data->saved_flag != 0) {
                 g_GameInfo.cheatFlags |= 0x80;
             }
-            heap_free(F5_PTR_GET(pc->shadow, ShadowObj));
+            heap_free(F5_PTR_GET(pc->shadow, Shadow));
             hob_inst_destroy(F5_PTR_GET(pc->inst, ModelInst));
             hud_target_emitter_cleanup();
             return 1;
@@ -1644,7 +1611,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
         case MSG_DRAW: {
             DrawMsgArgs *da = (DrawMsgArgs *)param;
             if (data->hp > 0) {
-                NodeInfo *pd;
+                ModelNodeInfo *pd;
                 f32 *pm;
 
                 asys_Apply(data->anim_inst);
@@ -1654,7 +1621,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
                 c_memcpy(&nodeMtx, pm, 0x30);
                 hal_MtxMul(&nodeMtx, &u.rot, pm);
 
-                pd = F5_PTR_GET(data->part2_def, NodeInfo);
+                pd = F5_PTR_GET(data->part2_def, ModelNodeInfo);
                 pm = F5_PTR_GET(data->part2, ModelNode)->local;
                 hal_MtxIdentity(pm);
                 if (pd->flags & 1) {
@@ -1664,13 +1631,13 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
                     matrix_scale_mul(pm, pd->scale.x, pd->scale.y, pd->scale.z);
                 }
                 if (pd->flags & 4) {
-                    quat_to_matrix_convert_b(pm, pd->quat);
+                    quat_to_matrix_convert_b(pm, pd->rot);
                 }
                 vec3_add_inplace(pm, 0.0f, 0.0f, data->recoil_z * 8.0f);
                 if ((pd->flags & 9) == 9) {
-                    vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+                    vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
                 } else if ((pd->flags & 9) == 8) {
-                    vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+                    vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
                 } else if (pd->flags & 1) {
                     vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
                 }
@@ -1685,7 +1652,7 @@ s32 PlayerAtst_Handler(GameObj *obj, u16 msg, void *param) {
                         actor_send_msg(data->fire_obj, 0xE, param);
                     }
                     if (!(pc->statusFlags & 0x80)) {
-                        shadow_mesh_submit(F5_PTR_GET(da->drawList[1], void), F5_PTR_GET(da->view, void), &pc->pos, F5_PTR_GET(pc->shadow, ShadowObj));
+                        shadow_mesh_submit(F5_PTR_GET(da->drawList[1], void), F5_PTR_GET(da->view, void), &pc->pos, F5_PTR_GET(pc->shadow, Shadow));
                     }
                 }
                 hud_target_reticle_update(0, da, (ObjFrame *)&pc->pos);

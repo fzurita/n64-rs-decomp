@@ -3,19 +3,6 @@
 
 #include "rs_types.h"
 
-typedef struct FontLayer {
-    F5_PTR_CELL(struct FontLayer) next;
-    F5_PTR_CELL(struct FontLayer) prev;
-    u16 cols;
-    F5_PTR_CELL(u16) tiles;
-    F5_PTR_CELL(s16) positions;
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 fog;
-    f32 scaleX;
-    f32 scaleY;
-} FontLayer;
 typedef struct {
     u16 textIndex;
     u8 laidOut;

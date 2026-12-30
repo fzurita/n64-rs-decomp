@@ -26,21 +26,21 @@
      F5_PTR_SET(world_map, HmpHeader, NULL);
 --- a/math/math_lib.c
 +++ b/math/math_lib.c
-@@ -266,7 +266,7 @@
+@@ -246,7 +246,7 @@
                  radius *= k;
              px = p.x * k;
              py = p.y * k;
--            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
-+            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale();
+-            right = ((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
++            right = ((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale();
              bottom = -1.0f;
              top = 1.0f;
              left = -right;
-@@ -343,7 +343,7 @@
+@@ -323,7 +323,7 @@
                  }
          {
              f32 aspect;
--            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
-+            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale());
+-            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
++            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect * pc_widescreen_aspect_scale());
              py = p.y * k;
              {
                  s32 ret = 0;
@@ -57,10 +57,10 @@
      } else {
 --- a/gfx/dl_renderer.c
 +++ b/gfx/dl_renderer.c
-@@ -1594,6 +1594,10 @@
-     u8 cr = ((HalCtxClear *)&coldtbl_ptr)->clearR;
-     u8 cg = ((HalCtxClear *)&coldtbl_ptr)->clearG;
-     u8 cb = ((HalCtxClear *)&coldtbl_ptr)->clearB;
+@@ -858,6 +858,10 @@
+     u8 cr = coldtbl_ptr.clearR;
+     u8 cg = coldtbl_ptr.clearG;
+     u8 cb = coldtbl_ptr.clearB;
 +    if (clearColor == 2) {
 +        /* [widescreen] Forced pillarbox clear uses pure black regardless of stale clearRGB. */
 +        cr = cg = cb = 0;
@@ -68,7 +68,7 @@
  
      EMIT_GFX_CUR(0xB900031D, 0x0F0A4000);
      EMIT_GFX_CUR(0xBA001402, 0x00300000);
-@@ -1615,6 +1619,30 @@
+@@ -879,6 +883,30 @@
      }
  
      r = F5_PTR_GET(list->rects, ClearRect);
@@ -99,20 +99,20 @@
      for (i = 0; i < list->count; i++) {
          u16 x0;
          u16 y0;
-@@ -1636,6 +1663,12 @@
+@@ -900,6 +928,12 @@
          if (r[i].y1 < y1) {
              y1 = r[i].y1;
          }
 +        /* [widescreen] Match full-width scissor (w*4) so RT64 recognizes
 +         * coversScissorWidth on depth/color G_FILLRECT clears and clears the
 +         * full 16:9 framebuffer (including both side wings). */
-+        if (pc_widescreen_enabled() && (u32)x1 + 1U >= ((HalCtxClear *)&coldtbl_ptr)->width) {
-+            x1 = (u16)((HalCtxClear *)&coldtbl_ptr)->width;
++        if (pc_widescreen_enabled() && (u32)x1 + 1U >= (u32)coldtbl_ptr.width) {
++            x1 = (u16)coldtbl_ptr.width;
 +        }
  
          if (clearDepth != 0) {
              CHECK_DL_CUR();
-@@ -4030,7 +4035,9 @@
+@@ -3534,7 +3568,9 @@
          F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl_chunk_new());
      }
      {
@@ -122,16 +122,16 @@
          dl[0].w0 = 0xE4000000 | ((x1 & 0xFFF) << 12) | (y1 & 0xFFF);
          dl[0].w1 = ((x0 & 0xFFF) << 12) | (y0 & 0xFFF);
          dl[1].w0 = (s << 21) | ((t << 5) & 0xFFE0);
-@@ -4038,6 +4040,8 @@
+@@ -3542,6 +3578,8 @@
          F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl + 2);
      }
  }
 +
 +s32 g_pc_cur_texrect_mode = 0;
  
- void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
+ void sprite_layer_tile_dl_emit(FontLayer *bm, HalView *view) {
      u8 out_a;
-@@ -4061,6 +4065,7 @@
+@@ -3565,6 +3603,7 @@
      u16 w;
      u16 h;
  
@@ -139,49 +139,49 @@
      cursor = stamp_tag_sweep();
      min_mat = 0xFFFF;
      max_mat = 0;
-@@ -4240,6 +4245,7 @@
+@@ -3744,6 +3783,7 @@
          gp->w0 = 0xB8000000;
          gp->w1 = 0;
      }
 +    g_pc_cur_texrect_mode = 0;
  }
  
- void sprite_render_dispatch(Node *list, void *view, u8 isBack) {
-@@ -4441,6 +4450,16 @@
-         gp->w1 = (((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->w * 4.0f) & 0xFFF) << 12) | ((s32)((f32)((HalCtxPass *)&coldtbl_ptr)->h * 4.0f) & 0xFFF);
+ void sprite_render_dispatch(FontLayer *list, void *view, u8 isBack) {
+@@ -4066,6 +4106,16 @@
+         gp->w1 = (((s32)((f32)(u32)coldtbl_ptr.width * 4.0f) & 0xFFF) << 12) | ((s32)((f32)(u32)coldtbl_ptr.height * 4.0f) & 0xFFF);
      }
  
--    if (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0 && (((HalCtxPass *)&coldtbl_ptr)->clear.clear_flags & 0x00FFFF00) != 0) {
--        dl_cmd_append(((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color, ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth);
-+    if ((((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0 && (((HalCtxPass *)&coldtbl_ptr)->clear.clear_flags & 0x00FFFF00) != 0)
+-    if (coldtbl_ptr.clearEn != 0 && (*(u32 *)&coldtbl_ptr.clearEn & 0x00FFFF00) != 0) {
+-        dl_cmd_append(coldtbl_ptr.clearDepth, coldtbl_ptr.clearColor);
++    if ((coldtbl_ptr.clearEn != 0 && (*(u32 *)&coldtbl_ptr.clearEn & 0x00FFFF00) != 0)
 +        || (pc_widescreen_enabled() && g_dl_fb_patch_cmd_count == 0)) {
 +        /* [widescreen] Menus set clear_en=0 (Model_InitSystem(0)) because the 4:3
 +         * JPEG backdrop covers [0..512), leaving 3D wipe strips frozen in the 16:9
 +         * side wings. Clear the full 16:9 framebuffer to black on Pass 1 of every
 +         * frame (g_dl_fb_patch_cmd_count == 0) when widescreen is active. */
-+        u8 has_clear = (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0);
-+        u8 do_color = (has_clear && ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color != 0)
-+            ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color
++        u8 has_clear = (coldtbl_ptr.clearEn != 0);
++        u8 do_color = (has_clear && coldtbl_ptr.clearDepth != 0)
++            ? coldtbl_ptr.clearDepth
 +            : ((pc_widescreen_enabled() && g_dl_fb_patch_cmd_count == 0) ? 2 : 0);
-+        u8 do_depth = has_clear ? ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth : 0;
++        u8 do_depth = has_clear ? coldtbl_ptr.clearColor : 0;
 +        dl_cmd_append(do_color, do_depth);
      } else {
-@@ -4480,8 +4490,10 @@
+@@ -4106,8 +4156,10 @@
          gp->w0 = 0xED000000
              | ((rec_edge_lo_a >= 0) ? (((s32)((f32)(u16)rec_edge_lo_a * 4.0f) & 0xFFF) << 12) : 0)
              | ((rec_span_lo_b >= 0) ? ((s32)((f32)(u16)rec_span_lo_b * 4.0f) & 0xFFF) : 0);
--        gp->w1 = (((s32)((((u16)rec_edge_hi_a < ((HalCtxPass *)&coldtbl_ptr)->w) ? (f32)(u16)rec_edge_hi_a : (f32)(((HalCtxPass *)&coldtbl_ptr)->w - 1)) * 4.0f) & 0xFFF) << 12)
--            | ((s32)((((u16)rec_span_hi_b < ((HalCtxPass *)&coldtbl_ptr)->h) ? (f32)(u16)rec_span_hi_b : (f32)(((HalCtxPass *)&coldtbl_ptr)->h - 1)) * 4.0f) & 0xFFF);
+-        gp->w1 = (((s32)((((u16)rec_edge_hi_a < (u32)coldtbl_ptr.width) ? (f32)(u16)rec_edge_hi_a : (f32)((u32)coldtbl_ptr.width - 1)) * 4.0f) & 0xFFF) << 12)
+-            | ((s32)((((u16)rec_span_hi_b < (u32)coldtbl_ptr.height) ? (f32)(u16)rec_span_hi_b : (f32)((u32)coldtbl_ptr.height - 1)) * 4.0f) & 0xFFF);
 +        /* [widescreen] Match full-width fbPair scissor (w*4, h*4) rather than clamping to
 +         * (w-1)*4 so RT64 recognizes coversWholeWidth and expands 3D passes to 16:9. */
-+        gp->w1 = (((s32)((((u16)rec_edge_hi_a + 1U < ((HalCtxPass *)&coldtbl_ptr)->w) ? (f32)(u16)rec_edge_hi_a : (f32)((HalCtxPass *)&coldtbl_ptr)->w) * 4.0f) & 0xFFF) << 12)
-+            | ((s32)((((u16)rec_span_hi_b + 1U < ((HalCtxPass *)&coldtbl_ptr)->h) ? (f32)(u16)rec_span_hi_b : (f32)((HalCtxPass *)&coldtbl_ptr)->h) * 4.0f) & 0xFFF);
++        gp->w1 = (((s32)((((u16)rec_edge_hi_a + 1U < (u32)coldtbl_ptr.width) ? (f32)(u16)rec_edge_hi_a : (f32)(u32)coldtbl_ptr.width) * 4.0f) & 0xFFF) << 12)
++            | ((s32)((((u16)rec_span_hi_b + 1U < (u32)coldtbl_ptr.height) ? (f32)(u16)rec_span_hi_b : (f32)(u32)coldtbl_ptr.height) * 4.0f) & 0xFFF);
      }
  
      {
 --- a/hud/hud_craft_overlay.c
 +++ b/hud/hud_craft_overlay.c
-@@ -915,6 +915,10 @@
+@@ -881,6 +881,10 @@
                  if (!(g_LoopFlags & 0x180) || !(g_HudAlpha <= 0.0f) || F5_PTR_GET(g_ViewCamera, CamMode)->mode == 3) {
                      if (!inCockpit) {
                          ModelNode *node = F5_PTR_GET(sv->radarNode, ModelNode);
@@ -192,7 +192,7 @@
                          if (F5_PTR_SET(node->next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
                              F5_PTR_SET(F5_PTR_GET(node->next, ModelNode)->prev, ModelNode, node);
                          }
-@@ -953,10 +957,13 @@
+@@ -919,10 +923,13 @@
                                  break;
                          }
                          if (slot >= 0) {
@@ -206,7 +206,7 @@
                              if (F5_PTR_SET(sv->spr[slot].next, struct HudSprite, F5_PTR_GET(F5_PTR_GET(args->view, HalView)->bitmaps, HudSprite)) != NULL) {
                                  F5_PTR_SET(F5_PTR_GET(sv->spr[slot].next, struct HudSprite)->prev, struct HudSprite, &sv->spr[slot]);
                              }
-@@ -1012,6 +1019,7 @@
+@@ -978,6 +985,7 @@
              }
              if (sv->wipe > 0.0f) {
                  sv->spr[0].rgba = g_WipeColour;
@@ -216,7 +216,7 @@
                  sv->spr[0].y = (f32)(-F5_PTR_GET(args->view, HalView)->height / 2);
 --- a/frontend/ui_backdrop.c
 +++ b/frontend/ui_backdrop.c
-@@ -736,7 +736,8 @@
+@@ -701,7 +701,8 @@
          l->x = -((f32)view->width / 2.0f);
          l->y = -((f32)view->height / 2.0f);
          l->fog = -100.0f;
@@ -228,7 +228,7 @@
      }
 --- a/gfx/debug_font.c
 +++ b/gfx/debug_font.c
-@@ -188,6 +188,7 @@
+@@ -119,6 +119,7 @@
                      dl->w1 = 0;
                      dl = dl_chunk_new();
                  }

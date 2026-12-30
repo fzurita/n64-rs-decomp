@@ -19,40 +19,25 @@ typedef struct ImgFmt {
     u32 pad08;
     u8 data[4];
 } ImgFmt;
-typedef struct TileSurf {
-    F5_PTR_CELL(struct TileSurf) next;
-    F5_PTR_CELL(struct TileSurf) prev;
-    u16 cols;
-    u16 rows;
-    F5_PTR_CELL(u16) tiles;
-    u32 pad10;
-    s32 flags;
-    f32 x;
-    f32 y;
-    f32 fog;
-    f32 scaleX;
-    f32 scaleY;
-    u8 r, g, b, a;
-} TileSurf;
-typedef struct Shadow {
-    F5_PTR_CELL(TileSurf) l0;
-    F5_PTR_CELL(TileSurf) l1;
-    F5_PTR_CELL(TileSurf) src;
+typedef struct BackdropShadow {
+    F5_PTR_CELL(FontLayer) l0;
+    F5_PTR_CELL(FontLayer) l1;
+    F5_PTR_CELL(FontLayer) src;
     f32 size;
     u16 w;
     u16 h;
-} Shadow;
+} BackdropShadow;
 typedef struct Backdrop {
     u16 tileW;
     u16 tileH;
     u16 bpp;
     u32 numTiles;
-    F5_PTR_CELL(TileSurf) surf;
+    F5_PTR_CELL(FontLayer) surf;
     F5_PTR_CELL(ImgFmt) fmt;
     F5_PTR_CELL(u16) aux;
     u8 id;
     u32 flags;
-    Shadow shadow;
+    BackdropShadow shadow;
     u16 offX;
     u16 offY;
 } Backdrop;
@@ -71,32 +56,12 @@ typedef struct JpegInfo {
     u16 offX;
     u16 offY;
 } JpegInfo;
-typedef struct HalMatDef {
-    u16 flags;
-    u16 pad02;
-    f32 scaleU;
-    f32 scaleV;
-    u32 blend;
-    u32 pad10;
-    char name[16];
-} HalMatDef;
-typedef struct HalTexDef {
-    F5_PTR_CELL(void) mip[8];
-    F5_PTR_CELL(u8) pal;
-    F5_PTR_CELL(char) namePtr;
-    u16 w;
-    u16 h;
-    u8 mipCount;
-    u8 alphaShift;
-    u16 fmt;
-    u32 colorKey;
-} HalTexDef;
 typedef struct LoadState {
     u32 matName[2];
     u32 texName[2];
     u32 tileIdx;
-    HalMatDef mat;
-    HalTexDef tex;
+    HalMaterial mat;
+    HalTexInfo tex;
     F5_PTR_CELL(JpegDec) dec;
     F5_PTR_CELL(JpegDec) alphaDec;
 } LoadState;
@@ -161,13 +126,13 @@ extern s32 attract_state_word_set_b(s32);
 extern s32 attract_state_word_set_a(s32);
 extern void ui_layer_list_remove(void *, void *);
 extern u32 strlen(const char *);
-extern u8 ui_layer_list_is_visible(void *, TileSurf *);
+extern u8 ui_layer_list_is_visible(void *, FontLayer *);
 void backdrop_jpeg_decode_tiles(Backdrop *bd, LoadState *st, u16 count);
 void backdrop_jpeg_close(Backdrop *bd, LoadState *st);
 Backdrop *backdrop_page_alloc(s32 fmt, s16 tileW, s16 tileH, s32 flags);
 char *Backdrop_MakeAlphaName(const char *path);
-void ui_layer_shadow_create(void *pool, Shadow *sh, TileSurf *src, u16 w, s32 h, f32 size, u8 layerOrder);
-void ui_layer_shadow_update(void *view, void *pool, Shadow *sh, f32 offset);
+void ui_layer_shadow_create(void *pool, BackdropShadow *sh, FontLayer *src, u16 w, s32 h, f32 size, u8 layerOrder);
+void ui_layer_shadow_update(void *view, void *pool, BackdropShadow *sh, f32 offset);
 
 static const char s_bd_fmt[] = "backdrop/%s";
 static const char s_p_name[] = "P____";
@@ -194,7 +159,7 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     sprintf(path, (char *)s_bd_fmt, name);
     F5_PTR_SET(st->dec, JpegDec, jpeg_open(path, &ji, err, threadId));
     if (F5_PTR_GET(bd->fmt, ImgFmt)->w == 0) {
-        TileSurf *surf;
+        FontLayer *surf;
         u32 i;
 
         F5_PTR_GET(bd->fmt, ImgFmt)->w = F5_PTR_GET(st->dec, JpegDec)->imgW;
@@ -219,20 +184,20 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
         for (i = 0; i < bd->numTiles; i++) {
             F5_PTR_GET(bd->aux, u16)[i] = 0xFFFF;
         }
-        if (F5_PTR_GET(bd->surf, TileSurf) == NULL) {
-            F5_PTR_SET(bd->surf, TileSurf, heap_alloc(0x30, 0));
-            mem_fill_byte_fast(F5_PTR_GET(bd->surf, TileSurf), 0, 0x30);
+        if (F5_PTR_GET(bd->surf, FontLayer) == NULL) {
+            F5_PTR_SET(bd->surf, FontLayer, heap_alloc(0x30, 0));
+            mem_fill_byte_fast(F5_PTR_GET(bd->surf, FontLayer), 0, 0x30);
         }
-        surf = F5_PTR_GET(bd->surf, TileSurf);
+        surf = F5_PTR_GET(bd->surf, FontLayer);
         F5_PTR_SET(surf->tiles, u16, heap_alloc(bd->numTiles * 2, 0));
         surf->cols = F5_PTR_GET(st->dec, JpegDec)->imgW / bd->tileW;
         surf->rows = F5_PTR_GET(st->dec, JpegDec)->imgH / bd->tileH;
         surf->scaleX = 1.0f;
         surf->scaleY = 1.0f;
-        surf->r = 0xFF;
-        surf->g = 0xFF;
-        surf->b = 0xFF;
-        surf->a = 0xFF;
+        surf->rgba[0] = 0xFF;
+        surf->rgba[1] = 0xFF;
+        surf->rgba[2] = 0xFF;
+        surf->rgba[3] = 0xFF;
     }
 
     memcpy(st->matName, s_p_name, 6);
@@ -242,24 +207,24 @@ void Backdrop_OpenImages(Backdrop *bd, LoadState *st, char *name, u32 threadId) 
     mem_fill_byte_fast(&st->mat, 0, 0x24);
     mem_fill_byte_fast(&st->tex, 0, 0x34);
     name_table_entry_walk(st->mat.name, &st->matName);
-    F5_PTR_SET(st->tex.namePtr, char, (char *)&st->texName);
-    st->tex.w = bd->tileW;
-    st->tex.h = bd->tileH;
+    F5_PTR_SET(st->tex.name, char, (char *)&st->texName);
+    st->tex.width = bd->tileW;
+    st->tex.height = bd->tileH;
     st->tex.mipCount = 1;
-    st->tex.fmt = F5_PTR_GET(bd->fmt, ImgFmt)->fmt;
+    st->tex.flags = F5_PTR_GET(bd->fmt, ImgFmt)->fmt;
 
     if (bd->flags & 6) {
         if (bd->flags & 2) {
-            st->tex.fmt |= 0x800;
+            st->tex.flags |= 0x800;
             ji.fmt = 4;
         }
         if (bd->flags & 4) {
-            st->tex.fmt |= 0x400;
+            st->tex.flags |= 0x400;
             ji.fmt = 5;
         }
         ji.tileW = bd->tileW >> 1;
         ji.tileH = bd->tileH >> 1;
-        st->tex.alphaShift = 1;
+        st->tex.alphaPlaneShift = 1;
         F5_PTR_SET(st->alphaDec, JpegDec, jpeg_open(Backdrop_MakeAlphaName(path), &ji, err, threadId));
     }
 
@@ -292,7 +257,7 @@ static const char s_fmt_03ld[] = "%03ld";
 
 Backdrop *Backdrop_CreateSub(Backdrop *src, u16 w, u16 h, s32 flags, s16 offX, s16 offY) {
     Backdrop *bd;
-    TileSurf *surf;
+    FontLayer *surf;
 
     bd = Backdrop_Alloc(F5_PTR_GET(src->fmt, ImgFmt)->fmt, src->tileW, src->tileH, flags);
     g_BackdropCount--;
@@ -320,18 +285,18 @@ Backdrop *Backdrop_CreateSub(Backdrop *src, u16 w, u16 h, s32 flags, s16 offX, s
     bd->numTiles = (((F5_PTR_GET(bd->fmt, ImgFmt)->w + bd->tileW) - 1) / (s32)bd->tileW) *
                    (((F5_PTR_GET(bd->fmt, ImgFmt)->h + bd->tileH) - 1) / (s32)bd->tileH);
     F5_PTR_SET(bd->aux, u16, heap_alloc(bd->numTiles * 2, 0));
-    F5_PTR_SET(bd->surf, TileSurf, heap_alloc(0x30, 0));
-    mem_fill_byte_fast(F5_PTR_GET(bd->surf, TileSurf), 0, 0x30);
-    surf = F5_PTR_GET(bd->surf, TileSurf);
+    F5_PTR_SET(bd->surf, FontLayer, heap_alloc(0x30, 0));
+    mem_fill_byte_fast(F5_PTR_GET(bd->surf, FontLayer), 0, 0x30);
+    surf = F5_PTR_GET(bd->surf, FontLayer);
     F5_PTR_SET(surf->tiles, u16, heap_alloc(bd->numTiles * 2, 0));
     surf->cols = (u16)((u32)w / (u32)bd->tileW);
     surf->rows = (u16)((u32)h / (u32)bd->tileH);
     surf->scaleX = 1.0f;
     surf->scaleY = 1.0f;
-    surf->r = 0xFF;
-    surf->g = 0xFF;
-    surf->b = 0xFF;
-    surf->a = 0xFF;
+    surf->rgba[0] = 0xFF;
+    surf->rgba[1] = 0xFF;
+    surf->rgba[2] = 0xFF;
+    surf->rgba[3] = 0xFF;
     return bd;
 }
 
@@ -339,10 +304,10 @@ Backdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp) {
     u32 matName[2];
     u32 texName[2];
     char path[0x40];
-    HalTexDef tex;
-    HalMatDef mat;
+    HalTexInfo tex;
+    HalMaterial mat;
     Backdrop *bd;
-    TileSurf *surf;
+    FontLayer *surf;
     s32 palEntries;
     u8 *pixels;
     u32 i;
@@ -378,9 +343,9 @@ Backdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp) {
     }
 
     surf = heap_alloc(0x30, 0);
-    F5_PTR_SET(bd->surf, TileSurf, surf);
+    F5_PTR_SET(bd->surf, FontLayer, surf);
     mem_fill_byte_fast(surf, 0, 0x30);
-    F5_PTR_SET(F5_PTR_GET(bd->surf, TileSurf)->tiles, u16, heap_alloc(bd->numTiles * 2, 0));
+    F5_PTR_SET(F5_PTR_GET(bd->surf, FontLayer)->tiles, u16, heap_alloc(bd->numTiles * 2, 0));
 
     memcpy(matName, s_p_name, 6);
     memcpy(texName, s_q_name, 7);
@@ -389,12 +354,12 @@ Backdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp) {
     mem_fill_byte_fast(&mat, 0, 0x24);
     mem_fill_byte_fast(&tex, 0, 0x34);
     name_table_entry_walk(mat.name, matName);
-    F5_PTR_SET(tex.namePtr, char, (char *)texName);
-    tex.w = bd->tileW;
-    tex.h = bd->tileH;
+    F5_PTR_SET(tex.name, char, (char *)texName);
+    tex.width = bd->tileW;
+    tex.height = bd->tileH;
     tex.mipCount = 1;
-    tex.fmt = F5_PTR_GET(bd->fmt, ImgFmt)->fmt | (useClamp != 0 ? 0x2000 : 0);
-    F5_PTR_SET(tex.pal, u8, F5_PTR_GET(bd->fmt, ImgFmt)->data);
+    tex.flags = F5_PTR_GET(bd->fmt, ImgFmt)->fmt | (useClamp != 0 ? 0x2000 : 0);
+    F5_PTR_SET(tex.palette, void, F5_PTR_GET(bd->fmt, ImgFmt)->data);
     F5_PTR_SET(tex.mip[0], void, heap_alloc((bd->tileW * bd->tileH * bd->bpp) / 2, 0));
 
     pixels = F5_PTR_GET(bd->fmt, ImgFmt)->data + ((F5_PTR_GET(bd->fmt, ImgFmt)->fmt & 0x8000) ? (palEntries * 4) : (palEntries * 3));
@@ -407,7 +372,7 @@ Backdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp) {
         u32 baseOff;
 
         sprintf(&mat.name[2], (char *)s_fmt_03ld, i);
-        sprintf(&F5_PTR_GET(tex.namePtr, char)[2], (char *)s_fmt_03ld, i);
+        sprintf(&F5_PTR_GET(tex.name, char)[2], (char *)s_fmt_03ld, i);
         cols = F5_PTR_GET(bd->fmt, ImgFmt)->w / bd->tileW;
         baseOff = (i % cols) * bd->tileW;
         baseOff += (i / cols) * bd->tileH * F5_PTR_GET(bd->fmt, ImgFmt)->w;
@@ -424,33 +389,33 @@ Backdrop *backdrop_load_tiled(char *name, u16 tileW, u16 tileH, u8 useClamp) {
     surf->rows = F5_PTR_GET(bd->fmt, ImgFmt)->h / bd->tileH;
     surf->scaleX = 1.0f;
     surf->scaleY = 1.0f;
-    surf->r = 0xFF;
-    surf->g = 0xFF;
-    surf->b = 0xFF;
-    surf->a = 0xFF;
+    surf->rgba[0] = 0xFF;
+    surf->rgba[1] = 0xFF;
+    surf->rgba[2] = 0xFF;
+    surf->rgba[3] = 0xFF;
     heap_free(F5_PTR_GET(bd->fmt, ImgFmt));
     F5_PTR_SET(bd->fmt, ImgFmt, NULL);
     return bd;
 }
 
 static const char s_alpha_ext[] = "alpha";
-static const HalMatDef s_fade_mat_template = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
+static const HalMaterial s_fade_mat_template = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
 #ifdef PC_PORT
 /* On N64, .ovl1.rodata lives in writable RDRAM so mutating s_p_name[1] in
  * Fade_CreateLayer succeeds. On PC (Win64/ELF), static const lives in
  * read-only .rdata/.rodata and faults (0xC0000005); use writable .data
  * (<4 GiB in PE/no-pie image) so F5_PTR_SET remains 32-bit safe. */
 static char s_pc_fade_tex_name[8] = "P____";
-static const HalTexDef s_fade_tex_template = {{0}, 0, 0, 0, 0, 1, 0, 4, 0};
+static const HalTexInfo s_fade_tex_template = {{0}, 0, 0, 0, 0, 1, 0, 4, 0};
 #else
-static const HalTexDef s_fade_tex_template = {{NULL}, NULL, (char *)s_p_name, 0, 0, 1, 0, 4, 0};
+static const HalTexInfo s_fade_tex_template = {{NULL}, NULL, (char *)s_p_name, 0, 0, 1, 0, 4, 0};
 #endif
 
 Backdrop *Fade_CreateLayer(s16 w, s16 h) {
-    HalMatDef mat;
-    HalTexDef tex;
+    HalMaterial mat;
+    HalTexInfo tex;
     Backdrop *bd;
-    TileSurf *surf;
+    FontLayer *surf;
     s32 bufSz;
     u16 matId;
     u32 i;
@@ -458,7 +423,7 @@ Backdrop *Fade_CreateLayer(s16 w, s16 h) {
     mat = s_fade_mat_template;
     tex = s_fade_tex_template;
 #ifdef PC_PORT
-    F5_PTR_SET(tex.namePtr, char, s_pc_fade_tex_name);
+    F5_PTR_SET(tex.name, char, s_pc_fade_tex_name);
 #endif
 
     bd = heap_alloc(0x38, 0);
@@ -470,19 +435,19 @@ Backdrop *Fade_CreateLayer(s16 w, s16 h) {
     bd->numTiles *= h / (s32)bd->tileH;
     F5_PTR_SET(bd->aux, u16, heap_alloc(bd->numTiles * 2, 0));
     surf = heap_alloc(0x30, 0);
-    F5_PTR_SET(bd->surf, TileSurf, surf);
+    F5_PTR_SET(bd->surf, FontLayer, surf);
     mem_fill_byte_fast(surf, 0, 0x30);
     F5_PTR_SET(surf->tiles, u16, heap_alloc(bd->numTiles * 2, 0));
 
     bufSz = (s32)(bd->tileW * bd->tileH * bd->bpp) / 2;
-    tex.w = bd->tileW;
-    tex.h = bd->tileH;
+    tex.width = bd->tileW;
+    tex.height = bd->tileH;
     tex.mipCount = 1;
-    tex.alphaShift = 0;
+    tex.alphaPlaneShift = 0;
     F5_PTR_SET(tex.mip[0], void, heap_alloc(bufSz, 0));
     mem_fill_byte_fast(F5_PTR_GET(tex.mip[0], void), 0xFF, bufSz);
 
-    F5_PTR_GET(tex.namePtr, u8)[1] = g_BackdropCount + 'A';
+    F5_PTR_GET(tex.name, u8)[1] = g_BackdropCount + 'A';
     mat.name[1] = g_BackdropCount + 'A';
     F5_PTR_GET(surf->tiles, u16)[0] = F5_PTR_GET(bd->aux, u16)[0] = hal_MaterialCreateAuto(&mat, &tex, 1);
     heap_free(F5_PTR_GET(tex.mip[0], void));
@@ -505,7 +470,7 @@ static __inline__ void Backdrop_DecodeTiles_inline(Backdrop *bd, LoadState *st, 
     u32 i;
     for (i = 0; i < numTiles; i++) {
         sprintf(&st->mat.name[2], (char *)s_fmt_03ld, st->tileIdx);
-        sprintf(&F5_PTR_GET(st->tex.namePtr, char)[2], (char *)s_fmt_03ld, st->tileIdx);
+        sprintf(&F5_PTR_GET(st->tex.name, char)[2], (char *)s_fmt_03ld, st->tileIdx);
         jpeg_decode_tile(F5_PTR_GET(st->dec, void), F5_PTR_GET(st->tex.mip[0], void));
         if (bd->flags & 6) {
             jpeg_decode_tile(F5_PTR_GET(st->alphaDec, void), F5_PTR_GET(st->tex.mip[1], void));
@@ -516,7 +481,7 @@ static __inline__ void Backdrop_DecodeTiles_inline(Backdrop *bd, LoadState *st, 
                 ? hal_MaterialCreateAuto(&st->mat, &st->tex, 0)
                 : hal_MaterialReload(*slot, &st->mat, &st->tex, 0);
         }
-        F5_PTR_GET(F5_PTR_GET(bd->surf, TileSurf)->tiles, u16)[st->tileIdx] = F5_PTR_GET(bd->aux, u16)[st->tileIdx];
+        F5_PTR_GET(F5_PTR_GET(bd->surf, FontLayer)->tiles, u16)[st->tileIdx] = F5_PTR_GET(bd->aux, u16)[st->tileIdx];
         st->tileIdx++;
     }
 }
@@ -550,27 +515,27 @@ void Backdrop_DecodeTiles(s32 *threadId) {
     }
 }
 
-static const HalMatDef s_mat_lr = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD1"};
-static const HalMatDef s_mat_td = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD2"};
+static const HalMaterial s_mat_lr = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD1"};
+static const HalMaterial s_mat_td = {1, 0, 1.0f, 1.0f, 0, 0, "GRAD2"};
 static const char s_grad1a[] = "GRAD1A";
 #ifdef PC_PORT
-static const HalTexDef s_tex_lr = {{0}, 0, 0, 64, 8, 1, 0, 0x0405, 0};
+static const HalTexInfo s_tex_lr = {{0}, 0, 0, 64, 8, 1, 0, 0x0405, 0};
 static const char s_grad2a[] = "GRAD2A";
-static const HalTexDef s_tex_td = {{0}, 0, 0, 8, 64, 1, 0, 0x0405, 0};
+static const HalTexInfo s_tex_td = {{0}, 0, 0, 8, 64, 1, 0, 0x0405, 0};
 #else
-static const HalTexDef s_tex_lr = {{NULL}, NULL, (char *)s_grad1a, 64, 8, 1, 0, 0x0405, 0};
+static const HalTexInfo s_tex_lr = {{NULL}, NULL, (char *)s_grad1a, 64, 8, 1, 0, 0x0405, 0};
 static const char s_grad2a[] = "GRAD2A";
-static const HalTexDef s_tex_td = {{NULL}, NULL, (char *)s_grad2a, 8, 64, 1, 0, 0x0405, 0};
+static const HalTexInfo s_tex_td = {{NULL}, NULL, (char *)s_grad2a, 8, 64, 1, 0, 0x0405, 0};
 #endif
 
 void backdrop_gradient_tex_init(f32 scale) {
     u8 opaque[512];
     u8 alphaTD[512];
     u8 alphaLR[512];
-    HalMatDef matLR;
-    HalMatDef matTD;
-    HalTexDef texLR;
-    HalTexDef texTD;
+    HalMaterial matLR;
+    HalMaterial matTD;
+    HalTexInfo texLR;
+    HalTexInfo texTD;
     u32 i;
     u32 j;
 
@@ -579,8 +544,8 @@ void backdrop_gradient_tex_init(f32 scale) {
     texLR = s_tex_lr;
     texTD = s_tex_td;
 #ifdef PC_PORT
-    F5_PTR_SET(texLR.namePtr, char, (char *)s_grad1a);
-    F5_PTR_SET(texTD.namePtr, char, (char *)s_grad2a);
+    F5_PTR_SET(texLR.name, char, (char *)s_grad1a);
+    F5_PTR_SET(texTD.name, char, (char *)s_grad2a);
 #endif
 
     for (i = 0; i < 64; i++) {
@@ -608,21 +573,21 @@ void backdrop_gradient_tex_init(f32 scale) {
 Backdrop *backdrop_jpeg_create(char *name, s32 fmt, s16 tileW, s16 tileH, s32 flags, s32 threadId) {
     LoadState ctx;
     Backdrop *bd;
-    TileSurf *s;
+    FontLayer *s;
     u32 i;
 
     bd = backdrop_page_alloc(fmt, tileW, tileH, flags);
     Backdrop_OpenImages(bd, &ctx, name, threadId);
     backdrop_jpeg_decode_tiles(bd, &ctx, (u16)bd->numTiles);
-    s = F5_PTR_GET(bd->surf, TileSurf);
+    s = F5_PTR_GET(bd->surf, FontLayer);
     s->cols = F5_PTR_GET(ctx.dec, JpegDec)->imgW / tileW;
     s->rows = F5_PTR_GET(ctx.dec, JpegDec)->imgH / tileH;
     s->scaleX = 1.0f;
     s->scaleY = 1.0f;
-    s->r = 0xFF;
-    s->g = 0xFF;
-    s->b = 0xFF;
-    s->a = 0xFF;
+    s->rgba[0] = 0xFF;
+    s->rgba[1] = 0xFF;
+    s->rgba[2] = 0xFF;
+    s->rgba[3] = 0xFF;
     for (i = 0; i < bd->numTiles; i++) {
         F5_PTR_GET(s->tiles, u16)[i] = F5_PTR_GET(bd->aux, u16)[i];
     }
@@ -643,19 +608,19 @@ void Backdrop_Release(void *bd) {
 }
 
 void Backdrop_SetPosition(Backdrop *bd, s16 x, s16 y) {
-    F5_PTR_GET(bd->surf, TileSurf)->x = (f32) x;
-    F5_PTR_GET(bd->surf, TileSurf)->y = (f32) y;
+    F5_PTR_GET(bd->surf, FontLayer)->x = (f32) x;
+    F5_PTR_GET(bd->surf, FontLayer)->y = (f32) y;
 }
 
 void *Backdrop_GetLayer(Backdrop *bd) {
-    return F5_PTR_GET(bd->surf, TileSurf);
+    return F5_PTR_GET(bd->surf, FontLayer);
 }
 
 void backdrop_jpeg_decode_tiles(Backdrop *bd, LoadState *st, u16 count) {
     u32 i;
     for (i = 0; i < count; i++) {
         sprintf(&st->mat.name[2], (char *)s_fmt_03ld, st->tileIdx);
-        sprintf(F5_PTR_GET(st->tex.namePtr, char) + 2, (char *)s_fmt_03ld, st->tileIdx);
+        sprintf(F5_PTR_GET(st->tex.name, char) + 2, (char *)s_fmt_03ld, st->tileIdx);
         jpeg_decode_tile(F5_PTR_GET(st->dec, void), F5_PTR_GET(st->tex.mip[0], void));
         if (bd->flags & 6) {
             jpeg_decode_tile(F5_PTR_GET(st->alphaDec, void), F5_PTR_GET(st->tex.mip[1], void));
@@ -666,7 +631,7 @@ void backdrop_jpeg_decode_tiles(Backdrop *bd, LoadState *st, u16 count) {
                 ? hal_MaterialCreateAuto(&st->mat, &st->tex, 0)
                 : hal_MaterialReload(*slot, &st->mat, &st->tex, 0);
         }
-        F5_PTR_GET(F5_PTR_GET(bd->surf, TileSurf)->tiles, u16)[st->tileIdx] = F5_PTR_GET(bd->aux, u16)[st->tileIdx];
+        F5_PTR_GET(F5_PTR_GET(bd->surf, FontLayer)->tiles, u16)[st->tileIdx] = F5_PTR_GET(bd->aux, u16)[st->tileIdx];
         st->tileIdx++;
     }
 }
@@ -727,7 +692,7 @@ void Fade_Init(void) {
 void Fade_Begin(void *pool, HalView *view, f32 rate) {
     if (F5_PTR_GET(g_FadeLayerActive, Backdrop) == NULL) {
         Backdrop *theLayer = F5_PTR_GET(g_FadeTheLayer, Backdrop);
-        TileSurf *l = F5_PTR_GET(theLayer->surf, TileSurf);
+        FontLayer *l = F5_PTR_GET(theLayer->surf, FontLayer);
         g_FadeFullFrames = 0;
         g_FadeRate = rate * 30.0f;
         F5_PTR_SET(g_FadeLayerActive, Backdrop, F5_PTR_GET(g_FadeTheLayer, Backdrop));
@@ -748,15 +713,15 @@ void Fade_Begin(void *pool, HalView *view, f32 rate) {
 u8 Fade_Update(void *pool, HalView *view, f32 dt) {
     if (F5_PTR_GET(g_FadeLayerActive, Backdrop) != NULL) {
         Backdrop *active = F5_PTR_GET(g_FadeLayerActive, Backdrop);
-        f32 val = (g_FadeRate * dt) + (f32)F5_PTR_GET(active->surf, TileSurf)->a;
+        f32 val = (g_FadeRate * dt) + (f32)F5_PTR_GET(active->surf, FontLayer)->rgba[3];
         if (val >= 255.0f) {
-            F5_PTR_GET(active->surf, TileSurf)->a = 255;
+            F5_PTR_GET(active->surf, FontLayer)->rgba[3] = 255;
             g_FadeFullFrames++;
             if (g_FadeFullFrames >= 7) {
                 return 1;
             }
         } else {
-            F5_PTR_GET(active->surf, TileSurf)->a = (u8)val;
+            F5_PTR_GET(active->surf, FontLayer)->rgba[3] = (u8)val;
         }
     }
     return 0;
@@ -768,7 +733,7 @@ f32 Fade_GetProgress(void) {
     progress = 1.0f;
     if (F5_PTR_GET(g_FadeLayerActive, Backdrop) != NULL) {
         Backdrop *active = F5_PTR_GET(g_FadeLayerActive, Backdrop);
-        progress = 1.0f - ((f32)(s32)F5_PTR_GET(active->surf, TileSurf)->a / 255.0f);
+        progress = 1.0f - ((f32)(s32)F5_PTR_GET(active->surf, FontLayer)->rgba[3] / 255.0f);
     }
     return progress;
 }
@@ -779,7 +744,7 @@ s32 Fade_IsActive(void) {
 
 void Fade_End(void *pool, HalView *view) {
     if (F5_PTR_GET(g_FadeLayerActive, Backdrop) != NULL) {
-        ui_layer_list_remove(pool, F5_PTR_GET(F5_PTR_GET(g_FadeLayerActive, Backdrop)->surf, TileSurf));
+        ui_layer_list_remove(pool, F5_PTR_GET(F5_PTR_GET(g_FadeLayerActive, Backdrop)->surf, FontLayer));
         F5_PTR_SET(g_FadeLayerActive, Backdrop, NULL);
         g_BackdropCount -= 1;
         if (!(g_render_opt_flags & 0x80)) {
@@ -809,7 +774,7 @@ void Backdrop_CopyTileIds(Backdrop *dst, Backdrop *src, u16 offset) {
     u32 i;
 
     for (i = 0; i < dst->numTiles; i++) {
-        F5_PTR_GET(F5_PTR_GET(dst->surf, TileSurf)->tiles, u16)[i] = F5_PTR_GET(dst->aux, u16)[i] = F5_PTR_GET(src->aux, u16)[i + offset];
+        F5_PTR_GET(F5_PTR_GET(dst->surf, FontLayer)->tiles, u16)[i] = F5_PTR_GET(dst->aux, u16)[i] = F5_PTR_GET(src->aux, u16)[i + offset];
     }
 }
 
@@ -828,7 +793,7 @@ char *Backdrop_MakeAlphaName(const char *path) {
 
 void backdrop_shadow_create(void *pool, Backdrop *host, f32 size, u8 layerOrder) {
     ImgFmt *sub = F5_PTR_GET(host->fmt, ImgFmt);
-    TileSurf *layer = F5_PTR_GET(host->surf, TileSurf);
+    FontLayer *layer = F5_PTR_GET(host->surf, FontLayer);
 
     ui_layer_shadow_create(pool, &host->shadow, layer, sub->w, sub->h, size, layerOrder);
 }
@@ -837,18 +802,18 @@ void backdrop_shadow_update(void *view, void *pool, Backdrop *host, f32 offset) 
     ui_layer_shadow_update(view, pool, &host->shadow, offset);
 }
 
-void ui_layer_shadow_create(void *pool, Shadow *sh, TileSurf *src, u16 w, s32 h, f32 size, u8 layerOrder) {
+void ui_layer_shadow_create(void *pool, BackdropShadow *sh, FontLayer *src, u16 w, s32 h, f32 size, u8 layerOrder) {
     s32 order;
-    TileSurf *l0;
-    TileSurf *l1;
+    FontLayer *l0;
+    FontLayer *l1;
 
     l0 = heap_alloc(0x30, 0);
-    F5_PTR_SET(sh->l0, TileSurf, l0);
+    F5_PTR_SET(sh->l0, FontLayer, l0);
     l1 = heap_alloc(0x30, 0);
-    F5_PTR_SET(sh->l1, TileSurf, l1);
+    F5_PTR_SET(sh->l1, FontLayer, l1);
     mem_fill_byte_fast(l0, 0, 0x30);
     mem_fill_byte_fast(l1, 0, 0x30);
-    F5_PTR_SET(sh->src, TileSurf, src);
+    F5_PTR_SET(sh->src, FontLayer, src);
     sh->w = w;
     order = layerOrder;
     sh->size = size;
@@ -865,10 +830,10 @@ void ui_layer_shadow_create(void *pool, Shadow *sh, TileSurf *src, u16 w, s32 h,
     ui_layer_list_insert_sorted(pool, l1, order);
 }
 
-void ui_layer_shadow_update(void *view, void *pool, Shadow *sh, f32 offset) {
-    TileSurf *l0 = F5_PTR_GET(sh->l0, TileSurf);
-    TileSurf *l1 = F5_PTR_GET(sh->l1, TileSurf);
-    TileSurf *src = F5_PTR_GET(sh->src, TileSurf);
+void ui_layer_shadow_update(void *view, void *pool, BackdropShadow *sh, f32 offset) {
+    FontLayer *l0 = F5_PTR_GET(sh->l0, FontLayer);
+    FontLayer *l1 = F5_PTR_GET(sh->l1, FontLayer);
+    FontLayer *src = F5_PTR_GET(sh->src, FontLayer);
     u8 vis;
 
     l0->scaleX = ((f32)sh->w + sh->size) * 0.015625f;
@@ -886,9 +851,9 @@ void ui_layer_shadow_update(void *view, void *pool, Shadow *sh, f32 offset) {
     l1->x = (src->x + offset) + ((f32)sh->w * src->scaleX);
     l1->y = src->y + offset;
 
-    l1->a = src->a;
-    l0->a = l1->a;
-    vis = (l0->a != 0) ? ui_layer_list_is_visible(view, src) : 0;
+    l1->rgba[3] = src->rgba[3];
+    l0->rgba[3] = l1->rgba[3];
+    vis = (l0->rgba[3] != 0) ? ui_layer_list_is_visible(view, src) : 0;
     LayerPool_SetVisible(pool, l0, vis);
     LayerPool_SetVisible(pool, l1, vis);
 }

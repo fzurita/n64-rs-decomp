@@ -8,21 +8,6 @@ typedef enum SecondaryTapState {
     SECTAP_HELD = 1
 } SecondaryTapState;
 
-typedef struct HudSprite {
-    F5_PTR_CELL(struct HudSprite) next; /* 0x00 */
-    F5_PTR_CELL(struct HudSprite) prev; /* 0x04 */
-    s16 cols;                           /* 0x08 */
-    s16 rows;                           /* 0x0A */
-    F5_PTR_CELL(u16) tiles;             /* 0x0C */
-    u8 pad10[4];                        /* 0x10 */
-    s32 flags;                          /* 0x14 */
-    f32 x;                              /* 0x18 */
-    f32 y;                              /* 0x1C */
-    s32 fog;                            /* 0x20 */
-    f32 scaleX;                         /* 0x24 */
-    f32 scaleY;                         /* 0x28 */
-    u8 rgba[4];                         /* 0x2C..0x2F */
-} HudSprite;
 typedef struct {
     u8 type;                  /* 0x00 */
     u8 state;                 /* 0x01 */
@@ -36,7 +21,7 @@ typedef struct {
     u16 mid[10];              /* 0x0A..0x1D */
     f32 timer;                /* 0x20 */
     f32 power;                /* 0x24 */
-    HudSprite hudSprites[10]; /* 0x28..0x207 */
+    FontLayer hudSprites[10]; /* 0x28..0x207 */
     u16 lockTarget;           /* 0x208 */
     f32 lockTimer;            /* 0x20C */
     u8 locked;                /* 0x210 */
@@ -52,12 +37,12 @@ typedef struct {
 } SecondarySlot;
 typedef struct {
     u8 pad00[0x24];
-    Vec3f eye;              /* 0x24..0x2F (cam + 0x4C) */
+    Vec3f eye;                /* 0x24..0x2F (cam + 0x4C) */
 } CamView;
 typedef struct {
-    CamMode base;           /* 0x00..0x07 */
-    u8 pad08[0x20];         /* 0x08..0x27 */
-    CamView view;           /* 0x28 */
+    CamMode base;             /* 0x00..0x07 */
+    u8 pad08[0x20];           /* 0x08..0x27 */
+    CamView view;             /* 0x28 */
 } Camera;
 typedef struct {
     u8 ax;
@@ -156,7 +141,7 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->hudSprites[0].cols = 1;
     l->hudSprites[0].rows = 1;
     l->hudSprites[0].flags = 3;
-    l->hudSprites[0].fog = 0;
+    l->hudSprites[0].fog = 0.0f;
     F5_PTR_SET(l->hudSprites[0].tiles, u16, &l->mid[0]);
     l->hudSprites[1] = l->hudSprites[0];
     F5_PTR_SET(l->hudSprites[1].tiles, u16, &l->mid[1]);
@@ -172,13 +157,13 @@ u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     l->hudSprites[2].flags = 3;
     l->hudSprites[2].rgba[0] = 0xFF;
     l->hudSprites[2].rgba[1] = 0xD2;
-    l->hudSprites[2].fog = 0;
+    l->hudSprites[2].fog = 0.0f;
     l->hudSprites[2].rgba[2] = 0;
     F5_PTR_SET(l->hudSprites[2].tiles, u16, &l->mid[2]);
     for (i = 0; i < 5; i++) {
         l->hudSprites[3 + i].cols = 1;
         l->hudSprites[3 + i].rows = 1;
-        l->hudSprites[3 + i].fog = 0;
+        l->hudSprites[3 + i].fog = 0.0f;
         l->hudSprites[3 + i].flags = 3;
         l->hudSprites[3 + i].rgba[0] = 0xFF;
         l->hudSprites[3 + i].rgba[1] = 0;
@@ -762,11 +747,11 @@ static inline void Hud_SetColor(u8 *rgba, u8 gauge, u8 on, u8 armed, u8 bomb, f3
 
 #define HUD_PUSH_OBJ(drawArgs, sprObj) \
     { \
-        F5_PTR_SET((sprObj).next, struct HudSprite, F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite)); \
-        if (F5_PTR_GET((sprObj).next, struct HudSprite) != NULL) { \
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, HudSprite)->prev, struct HudSprite, &(sprObj)); \
+        F5_PTR_SET((sprObj).next, FontLayer, F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, FontLayer)); \
+        if (F5_PTR_GET((sprObj).next, FontLayer) != NULL) { \
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, FontLayer)->prev, FontLayer, &(sprObj)); \
         } \
-        F5_PTR_SET((sprObj).prev, struct HudSprite, NULL); \
+        F5_PTR_SET((sprObj).prev, FontLayer, NULL); \
         F5_PTR_SET(F5_PTR_GET((drawArgs)->view, HalView)->bitmaps, void, &(sprObj)); \
     }
 void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) {

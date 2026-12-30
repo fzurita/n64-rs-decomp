@@ -1,14 +1,6 @@
 /* Merged Pure-C TU: main/engine/sys/hob_tex_downsample (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
-
-typedef struct {
-    F5_PTR_CELL(u8) data;
-    u8 pad_4[0x24];
-    u16 w;
-    u16 h;
-    u16 pad_2C;
-    u16 flags;
-} HobTex;
+#include "rs_types.h"
 
 extern void *heap_alloc(s32, s32);
 extern void heap_free(void *);
@@ -48,7 +40,7 @@ void hob_tex_sample_2x2_rgb(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
     out[2] = (out[2] + 2) >> 2;
 }
 
-s32 hob_tex_downsample_half(HobTex *tex) {
+s32 hob_tex_downsample_half(HalTexInfo *tex) {
     u16 rgb[3];
     s32 h16;
     s32 w16;
@@ -67,9 +59,9 @@ s32 hob_tex_downsample_half(HobTex *tex) {
     s32 sy;
     u16 flags;
 
-    w16 = (s32)tex->w << 16;
+    w16 = (s32)tex->width << 16;
     w = w16 >> 16;
-    h16 = (s32)tex->h << 16;
+    h16 = (s32)tex->height << 16;
     h = h16 >> 16;
     if (w >= 3 || h >= 3) {
         flags = tex->flags;
@@ -79,7 +71,7 @@ s32 hob_tex_downsample_half(HobTex *tex) {
                 sz = w * h * 3;
                 new_w = w16 >> 17;
                 new_h = h16 >> 17;
-                dst = F5_PTR_GET(tex->data, u8);
+                dst = F5_PTR_GET(tex->mip[0], u8);
                 src = heap_alloc(sz, 0);
                 c_memcpy(src, dst, sz);
                 dx = (f32)(w - 2) / (f32)(new_w - 2);
@@ -149,12 +141,12 @@ s32 hob_tex_downsample_half(HobTex *tex) {
 
                 heap_free(src);
             } else {
-                tex->w = new_w;
-                tex->h = new_h;
+                tex->width = new_w;
+                tex->height = new_h;
                 return 1;
             }
-            tex->w = new_w;
-            tex->h = new_h;
+            tex->width = new_w;
+            tex->height = new_h;
             return 1;
         }
     }

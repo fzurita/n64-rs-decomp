@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: main/text2/world/world_load (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
+#include "rs_types.h"
 
 enum TerrainLodBand {
     TERRAIN_BAND_FAR       = 0,
@@ -9,280 +10,182 @@ enum TerrainLodBand {
     TERRAIN_BAND_MID_MORPH = 3
 };
 
-typedef struct {
-    u16 prev;
-    u16 next;
-    s32 kindCell;
-    s32 data;
-} NodeC;
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    u8 pad0[3];
-    s8 minH;
-    s8 maxH;
-    u8 pad5[0x19];
-} TileMeta;
-typedef struct {
-    F5_PTR_CELL(u16) grid;
-    F5_PTR_CELL(TileMeta) meta;
-    u8 pad8[0x18];
-    f32 originX;
-    u8 pad24[8];
-    f32 originZ;
-    u8 pad30[8];
-    u16 gridW;
-    u16 gridH;
-} TerrainInfo;
-typedef struct {
-    u8 pad0[8];
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 padE[2];
-    s8 drawFlags;
-} TileSubObj;
-typedef struct {
-    u8 pad0[0x20];
-    TileSubObj sub;
-} TileObj;
-typedef struct TileNode TileNode;
-struct TileNode {
-    F5_PTR_CELL(TileNode) next;
-    F5_PTR_CELL(TileNode) prev;
-    f32 distSq;
-    s32 gx;
-    s32 gz;
-    F5_PTR_CELL(TileObj) obj;
-};
+typedef struct NodeC {
+    /* 0x00 */ u16 prev;
+    /* 0x02 */ u16 next;
+    /* 0x04 */ s32 kindCell;
+    /* 0x08 */ s32 data;
+} NodeC; /* sizeof == 0x0C */
+
 typedef struct DrawPatch DrawPatch;
 struct DrawPatch {
-    F5_PTR_CELL(DrawPatch) next;
-    F5_PTR_CELL(DrawPatch) prev;
-    u8 pad8[8];
-    u8 lod[5];
-    u16 morph[5];
-};
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-    u8 pad16[0xA];
-    DrawPatch patch;
-    u8 pad40[0x14];
-    u8 col0[4];
-    u8 pad58[0xC];
-    u8 col1[4];
-    u8 pad68[0x3C];
-    u8 col2[4];
-    u8 padA8[0xC];
-    u8 col3[4];
-} TerrainTile;
-typedef struct SortNode SortNode;
-struct SortNode {
-    F5_PTR_CELL(SortNode) prev;
-    F5_PTR_CELL(SortNode) next;
-    f32 dist;
-    s32 gx;
-    s32 gz;
-    F5_PTR_CELL(TerrainTile) tile;
-};
-typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-    u8 pad10[0x13];
-    u8 flag23;
+    /* 0x00 */ F5_PTR_CELL(DrawPatch) next;
+    /* 0x04 */ F5_PTR_CELL(DrawPatch) prev;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ s16 z;
+    /* 0x0E */ s16 reserved0E;
+    /* 0x10 */ u8 lod[5];
+    /* 0x15 */ s8 colorShift;
+    /* 0x16 */ u16 morph[5];
+}; /* sizeof == 0x20 */
+
+typedef struct TerrainTile {
+    /* 0x00 */ u16 prev;
+    /* 0x02 */ u16 next;
+    /* 0x04 */ u16 prevCopy;
+    /* 0x06 */ u16 nextCopy;
+    /* 0x08 */ u16 owner;
+    /* 0x0A */ u16 norm[5];
+    /* 0x14 */ u16 flags;
+    /* 0x16 */ u16 index;
+    /* 0x18 */ s16 x;
+    /* 0x1A */ s16 z;
+    /* 0x1C */ u16 anim;
+    /* 0x1E */ u16 mapNode;
+    /* 0x20 */ DrawPatch patch;
+    /* 0x40 */ s16 samplesPerSide;
+    /* 0x42 */ s16 patchSize;
+    /* 0x44 */ F5_PTR_CELL(s8) heights;
+    /* 0x48 */ F5_PTR_CELL(Color4) colorsPtr;
+    /* 0x4C */ u16 material;
+    /* 0x4E */ s16 sortFlags;
+    /* 0x50 */ f32 midY;
+    /* 0x54 */ Color4 colors[25];
+} TerrainTile; /* sizeof == 0xB8 */
+
+typedef struct TileNode TileNode;
+struct TileNode {
+    /* 0x00 */ F5_PTR_CELL(TileNode) prev;  /* farther (NULL at head) */
+    /* 0x04 */ F5_PTR_CELL(TileNode) next;  /* nearer (NULL at tail) */
+    /* 0x08 */ f32 dist;
+    /* 0x0C */ s32 gx;
+    /* 0x10 */ s32 gz;
+    /* 0x14 */ F5_PTR_CELL(TerrainTile) tile;
+}; /* sizeof == 0x18 */
+
+/* Local GameInfo view retaining .flag23 at 0x23 for 03_widescreen.patch compatibility */
+typedef struct GlobalState {
+    /* 0x00 */ u8 level;
+    /* 0x01 */ u8 craft;
+    /* 0x02 */ u8 difficulty;
+    /* 0x03 */ u8 secondaryWeapon;
+    /* 0x04 */ u8 saveSlot;
+    /* 0x05 */ u8 controlScheme;
+    /* 0x06 */ u8 language;
+    /* 0x07 */ char pilotName[4];
+    /* 0x0C */ u32 cheatFlags;
+    /* 0x10 */ s32 flags;
+    /* 0x14 */ u8 demoIndex;
+    /* 0x15 */ u8 demoSet;
+    /* 0x16 */ u8 inputLocked;
+    /* 0x18 */ s32 progressFlags[2];
+    /* 0x20 */ u8 volume[3];
+    /* 0x23 */ u8 flag23;
 } GlobalState;
-typedef struct {
-    f32 m[3][3];
-    Vec3f t;
-} Matrix;
-typedef struct {
-    u8 pad0[0x28];
-    Matrix view;
-} ViewCam;
-typedef struct {
-    u8 pad0[0x14];
-    Vec3f origin;
-} TerrainOriginInfo;
-typedef struct {
-    u8 pad0[0x20];
-    u8 patch;
-} TilePatchObj;
-typedef struct {
-    u8 pad0[0x14];
-    F5_PTR_CELL(TilePatchObj) tile;
-} VisibleTile;
-typedef struct {
-    u8 pad0[2];
-    u8 flags;
-    u8 pad3[0x1E - 3];
-} TileInfo;
-typedef struct {
-    F5_PTR_CELL(u16) map;
-    F5_PTR_CELL(TileInfo) tiles;
-    u8 pad8[0x18];
-    f32 originX;
-    f32 boxMaxX;
-    f32 boxSizeX;
-    f32 originZ;
-    u8 pad30[8];
-    u16 width;
-    u16 height;
-} MapState;
-typedef struct {
-    u8 pad0[2];
-    u8 flags;
-    s8 minH;
-    s8 maxH;
-    s8 h[5][5];
-} HmpTileInfo;
-typedef struct {
-    u16 code;
-    u16 material;
-} TexEntry;
-typedef struct {
-    Vec3f color;
-    u8 type;
-    u8 neg;
-    u8 padE;
-    u8 flag1B;
-    Vec3f dir;
-    f32 radius;
-} WorldLight;
-typedef struct {
-    s32 count;
-    u8 amb[4];
-    u8 fog[4];
-    WorldLight lights[1];
+
+typedef struct ViewCam {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ u16 mode;
+    /* 0x08 */ u8 pad08[0x20];
+    /* 0x28 */ Mat3x4 view;
+} ViewCam; /* sizeof == 0x58 */
+
+typedef struct HmpTileInfo {
+    /* 0x00 */ u16 anim;
+    /* 0x02 */ u8 flags;
+    /* 0x03 */ s8 minH;
+    /* 0x04 */ s8 maxH;
+    /* 0x05 */ s8 h[5][5];
+} HmpTileInfo; /* sizeof == 0x1E */
+
+typedef struct WorldLight {
+    /* 0x00 */ Vec3f color;
+    /* 0x0C */ u8 type;
+    /* 0x0D */ u8 neg;
+    /* 0x0E */ u8 pad0E;
+    /* 0x0F */ u8 hiMemOnly;
+    /* 0x10 */ Vec3f dir;
+    /* 0x1C */ f32 radius;
+} WorldLight; /* sizeof == 0x20 */
+
+typedef struct WorldLightTable {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ u8 amb[4];
+    /* 0x08 */ u8 fog[4];
+    /* 0x0C */ WorldLight lights[1];
 } WorldLightTable;
-typedef struct {
-    Vec3f origin;
-    u32 padC;
-    f32 heightScale;
-    u32 pad14;
-    u16 numTiles;
-    u16 numTex;
-    F5_PTR_CELL(HmpTileInfo) tiles;
-    F5_PTR_CELL(WorldLightTable) lightTable;
-    u16 width;
-    u16 height;
-    u16 tileGrid[1];
+
+typedef struct HmpHeader {
+    /* 0x00 */ Vec3f origin;
+    /* 0x0C */ u32 reserved0C;
+    /* 0x10 */ f32 heightScale;
+    /* 0x14 */ u32 reserved14;
+    /* 0x18 */ u16 numTiles;
+    /* 0x1A */ u16 numTex;
+    /* 0x1C */ F5_PTR_CELL(HmpTileInfo) tiles;
+    /* 0x20 */ F5_PTR_CELL(WorldLightTable) lightTable;
+    /* 0x24 */ u16 width;
+    /* 0x26 */ u16 height;
+    /* 0x28 */ u16 tileGrid[1];
 } HmpHeader;
+
 typedef struct HalLight HalLight;
 struct HalLight {
-    F5_PTR_CELL(HalLight) next;
-    F5_PTR_CELL(HalLight) prev;
-    u8 type;
-    u8 pad9[0xF];
-    Vec3f dir;
-    Vec3f color;
-    u8 pad30[0x28];
-};
-typedef struct {
-    F5_PTR_CELL(u16) tileGrid;
-    F5_PTR_CELL(HmpTileInfo) tiles;
-    F5_PTR_CELL(u16) cellHeads;
-    F5_PTR_CELL(u16) texTable;
-    f32 heightScale;
-    Vec3f origin;
-    f32 minX;
-    f32 maxX;
-    f32 sizeX;
-    f32 minZ;
-    f32 maxZ;
-    f32 sizeZ;
-    u16 width;
-    u16 height;
-    Vec3f ambColor;
-    F5_PTR_CELL(WorldLight) dirLights[4];
-} WorldMap;
+    /* 0x00 */ F5_PTR_CELL(HalLight) next;
+    /* 0x04 */ F5_PTR_CELL(HalLight) prev;
+    /* 0x08 */ u8 type;
+    /* 0x0C */ Vec3f pos;
+    /* 0x18 */ Vec3f dir;
+    /* 0x24 */ Vec3f color;
+    /* 0x30 */ f32 range;
+    /* 0x34 */ f32 intensity;
+    /* 0x38 */ u8 pad38[0x20];
+}; /* sizeof == 0x58 */
+
+typedef struct WorldMap {
+    /* 0x00 */ F5_PTR_CELL(u16) tileGrid;
+    /* 0x04 */ F5_PTR_CELL(HmpTileInfo) tiles;
+    /* 0x08 */ F5_PTR_CELL(u16) cellHeads;
+    /* 0x0C */ F5_PTR_CELL(u16) texTable;
+    /* 0x10 */ f32 heightScale;
+    /* 0x14 */ Vec3f origin;
+    /* 0x20 */ f32 minX;
+    /* 0x24 */ f32 maxX;
+    /* 0x28 */ f32 sizeX;
+    /* 0x2C */ f32 minZ;
+    /* 0x30 */ f32 maxZ;
+    /* 0x34 */ f32 sizeZ;
+    /* 0x38 */ u16 width;
+    /* 0x3A */ u16 height;
+    /* 0x3C */ Vec3f ambColor;
+    /* 0x48 */ F5_PTR_CELL(WorldLight) dirLights[4];
+} WorldMap; /* sizeof == 0x58 */
+
 typedef struct HalObject HalObject;
 struct HalObject {
-    F5_PTR_CELL(HalObject) next;
-    F5_PTR_CELL(HalObject) prev;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-    F5_PTR_CELL(void) lights;
-    s32 numVerts;
-    s32 numNormals;
-    u32 pad1C;
-    F5_PTR_CELL(void) prims;
-    F5_PTR_CELL(void) verts;
-    F5_PTR_CELL(void) normals;
-    u8 pad2C[0x30];
-};
-typedef struct HalNode HalNode;
-struct HalNode {
-    F5_PTR_CELL(HalNode) next;
-    F5_PTR_CELL(HalNode) prev;
-    F5_PTR_CELL(HalNode) parent;
-    F5_PTR_CELL(HalNode) children;
-    F5_PTR_CELL(HalObject) objects;
-    s32 userFlags;
-    u32 pad18;
-    Matrix local;
-};
-typedef struct {
-    HalNode node;
-    HalObject farObj;
-    HalObject nearObj;
-    u16 skyObj;
-    s32 frames;
-    Vec3f lastDir;
-} WorldVars;
-typedef struct {
-    u8 pad0[4];
-    F5_PTR_CELL(WorldVars) data;
-} GameObj;
-typedef struct {
-    u8 pad0[0x20];
-    f32 fovDeg;
-    u32 pad24;
-    f32 zFar;
-} HalView;
-typedef struct {
-    F5_PTR_CELL(HalView) view;
-    F5_PTR_CELL(F5Ptr32) drawList0;
-    F5_PTR_CELL(F5Ptr32) drawList1;
-} DrawMsgArgs;
-typedef struct {
-    u32 pad0;
-    F5_PTR_CELL(ViewCam) cam;
-} Viewport;
-typedef struct {
-    u8 pad0[0x10];
-    f32 heightScale;
-} TerrainScaleInfo;
-typedef struct {
-    u8 pad0[2];
-    u8 flags;
-    s8 minY;
-    s8 maxY;
-    s8 h[25];
-} FlatTileInfo;
-typedef struct {
-    F5_PTR_CELL(u16) grid;
-    F5_PTR_CELL(FlatTileInfo) tiles;
-    u8 pad8[0x30];
-    u16 width;
-    u16 height;
-} FlatWorldMap;
-typedef struct {
-    u8 pad0[0x18];
-    u16 numTiles;
-} WorldHeader;
-typedef struct {
-    u8 pad0[0x50];
-    f32 y;
-} ShipPos;
-typedef struct {
-    u8 pad0[0x28];
-    f32 zFar;
-} FogOut;
-typedef struct { u8 pad[8]; F5_PTR_CELL(void) cellHeads; F5_PTR_CELL(void) texTable; } WorldMapRefs;
+    /* 0x00 */ F5_PTR_CELL(HalObject) next;
+    /* 0x04 */ F5_PTR_CELL(HalObject) prev;
+    /* 0x08 */ F5_PTR_CELL(void) source;
+    /* 0x0C */ u32 flags;
+    /* 0x10 */ F5_PTR_CELL(void) lights;
+    /* 0x14 */ s32 numVerts;
+    /* 0x18 */ s32 numNormals;
+    /* 0x1C */ f32 fogDist;
+    /* 0x20 */ F5_PTR_CELL(void) prims;
+    /* 0x24 */ F5_PTR_CELL(void) verts;
+    /* 0x28 */ F5_PTR_CELL(void) normals;
+    /* 0x2C */ u8 pad2C[0x30];
+}; /* sizeof == 0x5C */
+
+typedef struct WorldVars {
+    /* 0x000 */ ModelNode node;
+    /* 0x04C */ HalObject farObj;
+    /* 0x0A8 */ HalObject nearObj;
+    /* 0x104 */ u16 skyObj;
+    /* 0x108 */ s32 frames;
+    /* 0x10C */ Vec3f lastDir;
+} WorldVars; /* sizeof == 0x118 */
 
 extern u16 g_MapNodeFree;
 extern u16 g_MapNodeUsed;
@@ -317,7 +220,7 @@ extern s32 g_CurrentLevelId;
 extern u8 g_WorldFogColor[3];
 extern f32 g_WorldFogBase;
 extern u8 g_PlayerDying;
-extern Viewport g_Viewports;
+extern PlayerView g_Viewports;
 extern f32 g_WorldDistNear_b2;
 extern f32 g_WorldDistFar;
 extern f32 g_WorldLodHighY;
@@ -340,14 +243,14 @@ extern void *heap_alloc(u32, u16);
 extern f32 hal_VecNormalize(Vec3f *);
 extern int sprintf(char *, const char *, ...);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern TileObj *TileCache_Get(s32, s32, s32);
-extern void TileCache_Touch(TileObj *, f32);
+extern TerrainTile *TileCache_Get(s32, s32, s32);
+extern void TileCache_Touch(TerrainTile *, f32);
 extern void Water_DrawTile(TerrainTile *);
 extern void TileLight_UpdateTile(TerrainTile *);
 extern void TileCache_Age(void);
 extern f32 __sinf(f32);
 extern f32 __cosf(f32);
-extern void hal_MtxTransformPoint(Matrix *, Vec3f *, Vec3f *);
+extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern void *gsys_malloc(u32, s32);
 extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
@@ -362,10 +265,10 @@ extern s32 dl_color_store_and_coldtbl_gradient_set(u8, u8, u8, f32, f32);
 extern s32 tex_alt_state_flag_set(u8);
 extern s32 attract_state_word_set_a(s32);
 extern s32 attract_state_word_set_b(s32);
-extern void hal_MtxIdentity(Matrix *);
-extern void vec3_add_inplace(Matrix *, f32, f32, f32);
-extern void matrix_scale_mul(Matrix *, f32, f32, f32);
-extern void hal_MtxSetScale(Matrix *, f32, f32, f32);
+extern void hal_MtxIdentity(Mat3x4 *);
+extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
+extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
+extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern s32 actor_send_msg(u16, u32, void *);
 extern u16 actor_create(void *, void *, s32, s32);
@@ -383,7 +286,7 @@ extern u16 Glow_LoadTexture(void *);
 extern void level_config_get_sky_horizon_rgb(u8 *);
 extern void TileCache_Free(void);
 extern void TileTexCache_Free(void);
-void World_UpdateLod(FogOut *fogOut);
+void World_UpdateLod(HalView *fogOut);
 
 void World_InitMapNodes(s32 maxNodes) {
     s32 i;
@@ -660,66 +563,66 @@ TileNode *World_CollectTiles(Vec3f *frustumPts, Vec3f *centre) {
                         break;
                     }
                     {
-                        TileObj *obj = TileCache_Get(x + g_GridX, z + g_GridZ, 1);
-                        F5_PTR_SET(node->obj, TileObj, obj);
-                        if (obj != NULL) {
+                        TerrainTile *tile = TileCache_Get(x + g_GridX, z + g_GridZ, 1);
+                        F5_PTR_SET(node->tile, TerrainTile, tile);
+                        if (tile != NULL) {
                             node->gx = x;
                             node->gz = z;
-                            node->distSq = dx * dx + dz * dz;
-                            TileCache_Touch(obj, 1.0f);
+                            node->dist = dx * dx + dz * dz;
+                            TileCache_Touch(tile, 1.0f);
                         }
                     }
-                    if (F5_PTR_GET(node->obj, TileObj) == NULL) {
+                    if (F5_PTR_GET(node->tile, TerrainTile) == NULL) {
                         count--;
                         g_GridBottom[0][idx] = 0x7E;
                         g_GridTop[0][idx] = 0x7E;
                         F5_PTR_SET(g_GridTiles[z][x], void, NULL);
                     } else {
-                        TileSubObj *sub;
+                        DrawPatch *patch;
                         F5_PTR_SET(g_GridTiles[z][x], void, node);
-                        sub = &F5_PTR_GET(node->obj, TileObj)->sub;
-                        sub->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - centre->x) * 512.0f * 0.5f);
-                        sub->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - centre->z) * 512.0f * 0.5f);
-                        sub->y = 0;
-                        sub->drawFlags = 0;
+                        patch = &F5_PTR_GET(node->tile, TerrainTile)->patch;
+                        patch->x = (s16)(s32)((((f32)(x + g_GridX) + (f32)(x + g_GridX)) + world_hmap.minX - centre->x) * 512.0f * 0.5f);
+                        patch->z = (s16)(s32)((((f32)(z + g_GridZ) + (f32)(z + g_GridZ)) + world_hmap.minZ - centre->z) * 512.0f * 0.5f);
+                        patch->y = 0;
+                        patch->lod[0] = 0;
                         if (cur == NULL) {
                             head = node;
-                            F5_PTR_SET(head->prev, TileNode, NULL);
                             F5_PTR_SET(head->next, TileNode, NULL);
+                            F5_PTR_SET(head->prev, TileNode, NULL);
                         } else {
-                            f32 distSq = node->distSq;
-                            if (cur->distSq < distSq) {
-                                TileNode *next = F5_PTR_GET(cur->next, TileNode);
-                                while (next != NULL) {
-                                    next = F5_PTR_GET(cur->next, TileNode);
-                                    if (distSq <= next->distSq) {
+                            f32 distSq = node->dist;
+                            if (cur->dist < distSq) {
+                                TileNode *farther = F5_PTR_GET(cur->prev, TileNode);
+                                while (farther != NULL) {
+                                    farther = F5_PTR_GET(cur->prev, TileNode);
+                                    if (distSq <= farther->dist) {
                                         break;
                                     }
-                                    cur = next;
-                                    next = F5_PTR_GET(cur->next, TileNode);
+                                    cur = farther;
+                                    farther = F5_PTR_GET(cur->prev, TileNode);
                                 }
-                                F5_PTR_SET(node->next, TileNode, next);
-                                if (next != NULL) {
-                                    F5_PTR_SET(next->prev, TileNode, node);
+                                F5_PTR_SET(node->prev, TileNode, farther);
+                                if (farther != NULL) {
+                                    F5_PTR_SET(farther->next, TileNode, node);
                                 } else {
                                     head = node;
                                 }
-                                F5_PTR_SET(node->prev, TileNode, cur);
-                                F5_PTR_SET(cur->next, TileNode, node);
-                            } else {
-                                TileNode *prev;
-                                while ((prev = F5_PTR_GET(cur->prev, TileNode)) != NULL) {
-                                    if (prev->distSq <= distSq) {
-                                        break;
-                                    }
-                                    cur = prev;
-                                }
-                                F5_PTR_SET(node->prev, TileNode, prev);
-                                if (prev != NULL) {
-                                    F5_PTR_SET(prev->next, TileNode, node);
-                                }
                                 F5_PTR_SET(node->next, TileNode, cur);
                                 F5_PTR_SET(cur->prev, TileNode, node);
+                            } else {
+                                TileNode *nearer;
+                                while ((nearer = F5_PTR_GET(cur->next, TileNode)) != NULL) {
+                                    if (nearer->dist <= distSq) {
+                                        break;
+                                    }
+                                    cur = nearer;
+                                }
+                                F5_PTR_SET(node->next, TileNode, nearer);
+                                if (nearer != NULL) {
+                                    F5_PTR_SET(nearer->prev, TileNode, node);
+                                }
+                                F5_PTR_SET(node->prev, TileNode, cur);
+                                F5_PTR_SET(cur->next, TileNode, node);
                             }
                         }
                         cur = node;
@@ -759,10 +662,10 @@ TileNode *World_CollectTiles(Vec3f *frustumPts, Vec3f *centre) {
     return head;
 }
 
-s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
+s32 World_LinkPatches(TileNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
     DrawPatch *split = NULL;
-    SortNode *node;
-    SortNode *stopNode;
+    TileNode *node;
+    TileNode *stopNode;
     s32 band;
     s32 score;
     DrawPatch *patch;
@@ -791,7 +694,7 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
         while (node->dist < g_WorldDetailDefault[nextBand]) {
             band = nextBand;
             if (band == 3) {
-                stopNode = F5_PTR_GET(node->prev, SortNode);
+                stopNode = F5_PTR_GET(node->prev, TileNode);
             }
             nextBand = band + 1;
         }
@@ -833,21 +736,21 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
         if (flags & 8) {
             morph = 0.0f;
             lod = 1;
-            if (g_GameInfo.flags & 0x08000000) {
-                F5_PTR_GET(node->tile, TerrainTile)->col0[1] = F5_PTR_GET(node->tile, TerrainTile)->col0[2] = F5_PTR_GET(node->tile, TerrainTile)->col1[0] = F5_PTR_GET(node->tile, TerrainTile)->col1[2] =
-                    F5_PTR_GET(node->tile, TerrainTile)->col2[0] = F5_PTR_GET(node->tile, TerrainTile)->col2[2] = F5_PTR_GET(node->tile, TerrainTile)->col3[1] = F5_PTR_GET(node->tile, TerrainTile)->col3[2] = 0;
+            if (g_GameInfo.cheatFlags & 0x08000000) {
+                F5_PTR_GET(node->tile, TerrainTile)->colors[0].g = F5_PTR_GET(node->tile, TerrainTile)->colors[0].b = F5_PTR_GET(node->tile, TerrainTile)->colors[4].r = F5_PTR_GET(node->tile, TerrainTile)->colors[4].b =
+                    F5_PTR_GET(node->tile, TerrainTile)->colors[20].r = F5_PTR_GET(node->tile, TerrainTile)->colors[20].b = F5_PTR_GET(node->tile, TerrainTile)->colors[24].g = F5_PTR_GET(node->tile, TerrainTile)->colors[24].b = 0;
             }
         } else if (flags & 4) {
             lod = 2;
-            if (g_GameInfo.flags & 0x08000000) {
-                F5_PTR_GET(node->tile, TerrainTile)->col0[0] = F5_PTR_GET(node->tile, TerrainTile)->col0[1] = F5_PTR_GET(node->tile, TerrainTile)->col0[2] = 0xFF;
-                F5_PTR_GET(node->tile, TerrainTile)->col1[0] = F5_PTR_GET(node->tile, TerrainTile)->col1[1] = F5_PTR_GET(node->tile, TerrainTile)->col1[2] = 0;
-                F5_PTR_GET(node->tile, TerrainTile)->col2[0] = 0xFF;
-                F5_PTR_GET(node->tile, TerrainTile)->col2[1] = 0xFF;
-                F5_PTR_GET(node->tile, TerrainTile)->col2[2] = 0;
-                F5_PTR_GET(node->tile, TerrainTile)->col3[0] = 0xFF;
-                F5_PTR_GET(node->tile, TerrainTile)->col3[1] = 0;
-                F5_PTR_GET(node->tile, TerrainTile)->col3[2] = 0xFF;
+            if (g_GameInfo.cheatFlags & 0x08000000) {
+                F5_PTR_GET(node->tile, TerrainTile)->colors[0].r = F5_PTR_GET(node->tile, TerrainTile)->colors[0].g = F5_PTR_GET(node->tile, TerrainTile)->colors[0].b = 0xFF;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[4].r = F5_PTR_GET(node->tile, TerrainTile)->colors[4].g = F5_PTR_GET(node->tile, TerrainTile)->colors[4].b = 0;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[20].r = 0xFF;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[20].g = 0xFF;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[20].b = 0;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[24].r = 0xFF;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[24].g = 0;
+                F5_PTR_GET(node->tile, TerrainTile)->colors[24].b = 0xFF;
             }
         }
 
@@ -864,22 +767,22 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
         }
         TileLight_UpdateTile(F5_PTR_GET(node->tile, TerrainTile));
 
-        if (F5_PTR_GET(node->next, SortNode) == NULL) {
+        if (F5_PTR_GET(node->next, TileNode) == NULL) {
             F5_PTR_SET(F5_PTR_GET(node->tile, TerrainTile)->patch.next, DrawPatch, NULL);
             break;
         }
-        F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch.prev, DrawPatch, &F5_PTR_GET(node->tile, TerrainTile)->patch);
-        F5_PTR_SET(F5_PTR_GET(node->tile, TerrainTile)->patch.next, DrawPatch, &F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch);
+        F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(node->next, TileNode)->tile, TerrainTile)->patch.prev, DrawPatch, &F5_PTR_GET(node->tile, TerrainTile)->patch);
+        F5_PTR_SET(F5_PTR_GET(node->tile, TerrainTile)->patch.next, DrawPatch, &F5_PTR_GET(F5_PTR_GET(node->next, TileNode)->tile, TerrainTile)->patch);
         if (split == NULL && node->dist < g_world_patch_min_split_dist_sq) {
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch.prev, DrawPatch, NULL);
+            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(node->next, TileNode)->tile, TerrainTile)->patch.prev, DrawPatch, NULL);
             F5_PTR_SET(F5_PTR_GET(node->tile, TerrainTile)->patch.next, DrawPatch, NULL);
-            split = &F5_PTR_GET(F5_PTR_GET(node->next, SortNode)->tile, TerrainTile)->patch;
+            split = &F5_PTR_GET(F5_PTR_GET(node->next, TileNode)->tile, TerrainTile)->patch;
             F5_PTR_SET(*outNearList, DrawPatch, split);
         }
-        node = F5_PTR_GET(node->next, SortNode);
+        node = F5_PTR_GET(node->next, TileNode);
     }
 
-    for (; node != stopNode; node = F5_PTR_GET(node->prev, SortNode)) {
+    for (; node != stopNode; node = F5_PTR_GET(node->prev, TileNode)) {
         s32 gz;
         patch = &F5_PTR_GET(node->tile, TerrainTile)->patch;
 
@@ -890,7 +793,7 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
         { s32 da = (s32)F5_PTR_ADDR(node) ^ 1; s32 db = (s32)F5_PTR_ADDR(stopNode) ^ 2; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
         band = node->gx;
         {
-            SortNode *sn;
+            TileNode *sn;
             if ((gz > 0 && (sn = F5_PTR_GET(g_GridTiles[gz - 1][band], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
                 (gz < g_GridRows - 1 && (sn = F5_PTR_GET(g_GridTiles[gz + 1][band], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
                 (band > 0 && (sn = F5_PTR_GET(g_GridTiles[gz][band - 1], void)) != NULL && F5_PTR_GET(sn->tile, TerrainTile)->patch.lod[0] == 2) ||
@@ -902,9 +805,9 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
         }
     }
 
-    for (node = headNode; node != NULL; node = F5_PTR_GET(node->next, SortNode)) {
+    for (node = headNode; node != NULL; node = F5_PTR_GET(node->next, TileNode)) {
         s32 gz;
-        SortNode *sn;
+        TileNode *sn;
 
         band = node->gx;
         patch = &F5_PTR_GET(node->tile, TerrainTile)->patch;
@@ -937,20 +840,20 @@ s32 World_LinkPatches(SortNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
 }
 
 void *World_Draw(Vec3f *centre, F5_PTR_CELL(void) *nearList, f32 fovDeg) {
-    Matrix m;
+    Mat3x4 m;
     Vec3f v;
-    Matrix *cam = &F5_PTR_GET(g_ViewCamera, ViewCam)->view;
+    Mat3x4 *cam = &F5_PTR_GET(g_ViewCamera, ViewCam)->view;
     f32 halfFov;
     f32 rad;
-    VisibleTile *list;
+    TileNode *list;
 
     TileCache_Age();
     g_DynColorFree = g_DynColorMax;
     F5_PTR_SET(g_DynColorBuf, void, F5_PTR_GET(tile_dcol_bufs[g_RenderFrameCount & 1], void));
 
-    g_ViewPyramid[0].x = (cam->t.x - world_hmap.origin.x) * 0.5f;
-    g_ViewPyramid[0].y = (cam->t.y - world_hmap.origin.y) * 0.5f;
-    g_ViewPyramid[0].z = (cam->t.z - world_hmap.origin.z) * 0.5f;
+    g_ViewPyramid[0].x = (cam->m[9] - world_hmap.origin.x) * 0.5f;
+    g_ViewPyramid[0].y = (cam->m[10] - world_hmap.origin.y) * 0.5f;
+    g_ViewPyramid[0].z = (cam->m[11] - world_hmap.origin.z) * 0.5f;
 
     v.x = -4.0f * g_ViewScale;
     v.y = -3.0f;
@@ -965,9 +868,9 @@ void *World_Draw(Vec3f *centre, F5_PTR_CELL(void) *nearList, f32 fovDeg) {
     v.z *= g_WorldViewDist;
 
     m = *cam;
-    m.t.x = g_ViewPyramid[0].x;
-    m.t.y = g_ViewPyramid[0].y;
-    m.t.z = g_ViewPyramid[0].z;
+    m.m[9] = g_ViewPyramid[0].x;
+    m.m[10] = g_ViewPyramid[0].y;
+    m.m[11] = g_ViewPyramid[0].z;
     hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[1]);
     v.x = -v.x;
     hal_MtxTransformPoint(&m, &v, &g_ViewPyramid[2]);
@@ -980,12 +883,12 @@ void *World_Draw(Vec3f *centre, F5_PTR_CELL(void) *nearList, f32 fovDeg) {
     centre->z = (f32)(s32)(g_ViewPyramid[0].z + world_hmap.origin.z * 0.5f) * 2.0f;
     centre->y = world_hmap.origin.y;
     World_CullCells(g_ViewPyramid);
-    list = (VisibleTile *)World_CollectTiles(g_ViewPyramid, centre);
+    list = World_CollectTiles(g_ViewPyramid, centre);
     if (list == NULL) {
         return NULL;
     }
-    World_LinkPatches((SortNode *)list, (F5_PTR_CELL(DrawPatch) *)nearList);
-    return &F5_PTR_GET(list->tile, TilePatchObj)->patch;
+    World_LinkPatches(list, (F5_PTR_CELL(DrawPatch) *)nearList);
+    return &F5_PTR_GET(list->tile, TerrainTile)->patch;
 }
 
 void L3d_MarkTiles8000(f32 minX, f32 maxX, f32 minZ, f32 maxZ) {
@@ -1135,7 +1038,7 @@ s32 World_Load(const s32 skipLights, char *worldName, char *unusedName) {
     for (; pass < 2; pass++) {
         for (i = 0; i < F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->count; i++) {
             if (F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].type == 0) {
-                if ((F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].flag1B == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
+                if ((F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].hiMemOnly == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
                     hal_VecNormalize(&F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].dir);
                     if (F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].neg != 0) {
                         F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.x = -F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.x;
@@ -1236,7 +1139,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
         break;
     case MSG_CREATE:
         wv = (WorldVars *)heap_alloc(sizeof(WorldVars), 0);
-        F5_PTR_SET(obj->data, WorldVars, wv);
+        F5_PTR_SET(obj->data, void, wv);
         F5_PTR_SET(wv->farObj.next, HalObject, &wv->nearObj);
         F5_PTR_SET(wv->farObj.source, void, NULL);
         F5_PTR_SET(wv->farObj.prev, HalObject, NULL);
@@ -1253,14 +1156,14 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
         F5_PTR_SET(wv->nearObj.normals, void, NULL);
         F5_PTR_SET(wv->nearObj.verts, void, NULL);
         node_pending_pair_clear(&wv->nearObj);
-        F5_PTR_SET(wv->node.children, HalNode, NULL);
-        F5_PTR_SET(wv->node.parent, HalNode, NULL);
-        F5_PTR_SET(wv->node.prev, HalNode, NULL);
-        F5_PTR_SET(wv->node.next, HalNode, NULL);
-        F5_PTR_SET(wv->node.objects, HalObject, &wv->farObj);
-        wv->node.userFlags = 0;
-        hal_MtxIdentity(&wv->node.local);
-        matrix_scale_mul(&wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
+        F5_PTR_SET(wv->node.child, ModelNode, NULL);
+        F5_PTR_SET(wv->node.parent, ModelNode, NULL);
+        F5_PTR_SET(wv->node.prev, ModelNode, NULL);
+        F5_PTR_SET(wv->node.next, ModelNode, NULL);
+        F5_PTR_SET(wv->node.objects, void, &wv->farObj);
+        wv->node.nodeFlags = 0;
+        hal_MtxIdentity((Mat3x4 *)wv->node.local);
+        matrix_scale_mul((Mat3x4 *)wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
         wv->frames = 0;
         wv->skyObj = actor_create((void *)sky_weather_actor_handler, NULL, 4, 100);
         break;
@@ -1275,7 +1178,7 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
         } else {
             patches = World_Draw(&centre, &wv->nearObj.prims, F5_PTR_GET(data->view, HalView)->fovDeg);
         }
-        World_UpdateLod((FogOut *)F5_PTR_GET(data->view, HalView));
+        World_UpdateLod(F5_PTR_GET(data->view, HalView));
         {
             f32 zFar = F5_PTR_GET(data->view, HalView)->zFar;
             f32 fogStart = zFar * g_WorldFogBase;
@@ -1292,9 +1195,9 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
             }
             if (ok == 1) {
                 Vec3f dir;
-                dir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[0][2];
-                dir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[1][2];
-                dir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2][2];
+                dir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2];
+                dir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[5];
+                dir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[8];
                 hal_VecNormalize(&dir);
                 if (three_component_dot_product(&dir, &wv->lastDir) >= 0.9999f) {
                     g_HalRenderEnableMask |= 0x11;
@@ -1313,20 +1216,20 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
                 }
             }
         }
-        wv->lastDir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[0][2];
-        wv->lastDir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[1][2];
-        wv->lastDir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2][2];
+        wv->lastDir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2];
+        wv->lastDir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[5];
+        wv->lastDir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[8];
         hal_VecNormalize(&wv->lastDir);
         if (patches != NULL) {
             F5_PTR_SET(wv->farObj.prims, void, patches);
-            hal_MtxSetScale(&wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
-            vec3_add_inplace(&wv->node.local, centre.x, centre.y, centre.z);
-            F5_PTR_SET(wv->node.next, HalNode, F5_PTR_LOAD(F5_PTR_GET(data->drawList1, F5Ptr32), HalNode));
-            if (F5_PTR_GET(wv->node.next, HalNode) != NULL) {
-                F5_PTR_SET(F5_PTR_GET(wv->node.next, HalNode)->prev, HalNode, &wv->node);
+            hal_MtxSetScale((Mat3x4 *)wv->node.local, 1.0f, world_hmap.heightScale * 0.0625f, 1.0f);
+            vec3_add_inplace((Mat3x4 *)wv->node.local, centre.x, centre.y, centre.z);
+            F5_PTR_SET(wv->node.next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(data->drawList[1], F5Ptr32), ModelNode));
+            if (F5_PTR_GET(wv->node.next, ModelNode) != NULL) {
+                F5_PTR_SET(F5_PTR_GET(wv->node.next, ModelNode)->prev, ModelNode, &wv->node);
             }
-            F5_PTR_STORE(F5_PTR_GET(data->drawList1, F5Ptr32), HalNode, &wv->node);
-            F5_PTR_SET(wv->node.prev, HalNode, NULL);
+            F5_PTR_STORE(F5_PTR_GET(data->drawList[1], F5Ptr32), ModelNode, &wv->node);
+            F5_PTR_SET(wv->node.prev, ModelNode, NULL);
         }
         if (g_InFrontend != 1 || g_CurrentLevelId != 19) {
             actor_send_msg(wv->skyObj, 4, data);
@@ -1346,7 +1249,7 @@ void World_FlattenTiles(s32 levelId) {
     s32 z;
     s32 m;
     s32 i;
-    FlatTileInfo *tile;
+    HmpTileInfo *tile;
 
     mask = heap_alloc(F5_PTR_GET(world_map, HmpHeader)->numTiles, 0);
     mem_fill_byte_fast(mask, 0xFF, F5_PTR_GET(world_map, HmpHeader)->numTiles);
@@ -1395,36 +1298,36 @@ void World_FlattenTiles(s32 levelId) {
         }
     }
 
-    tile = (FlatTileInfo *)F5_PTR_GET(world_hmap.tiles, HmpTileInfo);
+    tile = F5_PTR_GET(world_hmap.tiles, HmpTileInfo);
     for (i = 0; i < F5_PTR_GET(world_map, HmpHeader)->numTiles; i++, tile++) {
         u8 flags = tile->flags;
         m = mask[i];
         if (!(flags & 0x18)) {
             if (flags & 2) {
                 if (m & 0x40) {
-                    tile->h[1] = tile->h[0] + (tile->h[2] - tile->h[0]) / 2;
-                    tile->h[3] = tile->h[2] + (tile->h[4] - tile->h[2]) / 2;
+                    tile->h[0][1] = tile->h[0][0] + (tile->h[0][2] - tile->h[0][0]) / 2;
+                    tile->h[0][3] = tile->h[0][2] + (tile->h[0][4] - tile->h[0][2]) / 2;
                 }
                 if (m & 0x10) {
-                    tile->h[5] = tile->h[0] + (tile->h[10] - tile->h[0]) / 2;
-                    tile->h[15] = tile->h[10] + (tile->h[20] - tile->h[10]) / 2;
+                    tile->h[1][0] = tile->h[0][0] + (tile->h[2][0] - tile->h[0][0]) / 2;
+                    tile->h[3][0] = tile->h[2][0] + (tile->h[4][0] - tile->h[2][0]) / 2;
                 }
                 if (m & 0x20) {
-                    tile->h[9] = tile->h[4] + (tile->h[14] - tile->h[4]) / 2;
-                    tile->h[19] = tile->h[14] + (tile->h[24] - tile->h[14]) / 2;
+                    tile->h[1][4] = tile->h[0][4] + (tile->h[2][4] - tile->h[0][4]) / 2;
+                    tile->h[3][4] = tile->h[2][4] + (tile->h[4][4] - tile->h[2][4]) / 2;
                 }
                 if (m & 0x80) {
-                    tile->h[21] = tile->h[20] + (tile->h[22] - tile->h[20]) / 2;
-                    tile->h[23] = tile->h[22] + (tile->h[24] - tile->h[22]) / 2;
+                    tile->h[4][1] = tile->h[4][0] + (tile->h[4][2] - tile->h[4][0]) / 2;
+                    tile->h[4][3] = tile->h[4][2] + (tile->h[4][4] - tile->h[4][2]) / 2;
                 }
-                tile->h[6] = tile->h[0] + (tile->h[12] - tile->h[0]) / 2;
-                tile->h[7] = tile->h[2] + (tile->h[12] - tile->h[2]) / 2;
-                tile->h[8] = tile->h[2] + (tile->h[14] - tile->h[2]) / 2;
-                tile->h[11] = tile->h[10] + (tile->h[12] - tile->h[10]) / 2;
-                tile->h[13] = tile->h[12] + (tile->h[14] - tile->h[12]) / 2;
-                tile->h[16] = tile->h[10] + (tile->h[22] - tile->h[10]) / 2;
-                tile->h[17] = tile->h[12] + (tile->h[22] - tile->h[12]) / 2;
-                tile->h[18] = tile->h[12] + (tile->h[24] - tile->h[12]) / 2;
+                tile->h[1][1] = tile->h[0][0] + (tile->h[2][2] - tile->h[0][0]) / 2;
+                tile->h[1][2] = tile->h[0][2] + (tile->h[2][2] - tile->h[0][2]) / 2;
+                tile->h[1][3] = tile->h[0][2] + (tile->h[2][4] - tile->h[0][2]) / 2;
+                tile->h[2][1] = tile->h[2][0] + (tile->h[2][2] - tile->h[2][0]) / 2;
+                tile->h[2][3] = tile->h[2][2] + (tile->h[2][4] - tile->h[2][2]) / 2;
+                tile->h[3][1] = tile->h[2][0] + (tile->h[4][2] - tile->h[2][0]) / 2;
+                tile->h[3][2] = tile->h[2][2] + (tile->h[4][2] - tile->h[2][2]) / 2;
+                tile->h[3][3] = tile->h[2][2] + (tile->h[4][4] - tile->h[2][2]) / 2;
             } else if (flags & 1) {
                 s32 base;
                 s32 d;
@@ -1432,49 +1335,49 @@ void World_FlattenTiles(s32 levelId) {
                 s32 a;
                 s32 b;
                 if (m & 4) {
-                    base = tile->h[0];
-                    d = tile->h[4] - base;
-                    tile->h[1] = base + d / 4;
-                    tile->h[2] = base + d / 2;
-                    tile->h[3] = base + (d * 3) / 4;
+                    base = tile->h[0][0];
+                    d = tile->h[0][4] - base;
+                    tile->h[0][1] = base + d / 4;
+                    tile->h[0][2] = base + d / 2;
+                    tile->h[0][3] = base + (d * 3) / 4;
                 }
                 if (m & 2) {
-                    base = tile->h[4];
-                    d = tile->h[24] - base;
-                    tile->h[9] = base + d / 4;
-                    tile->h[14] = base + d / 2;
-                    tile->h[19] = base + (d * 3) / 4;
+                    base = tile->h[0][4];
+                    d = tile->h[4][4] - base;
+                    tile->h[1][4] = base + d / 4;
+                    tile->h[2][4] = base + d / 2;
+                    tile->h[3][4] = base + (d * 3) / 4;
                 }
                 if (m & 1) {
-                    base = tile->h[0];
-                    d = tile->h[20] - base;
-                    tile->h[5] = base + d / 4;
-                    tile->h[10] = base + d / 2;
-                    tile->h[15] = base + (d * 3) / 4;
+                    base = tile->h[0][0];
+                    d = tile->h[4][0] - base;
+                    tile->h[1][0] = base + d / 4;
+                    tile->h[2][0] = base + d / 2;
+                    tile->h[3][0] = base + (d * 3) / 4;
                 }
                 if (m & 8) {
-                    base = tile->h[20];
-                    d = tile->h[24] - base;
-                    tile->h[21] = base + d / 4;
-                    tile->h[22] = base + d / 2;
-                    tile->h[23] = base + (d * 3) / 4;
+                    base = tile->h[4][0];
+                    d = tile->h[4][4] - base;
+                    tile->h[4][1] = base + d / 4;
+                    tile->h[4][2] = base + d / 2;
+                    tile->h[4][3] = base + (d * 3) / 4;
                 }
-                base = tile->h[0];
-                d = tile->h[24] - base;
-                tile->h[6] = base + d / 4;
-                tile->h[12] = base + d / 2;
-                tile->h[18] = base + (d * 3) / 4;
-                e = (tile->h[24] - tile->h[4]) / 4 + tile->h[4];
-                base = tile->h[6];
+                base = tile->h[0][0];
+                d = tile->h[4][4] - base;
+                tile->h[1][1] = base + d / 4;
+                tile->h[2][2] = base + d / 2;
+                tile->h[3][3] = base + (d * 3) / 4;
+                e = (tile->h[4][4] - tile->h[0][4]) / 4 + tile->h[0][4];
+                base = tile->h[1][1];
                 d = e - base;
-                tile->h[7] = base + d / 3;
-                tile->h[13] = tile->h[12] + (((tile->h[24] - tile->h[4]) / 2 + tile->h[4]) - tile->h[12]) / 2;
-                tile->h[8] = base + (d * 2) / 3;
-                d = tile->h[18] - (base = ((tile->h[20] - tile->h[0]) * 3) / 4 + tile->h[0]);
-                tile->h[16] = base + d / 3;
-                tile->h[17] = base + (d * 2) / 3;
-                base = (tile->h[20] - tile->h[0]) / 2 + tile->h[0];
-                tile->h[11] = base + (tile->h[12] - base) / 2;
+                tile->h[1][2] = base + d / 3;
+                tile->h[2][3] = tile->h[2][2] + (((tile->h[4][4] - tile->h[0][4]) / 2 + tile->h[0][4]) - tile->h[2][2]) / 2;
+                tile->h[1][3] = base + (d * 2) / 3;
+                d = tile->h[3][3] - (base = ((tile->h[4][0] - tile->h[0][0]) * 3) / 4 + tile->h[0][0]);
+                tile->h[3][1] = base + d / 3;
+                tile->h[3][2] = base + (d * 2) / 3;
+                base = (tile->h[4][0] - tile->h[0][0]) / 2 + tile->h[0][0];
+                tile->h[2][1] = base + (tile->h[2][2] - base) / 2;
             }
         }
     }
@@ -1517,8 +1420,8 @@ void World_Init(s32 maxTiles) {
     g_HalRenderEnableMask = 0;
 }
 
-void World_UpdateLod(FogOut *fogOut) {
-    f32 y = F5_PTR_GET(g_ViewCamera, ViewCam)->view.t.y;
+void World_UpdateLod(HalView *fogOut) {
+    f32 y = F5_PTR_GET(g_ViewCamera, ViewCam)->view.m[10];
     f32 f;
 
     if (y > g_WorldLodHighY || g_WorldLodHighY <= g_WorldLodLowY) {

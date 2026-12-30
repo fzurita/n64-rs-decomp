@@ -1,15 +1,7 @@
 /* Merged Pure-C TU: ovl0/rs3d/camera_modes (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_math.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-    f32 z;
-} Vec3f;
-typedef struct {
-    f32 m[3][3];
-    Vec3f pos;
-} Mat3x4;
 typedef struct {
     f32 s;
     f32 c;
@@ -115,9 +107,9 @@ void Mtx_FromPosEuler(Mat3x4 *out, Vec3f *pos, Vec3f *euler) {
     f32 ax, ay, az;
     f32 cxcz, cxsz, sxcz, sxsz;
 
-    out->pos.x = pos->x;
-    out->pos.y = pos->y;
-    out->pos.z = pos->z;
+    out->m[9] = pos->x;
+    out->m[10] = pos->y;
+    out->m[11] = pos->z;
     ax = euler->x * 0.017453292f;
     ay = euler->y * 0.017453292f;
     az = euler->z;
@@ -128,19 +120,19 @@ void Mtx_FromPosEuler(Mat3x4 *out, Vec3f *pos, Vec3f *euler) {
     cxsz = cx * sz;
     sxcz = sx * cz;
     sxsz = sx * sz;
-    out->m[1][2] = sy;
-    out->m[0][0] = cxcz - sxsz * sy;
-    out->m[1][0] = -sz * cy;
+    out->m[5] = sy;
+    out->m[0] = cxcz - sxsz * sy;
+    out->m[3] = -sz * cy;
     {
         f32 p1 = cxsz * sy;
-        out->m[0][2] = -sx * cy;
-        out->m[2][2] = cx * cy;
+        out->m[2] = -sx * cy;
+        out->m[8] = cx * cy;
         {
             f32 p2 = sxcz * sy;
-            out->m[1][1] = cz * cy;
-            out->m[2][0] = sxcz + p1;
-            out->m[0][1] = cxsz + p2;
-            out->m[2][1] = sxsz - cxcz * sy;
+            out->m[4] = cz * cy;
+            out->m[6] = sxcz + p1;
+            out->m[1] = cxsz + p2;
+            out->m[7] = sxsz - cxcz * sy;
         }
     }
 }
@@ -258,9 +250,9 @@ void mtx33_from_euler_deg(Mat3x4 *out, f32 rx, f32 ry, f32 rz) {
     f32 sx, cx, sy, cy, sz, cz;
     f32 cxcz, cxsz, sxcz, sxsz;
 
-    out->pos.x = 0.0f;
-    out->pos.y = 0.0f;
-    out->pos.z = 0.0f;
+    out->m[9] = 0.0f;
+    out->m[10] = 0.0f;
+    out->m[11] = 0.0f;
     f5_sincosf(rx * 0.017453292f, &sx, &cx);
     f5_sincosf(ry * 0.017453292f, &sy, &cy);
     f5_sincosf(rz * 0.017453292f, &sz, &cz);
@@ -268,19 +260,19 @@ void mtx33_from_euler_deg(Mat3x4 *out, f32 rx, f32 ry, f32 rz) {
     cxsz = cx * sz;
     sxcz = sx * cz;
     sxsz = sx * sz;
-    out->m[1][2] = sy;
-    out->m[0][0] = cxcz - sxsz * sy;
-    out->m[1][0] = -sz * cy;
+    out->m[5] = sy;
+    out->m[0] = cxcz - sxsz * sy;
+    out->m[3] = -sz * cy;
     {
         f32 p1 = cxsz * sy;
-        out->m[0][2] = -sx * cy;
-        out->m[2][2] = cx * cy;
+        out->m[2] = -sx * cy;
+        out->m[8] = cx * cy;
         {
             f32 p2 = sxcz * sy;
-            out->m[1][1] = cz * cy;
-            out->m[2][0] = sxcz + p1;
-            out->m[0][1] = cxsz + p2;
-            out->m[2][1] = sxsz - cxcz * sy;
+            out->m[4] = cz * cy;
+            out->m[6] = sxcz + p1;
+            out->m[1] = cxsz + p2;
+            out->m[7] = sxsz - cxcz * sy;
         }
     }
 }

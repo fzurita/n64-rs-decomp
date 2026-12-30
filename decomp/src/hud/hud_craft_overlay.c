@@ -4,6 +4,8 @@
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
+#define MODEL_INST_NODE(inst) ((ModelNode *)&(inst)->drawNext)
+
 typedef enum HudSpriteSlot {
     HUDSPR_WIPE        = 0,
     HUDSPR_LIVES       = 1,
@@ -91,10 +93,6 @@ typedef struct {
     F5_PTR_CELL(HalObj) obj;
 } NamedNode;
 typedef struct {
-    u8 pad00[0xC];
-    ModelNode node;
-} LogoModelInst;
-typedef struct {
     u8 pad00[0x10];
     F5_PTR_CELL(void) lights;
 } LogoWndFn;
@@ -122,30 +120,9 @@ typedef struct {
     u8 saved[4];
 } RadarBlip;
 typedef struct {
-    s16 flags;
-    s16 pad02;
-    f32 scaleU;
-    f32 scaleV;
-    s32 blend;
-    s8 alphaMode;
-    s8 pad11[3];
-    char name[0x10];
-} RadarMatDef;
-typedef struct {
-    F5_PTR_CELL(void) mip[8];
-    F5_PTR_CELL(void) pal;
-    F5_PTR_CELL(char) name;
-    s16 w;
-    s16 h;
-    s8 mipCount;
-    s8 pad2D;
-    s16 flags;
-    u32 colorKey;
-} RadarTexDef;
-typedef struct {
     u8 image[0x800];
-    RadarMatDef mat;
-    RadarTexDef tex;
+    HalMaterial mat;
+    HalTexInfo tex;
     u16 material;
     u16 dirMaterial;
     s16 cellX;
@@ -200,7 +177,7 @@ typedef struct {
     f32 healthFlash;
     f32 wipeRate;
     f32 wipe;
-    F5_PTR_CELL(LogoModelInst) logo;
+    F5_PTR_CELL(ModelInst) logo;
     F5_PTR_CELL(LogoWnd) logoWnd;
     u8 menuState;
     f32 menuFade;
@@ -250,10 +227,6 @@ typedef struct {
     Mat3x4 view;
 } HudMenuCamera;
 typedef struct {
-    u32 active;
-    F5_PTR_CELL(HudMenuCamera) cam0;
-} Viewport;
-typedef struct {
     u8 pad00[0x70];
     Vec3f dir;
 } LogoLights;
@@ -265,15 +238,8 @@ typedef struct {
     u16 map_height;
 } WorldMap;
 typedef struct {
-    u8 pad00[6];
-    u16 objId;
-    u8 pad08[8];
-    Vec3f pos;
-} LevelActor;
-typedef struct {
-    u8 pad00[0x10];
-    Vec3f pos;
-    u8 pad1C[0x10];
+    LevelActor base;
+    u32 reserved28;
     F5_PTR_CELL(LevelActor) link;
     s32 flagOn;
     s32 cntOn;
@@ -308,7 +274,7 @@ extern u32 g_HalRenderEnableMask;
 extern u8 g_MissionOver;
 extern u32 g_HalRenderDisableMask;
 extern u16 g_subtitleWindow;
-extern Viewport g_Viewports;
+extern PlayerView g_Viewports;
 extern LogoLights g_LogoLights;
 extern u16 g_HudObj;
 extern u8 g_HudNumGoals;
@@ -806,14 +772,14 @@ s32 hud_craft_actor_handler(GameObj *obj, u16 msg, void *data) {
 
             if (1) {
                 hob_model_load("gnrc_stuff/r_logo_ref", 0, 0, 0);
-                F5_PTR_SET(sv->logo, LogoModelInst, hob_inst_create("r_logo_ref"));
+                F5_PTR_SET(sv->logo, ModelInst, hob_inst_create("r_logo_ref"));
                 Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x30440000, 0x100008);
                 if (g_GameInfoFlags & 1) {
                     Model_SetDrawFlags(F5_PTR_GET(sv->logo, void), 0, 0x10420000, 0x31C00000);
                 }
             } else {
                 hob_model_load("gnrc_stuff/r_logo", 0, 1, 0x30440000);
-                F5_PTR_SET(sv->logo, LogoModelInst, hob_inst_create("r_logo_ref"));
+                F5_PTR_SET(sv->logo, ModelInst, hob_inst_create("r_logo_ref"));
             }
             F5_PTR_SET(sv->logoWnd, LogoWnd, hob_inst_find_tag_by_name(F5_PTR_GET(sv->logo, void), "wnd_a"));
             sv->menuState = 0;
@@ -1663,12 +1629,12 @@ void hud_craft_pause_render(DrawMsgArgs *args, Hud *h) {
         F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, void, &h->menuSpr[0]);
     }
 
-    matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view);
+    matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam, HudMenuCamera)->view);
     f.pos.x += f.fwd.x;
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
     pose_to_mtx34_scaled(h->menuNode.local, &f, 1.0f);
-    c_memcpy(h->menuNode.local, &F5_PTR_GET(g_Viewports.cam0, HudMenuCamera)->view, 0x30);
+    c_memcpy(h->menuNode.local, &F5_PTR_GET(g_Viewports.cam, HudMenuCamera)->view, 0x30);
     vec3_add_inplace(h->menuNode.local, h->menuNode.local[2], h->menuNode.local[5], h->menuNode.local[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {
@@ -1699,22 +1665,22 @@ void hud_craft_pause_render(DrawMsgArgs *args, Hud *h) {
         v.x = (__sinf(h->animT * 30.0f / 39.0f) * 2.5f + __sinf(h->animT * 30.0f / 67.0f) * 1.2f) * 0.8f;
         v.y = angle + (__sinf(h->animT * 30.0f / 47.0f) * 2.5f + __sinf(h->animT * 30.0f / 53.0f) * 1.1f) * 0.8f;
         v.z = 0.0f;
-        node = &F5_PTR_GET(h->logo, LogoModelInst)->node;
+        node = MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst));
         hal_MtxSetScale(node->local, scale, scale, scale);
         sincos_rotate_buffer_scaled(node->local, v.x);
         rot_matrix_angle_neg_call(node->local, v.y + (n ? 0.0f : 180.0f));
         vec3_add_inplace(node->local, 0.0f, 0.0f, 1.0f);
-        if (F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logo, LogoModelInst)->node.next, ModelNode)->prev, ModelNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
+        if (F5_PTR_SET(MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst))->next, ModelNode, F5_PTR_LOAD(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode)) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst))->next, ModelNode)->prev, ModelNode, MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst)));
         }
-        F5_PTR_STORE(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode, &F5_PTR_GET(h->logo, LogoModelInst)->node);
-        F5_PTR_SET(F5_PTR_GET(h->logo, LogoModelInst)->node.prev, ModelNode, NULL);
+        F5_PTR_STORE(F5_PTR_GET(args->drawList[3], F5Ptr32), ModelNode, MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst)));
+        F5_PTR_SET(MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst))->prev, ModelNode, NULL);
         if (F5_PTR_GET(h->logoWnd, LogoWnd) != NULL) {
             F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn)->lights, void, &g_LogoLights);
             v.x = __cosf(h->animT * 30.0f * 1.1f * 3.1415927f / 180.0f) * 0.1f;
             v.y = __sinf(h->animT * 30.0f * 1.3f * 3.1415927f / 180.0f) * 0.1f;
             v.z = __sinf(h->animT * 30.0f * 3.1415927f / 180.0f) * 0.1f - 0.0f;
-            Glow_MapCanopy(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn), F5_PTR_GET(h->logo, LogoModelInst)->node.local, &v);
+            Glow_MapCanopy(F5_PTR_GET(F5_PTR_GET(h->logoWnd, LogoWnd)->fn, LogoWndFn), MODEL_INST_NODE(F5_PTR_GET(h->logo, ModelInst))->local, &v);
         }
         F5_PTR_SET(F5_PTR_GET(args->view, HalView)->lights, void, NULL);
     }
@@ -1882,23 +1848,23 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
     }
 
     r->mat.flags = 1;
-    r->mat.alphaMode = 1;
+    *(s8 *)&r->mat.reserved10 = 1;
     r->mat.blend = 0;
     r->mat.scaleU = 0.2f;
     r->mat.scaleV = 1.0f;
     strcpy(r->mat.name, "radar_disp");
     F5_PTR_SET(r->tex.mip[0], void, r->image);
     if (g_LoopFlags & 0x200) {
-        F5_PTR_SET(r->tex.pal, void, g_RadarPaletteAlt);
+        F5_PTR_SET(r->tex.palette, void, g_RadarPaletteAlt);
     } else {
-        F5_PTR_SET(r->tex.pal, void, g_RadarPalette);
+        F5_PTR_SET(r->tex.palette, void, g_RadarPalette);
     }
     if (g_CurrentLevelId == 0x14) {
-        F5_PTR_SET(r->tex.pal, void, g_radar_palette_bonus);
+        F5_PTR_SET(r->tex.palette, void, g_radar_palette_bonus);
     }
     r->tex.mipCount = 1;
-    r->tex.h = 0x40;
-    r->tex.w = 0x40;
+    r->tex.height = 0x40;
+    r->tex.width = 0x40;
     r->tex.flags = 0x300;
     F5_PTR_SET(r->tex.name, char, r->mat.name);
     r->material = hal_MaterialCreateAuto(&r->mat, &r->tex, 0);
@@ -2223,16 +2189,16 @@ void hud_craft_radar_object_update(RadarState *r, Vec3f *pos, Vec3f *fwd, f32 al
                 if (link->objId != 0xFFFF) {
                     Vec3f *f = Obj_GetFrame(link->objId);
                     if (f != NULL) {
-                        a->pos = *f;
+                        a->base.pos = *f;
                     } else {
-                        a->pos = link->pos;
+                        a->base.pos = link->pos;
                     }
                 } else {
-                    a->pos = link->pos;
+                    a->base.pos = link->pos;
                 }
             }
-            diff.x = a->pos.x - pos->x;
-            diff.z = a->pos.z - pos->z;
+            diff.x = a->base.pos.x - pos->x;
+            diff.z = a->base.pos.z - pos->z;
             d = diff.x * diff.x + diff.z * diff.z;
             if (best < 0 || d < bestD) {
                 best = i;
@@ -2244,8 +2210,8 @@ void hud_craft_radar_object_update(RadarState *r, Vec3f *pos, Vec3f *fwd, f32 al
     }
 
     if (r->marker >= 0 && best != r->marker) {
-        diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.x - pos->x;
-        diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.z - pos->z;
+        diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->base.pos.x - pos->x;
+        diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->base.pos.z - pos->z;
         d = diff.x * diff.x + diff.z * diff.z;
         d *= 1.5625f;
         if (best >= 0 && bestD < d) {
@@ -2264,8 +2230,8 @@ void hud_craft_radar_object_update(RadarState *r, Vec3f *pos, Vec3f *fwd, f32 al
     }
 have_marker:
 
-    diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.x - pos->x;
-    diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->pos.z - pos->z;
+    diff.x = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->base.pos.x - pos->x;
+    diff.z = F5_PTR_GET(g_RadarMarkers[r->marker], MarkerActor)->base.pos.z - pos->z;
     d = sqrtf(diff.x * diff.x + diff.z * diff.z);
     if (d > 8.0f) {
         if (d > 20.0f) {

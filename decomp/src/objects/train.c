@@ -38,22 +38,6 @@ typedef struct {
     f32 w;
 } Quat;
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} ModelNodeInfo;
-typedef struct {
-    u8 pad0[0x4];
-    f32 offsFwd;
-    u8 pad8[0x8];
-    f32 heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} Shadow;
-typedef struct {
     f32 fadeHeight;
     f32 heightShift;
     f32 halfLength;
@@ -84,12 +68,7 @@ typedef struct {
     u16 idx;
 } ActorLink;
 typedef struct {
-    u16 baseType;
-    u8 pad2[4];
-    u16 objId;
-    u8 pad8[8];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x38];
     s32 health;
@@ -184,12 +163,6 @@ typedef struct {
     u8 heavyStarted;
     u8 heavyGun[0x2C];
 } TrainAi;
-typedef struct {
-    u8 pad0[0x198];
-    u16 myId;
-    u8 pad19A[0xE];
-    F5_PTR_CELL(TrainAi) vars;
-} AiRec;
 typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
@@ -1126,9 +1099,9 @@ void Train_FindLinkedCars(TrainVars *train) {
 
             for (i = 0, hasNext = 1; i < 16 && hasNext != 0; i++) {
                 TrainActor *node = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5_PTR_CELL(TrainActor))[ref->idx], TrainActor);
-                train->linkId[i] = node->objId;
+                train->linkId[i] = node->hdr.objId;
                 train->carAlive[i] = 1;
-                switch (node->baseType) {
+                switch (node->hdr.baseType) {
                 case ACTORTYPE_TRAIN_ENGINE:
                     hasNext = node->u.extra.engineLinksCount;
                     ref = (ActorLink *)((u8 *)node + (node->u.extra.engineLinksOfs + 0x134));
@@ -1168,9 +1141,9 @@ static inline void train_node_mtx_begin(f32 *m, ModelNodeInfo *a) {
 
 static inline void train_node_mtx_end(f32 *m, ModelNodeInfo *a) {
     if ((a->flags & 9) == 9) {
-        vec3_add_inplace(m, a->trans.x + a->pivot.x, a->trans.y + a->pivot.y, a->trans.z + a->pivot.z);
+        vec3_add_inplace(m, a->offset.x + a->pivot.x, a->offset.y + a->pivot.y, a->offset.z + a->pivot.z);
     } else if ((a->flags & 9) == 8) {
-        vec3_add_inplace(m, a->trans.x, a->trans.y, a->trans.z);
+        vec3_add_inplace(m, a->offset.x, a->offset.y, a->offset.z);
     } else if ((a->flags & 1) != 0) {
         vec3_add_inplace(m, a->pivot.x, a->pivot.y, a->pivot.z);
     }
@@ -1383,7 +1356,7 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             TrainShadowInfo *si;
 
             F5_PTR_SET(train->actor, TrainActor, a);
-            switch (a->baseType) {
+            switch (a->hdr.baseType) {
                 default:
                 case ACTORTYPE_TRAIN_ENGINE:
                     train->type = 0;
@@ -1411,17 +1384,17 @@ s32 Train_Handler(GameObj *obj, u16 msg, void *data) {
             if (train->type == 0) {
                 train->hatchAnimId = TexAnim_Load("trn_eng_topmain", "imp_stuff/trainhatch");
             }
-            train->body.pos.x = a->pos.x;
-            train->body.pos.y = a->pos.y;
-            train->body.pos.z = a->pos.z;
-            pose_set_euler(train, a->euler.x, a->euler.y, a->euler.z);
+            train->body.pos.x = a->hdr.pos.x;
+            train->body.pos.y = a->hdr.pos.y;
+            train->body.pos.z = a->hdr.pos.z;
+            pose_set_euler(train, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
             train->body.vel.x = train->body.vel.y = train->body.vel.z = 0.0f;
             inv = 1.0f / F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->boundingRadius;
             train->scale = inv * a->scale.x;
             hal_MtxSetScale(F5_PTR_GET(train->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(F5_PTR_GET(train->inst, ModelInst)->local, a->euler.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(train->inst, ModelInst)->local, a->hdr.euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(train->inst, ModelInst)->local, a->hdr.euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(train->inst, ModelInst)->local, a->hdr.euler.z);
             vec3_add_inplace(F5_PTR_GET(train->inst, ModelInst)->local, train->body.pos.x, train->body.pos.y, train->body.pos.z);
             train->radius = F5_PTR_GET(F5_PTR_GET(train->inst, ModelInst)->def, ModelDef)->boundRadius * train->scale;
             F5_PTR_SET(obj->frame, ObjFrame, &train->body);

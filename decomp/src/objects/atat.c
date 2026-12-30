@@ -36,10 +36,6 @@ typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
-    u8 pad0[0x198];
-    u16 myId;
-} AiRecId;
-typedef struct {
     s32 a;
     s32 b;
 } Iter;
@@ -80,19 +76,13 @@ typedef struct {
     u16 flags;
 } FxDesc;
 typedef struct {
-    u8 pad00[0x02];
-    u8 kind;
-} SpawnType;
-typedef struct {
     F5_PTR_CELL(char) pathName;
-    F5_PTR_CELL(SpawnType) type;
+    F5_PTR_CELL(LevelActor) type;
     F5_PTR_CELL(Vec3f) pos;
     F5_PTR_CELL(void) actor;
 } SpawnMsg;
 typedef struct {
-    u8 pad00[0x10];
-    Vec3f pos;       /* 0x10 */
-    Vec3f euler;     /* 0x1C */
+    LevelActor hdr;
     Vec3f scale;     /* 0x28 */
     u8 zones[0x18];  /* 0x34 */
     s32 saved;       /* 0x4C */
@@ -126,26 +116,10 @@ typedef struct {
     f32 downHealth;  /* 0xDC */
 } AtatActor;
 typedef struct {
-    u8 pad00[0x4C];
-    s32 flags;       /* 0x4C */
-    Vec3f pivot;     /* 0x50 */
-    Vec3f scale;     /* 0x5C */
-    f32 rot[4];      /* 0x68 */
-    Vec3f trans;     /* 0x78 */
-} ModelNodeInfo;
-typedef struct {
-    u8 pad00[0x04];
-    f32 offsFwd;     /* 0x04 */
-    u8 pad08[0x08];
-    f32 heightShift; /* 0x10 */
-    f32 fadeHeight;  /* 0x14 */
-    f32 maxAlpha;    /* 0x18 */
-} Shadow;
-typedef struct {
     ObjFrame body;           /* 0x00..0x2F */
     F5_PTR_CELL(ModelInst) inst;         /* 0x30 */
     F5_PTR_CELL(AtatActor) l3dParam;     /* 0x34 */
-    F5_PTR_CELL(AiRecId) ai;             /* 0x38 */
+    F5_PTR_CELL(AiRec) ai;               /* 0x38 */
     F5_PTR_CELL(ModelNode) tnodeNeck;    /* 0x3C */
     F5_PTR_CELL(ModelNode) tnodeHead;    /* 0x40 */
     F5_PTR_CELL(ModelNodeInfo) neckInfo; /* 0x44 */
@@ -203,15 +177,6 @@ typedef struct {
     u8 kind;
     u8 pad19[0x07];
 } ActorNote;
-typedef struct {
-    u8 pad00[0x18];
-    s32 life;
-    u8 pad1C[0x14];
-} SfxDetachParams;
-typedef struct {
-    u8 pad00[0x28];
-    Mat3x4 view;
-} ActiveCam;
 
 extern F5_PTR_CELL(char) g_atat_tow_corner_locators[];
 extern s32 g_Difficulty;
@@ -224,7 +189,7 @@ extern F5_PTR_CELL(u8) g_ParticleSprites;
 extern u8 g_dust_ramp_secondary[];
 extern u8 g_dust_ramp_primary[];
 extern u16 g_ObjListIds[];
-extern F5_PTR_CELL(ActiveCam) g_ViewCamera;
+extern F5_PTR_CELL(f32) g_ViewCamera;
 extern f32 g_atat_lod_dist;
 extern f32 g_atat_lod_dist_single;
 extern u8 g_atat_walk_sfx_kinds[];
@@ -306,7 +271,7 @@ extern s32 World_LineOfSight(void *, void *, void *, void *);
 extern Shadow *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, ObjFrame *, Shadow *);
 extern void weapon_hit_fx_spawn(void *);
-extern void SfxObj_InitDetachParams(SfxDetachParams *);
+extern void SfxObj_InitDetachParams(void *);
 extern u16 SfxObj_Detach(void *, void *, void *);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
@@ -813,7 +778,7 @@ void Atat_SpawnEffects_B(Atat *atat) {
     f32 stepF;
     s32 i;
     hob_inst_get_hardpoint(F5_PTR_GET(atat->inst, ModelInst), s_ro_sb, 0, bodyPos, 0, 0);
-    spark_arc_spawn_between(F5_PTR_GET(atat->ai, AiRecId)->myId, origin, edgeX, edgeZ, 0.7f);
+    spark_arc_spawn_between(F5_PTR_GET(atat->ai, AiRec)->myId, origin, edgeX, edgeZ, 0.7f);
     i = 0;
     origin[0] = (bodyPos[0] - (edgeX[0] * 0.5f)) - (edgeZ[0] * 0.5f);
     origin[1] = (bodyPos[1] - (edgeX[1] * 0.5f)) - (edgeZ[1] * 0.5f);
@@ -842,7 +807,7 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         struct {
             Vec3f off;
             u32 pad0C;
-            SfxDetachParams detach;
+            s32 detach[12];
         } c1;
         struct {
             ActorNote note;
@@ -862,7 +827,7 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         } c4;
         struct {
             u8 pad00[0x90];
-            SfxDetachParams detach;
+            s32 detach[12];
         } c5;
     } stk;
 
@@ -881,14 +846,14 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         obj->flags |= 0x100;
         if (!(obj->flags & 0x20)) {
             F5_PTR_SET(atat->l3dParam, AtatActor, a);
-            atat->body.pos.x = a->pos.x;
-            atat->body.pos.y = a->pos.y;
-            atat->body.pos.z = a->pos.z;
+            atat->body.pos.x = a->hdr.pos.x;
+            atat->body.pos.y = a->hdr.pos.y;
+            atat->body.pos.z = a->hdr.pos.z;
             pathName = F5_PTR(const u8, (u32)a->pathOffset + F5_PTR_ADDR(a));
         } else {
             a = (AtatActor *)F5_PTR_GET(((SpawnMsg *)data)->actor, void);
             F5_PTR_SET(atat->l3dParam, AtatActor, a);
-            if (F5_PTR_GET(((SpawnMsg *)data)->type, SpawnType)->kind == 3) {
+            if (F5_PTR_GET(((SpawnMsg *)data)->type, LevelActor)->noHealth == 3) {
                 atat->body.pos = *F5_PTR_GET(((SpawnMsg *)data)->pos, Vec3f);
                 pathName = (const u8 *)F5_PTR_GET(((SpawnMsg *)data)->pathName, char);
             } else {
@@ -901,14 +866,14 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         health = ((AtatActor *)((g_Difficulty * 4) + (u8 *)F5_PTR_GET(atat->l3dParam, AtatActor)))->health[0];
         F5_PTR_SET(atat->inst, ModelInst, hob_inst_create("atat"));
         F5_PTR_SET(F5_PTR_GET(atat->inst, ModelInst)->lodDist, void, &g_atat_lod_dist);
-        pose_set_euler(&atat->body, a->euler.x, a->euler.y, a->euler.z);
+        pose_set_euler(&atat->body, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         atat->body.vel.x = atat->body.vel.y = atat->body.vel.z = 0.0f;
         inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atat->inst, ModelInst)->def, ModelDef)->boundingRadius;
         atat->scale = inv * a->scale.x;
         hal_MtxSetScale(F5_PTR_GET(atat->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(F5_PTR_GET(atat->inst, ModelInst)->local, a->euler.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(atat->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(atat->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(atat->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(atat->inst, ModelInst)->local, atat->body.pos.x, atat->body.pos.y, atat->body.pos.z);
         F5_PTR_SET(obj->frame, void, &atat->body);
         F5_PTR_SET(obj->inst, void, F5_PTR_GET(atat->inst, ModelInst));
@@ -1004,9 +969,9 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         } else {
             asys_SetLength(atat->animObj, 1.0f);
             asys_SetTime(atat->animObj, 1.0f);
-            SfxObj_InitDetachParams(&stk.c1.detach);
-            stk.c1.detach.life = 0;
-            SfxObj_Detach(&stk.c1.detach, obj, "joint_4");
+            SfxObj_InitDetachParams(stk.c1.detach);
+            stk.c1.detach[6] = 0;
+            SfxObj_Detach(stk.c1.detach, obj, "joint_4");
         }
         return 1;
     }
@@ -1213,7 +1178,7 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
                 stk.c4.target.x = atat->body.pos.x;
                 stk.c4.target.y = atat->body.pos.y - atat->scale * 80.0f;
                 stk.c4.target.z = atat->body.pos.z;
-                m = F5_PTR_GET(g_ViewCamera, ActiveCam)->view.m;
+                m = F5_PTR_GET(g_ViewCamera, f32) + 10;
                 stk.c4.from.x = m[9];
                 stk.c4.from.y = m[10];
                 stk.c4.from.z = m[11];
@@ -1247,9 +1212,9 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
                 sincos_rotate_buffer_scaled(m, atat->pitch * 0.5f);
                 rot_matrix_angle_neg_call(m, atat->yaw);
                 if ((info->flags & 9) == 9) {
-                    vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+                    vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
                 } else if ((info->flags & 9) == 8) {
-                    vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+                    vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
                 } else if (info->flags & 1) {
                     vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                 }
@@ -1319,9 +1284,9 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
                         _sndRemoveEmitter(atat->turnSound);
                     }
                     Atat_SpawnEffects_A(atat, 1);
-                    SfxObj_InitDetachParams(&stk.c5.detach);
-                    stk.c5.detach.life = 0;
-                    SfxObj_Detach(&stk.c5.detach, obj, "joint_4");
+                    SfxObj_InitDetachParams(stk.c5.detach);
+                    stk.c5.detach[6] = 0;
+                    SfxObj_Detach(stk.c5.detach, obj, "joint_4");
                     atat->state = 4;
                     F5_PTR_GET(atat->inst, ModelInst)->flags &= ~0x40;
                     if (atat->headTarget != 0xFFFF) {

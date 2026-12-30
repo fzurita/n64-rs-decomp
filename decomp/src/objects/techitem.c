@@ -15,24 +15,9 @@ typedef enum TechItemKind {
 } TechItemKind;
 
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f offset;
-} ModelNodeInfo;
-
-typedef struct {
-    u16 type;
-    u16 flags;
-    u16 subType;
-    u16 objId;
-    u8 pad8[8];
-    f32 pos[3];
-    f32 rot[3];
+    LevelActor hdr;
     f32 scale[3];
-    u8 pad34[0x38];
+    u8 zones[0x38];
     u32 kind;
     f32 riseHeight;
     f32 riseSpeed;
@@ -80,7 +65,7 @@ extern f32 __cosf(f32);
 extern f32 __sinf(f32);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
-extern void Map_AllocNode(TechActor *, f32 *);
+extern void Map_AllocNode(TechActor *, Vec3f *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
@@ -107,10 +92,10 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
 
         obj->flags |= 0x110;
         F5_PTR_SET(obj->frame, ObjFrame, &item->body);
-        pose_set_euler(&item->body, a->rot[0], a->rot[1], a->rot[2]);
-        item->body.pos.x = a->pos[0];
-        item->body.pos.y = a->pos[1];
-        item->body.pos.z = a->pos[2];
+        pose_set_euler(&item->body, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
+        item->body.pos.x = a->hdr.pos.x;
+        item->body.pos.y = a->hdr.pos.y;
+        item->body.pos.z = a->hdr.pos.z;
         item->body.vel.x = item->body.vel.y = item->body.vel.z = 0.0f;
         item->unseen = 0;
         F5_PTR_SET(item->actor, TechActor, a);
@@ -148,9 +133,9 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
         break;
     }
     case MSG_DESTROY:
-        F5_PTR_GET(item->actor, TechActor)->objId = 0xFFFF;
+        F5_PTR_GET(item->actor, TechActor)->hdr.objId = 0xFFFF;
         if (item->collected == 0) {
-            Map_AllocNode(F5_PTR_GET(item->actor, TechActor), F5_PTR_GET(item->actor, TechActor)->pos);
+            Map_AllocNode(F5_PTR_GET(item->actor, TechActor), &F5_PTR_GET(item->actor, TechActor)->hdr.pos);
         }
         hob_inst_destroy(F5_PTR_GET(item->inst, ModelInst));
         break;
@@ -176,7 +161,7 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
                 item->bobPhase -= 2.0f;
             }
             lift += __sinf(item->bobPhase * 3.1415927f) * (F5_PTR_GET(item->actor, TechActor)->bobAmplitude * 0.25f);
-            item->body.pos.y = F5_PTR_GET(item->actor, TechActor)->pos[1] - lift;
+            item->body.pos.y = F5_PTR_GET(item->actor, TechActor)->hdr.pos.y - lift;
             pf = Player_GetFrame(0);
             diff.x = pf->pos.x - item->body.pos.x;
             diff.y = pf->pos.y - item->body.pos.y;

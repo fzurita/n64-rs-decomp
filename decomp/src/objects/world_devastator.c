@@ -31,15 +31,7 @@ typedef enum DevSubState {
 } DevSubState;
 
 typedef struct {
-    u8 pad0[0x112];
-    u8 moveMode;
-    u8 pad113[0x94];
-    s8 healthIsValue;
-} AiSys;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x38];
     s32 health;
@@ -62,7 +54,7 @@ typedef struct {
     f32 damageTiltTime;
     s32 side;
     s32 inRadarList;
-    u8 padBC[0x4];
+    u32 reservedBC;
     s32 genEvt0;
     s32 genEvt1;
     s32 genEvt2;
@@ -77,7 +69,7 @@ typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(DevActor) actor;
-    F5_PTR_CELL(AiSys) ai;
+    F5_PTR_CELL(AiRec) ai;
     f32 radius;
     f32 scale;
     f32 scaleY;
@@ -93,7 +85,11 @@ typedef struct {
     f32 tiltRate;
     f32 tiltAngle;
     f32 tiltBlend;
-    u8 pad70[0x68];
+    f32 tiltFrom[4];
+    f32 tiltTo[4];
+    Vec3 tiltAxis;
+    u8 pad9C[0x0C];
+    Vec3 corners[4];
     u8 firstGone;
     u8 breaksUp;
     f32 vacDotMin;
@@ -118,7 +114,7 @@ typedef struct {
     u16 turrets[0x20];
     u16 generatorId;
     ObjFrame flown;
-    u8 pad228[0x90];
+    u8 smokeForce[0x90];
     f32 smokeTimer;
     u8 glowsType;
     u8 glowsRest[0x37];
@@ -146,20 +142,15 @@ typedef struct {
     Vec3 pos;
 } LandedMsg;
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3 pivot;
-    Vec3 scale;
-    f32 rot[4];
-    Vec3 offset;
-} NodeInfo;
-typedef struct {
     F5_PTR_CELL(void) names[3];
     f32 params[11];
     f32 recoilDist;
 } DevKindInfo;
 typedef struct {
-    u8 pad0[0x64];
+    LevelActor hdr;
+    Vec3 scale;
+    u8 zones[0x2C];
+    s32 health;
     s32 evt0;
     s32 evt1;
     s32 evt2;
@@ -180,18 +171,18 @@ typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(DevTurretActor) actor;
-    F5_PTR_CELL(void) ai;
+    F5_PTR_CELL(AiRec) ai;
     F5_PTR_CELL(ModelNode) node[3];
-    F5_PTR_CELL(NodeInfo) nodeInfo[3];
+    F5_PTR_CELL(ModelNodeInfo) nodeInfo[3];
     Mat3x4 onHull;
     f32 scale;
     f32 radius;
     f32 yaw;
     f32 pitch;
-    u32 pad94;
+    f32 trackingSpeed;
     f32 recoilTimer;
     f32 recoil;
-    u32 padA0;
+    s32 shotsLeft;
     s16 kind;
     u16 hull;
     u16 objNode;
@@ -203,7 +194,7 @@ typedef struct {
 typedef struct {
     ObjFrame body;
     F5_PTR_CELL(ModelInst) inst;
-    F5_PTR_CELL(AiSys) ai;
+    F5_PTR_CELL(AiRec) ai;
     f32 radius;
     f32 scale;
     Mat3x4 onHull;
@@ -300,11 +291,11 @@ extern s32 L3d_CheckZone(void *, f32, void *);
 extern void Craft_SetKnockback(s32, Vec3 *);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
 extern void Ai_CountMode1(GameObj *);
-extern s32 ai_path_attach_ex(AiSys *, void *, f32, f32, f32, f32, f32);
+extern s32 ai_path_attach_ex(AiRec *, void *, f32, f32, f32, f32, f32);
 extern f32 ai_path_set_hover_height(void *, f32);
-extern void AiMove_Update(AiSys *, f32);
+extern void AiMove_Update(AiRec *, f32);
 extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
-extern void ai_path_update_flags(AiSys *, s32, s32);
+extern void ai_path_update_flags(AiRec *, s32, s32);
 extern void hal_MtxIdentity(void *);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void sincos_rotate_buffer_apply(void *, f32);
@@ -449,17 +440,17 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
             TexAnim_Add("vacuum", 0xA0, 0x10, 25.0f, 1);
             TexAnim_Add("vacuum", 0xB0, 0x10, 25.0f, 1);
         }
-        wdev->body.pos.x = a->pos.x;
-        wdev->body.pos.y = a->pos.y;
-        wdev->body.pos.z = a->pos.z;
-        pose_set_euler(&wdev->body, a->euler.x, a->euler.y, a->euler.z);
+        wdev->body.pos.x = a->hdr.pos.x;
+        wdev->body.pos.y = a->hdr.pos.y;
+        wdev->body.pos.z = a->hdr.pos.z;
+        pose_set_euler(&wdev->body, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         wdev->body.vel.x = wdev->body.vel.y = wdev->body.vel.z = 0.0f;
         inv = 1.0f / F5_PTR_GET(F5_PTR_GET(wdev->inst, ModelInst)->def, ModelDef)->boundingRadius;
         wdev->scale = inv * a->scale.x;
         hal_MtxSetScale(F5_PTR_GET(wdev->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(wdev->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(wdev->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(F5_PTR_GET(wdev->inst, ModelInst)->local, a->euler.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(wdev->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(wdev->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(wdev->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(wdev->inst, ModelInst)->local, wdev->body.pos.x, wdev->body.pos.y, wdev->body.pos.z);
         F5_PTR_SET(obj->frame, ObjFrame, &wdev->body);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(wdev->inst, ModelInst));
@@ -479,9 +470,9 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         pathName = F5_PTR(u8, a->pathName + F5_PTR_ADDR(a));
         if (*pathName != '-') {
             void *spline = Actor_Find(pathName);
-            ai_path_attach_ex(F5_PTR_GET(wdev->ai, AiSys), spline, F5_PTR_GET(wdev->actor, DevActor)->moveSpeed, F5_PTR_GET(wdev->actor, DevActor)->pathStart, F5_PTR_GET(wdev->actor, DevActor)->pathLiftDist, F5_PTR_GET(wdev->actor, DevActor)->pathLiftRoll, 0.0f);
-            ai_path_set_hover_height(F5_PTR_GET(wdev->ai, AiSys), F5_PTR_GET(wdev->actor, DevActor)->path_a0);
-            ai_path_update_flags(F5_PTR_GET(wdev->ai, AiSys), 4, 0);
+            ai_path_attach_ex(F5_PTR_GET(wdev->ai, AiRec), spline, F5_PTR_GET(wdev->actor, DevActor)->moveSpeed, F5_PTR_GET(wdev->actor, DevActor)->pathStart, F5_PTR_GET(wdev->actor, DevActor)->pathLiftDist, F5_PTR_GET(wdev->actor, DevActor)->pathLiftRoll, 0.0f);
+            ai_path_set_hover_height(F5_PTR_GET(wdev->ai, AiRec), F5_PTR_GET(wdev->actor, DevActor)->path_a0);
+            ai_path_update_flags(F5_PTR_GET(wdev->ai, AiRec), 4, 0);
         }
         wdev->engineSoundOn = 1;
         sndAddEmitterEx(&wdev->engineSound, &wdev->body.pos, &wdev->body.vel, 34.0f, 0.8f, 7, 0x37, 1, 0x7F, 0x50);
@@ -514,7 +505,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         if (wdev->vacuumSoundOn == 1) {
             _sndRemoveEmitter(&wdev->vacuumSound);
         }
-        Ai_OnDestroyed(F5_PTR_GET(wdev->ai, AiSys), ai_get_hp(F5_PTR_GET(wdev->ai, AiSys)) <= 0, F5_PTR_GET(wdev->actor, DevActor), 0, &F5_PTR_GET(wdev->actor, DevActor)->evt0);
+        Ai_OnDestroyed(F5_PTR_GET(wdev->ai, AiRec), ai_get_hp(F5_PTR_GET(wdev->ai, AiRec)) <= 0, F5_PTR_GET(wdev->actor, DevActor), 0, &F5_PTR_GET(wdev->actor, DevActor)->evt0);
         actor_ai_destroy(&wdev->ai);
         Sfx_FreeGlows(&wdev->glowsType, F5_PTR_GET(wdev->inst, ModelInst));
         hob_inst_destroy(F5_PTR_GET(wdev->inst, ModelInst));
@@ -527,9 +518,9 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
             wdev->state = 1;
         case DEV_FLYING:
             L3d_CheckZone(&wdev->body, dt, F5_PTR_GET(wdev->actor, DevActor)->zones);
-            AiMove_Update(F5_PTR_GET(wdev->ai, AiSys), dt);
-            if (F5_PTR_GET(wdev->ai, AiSys)->moveMode == 0) {
-                pose_set_euler(&wdev->body, F5_PTR_GET(wdev->actor, DevActor)->euler.x, F5_PTR_GET(wdev->actor, DevActor)->euler.y, F5_PTR_GET(wdev->actor, DevActor)->euler.z);
+            AiMove_Update(F5_PTR_GET(wdev->ai, AiRec), dt);
+            if (F5_PTR_GET(wdev->ai, AiRec)->moveMode == 0) {
+                pose_set_euler(&wdev->body, F5_PTR_GET(wdev->actor, DevActor)->hdr.euler.x, F5_PTR_GET(wdev->actor, DevActor)->hdr.euler.y, F5_PTR_GET(wdev->actor, DevActor)->hdr.euler.z);
             }
             wdev->flown = wdev->body;
             Devastator_UpdateState(wdev, dt);
@@ -580,7 +571,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         if (wdev->glowsType != 0xFF) {
             Sfx_AnimateGlows(&wdev->glowsType, F5_PTR_GET(wdev->inst, ModelInst), *(f32 *)data);
         }
-        actor_ai_despawn_if_flagged(F5_PTR_GET(wdev->ai, AiSys));
+        actor_ai_despawn_if_flagged(F5_PTR_GET(wdev->ai, AiRec));
         break;
     }
     case MSG_DRAW: {
@@ -713,7 +704,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         s32 i;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
-            ai_path_set_trail_params(F5_PTR_GET(wdev->ai, AiSys), note->u.waitTime, note->flag, note->flagValue, note->counter, note->p1.count);
+            ai_path_set_trail_params(F5_PTR_GET(wdev->ai, AiRec), note->u.waitTime, note->flag, note->flagValue, note->counter, note->p1.count);
             break;
         case NOTE_CHILD_GONE:
             switch (note->u.child.what) {
@@ -785,7 +776,7 @@ static __inline__ s32 Devastator_UpdateFollowLeader(WdevGunVars *wgun) {
     return res;
 }
 
-static __inline__ void Obj_NodeMatrixBegin(f32 *m, NodeInfo *info) {
+static __inline__ void Obj_NodeMatrixBegin(f32 *m, ModelNodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -798,7 +789,7 @@ static __inline__ void Obj_NodeMatrixBegin(f32 *m, NodeInfo *info) {
     }
 }
 
-static __inline__ void Obj_NodeMatrixEnd(f32 *m, NodeInfo *info) {
+static __inline__ void Obj_NodeMatrixEnd(f32 *m, ModelNodeInfo *info) {
     if ((info->flags & 9) == 9) {
         vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
@@ -919,52 +910,52 @@ s32 Devastator_TurretHandler(GameObj *obj, u16 msg, void *data) {
     case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         f32 *m;
-        NodeInfo *info;
+        ModelNodeInfo *info;
         pose_to_mtx34_scaled(F5_PTR_GET(wgun->inst, ModelInst)->local, &wgun->body, wgun->scale);
         switch (wgun->kind) {
         default:
             m = F5_PTR_GET(wgun->node[0], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[0], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[0], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             rot_matrix_angle_neg_call(m, wgun->yaw);
             Obj_NodeMatrixEnd(m, info);
             m = F5_PTR_GET(wgun->node[1], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[1], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[1], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             sincos_rotate_buffer_scaled(m, wgun->pitch);
             Obj_NodeMatrixEnd(m, info);
             m = F5_PTR_GET(wgun->node[2], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[2], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[2], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * g_DevKinds[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
             break;
         case DEVTURRET_BTM:
             m = F5_PTR_GET(wgun->node[0], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[0], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[0], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             rot_matrix_angle_neg_call(m, wgun->yaw);
             Obj_NodeMatrixEnd(m, info);
             m = F5_PTR_GET(wgun->node[1], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[1], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[1], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             sincos_rotate_buffer_scaled(m, wgun->pitch);
             Obj_NodeMatrixEnd(m, info);
             m = F5_PTR_GET(wgun->node[2], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[2], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[2], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             sincos_rotate_buffer_scaled(m, wgun->pitch);
             Obj_NodeMatrixEnd(m, info);
             break;
         case DEVTURRET_SDH:
             m = F5_PTR_GET(wgun->node[1], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[1], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[1], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             sincos_rotate_buffer_scaled(m, wgun->pitch);
             rot_matrix_angle_neg_call(m, wgun->yaw);
             Obj_NodeMatrixEnd(m, info);
             m = F5_PTR_GET(wgun->node[2], ModelNode)->local;
-            info = F5_PTR_GET(wgun->nodeInfo[2], NodeInfo);
+            info = F5_PTR_GET(wgun->nodeInfo[2], ModelNodeInfo);
             Obj_NodeMatrixBegin(m, info);
             vec3_add_inplace(m, 0.0f, 0.0f, wgun->recoil * g_DevKinds[wgun->kind].recoilDist);
             Obj_NodeMatrixEnd(m, info);
@@ -1320,8 +1311,8 @@ void Devastator_OnAiReset_A(GameObj *objArg) {
 
 void Devastator_OnTurretAiReset(GameObj *obj, s32 unused, ShieldGenInit *init) {
     ShieldGenVars *wgen = F5_PTR_GET(obj->data, ShieldGenVars);
-    F5_PTR_GET(wgen->ai, AiSys)->healthIsValue = 1;
-    Ai_InitHealth(F5_PTR_GET(wgen->ai, AiSys), init->healthCfg, 0);
-    Ai_SetMode(F5_PTR_GET(wgen->ai, AiSys), 1);
+    F5_PTR_GET(wgen->ai, AiRec)->healthIsValue = 1;
+    Ai_InitHealth(F5_PTR_GET(wgen->ai, AiRec), init->healthCfg, 0);
+    Ai_SetMode(F5_PTR_GET(wgen->ai, AiRec), 1);
     wgen->destroyed = 0;
 }

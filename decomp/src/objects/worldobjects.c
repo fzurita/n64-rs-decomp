@@ -19,12 +19,8 @@ typedef enum WingmanKind {
 } WingmanKind;
 
 typedef struct {
-    u16 baseType;
-    u8 flags;
-    u8 hiResOnly;
-    u16 unk04;
-    u16 objId;
-    u8 pad08[0x2C];
+    LevelActor hdr;
+    Vec3f scale;
     s32 genValidateFlag;
     s32 genValidateCounter;
     s32 genCounterMin;
@@ -51,14 +47,16 @@ typedef struct {
         } destroyable;
     } u88;
     u32 wingmanKind;
-} LevelActor;
+} WorldActorDef;
 typedef struct {
     u32 numActors;
     F5_PTR_CELL(F5Ptr32) actors;
 } LevelActorTable;
 typedef struct {
-    u8 pad_0[0xc];
-    F5_PTR_CELL(LevelActor) cloneParam;
+    F5_PTR_CELL(void) name;
+    F5_PTR_CELL(LevelActor) appearObj;
+    F5_PTR_CELL(Vec3f) appearPos;
+    F5_PTR_CELL(WorldActorDef) cloneParam;
 } SpawnAltParams;
 typedef struct {
     s32 modCount;
@@ -75,8 +73,7 @@ typedef struct {
 #endif
 } ActorOutcome;
 typedef struct {
-    u16 baseType;
-    u8 pad_2[0x26];
+    LevelActor hdr;
     s32 validateFlag;
     s32 validateCounter;
     s32 counterMin;
@@ -125,7 +122,7 @@ extern s32 level_config_get_flag(s32);
 extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
 extern void *AnimSystem_Load(const char *);
-extern u16 actor_create(void *, LevelActor *, s32, s32);
+extern u16 actor_create(void *, WorldActorDef *, s32, s32);
 extern s32 actor_send_msg(u16, u32, void *);
 extern s32 Destroyable_Handler(void *, u16, void *);
 extern s32 Shield_Handler(void *, u16, void *);
@@ -146,16 +143,16 @@ s32 Actor_LoadModels(void) {
     mem_fill_byte_fast(g_TrooperAnimIds, 0xFF, 0x10);
 
     for (n = 0; n < F5_PTR_GET(g_TrigGrid, LevelActorTable)->numActors; n++) {
-        LevelActor *rec = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor);
+        WorldActorDef *rec = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef);
         u8 whole;
         u32 type;
 
-        if (rec->hiResOnly != 0 && !g_GameInfo.expansionPak) {
+        if (rec->hdr.reserved03 != 0 && !g_GameInfo.expansionPak) {
             continue;
         }
         tint = NULL;
         prefix = "";
-        type = rec->baseType;
+        type = rec->hdr.baseType;
         whole = 1;
         if (g_ActorModelLoaded[type] != 0) {
             continue;
@@ -229,7 +226,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_SHIELD:
             prefix = "gnrc_stuff/";
-            name = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor)->modelH ? "shield_h" : "shield";
+            name = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef)->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
         case ACTORTYPE_DEVASTATOR:
@@ -355,7 +352,7 @@ s32 Actor_LoadModels(void) {
         case ACTORTYPE_WINGMAN: {
             s32 craft;
             g_ActorModelLoaded[type] = 0;
-            switch (F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, LevelActor)->wingmanKind) {
+            switch (F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef)->wingmanKind) {
             case WINGMAN_X:
             default:
                 name = "wmxwng";
@@ -483,11 +480,11 @@ s32 Actor_LoadModels(void) {
     return 1;
 }
 
-u16 Actor_Spawn(LevelActor *vars) {
+u16 Actor_Spawn(WorldActorDef *vars) {
     u16 id;
     f32 dt;
 
-    switch (vars->baseType) {
+    switch (vars->hdr.baseType) {
         case ACTORTYPE_DESTROYABLE:
             id = actor_create(Destroyable_Handler, vars, (((3 - vars->u88.destroyable.side) << 6) | 1) & 0xFFC1, 0x28);
             break;
@@ -595,7 +592,7 @@ u16 Actor_Spawn(LevelActor *vars) {
 
     dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        vars->objId = id;
+        vars->hdr.objId = id;
         actor_send_msg(id, 3, &dt);
     }
     return id;
@@ -604,7 +601,7 @@ u16 Actor_Spawn(LevelActor *vars) {
 u16 Actor_SpawnAlt(SpawnAltParams *params) {
     f32 dt;
     u16 id = 0xFFFF;
-    switch (F5_PTR_GET(params->cloneParam, LevelActor)->baseType) {
+    switch (F5_PTR_GET(params->cloneParam, WorldActorDef)->hdr.baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_TIE_INTERCEPTOR:
     case ACTORTYPE_TIE_BOMBER:
@@ -633,17 +630,17 @@ u16 Actor_SpawnAlt(SpawnAltParams *params) {
     }
     dt = 1.0f / 30.0f;
     if (id != 0xFFFF) {
-        F5_PTR_GET(params->cloneParam, LevelActor)->objId = id;
+        F5_PTR_GET(params->cloneParam, WorldActorDef)->hdr.objId = id;
         actor_send_msg(id, 3, &dt);
     }
     return id;
 }
 
-s32 Actor_GetStageCount(LevelActor *info, s32 difficulty) {
-    if (g_ExpansionPakPresent == 0 && info->hiResOnly != 0) {
+s32 Actor_GetStageCount(WorldActorDef *info, s32 difficulty) {
+    if (g_ExpansionPakPresent == 0 && info->hdr.reserved03 != 0) {
         return 0;
     }
-    switch (info->baseType) {
+    switch (info->hdr.baseType) {
     case ACTORTYPE_NONE:
     case ACTORTYPE_DESTROYABLE:
     case ACTORTYPE_TRIGGER:
@@ -705,8 +702,8 @@ s32 Actor_GetStageCount(LevelActor *info, s32 difficulty) {
     }
 }
 
-s32 level_obj_check_spawn_cond(LevelActor *cond) {
-    switch (cond->baseType) {
+s32 level_obj_check_spawn_cond(WorldActorDef *cond) {
+    switch (cond->hdr.baseType) {
     case ACTORTYPE_TIE_FIGHTER:
     case ACTORTYPE_GUN_TURRET:
     case ACTORTYPE_PROBE_DROID:
@@ -793,7 +790,7 @@ void Actor_ApplyFlags(s32 flagIdx, u8 flagVal, s32 counterA, s32 deltaA, s32 cou
 
 void Actor_ApplyEventResult(ActorEventData *event, u8 outcomeIdx) {
     ActorOutcome *act;
-    switch (event->baseType) {
+    switch (event->hdr.baseType) {
     case ACTORTYPE_TRIGGER:
         act = &event->outcomes[0];
         if (event->validateFlag != 0 && g_ScriptFlags[event->validateFlag - 1] == 0) {

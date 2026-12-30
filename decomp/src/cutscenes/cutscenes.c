@@ -161,11 +161,6 @@ typedef struct {
     CsKey keys[1];
 } CsScript;
 typedef struct {
-    u8 pad0[0x10];
-    f32 heightShift;
-    f32 fadeHeight;
-} Shadow;
-typedef struct {
     u8 hidden;
     u8 nameEnd;
     u8 craft;
@@ -193,7 +188,8 @@ typedef struct {
     F5_PTR_CELL(void) rects;
 } ClearRectList;
 typedef struct {
-    u8 pad0[8];
+    F5_PTR_CELL(void) prev;
+    F5_PTR_CELL(void) next;
     F5_PTR_CELL(u32) polys;
     s32 numPolys;
 } HalMesh;
@@ -283,24 +279,16 @@ typedef struct {
     u8 active;
 } CsWingRot;
 typedef struct {
-    u8 pad0[0x28];
+    LevelActor hdr;
     f32 scale;
 } ActorInfo;
 typedef struct {
-    Vec3 pos;
-    u8 padC[0x24];
+    ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     F5_PTR_CELL(ActorInfo) actor;
 } BuildingVars;
 typedef struct {
-    F5_PTR_CELL(const char) name;
-} ObjMeta;
-typedef struct {
-    u16 sourceId;
-    u16 shooterId;
-    s16 type;
-    s16 damage;
-    F5_PTR_CELL(Vec3) posPtr;
+    HitMsg hit;
     u32 padC;
     Vec3 pos;
     Vec3 up;
@@ -321,27 +309,29 @@ typedef struct {
     F5_PTR_CELL(ModelInst) inst;
 } CsMissileInst;
 typedef struct {
-    u8 pad0[0x10];
+    f32 radius;
+    Vec3f pos;
     f32 vel[3];
-    u32 pad1C;
+    f32 speedVar;
     f32 dir[3];
     f32 side[3];
     f32 spawnRadius;
     s16 spreadDir;
     s16 spreadSide;
     f32 rate;
-    u32 pad44;
+    f32 rateVar;
     f32 rateDecay;
     f32 life;
-    u32 pad50;
+    f32 lifeVar;
     f32 drag;
     f32 alphaScale;
-    u8 pad5C[8];
+    f32 alphaDecay;
+    F5_PTR_CELL(void) childHandler;
     F5_PTR_CELL(void) frames;
     F5_PTR_CELL(void) colors;
     s8 numFrames;
     s8 numColors;
-    s16 pad6e;
+    u16 fixedFrameSpeed;
     s16 sizeStart;
     s16 sizeEnd;
     s16 maxParticles;
@@ -349,31 +339,19 @@ typedef struct {
     u16 flags;
 } ParticleEmitterParams;
 typedef struct {
-    u8 pad0[0xC];
+    Vec3f pos;
     f32 accel[3];
-    u8 pad18[8];
+    f32 radiusSq;
+    f32 strength;
     u8 isPoint;
 } SparkForce;
 typedef struct {
-    u8 pad0[8];
-    u16 cols;
-    u16 rows;
-    F5_PTR_CELL(u16) tiles;
-    u32 pad10;
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 scaleX;
-    f32 scaleY;
-    Color4 rgba;
-} FontLayer;
-typedef struct {
     u16 kind;
-    u16 pad2;
+    u16 pad02;
     u16 width;
     u16 height;
-    u32 pad8;
+    u8 colourKey[3];
+    u8 pad0B;
     u8 data[1];
 } HalImage;
 typedef struct {
@@ -388,35 +366,6 @@ typedef struct {
     u32 flags;
     u8 pad20[0x18];
 } Backdrop;
-typedef struct {
-    F5_PTR_CELL(u8) mip[8];
-    F5_PTR_CELL(void) palette;
-    F5_PTR_CELL(char) name;
-    u16 width;
-    u16 height;
-    u8 mipCount;
-    u8 pad2d;
-    u16 flags;
-    u16 pad30;
-    u16 pad32;
-} HalTexInfo;
-typedef struct {
-    u16 flags;
-    u16 pad02;
-    f32 scaleU;
-    f32 scaleV;
-    u32 blend;
-    u32 pad10;
-    char name[0x10];
-} HalMaterial;
-typedef struct {
-    u8 pad[0x4C];
-    u32 flags;
-    Vec3 pivot;
-    Vec3 scale;
-    f32 rot[4];
-    Vec3 offset;
-} CsNodeInfo;
 typedef struct {
     u8 pad[0x1C];
     f32 refreshPeriod;
@@ -710,7 +659,7 @@ void Cutscene_NoOp2(void *unused0);
 void Cutscene_ReleaseResources(void);
 void Cutscene_ClearSlots(void);
 void Cutscene_AllocSlot(u16 slot, f32 angle, f32 startFrame, f32 endFrame);
-void hob_node_build_xform_mtx(ModelNode *nodeA, ModelNode *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle);
+void hob_node_build_xform_mtx(ModelNode *nodeA, ModelNode *nodeB, ModelNodeInfo *infoA, ModelNodeInfo *infoB, f32 angle);
 void Cutscene_ComputeBounds(CsScript *script, f32 unused1);
 void Cutscene_SendListMessage(u8 slotIdx);
 void Cutscene_ClearMissiles(void);
@@ -2309,7 +2258,7 @@ static inline GameObj *find_building(const char *targetName, u16 list, u16 *outI
 
     for (id = actor_list_iter_begin(list, iter); id != 0xFFFF; id = List_Next(iter)) {
         GameObj *obj = Obj_Get(id);
-        if (obj != NULL && F5_PTR_GET(obj->inst, ObjMeta) != NULL && string_compare_strlen_bound(targetName, F5_PTR_GET(F5_PTR_GET(obj->inst, ObjMeta)->name, const char)) == 0) {
+        if (obj != NULL && F5_PTR_GET(obj->inst, ModelInst) != NULL && string_compare_strlen_bound(targetName, (const char *)F5_PTR_GET(F5_PTR_GET(obj->inst, ModelInst)->def, ModelDef)->name) == 0) {
             if (outId != NULL) {
                 *outId = id;
             }
@@ -2337,11 +2286,11 @@ void Cutscene_BuildScene(CsEvent *ev) {
     u16 q;
     GameObj *obj;
 
-    msg.sourceId = 0xFFFF;
-    msg.shooterId = 0xFFFF;
-    msg.type = 7;
-    msg.damage = 10000;
-    F5_PTR_SET(msg.posPtr, Vec3, &msg.pos);
+    msg.hit.sourceId = 0xFFFF;
+    msg.hit.shooterId = 0xFFFF;
+    msg.hit.type = 7;
+    msg.hit.damage = 10000;
+    F5_PTR_SET(msg.hit.pos, void, &msg.pos);
     msg.blastFlags = 0;
     F5_PTR_SET(msg.destroyedModel, const char, NULL);
     msg.up.x = 0.0f;
@@ -2359,9 +2308,9 @@ void Cutscene_BuildScene(CsEvent *ev) {
             rec0.state = 1;
             rec0.scaleBase = sqrtf(F5_PTR_GET(F5_PTR_GET(inst->inst, ModelInst)->def, ModelDef)->radiusSq) * 0.25f;
             rec0.scaleSpread = 6.0f;
-            rec0.pos.x = inst->pos.x;
-            rec0.pos.y = inst->pos.y - (rec0.scaleBase * 0.5f * F5_PTR_GET(inst->actor, ActorInfo)->scale);
-            rec0.pos.z = inst->pos.z;
+            rec0.pos.x = inst->frame.pos.x;
+            rec0.pos.y = inst->frame.pos.y - (rec0.scaleBase * 0.5f * F5_PTR_GET(inst->actor, ActorInfo)->scale);
+            rec0.pos.z = inst->frame.pos.z;
             rec0.life = 6.0f;
             rec0.sub = 3;
             rec0.spread.y = 5.0f;
@@ -2831,7 +2780,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     case CSEMIT_SMOKE_SMALL:
         F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
-        p.pad6e = 0x1E00;
+        p.fixedFrameSpeed = 0x1E00;
         F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
@@ -2859,7 +2808,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     case CSEMIT_SMOKE_LARGE:
         F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
-        p.pad6e = 0x1E00;
+        p.fixedFrameSpeed = 0x1E00;
         F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
@@ -2887,7 +2836,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     case CSEMIT_SMOKE_DEBRIS:
         F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0xB;
-        p.pad6e = 0x1E00;
+        p.fixedFrameSpeed = 0x1E00;
         F5_PTR_SET(p.colors, void, F5_PTR_GET(particle_colors, u32) + 0x10);
         p.numColors = 0x10;
         p.flags |= 0x18;
@@ -2915,7 +2864,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     case CSEMIT_EXPLO_PUFF:
         F5_PTR_SET(p.frames, void, g_explo_texmat_ids);
         p.numFrames = 0x14;
-        p.pad6e = 0;
+        p.fixedFrameSpeed = 0;
         F5_PTR_SET(p.colors, void, NULL);
         p.numColors = 0;
         p.flags |= 8;
@@ -2944,7 +2893,7 @@ void Cutscene_UpdateObject(u8 id, u8 kind, Vec3 *pos, Vec3 *out) {
     case CSEMIT_FIREWORK: {
         F5_PTR_SET(p.frames, void, F5_PTR_GET(g_ParticleSprites, u16) + 0x10);
         p.numFrames = 1;
-        p.pad6e = 0;
+        p.fixedFrameSpeed = 0;
         F5_PTR_SET(p.colors, void, F5_PTR_GET(g_CsFireColors[(s16)(Rand_Next() % 3)], u8));
         p.numColors = 0x20;
         p.flags |= 8;
@@ -3132,9 +3081,9 @@ void Cutscene_SetFovB(u32 a, f32 unused1) {
     l->flags |= 0x02400003;
     LayerPool_SetVisible(F5_PTR_GET(g_CsLayerPool, void), l, a < (g_CsMedalTier ? 0xC8U : 0x1A4U));
 
-    l->rgba.r = 0xFF;
-    l->rgba.g = 0xFF;
-    l->rgba.b = 0xFF;
+    l->rgba[0] = 0xFF;
+    l->rgba[1] = 0xFF;
+    l->rgba[2] = 0xFF;
     g_CsMedalColour[0] = 0xFF;
     g_CsMedalColour[1] = 0xFF;
     g_CsMedalColour[2] = 0xFF;
@@ -3147,7 +3096,7 @@ void Cutscene_SetFovB(u32 a, f32 unused1) {
         f = ((f64)(f32)a - 390.0) / 30.0;
     }
     g_CsMedalColour[3] = (u8)((1.0f - f) * 255.0f);
-    l->rgba.a = g_CsMedalTier ? (u8)(f * 255.0f) : 0xFF;
+    l->rgba[3] = g_CsMedalTier ? (u8)(f * 255.0f) : 0xFF;
     if (g_CsMedalTier != 0) {
         if ((a >= 0xAA && a <= 0xC8) || (a >= 0x186 && a <= 0x1A4)) {
             g_CsMedalColour[0] = (u8)(k_CsMedalTint[g_CsMedalTier - 1][0] * 255.0f / 1.7f);
@@ -3322,10 +3271,10 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
     l->rows = F5_PTR_GET(b->image, HalImage)->height / b->tileH;
     l->scaleX = 1.0f;
     l->scaleY = 1.0f;
-    l->rgba.r = 0xFF;
-    l->rgba.g = 0xFF;
-    l->rgba.b = 0xFF;
-    l->rgba.a = 0xFF;
+    l->rgba[0] = 0xFF;
+    l->rgba[1] = 0xFF;
+    l->rgba[2] = 0xFF;
+    l->rgba[3] = 0xFF;
     heap_free(F5_PTR_GET(b->image, HalImage));
     F5_PTR_SET(b->image, HalImage, NULL);
     return b;
@@ -3333,9 +3282,9 @@ Backdrop *Cutscene_CreateBackdrop(const char *name, u16 w, u16 h, u8 mode) {
 
 static const HalMaterial s_backdrop_mat_tpl = {1, 0, 1.0f, 1.0f, 0, 0, "P____"};
 #ifdef PC_PORT
-static const HalTexInfo s_backdrop_tex_tpl = {{0}, 0, 0, 0, 0, 1, 0, 2, 0, 0};
+static const HalTexInfo s_backdrop_tex_tpl = {{0}, 0, 0, 0, 0, 1, 0, 2, 0};
 #else
-static const HalTexInfo s_backdrop_tex_tpl = {{NULL}, NULL, (char *)s_str_mat_name_tpl, 0, 0, 1, 0, 2, 0, 0};
+static const HalTexInfo s_backdrop_tex_tpl = {{NULL}, NULL, (char *)s_str_mat_name_tpl, 0, 0, 1, 0, 2, 0};
 #endif
 
 Backdrop *Cutscene_CreateFadeLayer(s16 xsize, s16 ysize) {
@@ -3542,7 +3491,7 @@ void Cutscene_AllocSlot(u16 slot, f32 angle, f32 startFrame, f32 endFrame) {
     }
 }
 
-void hob_node_build_xform_mtx(ModelNode *nodeA, ModelNode *nodeB, CsNodeInfo *infoA, CsNodeInfo *infoB, f32 angle) {
+void hob_node_build_xform_mtx(ModelNode *nodeA, ModelNode *nodeB, ModelNodeInfo *infoA, ModelNodeInfo *infoB, f32 angle) {
     u16 i;
 
     if (!nodeA || !nodeB) {
@@ -3550,7 +3499,7 @@ void hob_node_build_xform_mtx(ModelNode *nodeA, ModelNode *nodeB, CsNodeInfo *in
     }
     for (i = 0; i < 2; i++) {
         void *m = (i == 0 ? nodeA : nodeB)->local;
-        CsNodeInfo *info = (i == 0 ? infoA : infoB);
+        ModelNodeInfo *info = (i == 0 ? infoA : infoB);
         f32 a;
 
         hal_MtxIdentity(m);
@@ -3762,7 +3711,7 @@ void Cutscene_FadeBegin(void *layerPool, HalView *view, f32 rate) {
         l->scaleY = (f32)view->height / 16.0f;
         l->x = -((f32)view->width * 0.5f);
         l->y = -((f32)view->height * 0.5f);
-        l->z = -100.0f;
+        l->fog = -100.0f;
         l->flags |= 0x02400003;
         ui_layer_list_insert_sorted(layerPool, l, 0);
         LayerPool_SetVisible(layerPool, l, 1);
@@ -3779,14 +3728,14 @@ u8 Cutscene_FadeIsActive(void) {
 u8 Cutscene_FadeUpdate(void *layerPool, void *view, f32 dt) {
     if (F5_PTR_GET(g_CutsceneFade, Backdrop) != NULL) {
         Backdrop *fade = F5_PTR_GET(g_CutsceneFade, Backdrop);
-        f32 a = g_CutsceneFadeRate * dt + (f32)F5_PTR_GET(fade->layer, FontLayer)->rgba.a;
+        f32 a = g_CutsceneFadeRate * dt + (f32)F5_PTR_GET(fade->layer, FontLayer)->rgba[3];
         if (a > 255.0f) {
-            F5_PTR_GET(fade->layer, FontLayer)->rgba.a = 0xFF;
+            F5_PTR_GET(fade->layer, FontLayer)->rgba[3] = 0xFF;
             if (++g_CutsceneFadeFull > 6) {
                 return 1;
             }
         } else {
-            F5_PTR_GET(fade->layer, FontLayer)->rgba.a = (u8)a;
+            F5_PTR_GET(fade->layer, FontLayer)->rgba[3] = (u8)a;
         }
     }
     return 0;
@@ -3812,7 +3761,7 @@ f32 Cutscene_GetFadeProgress(void) {
     progress = 1.0f;
     if (F5_PTR_GET(g_CutsceneFade, Backdrop) != NULL) {
         Backdrop *fade = F5_PTR_GET(g_CutsceneFade, Backdrop);
-        progress = 1.0f - ((f32)(s32)F5_PTR_GET(fade->layer, FontLayer)->rgba.a / 255.0f);
+        progress = 1.0f - ((f32)(s32)F5_PTR_GET(fade->layer, FontLayer)->rgba[3] / 255.0f);
     }
     return progress;
 }

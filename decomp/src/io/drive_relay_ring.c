@@ -1,13 +1,6 @@
 /* Merged Pure-C TU: main/io/drive_relay_ring (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct DmaReq {
-    s32 len;
-    s32 src;
-    s32 dst;
-    s32 mq;
-    u8 type;
-} DmaReq;
 typedef struct {
     u32 transfer_size;
     s32 src_addr;
@@ -48,17 +41,17 @@ void drive_result_relay_ring_daemon(void) {
         drive_sync_wait_result(secondary_task_handle_w);
         async_ring_worker_busy_b = 1;
         while (g_drive_relay_ring_head_idx != g_drive_relay_ring_tail_idx) {
-            DmaReq *req = (DmaReq *)&drive_relay_entry_entries[g_drive_relay_ring_head_idx];
+            DriveRelayEntry *req = &drive_relay_entry_entries[g_drive_relay_ring_head_idx];
             g_drive_relay_ring_head_idx = (g_drive_relay_ring_head_idx + 1) % 256;
-            if (req->type == 0) {
-                osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src, F5_PTR(void, req->dst), req->len, &drive_result_relay_ring_msgq);
+            if (req->is_tail == 0) {
+                osPiStartDma(&drive_result_relay_ring_ptr_value, 1, 0, req->src_addr, F5_PTR_GET(req->dst_addr, void), req->size, &drive_result_relay_ring_msgq);
                 osRecvMesg(&drive_result_relay_ring_msgq, 0, 1);
                 engine_task_yield(secondary_task_handle_w);
             } else {
                 if (g_drive_relay_ring_head_idx == g_drive_relay_ring_tail_idx) {
                     async_ring_worker_busy_b = 0;
                 }
-                osSendMesg(F5_PTR(void, req->mq), F5_PTR(void, 1), 0);
+                osSendMesg(F5_PTR_GET(req->tail_mq, void), F5_PTR(void, 1), 0);
             }
         }
         async_ring_worker_busy_b = 0;
@@ -103,10 +96,10 @@ s32 src_item_ring_enqueue_batch(SrcItem *items, s32 count, void *tail_mq) {
 
 s32 secondary_task_bootstrap(void)
 {
-  s32 (*daemonFn)();
+  void (*daemonFn)(void);
   s32 taskHandle;
   long busyInit;
-  s32 (*daemonEntry)();
+  void (*daemonEntry)(void);
   osCreateMesgQueue(&drive_result_relay_ring_msgq, &secondary_task_bootstrap_msgq_buf, 1);
   taskHandle = 0;
   g_drive_relay_ring_tail_idx = taskHandle;

@@ -3,52 +3,54 @@
 #include "rs_types.h"
 
 typedef struct AiVarsPage AiVarsPage;
-typedef struct {
-    F5_PTR_CELL(AiVarsPage) page;
-    u8 count;
-    u8 slot;
-    u8 data[422];
-} AiVarsSlot;
 struct AiVarsPage {
     u8 freeCount;
     u8 slotFree[4];
     F5_PTR_CELL(AiVarsPage) prev;
     F5_PTR_CELL(AiVarsPage) next;
-    AiVarsSlot slots[4];
+    AiRec slots[4];
 };
 typedef struct {
-    u8 pad0[0x110];
-    s16 moveFlags;
-    s8 moveMode;
-    u8 pad113[0x15];
-    s32 targetActorName;
-    s8 targetMode1;
-    s8 targetMode2;
-    u8 pad12E[2];
-    s16 targetGroup;
-    u8 pad132[2];
-    s8 targetActive;
-    s8 targetEnabled;
-    u8 pad136[0x1A];
-    s32 gun0Callback;
-    u8 pad154[0x28];
-    s32 gun1Callback;
-    u8 pad180[0x18];
-    u16 myId;
-    s16 mode;
-    s32 groupCount;
-    s32 groupCount2;
-    u8 ownsObject;
-    s8 applyFlags;
-    s8 leftByPath;
-    s8 healthIsValue;
-    F5_PTR_CELL(void) vars;
-    u8 varsData[4];
-} AiRec;
+    f32 cosLimit;
+    f32 range;
+    f32 playerCosLimit;
+    f32 playerRange;
+    f32 timer;
+    F5_PTR_CELL(char) actorName;
+    s8 mode1;
+    s8 mode2;
+    u16 id;
+    u16 group;
+    u16 node;
+    u8 active;
+    u8 enabled;
+    u8 idleOnly;
+    u8 playerLock;
+} AiTarget;
+typedef s32 (*AiGunCallback)(void *, s8);
 typedef struct {
-    u8 pad0[0x10];
-    s32 killed;
-    s32 alive;
+    f32 period;
+    f32 pause;
+    f32 variance;
+    f32 timer;
+    f32 delay;
+    f32 damageScale;
+    F5_FPTR_CELL(AiGunCallback) callback;
+    s16 shots;
+    s16 shot;
+    f32 fireRange;
+    s16 rangeX100;
+    s16 projSpeedX100;
+    u8 burst;
+    s8 blocked;
+    s8 cone;
+    u8 armed;
+} AiGun;
+typedef struct {
+    Vec3f pos;
+    F5_PTR_CELL(void) cloneParam;
+    F5_PTR_CELL(s32) killed;
+    F5_PTR_CELL(s32) alive;
 } AiSpawnParams;
 
 extern F5_PTR_CELL(AiVarsPage) g_AiFreePages;
@@ -69,7 +71,7 @@ void *actor_ai_pool_alloc(u32 size) {
     AiVarsPage *cur;
     AiVarsPage *prev;
     s32 start;
-    AiVarsSlot *res;
+    AiRec *res;
 
     if (F5_PTR_GET(g_AiFreePages, AiVarsPage) == NULL) {
         F5_PTR_SET(g_AiFreePages, AiVarsPage, heap_alloc(sizeof(AiVarsPage), 1));
@@ -143,15 +145,15 @@ found:
     }
 
     res = &cur->slots[start];
-    F5_PTR_SET(res->page, AiVarsPage, cur);
-    res->count = need;
-    res->slot = start;
+    F5_PTR_SET(res->allocPage, void, cur);
+    res->allocCount = need;
+    res->allocSlot = start;
     return res;
 }
 
-void actor_ai_pool_free(AiVarsSlot *hdr) {
-    AiVarsPage *node = F5_PTR_GET(hdr->page, AiVarsPage);
-    s32 count = hdr->count;
+void actor_ai_pool_free(AiRec *hdr) {
+    AiVarsPage *node = F5_PTR_GET(hdr->allocPage, AiVarsPage);
+    s32 count = hdr->allocCount;
     s32 cur = node->freeCount;
     s32 i;
     u8 was_empty;
@@ -170,10 +172,10 @@ void actor_ai_pool_free(AiVarsSlot *hdr) {
         return;
     }
     was_empty = (cur == 0);
-    for (i = 0; i < hdr->count; i++) {
-        node->slotFree[hdr->slot + i] = 1;
+    for (i = 0; i < hdr->allocCount; i++) {
+        node->slotFree[hdr->allocSlot + i] = 1;
     }
-    node->freeCount += hdr->count;
+    node->freeCount += hdr->allocCount;
     if (was_empty == 1) {
         if (F5_PTR_GET(node->prev, AiVarsPage) != NULL) {
             F5_PTR_SET(F5_PTR_GET(node->prev, AiVarsPage)->next, AiVarsPage, F5_PTR_GET(node->next, AiVarsPage));
@@ -241,23 +243,23 @@ s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, GameObj *actor, voi
             obj->healthIsValue = 0;
         } else {
             obj->healthIsValue = 1;
-            obj->groupCount = spawnParams->alive;
-            obj->groupCount2 = spawnParams->killed;
+            F5_PTR_SET(obj->groupCount, s32, F5_PTR_GET(spawnParams->alive, s32));
+            F5_PTR_SET(obj->groupCount2, s32, F5_PTR_GET(spawnParams->killed, s32));
         }
         obj->moveMode = 0;
         obj->moveFlags = 0;
-        obj->targetActive = 0;
-        obj->targetEnabled = 0;
-        obj->targetActorName = 0;
-        obj->targetMode1 = 6;
-        obj->targetMode2 = 6;
-        obj->targetGroup = actor_list_alloc_node(actor);
-        obj->gun0Callback = 0;
-        obj->gun1Callback = 0;
+        ((AiTarget *)obj->targetRaw)->active = 0;
+        ((AiTarget *)obj->targetRaw)->enabled = 0;
+        F5_PTR_SET(((AiTarget *)obj->targetRaw)->actorName, char, NULL);
+        ((AiTarget *)obj->targetRaw)->mode1 = 6;
+        ((AiTarget *)obj->targetRaw)->mode2 = 6;
+        ((AiTarget *)obj->targetRaw)->group = actor_list_alloc_node(actor);
+        F5_FPTR_SET(((AiGun *)obj->gunsRaw)[0].callback, AiGunCallback, NULL);
+        F5_FPTR_SET(((AiGun *)obj->gunsRaw)[1].callback, AiGunCallback, NULL);
         F5_PTR_SET(actor->ai, void, obj);
-        F5_PTR_SET(obj->vars, void, obj->varsData);
+        F5_PTR_SET(obj->vars, void, obj + 1);
         if (initFn != NULL) {
-            initFn(actor, obj->varsData, spawnParams);
+            initFn(actor, obj + 1, spawnParams);
         }
         return 1;
     }
@@ -266,7 +268,7 @@ s32 actor_ai_create(F5_PTR_CELL(AiRec) *outAi, s32 varsSize, GameObj *actor, voi
 
 s32 actor_ai_destroy(F5_PTR_CELL(void) *aiPtr) {
     ai_clear_target(F5_PTR_GET(*aiPtr, void));
-    actor_ai_pool_free(F5_PTR_GET(*aiPtr, AiVarsSlot));
+    actor_ai_pool_free(F5_PTR_GET(*aiPtr, AiRec));
     return 1;
 }
 

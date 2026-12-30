@@ -69,17 +69,8 @@ typedef struct {
 } ViewCamera;
 typedef struct {
     u32 headerWord;
-    u8 texHdr[0x2E];
-    u16 texFlags;
+    HalTexInfo tex;
 } GlowTexFile;
-typedef struct {
-    s16 flags;
-    f32 scaleU;
-    f32 scaleV;
-    s32 extraFlags;
-    s8 active;
-    u32 name[5];
-} HalMaterialDesc;
 
 extern u16 g_GlowNormalKey[16];
 extern u16 g_GlowDirKey[16];
@@ -112,7 +103,7 @@ extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, const char *);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
+extern u16 hal_MaterialCreateAuto(HalMaterial *, void *, s32);
 extern void tex_hdr_relocate(void *, void *);
 extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
@@ -477,7 +468,10 @@ s32 Glow_Handler(GameObj *obj, u16 msg, u16 *param) {
 }
 
 u16 Glow_LoadTexture(const char *path) {
-    HalMaterialDesc matDesc;
+    union {
+        HalMaterial mat;
+        u8 bytes[sizeof(HalMaterial)];
+    } matDesc;
     s32 sz;
     s32 handle;
     GlowTexFile *buf;
@@ -488,15 +482,15 @@ u16 Glow_LoadTexture(const char *path) {
     handle = drive_ring_post_open(g_GameThreadId, 0, g_data_drive, path, 0);
     drive_ring_post_read(g_GameThreadId, 0, handle, 0, sz, buf);
     gsys_UnloadResource(g_GameThreadId, handle);
-    texData = buf->texHdr;
+    texData = &buf->tex;
     tex_hdr_relocate(texData, texData);
-    matDesc.flags = 1;
-    matDesc.extraFlags = 0;
-    matDesc.active = 1;
-    matDesc.scaleU = 0.2f;
-    matDesc.scaleV = 1.0f;
-    buf->texFlags |= 0x300;
-    g_GlowMaterial = hal_MaterialCreateAuto(&matDesc, texData, 1);
+    matDesc.mat.flags = 1;
+    matDesc.mat.blend = 0;
+    matDesc.bytes[0x10] = 1;
+    matDesc.mat.scaleU = 0.2f;
+    matDesc.mat.scaleV = 1.0f;
+    buf->tex.flags |= 0x300;
+    g_GlowMaterial = hal_MaterialCreateAuto(&matDesc.mat, texData, 1);
     heap_free(buf);
     return g_GlowMaterial;
 }

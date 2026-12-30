@@ -1,6 +1,6 @@
 --- a/gfx/coldtbl_tex.c
 +++ b/gfx/coldtbl_tex.c
-@@ -1244,7 +1244,22 @@
+@@ -1161,7 +1161,22 @@
      }
  
      DL_CHECK(dl);
@@ -26,7 +26,7 @@
      DL_CHECK(dl);
 --- a/gfx/dl_renderer.c
 +++ b/gfx/dl_renderer.c
-@@ -4041,6 +4041,269 @@
+@@ -3579,6 +3579,269 @@
  
  s32 g_pc_cur_texrect_mode = 0;
  
@@ -78,7 +78,7 @@
 +s32 g_pc_backdrop_wipe_seam_col = -1;
 +
 +static s32 pc_try_emit_seamless_64x32_grid(
-+    HalBitmap *bm, HalViewOrigin *view, u16 dsdx, u16 dtdy,
++    FontLayer *bm, HalView *view, u16 dsdx, u16 dtdy,
 +    u32 state_mode, u8 *out_b, u8 *out_a, s32 is_xlu)
 +{
 +    s32 cols = bm->cols;
@@ -222,21 +222,21 @@
 +        bucket_dl_emit(first_tile_id, state_mode, 4, out_b, out_a);
 +    }
 +
-+    clip_w = (s16)(((HalDim *)&coldtbl_ptr)->w * 4);
-+    clip_h = (s16)(((HalDim *)&coldtbl_ptr)->h * 4);
-+    origin_x = (bm->pos_x + (f32)view->origin_x) * 4.0f;
-+    origin_y = (bm->pos_y + (f32)view->origin_y) * 4.0f;
++    clip_w = (s16)((u32)coldtbl_ptr.width * 4);
++    clip_h = (s16)((u32)coldtbl_ptr.height * 4);
++    origin_x = (bm->x + (f32)view->centerX) * 4.0f;
++    origin_y = (bm->y + (f32)view->centerY) * 4.0f;
 +    load_w1 = 0x07000000U | ((((u32)(PC_SEAMLESS_BG_SUB_W * sub_h - 1)) & 0xFFFU) << 12);
 +    tsize_w1 = ((((u32)((PC_SEAMLESS_BG_SUB_W - 1) * 4)) & 0xFFFU) << 12) | (((u32)((sub_h - 1) * 4)) & 0xFFFU);
 +
 +    for (row = 0; row < rows; row++) {
-+        f32 fy0 = origin_y + (f32)(row * tile_h) * bm->scale_y * 4.0f;
-+        f32 fy1 = origin_y + (f32)((row + 1) * tile_h) * bm->scale_y * 4.0f;
++        f32 fy0 = origin_y + (f32)(row * tile_h) * bm->scaleY * 4.0f;
++        f32 fy1 = origin_y + (f32)((row + 1) * tile_h) * bm->scaleY * 4.0f;
 +        for (col = 0; col < cols; col++) {
 +            s32 tidx = row * cols + col;
 +            for (half = 0; half < 2; half++) {
-+                f32 fx0 = origin_x + (f32)(col * 64 + half * 32) * bm->scale_x * 4.0f;
-+                f32 fx1 = origin_x + (f32)(col * 64 + (half + 1) * 32) * bm->scale_x * 4.0f;
++                f32 fx0 = origin_x + (f32)(col * 64 + half * 32) * bm->scaleX * 4.0f;
++                f32 fx1 = origin_x + (f32)(col * 64 + (half + 1) * 32) * bm->scaleX * 4.0f;
 +                s16 x0 = (s16)((s32)fx0);
 +                s16 y0 = (s16)((s32)fy0);
 +                s16 x1 = (s16)((s32)fx1);
@@ -249,11 +249,11 @@
 +                    continue;
 +                }
 +                if (x0 < 0) {
-+                    texU0 += (s32)((f32)(-x0 * 8) / bm->scale_x);
++                    texU0 += (s32)((f32)(-x0 * 8) / bm->scaleX);
 +                    x0 = 0;
 +                }
 +                if (y0 < 0) {
-+                    texV0 += (s32)((f32)(-y0 * 8) / bm->scale_y);
++                    texV0 += (s32)((f32)(-y0 * 8) / bm->scaleY);
 +                    y0 = 0;
 +                }
 +                if (x1 > clip_w) x1 = clip_w;
@@ -293,28 +293,28 @@
 +    return 1;
 +}
 +
- void sprite_layer_tile_dl_emit(HalBitmap *bm, HalViewOrigin *view) {
+ void sprite_layer_tile_dl_emit(FontLayer *bm, HalView *view) {
      u8 out_a;
      u8 out_b;
-@@ -4161,6 +4358,7 @@
+@@ -3703,6 +3966,7 @@
  
      if (!(bm->flags & 1)) {
          F5_PTR_SET(dl_renderer_table[g_dl_renderer_table_cursor++], Gfx, dl_start);
 +        if (!pc_try_emit_seamless_64x32_grid(bm, view, dsdx, dtdy, state_mode, &out_b, &out_a, 0))
          for (mat = min_mat; mat <= max_mat; mat++) {
-             if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
-                 node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
-@@ -4204,6 +4402,7 @@
+             if (F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[mat] == g_dl_stamp_gen_tag) {
+                 node = F5_PTR_GET(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5_PTR_CELL(StampNode))[mat], StampNode);
+@@ -3775,6 +4039,7 @@
          F5_PTR_SET(g_dl_seg_buckets[frame_seg_counter].split.ovl[idx], void, bn);
          F5_PTR_SET(bn->dl, Gfx, dl_start);
  
 +        if (!pc_try_emit_seamless_64x32_grid(bm, view, dsdx, dtdy, state_mode, &out_b, &out_a, 1))
          for (mat = min_mat; mat <= max_mat; mat++) {
-             if (F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->tags, u8)[mat] == g_dl_stamp_gen_tag) {
-                 node = F5_PTR_GET(F5_PTR_GET(((BitmapStampTable *)&g_dl_tex_sort_buckets)->heads, F5_PTR_CELL(StampNode))[mat], StampNode);
+             if (F5_PTR_GET(g_dl_tex_sort_buckets.stamps, u8)[mat] == g_dl_stamp_gen_tag) {
+                 node = F5_PTR_GET(F5_PTR_GET(g_dl_tex_sort_buckets.heads, F5_PTR_CELL(StampNode))[mat], StampNode);
 --- a/frontend/title_frontend.c
 +++ b/frontend/title_frontend.c
-@@ -2114,8 +2114,12 @@
+@@ -2099,8 +2099,12 @@
          if (state == 2) {
              StarMesh *mesh = F5_PTR_GET(star->mesh, StarMesh);
              void *p = mesh->node.local;
@@ -329,7 +329,7 @@
              do {
                  p = &mesh->node;
                  F5_PTR_SET(mesh->node.next, ModelNode, F5_PTR_GET(g_TitleView.root, ModelNode));
-@@ -3467,6 +3471,8 @@
+@@ -3452,6 +3456,8 @@
      }
  }
  
@@ -338,7 +338,7 @@
  s32 Star_Update(Star *st, f32 dt) {
      s32 w = F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->cols;
      u8 done = 0;
-@@ -3479,43 +3485,58 @@
+@@ -3464,43 +3470,58 @@
      switch (st->mode) {
      case WIPE_DIR_LEFT_TO_RIGHT:
          col = (s32)st->time - 2;
@@ -346,9 +346,9 @@
 -            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->rows; row++) {
 -                s32 idx = (row * w) + col;
 -                u16 swapTile;
--                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx] = swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = swapTile;
 -                swapTile = F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx] = swapTile;
@@ -363,9 +363,9 @@
 +                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->rows; row++) {
 +                    s32 idx = (row * w) + c;
 +                    u16 swapTile;
-+                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx] = swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = swapTile;
 +                    swapTile = F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx] = swapTile;
@@ -386,9 +386,9 @@
 -            for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->rows; row++) {
 -                s32 idx = (row * w) + col;
 -                u16 swapTile;
--                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx];
--                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx] = swapTile;
+-                swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
+-                F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = swapTile;
 -                swapTile = F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx];
 -                F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx] = swapTile;
@@ -400,9 +400,9 @@
 +                for (row = 0; row < F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->rows; row++) {
 +                    s32 idx = (row * w) + c;
 +                    u16 swapTile;
-+                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->mats, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx];
-+                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->mats, u16)[idx] = swapTile;
++                    swapTile = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx];
++                    F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->surf, FontLayer)->tiles, u16)[idx] = swapTile;
 +                    swapTile = F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->shown, Backdrop)->aux, u16)[idx] = F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx];
 +                    F5_PTR_GET(F5_PTR_GET(st->next, Backdrop)->aux, u16)[idx] = swapTile;
@@ -419,7 +419,7 @@
      }
      return done;
  }
-@@ -3594,6 +3615,7 @@
+@@ -3579,6 +3600,7 @@
      k = 0;
      for (i = 0; i < numTiles; k += 4, i++) {
          TitleQuad *tile = &m->tiles[i];
@@ -427,7 +427,7 @@
          u32 col = (u32)startCol + ((i % 3 == 1) ? (u32)step : 0);
          u32 cols = shown->cols;
          u32 ccol = col;
-@@ -3631,9 +3653,12 @@
+@@ -3616,9 +3638,12 @@
              switch (i % 3) {
              case WIPE_STRIP_SOLID:
 -                m->verts[k].x = (f32)(xi - 1);
@@ -444,7 +444,7 @@
                  tile->uv[0][0] = 0;
                  tile->uv[1][0] = u;
                  tile->uv[2][0] = u;
-@@ -3676,9 +3701,10 @@
+@@ -3661,9 +3686,10 @@
              switch (i % 3) {
              case WIPE_STRIP_SOLID:
 -                m->verts[k + 1].x = (f32)(xi + 1);
@@ -459,7 +459,7 @@
                  tile->uv[0][0] = 0x1000 - u;
                  tile->uv[1][0] = 0x1000;
                  tile->uv[2][0] = 0x1000;
-@@ -3717,6 +3743,30 @@
+@@ -3702,6 +3728,30 @@
          }
          }
  
@@ -490,7 +490,7 @@
          if (i % 3 == 2) {
              x0 += 0.0f;
              y0 += 1.0f;
-@@ -6347,6 +6397,7 @@
+@@ -6332,6 +6382,7 @@
  }
  
  void Star_Init(Star *star, s32 unused, Backdrop *shown, Backdrop *next) {

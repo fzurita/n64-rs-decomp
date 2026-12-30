@@ -57,22 +57,6 @@ typedef struct {
     f32 recoilScale[2];
 } AttackCraftAimCfg;
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3 pivot;
-    Vec3 scale;
-    f32 rot[4];
-    Vec3 trans;
-} ModelNodeRest;
-typedef struct {
-    u8 pad0[0x4];
-    f32 offsFwd;
-    u8 pad8[0x8];
-    f32 heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} Shadow;
-typedef struct {
     f32 fadeHeight;
     f32 heightShift;
     f32 halfLength;
@@ -83,10 +67,7 @@ typedef struct {
     u16 type;
 } AttackCraftShadowInfo;
 typedef struct {
-    u16 baseType;
-    u8 pad2[0xE];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x38];
     s32 health;
@@ -127,9 +108,9 @@ typedef struct {
     F5_PTR_CELL(ModelNode) swivel[2];
     F5_PTR_CELL(ModelNode) barrel[2];
     F5_PTR_CELL(ModelNode) slide[2];
-    F5_PTR_CELL(ModelNodeRest) swivelInfo[2];
-    F5_PTR_CELL(ModelNodeRest) barrelInfo[2];
-    F5_PTR_CELL(ModelNodeRest) slideInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) swivelInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) barrelInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) slideInfo[2];
     f32 radius;
     f32 scale;
     union {
@@ -623,7 +604,7 @@ void AttackCraft_UpdateMove(AttackCraftVars *acraft, f32 dt) {
     }
 }
 
-static inline void model_node_pre_xform(f32 *m, ModelNodeRest *a) {
+static inline void model_node_pre_xform(f32 *m, ModelNodeInfo *a) {
     hal_MtxIdentity(m);
     if ((a->flags & 1) != 0) {
         vec3_add_inplace(m, -a->pivot.x, -a->pivot.y, -a->pivot.z);
@@ -636,11 +617,11 @@ static inline void model_node_pre_xform(f32 *m, ModelNodeRest *a) {
     }
 }
 
-static inline void model_node_post_xform(f32 *m, ModelNodeRest *a) {
+static inline void model_node_post_xform(f32 *m, ModelNodeInfo *a) {
     if ((a->flags & 9) == 9) {
-        vec3_add_inplace(m, a->trans.x + a->pivot.x, a->trans.y + a->pivot.y, a->trans.z + a->pivot.z);
+        vec3_add_inplace(m, a->offset.x + a->pivot.x, a->offset.y + a->pivot.y, a->offset.z + a->pivot.z);
     } else if ((a->flags & 9) == 8) {
-        vec3_add_inplace(m, a->trans.x, a->trans.y, a->trans.z);
+        vec3_add_inplace(m, a->offset.x, a->offset.y, a->offset.z);
     } else if ((a->flags & 1) != 0) {
         vec3_add_inplace(m, a->pivot.x, a->pivot.y, a->pivot.z);
     }
@@ -654,14 +635,14 @@ void AttackCraft_UpdateDrawFrames(AttackCraftVars *acraft, f32 dt) {
         for (i = 0; i < 2; i++) {
             if (F5_PTR_GET(acraft->swivel[i], ModelNode) != NULL) {
                 f32 *m = F5_PTR_GET(acraft->swivel[i], ModelNode)->local;
-                ModelNodeRest *a = F5_PTR_GET(acraft->swivelInfo[i], ModelNodeRest);
+                ModelNodeInfo *a = F5_PTR_GET(acraft->swivelInfo[i], ModelNodeInfo);
                 model_node_pre_xform(m, a);
                 rot_matrix_angle_neg_call(m, acraft->yaw.f[i]);
                 model_node_post_xform(m, a);
             }
             if (F5_PTR_GET(acraft->barrel[i], ModelNode) != NULL) {
                 f32 *m = F5_PTR_GET(acraft->barrel[i], ModelNode)->local;
-                ModelNodeRest *a = F5_PTR_GET(acraft->barrelInfo[i], ModelNodeRest);
+                ModelNodeInfo *a = F5_PTR_GET(acraft->barrelInfo[i], ModelNodeInfo);
                 model_node_pre_xform(m, a);
                 if (F5_PTR_GET(acraft->slide[i], ModelNode) == NULL) {
                     vec3_add_inplace(m, 0.0f, 0.0f, -acraft->recoil.f[i] * g_AttackCraftAim[acraft->kind].recoilScale[i]);
@@ -671,7 +652,7 @@ void AttackCraft_UpdateDrawFrames(AttackCraftVars *acraft, f32 dt) {
             }
             if (F5_PTR_GET(acraft->slide[i], ModelNode) != NULL) {
                 f32 *m = F5_PTR_GET(acraft->slide[i], ModelNode)->local;
-                ModelNodeRest *a = F5_PTR_GET(acraft->slideInfo[i], ModelNodeRest);
+                ModelNodeInfo *a = F5_PTR_GET(acraft->slideInfo[i], ModelNodeInfo);
                 model_node_pre_xform(m, a);
                 vec3_add_inplace(m, 0.0f, 0.0f, -acraft->recoil.f[i] * g_AttackCraftAim[acraft->kind].recoilScale[i]);
                 model_node_post_xform(m, a);
@@ -792,7 +773,7 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             acraft = (AttackCraftVars *)heap_alloc(0x138, 0);
             F5_PTR_SET(obj->data, void, acraft);
             F5_PTR_SET(acraft->actor, CraftActor, a);
-            switch (a->baseType) {
+            switch (a->hdr.baseType) {
                 case ACTORTYPE_ASSAULT_BOAT:
                     acraft->kind = 0;
                     modelName = "assault_boat";
@@ -806,17 +787,17 @@ s32 AttackCraft_Handler(GameObj *obj, u16 msg, void *data) {
             }
             F5_PTR_SET(acraft->inst, ModelInst, hob_inst_create(modelName));
             F5_PTR_SET(F5_PTR_GET(acraft->inst, ModelInst)->lodDist, void, F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(acraft->inst, ModelInst)->def, ModelDef)->lod[2], void) == NULL ? &g_attackcraft_lod_dist_1 : &g_attackcraft_lod_dist_2);
-            acraft->frame.pos.x = a->pos.x;
-            acraft->frame.pos.y = a->pos.y;
-            acraft->frame.pos.z = a->pos.z;
-            pose_set_euler(acraft, a->euler.x, a->euler.y, a->euler.z);
+            acraft->frame.pos.x = a->hdr.pos.x;
+            acraft->frame.pos.y = a->hdr.pos.y;
+            acraft->frame.pos.z = a->hdr.pos.z;
+            pose_set_euler(acraft, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
             acraft->frame.vel.x = acraft->frame.vel.y = acraft->frame.vel.z = 0.0f;
             inv = 1.0f / F5_PTR_GET(F5_PTR_GET(acraft->inst, ModelInst)->def, ModelDef)->boundingRadius;
             acraft->scale = inv * a->scale.x;
             hal_MtxSetScale(F5_PTR_GET(acraft->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(F5_PTR_GET(acraft->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(F5_PTR_GET(acraft->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(F5_PTR_GET(acraft->inst, ModelInst)->local, a->euler.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(acraft->inst, ModelInst)->local, a->hdr.euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(acraft->inst, ModelInst)->local, a->hdr.euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(acraft->inst, ModelInst)->local, a->hdr.euler.z);
             vec3_add_inplace(F5_PTR_GET(acraft->inst, ModelInst)->local, acraft->frame.pos.x, acraft->frame.pos.y, acraft->frame.pos.z);
             acraft->radius = F5_PTR_GET(F5_PTR_GET(acraft->inst, ModelInst)->def, ModelDef)->boundRadius * acraft->scale;
             F5_PTR_SET(obj->frame, void, acraft);

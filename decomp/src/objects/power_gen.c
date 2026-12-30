@@ -9,19 +9,13 @@ typedef enum PowerGenState {
 } PowerGenState;
 
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3 pivot;
+    LevelActor hdr;
     Vec3 scale;
-    f32 rot[4];
-    Vec3 offset;
-} NodeInfo;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-    Vec3 euler;
-    Vec3 scale;
-    u8 pad34[0x28];
+    u16 zones[12];
+    u32 flags;
+    u32 reserved50;
+    u32 stateFlags;
+    u32 reserved58;
     F5_PTR_CELL(void) modelName;
     u8 pad60[0x0C];
     s32 health;
@@ -47,10 +41,10 @@ typedef struct {
     F5_PTR_CELL(ModelNode) middle;
     F5_PTR_CELL(ModelNode) top;
     F5_PTR_CELL(ModelNode) plate[8];
-    F5_PTR_CELL(NodeInfo) bottomInfo;
-    F5_PTR_CELL(NodeInfo) middleInfo;
-    F5_PTR_CELL(NodeInfo) topInfo;
-    F5_PTR_CELL(NodeInfo) plateInfo[8];
+    F5_PTR_CELL(ModelNodeInfo) bottomInfo;
+    F5_PTR_CELL(ModelNodeInfo) middleInfo;
+    F5_PTR_CELL(ModelNodeInfo) topInfo;
+    F5_PTR_CELL(ModelNodeInfo) plateInfo[8];
     Vec3 beamSize;
     s32 plateHealth[8];
     u16 plateTarget[8];
@@ -150,7 +144,7 @@ void PowerGen_OnAiReset(GameObj *resetObj);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void shockwave_spawn(s32, Vec3 *, Vec3 *, void *, f32, f32, f32, f32);
 
-static __inline__ void Obj_NodeMatrixBegin(f32 *m, NodeInfo *info) {
+static __inline__ void Obj_NodeMatrixBegin(f32 *m, ModelNodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -163,7 +157,7 @@ static __inline__ void Obj_NodeMatrixBegin(f32 *m, NodeInfo *info) {
     }
 }
 
-static __inline__ void Obj_NodeMatrixEnd(f32 *m, NodeInfo *info) {
+static __inline__ void Obj_NodeMatrixEnd(f32 *m, ModelNodeInfo *info) {
     if ((info->flags & 9) == 9) {
         vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
@@ -188,17 +182,17 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(pgen->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->modelName, void)));
         F5_PTR_SET(pgen->binst, ModelInst, hob_inst_create("engybeam"));
         Model_SetDrawFlags(F5_PTR_GET(pgen->binst, ModelInst), 0, 0x10000, 0);
-        pgen->body.pos.x = a->pos.x;
-        pgen->body.pos.y = a->pos.y;
-        pgen->body.pos.z = a->pos.z;
-        pose_set_euler(&pgen->body, a->euler.x, a->euler.y, a->euler.z);
+        pgen->body.pos.x = a->hdr.pos.x;
+        pgen->body.pos.y = a->hdr.pos.y;
+        pgen->body.pos.z = a->hdr.pos.z;
+        pose_set_euler(&pgen->body, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         pgen->body.vel.x = pgen->body.vel.y = pgen->body.vel.z = 0.0f;
         inv = 1.0f / F5_PTR_GET(F5_PTR_GET(pgen->inst, ModelInst)->def, ModelDef)->boundingRadius;
         pgen->scale = inv * a->scale.x;
         hal_MtxSetScale(F5_PTR_GET(pgen->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(F5_PTR_GET(pgen->inst, ModelInst)->local, a->euler.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(pgen->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(pgen->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(pgen->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(pgen->inst, ModelInst)->local, pgen->body.pos.x, pgen->body.pos.y, pgen->body.pos.z);
         F5_PTR_SET(obj->frame, void, &pgen->body);
         F5_PTR_SET(obj->inst, void, F5_PTR_GET(pgen->inst, ModelInst));
@@ -338,28 +332,28 @@ s32 PowerGen_Handler(GameObj *obj, u16 msg, void *data) {
     case MSG_DRAW: {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         f32 *m;
-        NodeInfo *info;
+        ModelNodeInfo *info;
         Vec3 beam;
         s32 i;
         m = F5_PTR_GET(pgen->bottom, ModelNode)->local;
-        info = F5_PTR_GET(pgen->bottomInfo, NodeInfo);
+        info = F5_PTR_GET(pgen->bottomInfo, ModelNodeInfo);
         Obj_NodeMatrixBegin(m, info);
         rot_matrix_angle_neg_call(m, pgen->bottomAngle);
         Obj_NodeMatrixEnd(m, info);
         m = F5_PTR_GET(pgen->middle, ModelNode)->local;
-        info = F5_PTR_GET(pgen->middleInfo, NodeInfo);
+        info = F5_PTR_GET(pgen->middleInfo, ModelNodeInfo);
         Obj_NodeMatrixBegin(m, info);
         rot_matrix_angle_neg_call(m, pgen->middleAngle);
         Obj_NodeMatrixEnd(m, info);
         m = F5_PTR_GET(pgen->top, ModelNode)->local;
-        info = F5_PTR_GET(pgen->topInfo, NodeInfo);
+        info = F5_PTR_GET(pgen->topInfo, ModelNodeInfo);
         Obj_NodeMatrixBegin(m, info);
         vec3_add_inplace(m, 0.0f, 2.0f * pgen->lift, 0.0f);
         Obj_NodeMatrixEnd(m, info);
         for (i = 0; i < 8; i++) {
             if (pgen->plateHealth[i] > 0) {
                 m = F5_PTR_GET(pgen->plate[i], ModelNode)->local;
-                info = F5_PTR_GET(pgen->plateInfo[i], NodeInfo);
+                info = F5_PTR_GET(pgen->plateInfo[i], ModelNodeInfo);
                 Obj_NodeMatrixBegin(m, info);
                 rot_matrix_angle_neg_call(m, pgen->plateAngle);
                 Obj_NodeMatrixEnd(m, info);

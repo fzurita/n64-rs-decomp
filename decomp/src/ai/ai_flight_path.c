@@ -69,8 +69,7 @@ typedef struct {
     s32 linksOfs;
 } PathDef;
 typedef struct {
-    u16 type;
-    u8 pad2[0x26];
+    LevelActor hdr;
     s32 needFlag;
     s32 needCounter;
     s32 needCount;
@@ -154,12 +153,7 @@ typedef struct {
     F5_PTR_CELL(F5Ptr32) zones;
 } LevelActors;
 typedef struct {
-    u8 pad0[2];
-    u8 type;
-    u8 pad3[0xD];
-    Vec3f pos;
-    f32 radius;
-    u8 pad20[8];
+    LevelActor hdr;
     Vec3f size;
 } AreaActor;
 typedef struct {
@@ -276,27 +270,30 @@ typedef struct {
     s32 waitCount;
     f32 waitTime;
 } AiPath;
+typedef union {
+    AiPath path;
+    AiRoam roam;
+    AiChase chase;
+} AiMoveUnion;
 typedef struct {
-    u8 pad0[8];
-    union {
-        AiPath path;
-        AiRoam roam;
-        AiChase chase;
-    } move;
-    u16 moveFlags;
-    u8 moveMode;
-    u8 pad113[0x11];
-    f32 targetTimer;
-    F5_PTR_CELL(u8) targetActorName;
-    u8 targetMode1;
-    u8 targetMode2;
-    u8 pad12E[0x6A];
-    u16 myId;
-    u8 pad19A[0xA];
-    s8 ownsObject;
-    u8 applyFlags;
-    u8 leftByPath;
-} AiMoveRec;
+    f32 cosLimit;
+    f32 range;
+    f32 playerCosLimit;
+    f32 playerRange;
+    f32 timer;
+    F5_PTR_CELL(u8) actorName;
+    u8 mode1;
+    u8 mode2;
+    u16 id;
+    u16 group;
+    u16 node;
+    u8 active;
+    u8 enabled;
+    u8 idleOnly;
+    u8 playerLock;
+} AiTarget;
+#define AI_MOVE(ai)   ((AiMoveUnion *)(ai)->moveRaw)
+#define AI_TARGET(ai) ((AiTarget *)(ai)->targetRaw)
 typedef struct {
     u16 flags;
     u8 pad_2[0x6];
@@ -388,7 +385,7 @@ extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void quat_from_cardinal_axis_angle(void *, s32, f32);
 extern f32 vec3_length(void *);
 
-static inline u8 ai_branch_test_flag(AiMoveRec *ai, s32 idx) {
+static inline u8 ai_branch_test_flag(AiRec *ai, s32 idx) {
     if (idx == 0) {
         return 1;
     }
@@ -398,7 +395,7 @@ static inline u8 ai_branch_test_flag(AiMoveRec *ai, s32 idx) {
     return Ai_ReturnFalse(ai, idx);
 }
 
-u8 ai_path_select_next_branch(AiMoveRec *ai, AiPath *path) {
+u8 ai_path_select_next_branch(AiRec *ai, AiPath *path) {
     u8 nameBuf[0x40];
     PathBranch *b;
     s32 i;
@@ -632,14 +629,14 @@ void ai_path_update_turbulence(void *ai, AiPath *p, ObjFrame *body, f32 dt) {
     }
 }
 
-static inline u8 ai_event_test_flag(AiMoveRec *ai, s32 flag) {
+static inline u8 ai_event_test_flag(AiRec *ai, s32 flag) {
     if (flag < 0x81) {
         return g_ScriptFlags[flag - 1] != 0;
     }
     return Ai_ReturnFalse(ai, flag);
 }
 
-u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
+u8 ai_path_trigger_event(AiRec *ai, void *evPtr) {
     AiPathEventMsg m;
     PathEv *ev = (PathEv *)evPtr;
 
@@ -656,7 +653,7 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
         g_GameCounters[ev->counter - 1] += ev->delta;
     }
 
-    switch (((PathEv *)evPtr)->type) {
+    switch (((PathEv *)evPtr)->hdr.baseType) {
     case PATHEV_NOTE: {
         PathEv *e = (PathEv *)evPtr;
         m.kind = 0;
@@ -672,7 +669,7 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
     case PATHEV_SPEED: {
         PathEv *e = (PathEv *)evPtr;
         if (!(ai->moveFlags & 0x20)) {
-            AiPath *p = &ai->move.path;
+            AiPath *p = &AI_MOVE(ai)->path;
             if (e->u.change.relative != 0) {
                 p->targetSpeed = p->speed * e->u.change.value;
             } else {
@@ -699,11 +696,11 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
         if (!(ai->moveFlags & 0x20)) {
             PathEv *e = (PathEv *)evPtr;
             if (e->u.change.relative == 0) {
-                ai->move.path.maxVariance = e->u.change.value * 0.25f;
+                AI_MOVE(ai)->path.maxVariance = e->u.change.value * 0.25f;
             } else {
-                ai->move.path.maxVariance *= e->u.change.value * 0.25f;
+                AI_MOVE(ai)->path.maxVariance *= e->u.change.value * 0.25f;
             }
-            ai->move.path.varianceTime = e->u.change.time;
+            AI_MOVE(ai)->path.varianceTime = e->u.change.time;
         }
         break;
     }
@@ -718,16 +715,16 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
     case PATHEV_TARGET: {
         PathEv *e = (PathEv *)evPtr;
         u8 *name;
-        ai->targetMode1 = (u8)e->u.target.mode1;
-        ai->targetMode2 = (u8)e->u.target.mode2;
+        AI_TARGET(ai)->mode1 = (u8)e->u.target.mode1;
+        AI_TARGET(ai)->mode2 = (u8)e->u.target.mode2;
         ai_set_weapon_rate_scale(ai, e->u.target.damageScale.f);
         name = F5_PTR(u8, (u32)e->u.target.actorName + F5_PTR_ADDR(evPtr));
         if (*name == 0 || *name == '-') {
-            F5_PTR_SET(ai->targetActorName, u8, NULL);
+            F5_PTR_SET(AI_TARGET(ai)->actorName, u8, NULL);
         } else {
-            F5_PTR_SET(ai->targetActorName, u8, name);
+            F5_PTR_SET(AI_TARGET(ai)->actorName, u8, name);
         }
-        ai->targetTimer = 0.0f;
+        AI_TARGET(ai)->timer = 0.0f;
         m.kind = 4;
         m.a0.i = e->u.target.weapon;
         m.a1.f = e->u.target.damageScale.f;
@@ -762,11 +759,11 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
     case PATHEV_PITCH: {
         PathEv *e = (PathEv *)evPtr;
         if (e->u.pitch.up != 0) {
-            ai->move.path.pitchRate = 1.0f / e->u.pitch.time;
-            ai->move.path.pitch = 0.0f;
+            AI_MOVE(ai)->path.pitchRate = 1.0f / e->u.pitch.time;
+            AI_MOVE(ai)->path.pitch = 0.0f;
         } else {
-            ai->move.path.pitchRate = -1.0f / e->u.pitch.time;
-            ai->move.path.pitch = 1.0f;
+            AI_MOVE(ai)->path.pitchRate = -1.0f / e->u.pitch.time;
+            AI_MOVE(ai)->path.pitch = 1.0f;
         }
         break;
     }
@@ -806,11 +803,11 @@ u8 ai_path_trigger_event(AiMoveRec *ai, void *evPtr) {
         (body_)->up = v_; \
     } \
 }
-s32 ai_path_update(AiMoveRec *ai, f32 dt) {
+s32 ai_path_update(AiRec *ai, f32 dt) {
     Mat3x4 m;
     Vec3 prev;
     AiPathEventMsg msg;
-    AiPath *sp = &ai->move.path;
+    AiPath *sp = &AI_MOVE(ai)->path;
     ObjFrame *body = Obj_GetFrame(ai->myId);
     u8 holding = 0;
     u8 eventFired = 0;
@@ -1043,12 +1040,12 @@ after_advance:
     return 0;
 }
 
-void ai_wander_sphere_update(AiMoveRec *ai, f32 dt) {
+void ai_wander_sphere_update(AiRec *ai, f32 dt) {
     Vec3 off;
     Vec3 dir;
     Quat q;
     Vec3 axis;
-    AiRoam *r = &ai->move.roam;
+    AiRoam *r = &AI_MOVE(ai)->roam;
     ObjFrame *body = Obj_GetFrame(ai->myId);
     f32 len;
     f32 angle;
@@ -1056,9 +1053,9 @@ void ai_wander_sphere_update(AiMoveRec *ai, f32 dt) {
 
     {
         f32 t = 1.0f;
-        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, AreaActor)->pos.x;
-        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, AreaActor)->pos.y;
-        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, AreaActor)->pos.z;
+        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.x;
+        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.y;
+        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.z;
     }
     len = vec3_length(&off);
     if (len == 0.0f) {
@@ -1069,7 +1066,7 @@ void ai_wander_sphere_update(AiMoveRec *ai, f32 dt) {
     dir.z = off.z / len;
     angle = math_acos_via_asin_complement(three_component_dot_product(&dir, &body->fwd)) * 57.29578f;
     len = vec3_length(&off);
-    if (len >= F5_PTR_GET(r->area, AreaActor)->radius) {
+    if (len >= F5_PTR_GET(r->area, AreaActor)->hdr.euler.x) {
         if (r->turning == 0) {
             if (r->aligned == 0) {
                 quat_from_unit_axis_angle(&q, &dir, 180.0f);
@@ -1088,7 +1085,7 @@ void ai_wander_sphere_update(AiMoveRec *ai, f32 dt) {
                 r->aligned = 0;
                 r->curTurnRate = r->turnRate;
             }
-        } else if (len >= F5_PTR_GET(r->area, AreaActor)->radius + 0.25f) {
+        } else if (len >= F5_PTR_GET(r->area, AreaActor)->hdr.euler.x + 0.25f) {
             r->turning = 0;
             r->aligned = 0;
         }
@@ -1142,13 +1139,13 @@ void ai_wander_sphere_update(AiMoveRec *ai, f32 dt) {
     }
 }
 
-void ai_wander_box_update(AiMoveRec *ai, f32 dt) {
+void ai_wander_box_update(AiRec *ai, f32 dt) {
     Vec3 off;
     Vec3 dir;
     Vec3 normal;
     Quat q;
     Vec3 axis;
-    AiRoam *r = &ai->move.roam;
+    AiRoam *r = &AI_MOVE(ai)->roam;
     ObjFrame *body = Obj_GetFrame(ai->myId);
     s32 out;
     f32 angle;
@@ -1156,13 +1153,13 @@ void ai_wander_box_update(AiMoveRec *ai, f32 dt) {
 
     {
         f32 t = 1.0f;
-        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, AreaActor)->pos.x;
-        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, AreaActor)->pos.y;
-        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, AreaActor)->pos.z;
+        off.x = (body->pos.x + body->vel.x * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.x;
+        off.y = (body->pos.y + body->vel.y * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.y;
+        off.z = (body->pos.z + body->vel.z * t) - F5_PTR_GET(r->area, AreaActor)->hdr.pos.z;
     }
-    dir.x = body->pos.x - (F5_PTR_GET(r->area, AreaActor)->pos.x + F5_PTR_GET(r->area, AreaActor)->size.x * 0.5f);
-    dir.y = body->pos.y - (F5_PTR_GET(r->area, AreaActor)->pos.y + F5_PTR_GET(r->area, AreaActor)->size.y * 0.5f);
-    dir.z = body->pos.z - (F5_PTR_GET(r->area, AreaActor)->pos.z + F5_PTR_GET(r->area, AreaActor)->size.z * 0.5f);
+    dir.x = body->pos.x - (F5_PTR_GET(r->area, AreaActor)->hdr.pos.x + F5_PTR_GET(r->area, AreaActor)->size.x * 0.5f);
+    dir.y = body->pos.y - (F5_PTR_GET(r->area, AreaActor)->hdr.pos.y + F5_PTR_GET(r->area, AreaActor)->size.y * 0.5f);
+    dir.z = body->pos.z - (F5_PTR_GET(r->area, AreaActor)->hdr.pos.z + F5_PTR_GET(r->area, AreaActor)->size.z * 0.5f);
     hal_VecNormalize(&dir);
 
     out = 0;
@@ -1286,28 +1283,28 @@ void ai_wander_box_update(AiMoveRec *ai, f32 dt) {
     }
 }
 
-s32 AiMove_StartFollow(AiMoveRec *ai, const u8 *areaName, f32 cruiseSpeed, f32 turnRate, s32 skillLevel) {
-    AiChase *s0 = &ai->move.chase;
-    AiSenseGrid *s2 = &ai->move.chase.sense;
+s32 AiMove_StartFollow(AiRec *ai, const u8 *areaName, f32 cruiseSpeed, f32 turnRate, s32 skillLevel) {
+    AiChase *s0 = &AI_MOVE(ai)->chase;
+    AiSenseGrid *s2 = &AI_MOVE(ai)->chase.sense;
     f32 clampedTurn = turnRate;
     f32 scale;
     ai->moveMode = 4;
     if (*areaName != 0) {
         AreaActor *act = Actor_Find(areaName);
         if (act != NULL) {
-            switch (act->type) {
+            switch (act->hdr.noHealth) {
             case ACTORCAT_BOX:
                 s0->areaType = 1;
-                ai->move.chase.areaPos = act->pos;
-                ai->move.chase.areaSize = act->size;
-                s0->areaCentre.x = act->pos.x + act->size.x * 0.5f;
-                s0->areaCentre.y = act->pos.y + act->size.y * 0.5f;
-                s0->areaCentre.z = act->pos.z + act->size.z * 0.5f;
+                AI_MOVE(ai)->chase.areaPos = act->hdr.pos;
+                AI_MOVE(ai)->chase.areaSize = act->size;
+                s0->areaCentre.x = act->hdr.pos.x + act->size.x * 0.5f;
+                s0->areaCentre.y = act->hdr.pos.y + act->size.y * 0.5f;
+                s0->areaCentre.z = act->hdr.pos.z + act->size.z * 0.5f;
                 goto done_area;
             case ACTORCAT_SPHERE:
                 s0->areaType = 2;
-                ai->move.chase.areaPos = act->pos;
-                s0->areaSize.x = act->radius;
+                AI_MOVE(ai)->chase.areaPos = act->hdr.pos;
+                s0->areaSize.x = act->hdr.euler.x;
                 s0->areaCentre.x = s0->areaPos.x;
                 s0->areaCentre.z = s0->areaPos.z;
                 s0->areaCentre.y = s0->areaPos.y - s0->areaSize.x * 0.5f;
@@ -1594,7 +1591,7 @@ void AiMove_SenseHitLow(s32 probe, Vec3 *n, f32 dist, AiSenseGrid *s) {
     }
 }
 
-void AiMove_Sense(AiMoveRec *ai, f32 dt) {
+void AiMove_Sense(AiRec *ai, f32 dt) {
     Mat3x4 m;
     Mat3x4 inv;
     Quat qLeft;
@@ -1609,7 +1606,7 @@ void AiMove_Sense(AiMoveRec *ai, f32 dt) {
     f32 dists[3];
     u8 hits[3];
     u16 hitId;
-    AiChase *c = &ai->move.chase;
+    AiChase *c = &AI_MOVE(ai)->chase;
     AiSenseGrid *s = &c->sense;
     u8 haveSide = 0;
     s32 i;
@@ -1713,8 +1710,8 @@ void AiMove_Sense(AiMoveRec *ai, f32 dt) {
     }
 }
 
-s32 AiMove_PickDirection(AiMoveRec *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
-    AiSenseGrid *s = &ai->move.chase.sense;
+s32 AiMove_PickDirection(AiRec *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
+    AiSenseGrid *s = &AI_MOVE(ai)->chase.sense;
     s32 row = 0;
     s32 pitchSign = 0;
     f32 pitch = 0.0f;
@@ -1870,7 +1867,7 @@ s32 AiMove_PickDirection(AiMoveRec *ai, f32 dt, f32 *outPitch, f32 *outYaw) {
     return code;
 }
 
-void AiMove_UpdateFollow(AiMoveRec *ai, f32 dt) {
+void AiMove_UpdateFollow(AiRec *ai, f32 dt) {
     Vec3 v1;
     Vec3 v2;
     Vec3 v3;
@@ -1883,8 +1880,8 @@ void AiMove_UpdateFollow(AiMoveRec *ai, f32 dt) {
     f32 pitch;
     f32 yaw;
     u8 haveTarget;
-    AiChase *c = &ai->move.chase;
-    AiSenseGrid *s = &ai->move.chase.sense;
+    AiChase *c = &AI_MOVE(ai)->chase;
+    AiSenseGrid *s = &AI_MOVE(ai)->chase.sense;
     ObjFrame *f = Obj_GetFrame(ai->myId);
     ObjFrame *target;
     s32 dir;
@@ -2240,12 +2237,12 @@ crash:
     }
 }
 
-void ai_movement_stop(AiMoveRec *ai) {
+void ai_movement_stop(AiRec *ai) {
     ai->moveMode = 0;
 }
 
-s32 ai_path_attach_ex(AiMoveRec *ai, PathDef *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
-    AiPath *p = &ai->move.path;
+s32 ai_path_attach_ex(AiRec *ai, PathDef *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
+    AiPath *p = &AI_MOVE(ai)->path;
     Vec3 *pos;
     ai->moveMode = 1;
     F5_PTR_SET(p->def, PathDef, def);
@@ -2310,8 +2307,8 @@ s32 ai_path_attach_ex(AiMoveRec *ai, PathDef *def, f32 speed, f32 startFrac, f32
     return 1;
 }
 
-u8 ai_path_attach_keep_state(AiMoveRec *ai, PathDef *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
-    AiPath *s0 = &ai->move.path;
+u8 ai_path_attach_keep_state(AiRec *ai, PathDef *def, f32 speed, f32 startFrac, f32 liftDist, f32 liftRoll, f32 tangentSmooth) {
+    AiPath *s0 = &AI_MOVE(ai)->path;
 
     ai->moveMode = 1;
     F5_PTR_SET(s0->def, PathDef, def);
@@ -2350,9 +2347,9 @@ u8 ai_path_attach_keep_state(AiMoveRec *ai, PathDef *def, f32 speed, f32 startFr
     return 1;
 }
 
-s32 ai_path_set_turbulence(AiMoveRec *ai, f32 maxVar, f32 bankScale, f32 turnLimit) {
+s32 ai_path_set_turbulence(AiRec *ai, f32 maxVar, f32 bankScale, f32 turnLimit) {
     if (ai->moveMode == 1) {
-        AiPath *p = &ai->move.path;
+        AiPath *p = &AI_MOVE(ai)->path;
         p->bankScale = bankScale;
         p->turnLimit = turnLimit;
         p->maxVariance = maxVar * 0.25f;
@@ -2361,26 +2358,26 @@ s32 ai_path_set_turbulence(AiMoveRec *ai, f32 maxVar, f32 bankScale, f32 turnLim
     return 0;
 }
 
-f32 ai_path_set_hover_height(AiMoveRec *ai, f32 height) {
+f32 ai_path_set_hover_height(AiRec *ai, f32 height) {
     f32 prevHeight;
 
     prevHeight = 0.0f;
     if (ai->moveMode == 1) {
-        prevHeight = ai->move.path.groundHeight;
-        ai->move.path.groundHeight = height;
+        prevHeight = AI_MOVE(ai)->path.groundHeight;
+        AI_MOVE(ai)->path.groundHeight = height;
     }
     return prevHeight;
 }
 
-u8 ai_wander_sphere_init(AiMoveRec *ai, void *area, f32 speed, f32 turnRate) {
+u8 ai_wander_sphere_init(AiRec *ai, void *area, f32 speed, f32 turnRate) {
     f32 zero;
     AiRoam *roam;
     ObjFrame *body;
 
-    roam = &ai->move.roam;
+    roam = &AI_MOVE(ai)->roam;
     ai->moveMode = 2;
     body = Obj_GetFrame(ai->myId);
-    ai->move.roam.goal = body->fwd;
+    AI_MOVE(ai)->roam.goal = body->fwd;
     roam->timer = 0.0f;
     zero = roam->timer;
     roam->curTurnRate = turnRate;
@@ -2397,9 +2394,9 @@ u8 ai_wander_sphere_init(AiMoveRec *ai, void *area, f32 speed, f32 turnRate) {
     return 1;
 }
 
-s32 ai_wander_sphere_set_random(AiMoveRec *ai, f32 period, f32 periodVar, f32 angle, f32 angleVar, f32 turnRate) {
+s32 ai_wander_sphere_set_random(AiRec *ai, f32 period, f32 periodVar, f32 angle, f32 angleVar, f32 turnRate) {
     if (ai->moveMode == 2) {
-        AiRoam *p = &ai->move.roam;
+        AiRoam *p = &AI_MOVE(ai)->roam;
         p->timer = 0.0f;
         p->waitMin = period;
         p->waitVar = periodVar;
@@ -2411,15 +2408,15 @@ s32 ai_wander_sphere_set_random(AiMoveRec *ai, f32 period, f32 periodVar, f32 an
     return 0;
 }
 
-u8 ai_wander_box_init(AiMoveRec *ai, void *area, f32 speed, f32 turnRate) {
+u8 ai_wander_box_init(AiRec *ai, void *area, f32 speed, f32 turnRate) {
     f32 zero;
     AiRoam *roam;
     ObjFrame *body;
 
-    roam = &ai->move.roam;
+    roam = &AI_MOVE(ai)->roam;
     ai->moveMode = 3;
     body = Obj_GetFrame(ai->myId);
-    ai->move.roam.goal = body->fwd;
+    AI_MOVE(ai)->roam.goal = body->fwd;
     roam->timer = 0.0f;
     zero = roam->timer;
     roam->curTurnRate = turnRate;
@@ -2436,9 +2433,9 @@ u8 ai_wander_box_init(AiMoveRec *ai, void *area, f32 speed, f32 turnRate) {
     return 1;
 }
 
-s32 ai_wander_box_set_random(AiMoveRec *ai, f32 period, f32 periodVar, f32 angle, f32 angleVar, f32 turnRate) {
+s32 ai_wander_box_set_random(AiRec *ai, f32 period, f32 periodVar, f32 angle, f32 angleVar, f32 turnRate) {
     if (ai->moveMode == 3) {
-        AiRoam *p = &ai->move.roam;
+        AiRoam *p = &AI_MOVE(ai)->roam;
         p->timer = 0.0f;
         p->waitMin = period;
         p->waitVar = periodVar;
@@ -2450,7 +2447,7 @@ s32 ai_wander_box_set_random(AiMoveRec *ai, f32 period, f32 periodVar, f32 angle
     return 0;
 }
 
-void AiMove_Update(AiMoveRec *ai, f32 dt) {
+void AiMove_Update(AiRec *ai, f32 dt) {
     u8 mode;
 
     mode = ai->moveMode;
@@ -2470,30 +2467,30 @@ void AiMove_Update(AiMoveRec *ai, f32 dt) {
     }
 }
 
-s32 ai_path_set_trail_params(AiMoveRec *ai, f32 waitTime, u8 waitFlag, u8 waitFlagValue, u8 waitCounter, s32 waitCount) {
+s32 ai_path_set_trail_params(AiRec *ai, f32 waitTime, u8 waitFlag, u8 waitFlagValue, u8 waitCounter, s32 waitCount) {
     if (ai->moveMode == 1) {
-        ai->move.path.waitTime = waitTime;
-        ai->move.path.waitFlag = waitFlag;
-        ai->move.path.waitFlagValue = waitFlagValue;
-        ai->move.path.waitCounter = waitCounter;
-        ai->move.path.waitCount = waitCount;
+        AI_MOVE(ai)->path.waitTime = waitTime;
+        AI_MOVE(ai)->path.waitFlag = waitFlag;
+        AI_MOVE(ai)->path.waitFlagValue = waitFlagValue;
+        AI_MOVE(ai)->path.waitCounter = waitCounter;
+        AI_MOVE(ai)->path.waitCount = waitCount;
         return 1;
     }
     return 0;
 }
 
-void ai_path_update_flags(AiMoveRec *ai, s32 setMask, s32 clearMask) {
-    ai->moveFlags = (u16) ((ai->moveFlags | setMask) & ~clearMask);
+void ai_path_update_flags(AiRec *ai, s32 setMask, s32 clearMask) {
+    ai->moveFlags = (s16) (((u16)ai->moveFlags | setMask) & ~clearMask);
 }
 
-void ai_path_trigger_pitch_up(AiMoveRec *ai) {
+void ai_path_trigger_pitch_up(AiRec *ai) {
     if (ai->moveMode == 1) {
-        ai->move.path.pitchRate = 0.0f;
-        ai->move.path.pitch = 1.0f;
+        AI_MOVE(ai)->path.pitchRate = 0.0f;
+        AI_MOVE(ai)->path.pitch = 1.0f;
     }
 }
 
-void ai_path_set_speed(AiMoveRec *ai, f32 speed, f32 minSpeed, f32 blendTime, u8 relative) {
+void ai_path_set_speed(AiRec *ai, f32 speed, f32 minSpeed, f32 blendTime, u8 relative) {
     f32 delta;
     f32 newSpeed;
     u8 mode;
@@ -2501,7 +2498,7 @@ void ai_path_set_speed(AiMoveRec *ai, f32 speed, f32 minSpeed, f32 blendTime, u8
 
     mode = ai->moveMode;
     if (mode == 1) {
-        path = &ai->move.path;
+        path = &AI_MOVE(ai)->path;
         if (relative == mode) {
             path->targetSpeed = path->speed * speed;
         } else {
@@ -2526,23 +2523,23 @@ void ai_path_set_speed(AiMoveRec *ai, f32 speed, f32 minSpeed, f32 blendTime, u8
     }
 }
 
-f32 ai_path_get_speed(AiMoveRec *ai) {
+f32 ai_path_get_speed(AiRec *ai) {
     u8 mode;
 
     mode = ai->moveMode;
     switch (mode) {                              
     case AIMOVE_PATH:
-        return ai->move.path.speed;
+        return AI_MOVE(ai)->path.speed;
     case AIMOVE_CHASE:
-        return ai->move.chase.speed;
+        return AI_MOVE(ai)->chase.speed;
     default:
         return 0.0f;
     }
 }
 
-void ai_path_apply_impulse(AiMoveRec *ai, void *impulseVec) {
+void ai_path_apply_impulse(AiRec *ai, void *impulseVec) {
     if (ai->moveMode == 1) {
-        AiPath *sub = &ai->move.path;
+        AiPath *sub = &AI_MOVE(ai)->path;
         if (sub->offsetLen == 0.0f) {
             Mat3x4 m1, m2;
             Vec3 v;
@@ -2564,7 +2561,7 @@ void ai_path_apply_impulse(AiMoveRec *ai, void *impulseVec) {
     }
 }
 
-s32 Ai_FindTargetNear(AiMoveRec *ai, f32 radius, s32 damage) {
+s32 Ai_FindTargetNear(AiRec *ai, f32 radius, s32 damage) {
     HitMsg hitMsg;
     u16 rammerId;
     ObjFrame *inst;

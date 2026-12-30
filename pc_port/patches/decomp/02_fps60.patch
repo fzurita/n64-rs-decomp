@@ -1,6 +1,6 @@
 --- a/gfx/vi_fb_mode.c
 +++ b/gfx/vi_fb_mode.c
-@@ -407,7 +407,9 @@
+@@ -302,7 +302,9 @@
          if (best != -1) {
              for (j = 0; j < vi_frame_record_table.count; j++) {
                  if (vi_frame_record_table.states[j] == 5) {
@@ -11,7 +11,7 @@
                          goto skip_swap;
                      }
                      break;
-@@ -829,7 +831,8 @@
+@@ -724,7 +726,8 @@
              }
              for (j = 0; j < vi_frame_record_table.count; j++) {
                  if (vi_frame_record_table.states[j] == 5) {
@@ -34,7 +34,7 @@
              dt = 0.1f;
 --- a/gfx/dl_renderer.c
 +++ b/gfx/dl_renderer.c
-@@ -1825,7 +1825,180 @@
+@@ -1088,7 +1088,180 @@
      return 1;
  }
  
@@ -67,7 +67,7 @@
 +static u32 g_pc_cur_cam_slot = 0U;
 +static s32 g_pc_seg_split_active = 0;
 +static s32 g_pc_world_depth = 0;
-+static Mat34Flat g_pc_world_stack[32];
++static Mat3x4 g_pc_world_stack[32];
 +
 +static u32 pc_mix_rogue_id(u32 a, u32 b) {
 +    u32 h = (a ^ 0x9E3779B9U) * 0x85EBCA6BU;
@@ -215,7 +215,7 @@
      dl_frame_consume();
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, F5_PTR_GET(dl_cursor_snapshot, Gfx));
      F5_PTR_SET(dl_write_cursor_ptr, Gfx, prof_draw(F5_PTR_GET(dl_write_cursor_ptr, Gfx), g_vi_callback_elapsed_ticks, rec_span_hi_b - 0x2E, 0xFF, 0xFF, 0xFF));
-@@ -1881,8 +2054,11 @@
+@@ -1141,8 +1314,11 @@
              frameStep = 0.0f;
          } else {
              f32 dt = (f32)(g_vi_retrace_timestamp - g_vi_prev_timestamp.prevRetraceTime) / (f32)g_os_clock_rate_box.clockRate;
@@ -229,28 +229,28 @@
              } else {
                  dt += vi_time_ratio_sample() * 0.001f;
              }
-@@ -3967,19 +4072,58 @@
- u8 hal_DrawNodeList(SceneNode *node, Mat34Flat *parent_mtx, Mat34Flat *parent_inv, ViewCtx *view) {
-     Mat34Flat cur_mtx;
-     Mat34Flat cur_inv;
-+    Mat34Flat cur_world;
+@@ -3249,19 +3425,58 @@
+ u8 hal_DrawNodeList(ModelNode *node, Mat3x4 *parent_mtx, Mat3x4 *parent_inv, HalView *view) {
+     Mat3x4 cur_mtx;
+     Mat3x4 cur_inv;
++    Mat3x4 cur_world;
      u8 ok = 1;
      do {
-         hal_MtxMul(parent_mtx, &node->mtx, &cur_mtx);
+         hal_MtxMul(parent_mtx, (Mat3x4 *)node->local, &cur_mtx);
 +        if (g_pc_seg_split_active && g_pc_world_depth < 31) {
-+            hal_MtxMul(&g_pc_world_stack[g_pc_world_depth], &node->mtx, &cur_world);
++            hal_MtxMul(&g_pc_world_stack[g_pc_world_depth], (Mat3x4 *)node->local, &cur_world);
 +        }
          if (parent_inv != NULL) {
-             hal_MtxInverse(&g_dl_node_inv_mtx, &node->mtx);
+             hal_MtxInverse(&g_dl_node_inv_mtx, (Mat3x4 *)node->local);
              hal_MtxMul(&g_dl_node_inv_mtx, parent_inv, &cur_inv);
          } else {
-             hal_MtxInverse(&cur_inv, &node->mtx);
+             hal_MtxInverse(&cur_inv, (Mat3x4 *)node->local);
          }
-         if (F5_PTR_GET(node->objs, SceneDrawLink) != NULL) {
+         if (F5_PTR_GET(node->objects, HalRenderObj) != NULL) {
              rsp_matrix_pack(F5_PTR_GET(ring_write_cursor, FixedMtx), &cur_mtx);
 +            if (g_pc_seg_split_active && g_pc_world_depth < 31) {
 +                f32 model16[16];
-+                s32 obj_flags = F5_PTR_GET(node->objs, DrawObj)->flags;
++                s32 obj_flags = (s32)F5_PTR_GET(node->objects, HalRenderObj)->flags;
 +                s32 is_hm = (obj_flags < 0) ? 1 : 0;
 +                s32 is_world_off = is_hm;
 +                /* Camera-relative sprite lists (explosions/sparks) use an identity-rotation
@@ -283,28 +283,28 @@
 +                pc_gfx_tag_matrix(F5_PTR_ADDR(F5_PTR_GET(ring_write_cursor, FixedMtx)),
 +                                  pc_mix_rogue_id(hist_key, gen + 1U));
 +            }
-             F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(view->lights, SceneLightLink));
-             while (F5_PTR_GET(g_dl_segment_light_list, SceneLightLink) != NULL) {
-                 light_Transform(F5_PTR_GET(g_dl_segment_light_list, SceneLightLink), &cur_inv);
-                 F5_PTR_SET(g_dl_segment_light_list, SceneLightLink, F5_PTR_GET(F5_PTR_GET(g_dl_segment_light_list, SceneLightLink)->next, SceneLightLink));
+             F5_PTR_SET(g_dl_segment_light_list, Light, F5_PTR_GET(view->lights, Light));
+             while (F5_PTR_GET(g_dl_segment_light_list, Light) != NULL) {
+                 light_Transform(F5_PTR_GET(g_dl_segment_light_list, Light), &cur_inv);
+                 F5_PTR_SET(g_dl_segment_light_list, Light, F5_PTR_GET(F5_PTR_GET(g_dl_segment_light_list, Light)->next, Light));
              }
-@@ -3991,7 +4130,14 @@
+@@ -3273,7 +3488,14 @@
              F5_PTR_POSTINC(ring_write_cursor, FixedMtx);
          }
-         if (F5_PTR_GET(node->child, SceneNode) != NULL && ok) {
--            ok = hal_DrawNodeList(F5_PTR_GET(node->child, SceneNode), &cur_mtx, &cur_inv, view);
+         if (F5_PTR_GET(node->child, ModelNode) != NULL && ok) {
+-            ok = hal_DrawNodeList(F5_PTR_GET(node->child, ModelNode), &cur_mtx, &cur_inv, view);
 +            if (g_pc_seg_split_active && g_pc_world_depth < 30) {
 +                g_pc_world_depth++;
 +                g_pc_world_stack[g_pc_world_depth] = cur_world;
-+                ok = hal_DrawNodeList(F5_PTR_GET(node->child, SceneNode), &cur_mtx, &cur_inv, view);
++                ok = hal_DrawNodeList(F5_PTR_GET(node->child, ModelNode), &cur_mtx, &cur_inv, view);
 +                g_pc_world_depth--;
 +            } else {
-+                ok = hal_DrawNodeList(F5_PTR_GET(node->child, SceneNode), &cur_mtx, &cur_inv, view);
++                ok = hal_DrawNodeList(F5_PTR_GET(node->child, ModelNode), &cur_mtx, &cur_inv, view);
 +            }
          }
-         node = F5_PTR_GET(node->next, SceneNode);
+         node = F5_PTR_GET(node->next, ModelNode);
      } while (node != NULL && ok);
-@@ -4322,6 +4468,40 @@
+@@ -3684,6 +3906,40 @@
      guScale(&scale_mtx, 1.0f, 1.0f, -1.0f);
      guMtxCatL(&scale_mtx, F5_PTR_GET(ring_write_cursor, FixedMtx), F5_PTR_GET(ring_write_cursor, FixedMtx));
  
@@ -318,10 +318,10 @@
 +    g_pc_seg_split_active = 0;
 +    {
 +        u32 pass_idx = ++g_pc_cam_pass_idx;
-+        const f32 *vm = (const f32 *)view->mtx;
-+        s32 is_depth_only_overlay = (((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_en != 0 &&
-+                                     ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_color == 0 &&
-+                                     ((HalCtxPass *)&coldtbl_ptr)->clear.fields.clear_depth != 0) ? 1 : 0;
++        const f32 *vm = (const f32 *)view->matrix;
++        s32 is_depth_only_overlay = (coldtbl_ptr.clearEn != 0 &&
++                                     coldtbl_ptr.clearDepth == 0 &&
++                                     coldtbl_ptr.clearColor != 0) ? 1 : 0;
 +        s32 is_identity_view = (vm[9] == 0.0f && vm[10] == 0.0f && vm[11] == 0.0f &&
 +                                vm[0] == 1.0f && vm[4] == 1.0f && vm[8] == 1.0f) ? 1 : 0;
 +        if (F5_PTR_GET(view->root, void) != 0 && !is_depth_only_overlay && !is_identity_view) {
@@ -342,13 +342,13 @@
 +        }
 +    }
 +
-     g_dl_cam_near_z = view->near_z;
-     g_dl_cam_far_z = view->far_z;
+     g_dl_cam_near_z = view->zNear;
+     g_dl_cam_far_z = view->zFar;
  
-@@ -4493,8 +4673,10 @@
+@@ -3864,8 +4120,10 @@
      if (F5_PTR_GET(view->root, void) != 0) {
-         hal_MtxInverse(&g_dl_view_inv_mtx, view->mtx);
-         if (!hal_DrawNodeList(F5_PTR_GET(view->root, void), view->mtx, 0, view)) {
+         hal_MtxInverse(&g_dl_view_inv_mtx, (Mat3x4 *)view->matrix);
+         if (!hal_DrawNodeList(F5_PTR_GET(view->root, void), (Mat3x4 *)view->matrix, 0, view)) {
 +            g_pc_seg_split_active = 0;
              return 0;
          }
@@ -358,7 +358,7 @@
      if (((u32)view << 1) & 1U) {
 --- a/frontend/title_frontend.c
 +++ b/frontend/title_frontend.c
-@@ -2740,9 +2740,14 @@
+@@ -2725,9 +2725,14 @@
  
                      hal_MtxSetScale(mtx, sc, sc, sc);
                      sincos_rotate_buffer_scaled(mtx, 180.0f);

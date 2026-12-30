@@ -268,4 +268,174 @@ typedef struct PlayerEntry {
     /* 0x004 */ CraftVars craft;
 } PlayerEntry; /* sizeof == 0x2A0 */
 
+/* Common header of level .dat actor records (type-specific fields follow at +0x28) */
+typedef struct LevelActor {
+    /* 0x00 */ u16 baseType;
+    /* 0x02 */ u8 noHealth;
+    /* 0x03 */ u8 reserved03;
+    /* 0x04 */ u16 index;
+    /* 0x06 */ u16 objId;
+    /* 0x08 */ u32 reserved08;
+    /* 0x0C */ u32 reserved0C;
+    /* 0x10 */ Vec3f pos;
+    /* 0x1C */ Vec3f euler;
+} LevelActor; /* sizeof == 0x28 */
+
+/* Named model node rest-pose descriptor returned alongside ModelNode by Model_FindNode */
+typedef struct ModelNodeInfo {
+    /* 0x00 */ ModelNode node;
+    /* 0x4C */ u32 flags;
+    /* 0x50 */ Vec3f pivot;
+    /* 0x5C */ Vec3f scale;
+    /* 0x68 */ f32 rot[4];
+    /* 0x78 */ Vec3f offset;
+} ModelNodeInfo; /* sizeof == 0x84 */
+
+/* Terrain-projected ground shadow state */
+typedef struct Shadow {
+    /* 0x000 */ f32 offsSide;
+    /* 0x004 */ f32 offsFwd;
+    /* 0x008 */ f32 halfWidth;
+    /* 0x00C */ f32 halfLength;
+    /* 0x010 */ f32 heightShift;
+    /* 0x014 */ f32 fadeHeight;
+    /* 0x018 */ f32 maxAlpha;
+    /* 0x01C */ s16 losTimer;
+    /* 0x01E */ s16 alpha;
+    /* 0x020 */ u8 hal[0xA8];
+    /* 0x0C8 */ u8 prims[0x10];
+    /* 0x0D8 */ u8 polys[0xA0];
+    /* 0x178 */ f32 verts[9][3];
+} Shadow; /* sizeof == 0x1E4 */
+
+/* HAL material slot (g_halMaterials[]) */
+typedef struct HalMaterial {
+    /* 0x00 */ u16 flags;
+    /* 0x02 */ u16 texture;
+    /* 0x04 */ f32 scaleU;
+    /* 0x08 */ f32 scaleV;
+    /* 0x0C */ u32 blend;
+    /* 0x10 */ u32 reserved10;
+    /* 0x14 */ char name[16];
+} HalMaterial; /* sizeof == 0x24 */
+
+/* HAL texture descriptor */
+typedef struct HalTexInfo {
+    /* 0x00 */ F5_PTR_CELL(void) mip[8];
+    /* 0x20 */ F5_PTR_CELL(void) palette;
+    /* 0x24 */ F5_PTR_CELL(char) name;
+    /* 0x28 */ u16 width;
+    /* 0x2A */ u16 height;
+    /* 0x2C */ u8 mipCount;
+    /* 0x2D */ u8 alphaPlaneShift;
+    /* 0x2E */ u16 flags;
+    /* 0x30 */ u32 colourKey;
+} HalTexInfo; /* sizeof == 0x34 */
+
+/* 2D font / HUD sprite layer */
+typedef struct FontLayer {
+    /* 0x00 */ F5_PTR_CELL(struct FontLayer) next;
+    /* 0x04 */ F5_PTR_CELL(struct FontLayer) prev;
+    /* 0x08 */ u16 cols;
+    /* 0x0A */ u16 rows;
+    /* 0x0C */ F5_PTR_CELL(u16) tiles;
+    /* 0x10 */ F5_PTR_CELL(s16) positions;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ f32 x;
+    /* 0x1C */ f32 y;
+    /* 0x20 */ f32 fog;
+    /* 0x24 */ f32 scaleX;
+    /* 0x28 */ f32 scaleY;
+    /* 0x2C */ u8 rgba[4];
+} FontLayer; /* sizeof == 0x30 */
+
+/* Global HAL / display-list / VI context (coldtbl_ptr) */
+typedef struct HalCtx {
+    /* 0x00 */ s32 width;
+    /* 0x04 */ s32 height;
+    /* 0x08 */ f32 aspect;
+    /* 0x0C */ s32 modeHeight;
+    /* 0x10 */ s16 bpp;
+    /* 0x14 */ s32 depthBuf;
+    /* 0x18 */ s32 mtxBufBase;
+    /* 0x1C */ s32 mtxBufEnd;
+    /* 0x20 */ s32 maxRingEntries;
+    /* 0x24 */ s32 frameFlags;
+    /* 0x28 */ u8 aaMode;
+    /* 0x29 */ u8 aaModeSaved;
+    /* 0x2A */ u8 fbSlotSel;
+    /* 0x2B */ u8 interlaceEn;
+    /* 0x2C */ u8 dupFbFlag;
+    /* 0x2D */ u8 modeCode;
+    /* 0x2E */ u8 ditherFilter;
+    /* 0x2F */ u8 divotEnable;
+    /* 0x30 */ u8 gammaEnable;
+    /* 0x31 */ u8 pad31[3];
+    /* 0x34 */ u8 clearR;
+    /* 0x35 */ u8 clearG;
+    /* 0x36 */ u8 clearB;
+    /* 0x37 */ u8 pad37;
+    /* 0x38 */ u8 clearEn;
+    /* 0x39 */ u8 clearColor;
+    /* 0x3A */ u8 clearDepth;
+    /* 0x3B */ u8 fogR;
+    /* 0x3C */ u8 fogG;
+    /* 0x3D */ u8 fogB;
+    /* 0x40 */ f32 fogNear;
+    /* 0x44 */ f32 fogFar;
+    /* 0x48 */ s16 clipX0;
+    /* 0x4A */ s16 clipY0;
+    /* 0x4C */ s16 clipX1;
+    /* 0x4E */ s16 clipY1;
+    /* 0x50 */ u8 clipR;
+    /* 0x51 */ u8 clipG;
+    /* 0x52 */ u8 clipB;
+    /* 0x53 */ u8 pad53;
+    /* 0x54 */ u8 clipRectEnabled;
+    /* 0x55 */ u8 clipRectMode;
+    /* 0x56 */ u8 clipRectCount;
+    /* 0x58 */ s32 frameCount;
+    /* 0x5C */ u32 reserved5C;
+    /* 0x60 */ u8 curFbIndex;
+    /* 0x61 */ u8 ringBank;
+    /* 0x62 */ u8 taskWaitState;
+    /* 0x63 */ volatile u8 rdpBusy;
+    /* 0x64 */ volatile u8 rspTaskActive;
+    /* 0x65 */ volatile u8 gfxTaskActive;
+    /* 0x66 */ volatile u8 gfxTaskPending;
+    /* 0x67 */ volatile u8 rspTaskState;
+    /* 0x68 */ u32 reserved68;
+    /* 0x6C */ F5_PTR_CELL(void) slots[4];
+    /* 0x7C */ u16 maxMat;
+    /* 0x80 */ u32 texBuckets;
+    /* 0x84 */ s32 sortPoolScale;
+    /* 0x88 */ volatile s32 mtxRingAddrs[2];
+    /* 0x90 */ volatile u8 sealedFrameReady;
+    /* 0x91 */ u8 sealedFrameArmed;
+} HalCtx; /* sizeof == 0x94 */
+
+/* Core AI controller record attached at GameObj.ai */
+typedef struct AiRec {
+    /* 0x000 */ F5_PTR_CELL(void) allocPage;
+    /* 0x004 */ u8 allocCount;
+    /* 0x005 */ u8 allocSlot;
+    /* 0x008 */ u32 moveRaw[0x42];
+    /* 0x110 */ s16 moveFlags;
+    /* 0x112 */ u8 moveMode;
+    /* 0x113 */ u8 reserved113;
+    /* 0x114 */ u8 targetRaw[0x24];
+    /* 0x138 */ u8 gunsRaw[0x58];
+    /* 0x190 */ s32 health;
+    /* 0x194 */ s32 maxHealth;
+    /* 0x198 */ u16 myId;
+    /* 0x19A */ s16 mode;
+    /* 0x19C */ F5_PTR_CELL(s32) groupCount;
+    /* 0x1A0 */ F5_PTR_CELL(s32) groupCount2;
+    /* 0x1A4 */ u8 ownsObject;
+    /* 0x1A5 */ u8 applyFlags;
+    /* 0x1A6 */ u8 leftByPath;
+    /* 0x1A7 */ u8 healthIsValue;
+    /* 0x1A8 */ F5_PTR_CELL(void) vars;
+} AiRec; /* sizeof == 0x1AC */
+
 #endif /* RS_TYPES_H */

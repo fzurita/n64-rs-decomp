@@ -16,14 +16,10 @@ typedef struct {
     f32 w;
 } Quat;
 typedef struct {
-    u8 pad0[0x06];
-    u16 objId;
-    u8 pad8[0x08];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     u8 pad28[0x2C];
     s32 savedHealth;
-} LevelActor;
+} HealthActor;
 typedef struct {
     f32 cosLimit;
     f32 range;
@@ -60,24 +56,8 @@ typedef struct {
     s8 cone;
     u8 armed;
 } AiGun;
-typedef struct {
-    u8 pad0[0x114];
-    AiTarget target;
-    AiGun guns[2];
-    union {
-        s32 value;
-        F5_PTR_CELL(s32) table;
-    } health;
-    s32 maxHealth;
-    u16 myId;
-    s16 side;
-    F5_PTR_CELL(s32) aliveCount;
-    F5_PTR_CELL(s32) deadCount;
-    u8 despawnFlag;
-    u8 applyFlags;
-    u8 noRespawn;
-    u8 isClone;
-} AiRec;
+#define AI_TARGET(ai) ((AiTarget *)(ai)->targetRaw)
+#define AI_GUNS(ai)   ((AiGun *)(ai)->gunsRaw)
 typedef struct {
     s32 a, b;
 } ObjListIter;
@@ -108,7 +88,6 @@ typedef struct {
     u8 sphere;
 } AiProbeList;
 typedef struct { s32 a, b, c, d, e, f; } Params6;
-typedef struct { u8 active; u8 pad[7]; s32 view; u8 pad2[0x138]; } Viewport144;
 typedef struct {
     s16 kind;
     u8 pad2[0x16];
@@ -124,7 +103,7 @@ extern u16 g_ObjListIds[];
 extern s32 g_HeightCache;
 extern u16 g_ObjListSolid;
 extern AiProbeList g_AiProbeLists[];
-extern Viewport144 g_Viewports[];
+extern PlayerView g_Viewports[];
 extern f32 g_AiWobblePitch;
 extern f32 g_AiWobbleRoll;
 extern MissionStats g_MissionStats;
@@ -205,7 +184,7 @@ static inline u8 ai_target_in_range_ex(ObjFrame *f, f32 range, f32 cosLimit, Obj
 }
 
 s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
-    AiTarget *t = &ai->target;
+    AiTarget *t = AI_TARGET(ai);
     ObjListIter it;
     u16 lists[8];
     s32 count;
@@ -252,7 +231,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
             noPlayerRoll = 1;
             idleOnly = 1;
         case AITARGET_GROUND:
-            if (ai->side == 1) {
+            if (ai->mode == 1) {
                 lists[0] = 9;
             } else {
                 lists[0] = 7;
@@ -262,7 +241,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
             noPlayerRoll = 1;
             idleOnly = 1;
         case AITARGET_AIR:
-            if (ai->side == 1) {
+            if (ai->mode == 1) {
                 lists[0] = 0;
             } else {
                 lists[0] = 5;
@@ -272,14 +251,14 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
             noPlayerRoll = 1;
             idleOnly = 1;
         case AITARGET_BUILDING:
-            if (ai->side == 1) {
+            if (ai->mode == 1) {
                 lists[0] = 8;
             } else {
                 lists[0] = 6;
             }
             break;
         case AITARGET_MARKED:
-            if (ai->side == 1) {
+            if (ai->mode == 1) {
                 lists[0] = 12;
             } else {
                 lists[0] = 13;
@@ -287,7 +266,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
             break;
         case AITARGET_ANY:
             count = 4;
-            if (ai->side == 1) {
+            if (ai->mode == 1) {
                 lists[0] = 12;
                 lists[1] = 0;
                 lists[2] = 9;
@@ -328,7 +307,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
             goto retry;
         }
 
-    if (!noPlayerRoll && ai->side == 1) {
+    if (!noPlayerRoll && ai->mode == 1) {
         s32 playerFirst = 0;
         s32 roll = 0;
         f32 range, cosLimit;
@@ -381,7 +360,7 @@ s32 ai_acquire_target(AiRec *ai, s32 mode1, s32 mode2, f32 dt) {
 }
 
 s32 ai_has_valid_target(AiRec *ai) {
-    AiTarget *t = &ai->target;
+    AiTarget *t = AI_TARGET(ai);
     if (t->enabled == 0) return 0;
     if (t->active == 0) return 0;
     {
@@ -408,7 +387,7 @@ s32 ai_has_valid_target(AiRec *ai) {
 }
 
 s32 ai_is_target_in_alt_cone(AiRec *ai) {
-    AiTarget *t = &ai->target;
+    AiTarget *t = AI_TARGET(ai);
     if (t->enabled == 0) {
         return 0;
     }
@@ -485,7 +464,7 @@ static inline u8 ai_target_in_range_xz(ObjFrame *myFrame, f32 radius, f32 cosLim
 }
 
 s32 ai_is_target_in_cone(AiRec *ai) {
-    AiTarget *t = &ai->target;
+    AiTarget *t = AI_TARGET(ai);
     u16 id;
 
     if (t->enabled == 0 || t->active == 0 || t->group == 0xFFFF || t->node == 0xFFFF || t->id == 0xFFFF) {
@@ -512,7 +491,7 @@ s32 ai_is_target_in_cone(AiRec *ai) {
 }
 
 s32 Ai_TargetInCone(AiRec *ai, f32 range, f32 coneDeg) {
-    AiTarget *t = &ai->target;
+    AiTarget *t = AI_TARGET(ai);
     u16 id;
 
     if (t->enabled == 0 || t->active == 0 || t->group == 0xFFFF || t->node == 0xFFFF || t->id == 0xFFFF) {
@@ -592,7 +571,7 @@ static inline f32 calc_ang(ObjFrame *body, Vec3 *target, Vec3 *outAxis) {
 }
 
 static inline ObjFrame *get_target_frame(AiRec *ai, ObjFrame *buf) {
-    GameObj *obj = Obj_Get(actor_list_iter_begin(ai->target.group, 0));
+    GameObj *obj = Obj_Get(actor_list_iter_begin(AI_TARGET(ai)->group, 0));
     if (F5_PTR_GET(obj->inst, void) == NULL) {
         return F5_PTR_GET(obj->frame, ObjFrame);
     }
@@ -792,7 +771,7 @@ sort:
 static inline s32 ai_obj_get_side(u16 id) {
     GameObj *obj = Obj_Get(id);
     if (F5_PTR_GET(obj->ai, AiRec) != NULL) {
-        return F5_PTR_GET(obj->ai, AiRec)->side;
+        return F5_PTR_GET(obj->ai, AiRec)->mode;
     }
     return 3 - ((u8)(obj->flags & 0xFF) >> 6);
 }
@@ -812,10 +791,10 @@ s32 ai_check_line_of_fire(AiRec *ai, void *frame, AiGun *gunOrSlot, f32 *outHitD
     switch ((s32)gunOrSlot) {
 #endif
     case AIGUN_PRIMARY:
-        maxRange = (f32)ai->guns[0].rangeX100 / 100.0f;
+        maxRange = (f32)AI_GUNS(ai)[0].rangeX100 / 100.0f;
         break;
     case AIGUN_SECONDARY:
-        maxRange = (f32)ai->guns[1].rangeX100 / 100.0f;
+        maxRange = (f32)AI_GUNS(ai)[1].rangeX100 / 100.0f;
         break;
     default:
         maxRange = (f32)gunOrSlot->rangeX100 / 100.0f;
@@ -838,12 +817,12 @@ s32 ai_check_line_of_fire(AiRec *ai, void *frame, AiGun *gunOrSlot, f32 *outHitD
     switch ((s32)gunOrSlot) {
 #endif
     case AIGUN_PRIMARY:
-        ai->guns[0].blocked = hitTerrain;
-        ai->guns[0].fireRange = q.range;
+        AI_GUNS(ai)[0].blocked = hitTerrain;
+        AI_GUNS(ai)[0].fireRange = q.range;
         break;
     case AIGUN_SECONDARY:
-        ai->guns[1].blocked = hitTerrain;
-        ai->guns[1].fireRange = q.range;
+        AI_GUNS(ai)[1].blocked = hitTerrain;
+        AI_GUNS(ai)[1].fireRange = q.range;
         break;
     default:
         gunOrSlot->blocked = hitTerrain;
@@ -854,8 +833,8 @@ s32 ai_check_line_of_fire(AiRec *ai, void *frame, AiGun *gunOrSlot, f32 *outHitD
         return 1;
     }
     {
-        if (ai->side == 1) {
-            if (ai->target.idleOnly == 0) {
+        if (ai->mode == 1) {
+            if (AI_TARGET(ai)->idleOnly == 0) {
                 for (i = 0; i < n; i++) {
                     if (q.ids[i] == ai->myId) {
                         if (i + 1 == n) {
@@ -973,9 +952,9 @@ f32 AiMove_AvoidTerrain(Vec3 *origin, Vec3 *dir, u16 selfId, u16 *outId, f32 ran
 
 s32 Ai_OnDestroyed(AiRec *ai, u8 killed, LevelActor *actor, u8 savePos, void *flagParams) {
     Params6 *f = (Params6 *)flagParams;
-    if (ai->isClone == 0) {
+    if (ai->healthIsValue == 0) {
         actor->objId = 0xFFFF;
-        if (killed == 0 && ai->despawnFlag == 0 && ai->noRespawn == 0) {
+        if (killed == 0 && ai->ownsObject == 0 && ai->leftByPath == 0) {
             if (savePos == 1) {
                 actor->pos = *(Vec3 *)Obj_GetFrame(ai->myId);
             }
@@ -985,16 +964,16 @@ s32 Ai_OnDestroyed(AiRec *ai, u8 killed, LevelActor *actor, u8 savePos, void *fl
         if (actor->objId == ai->myId) {
             actor->objId = 0xFFFF;
         }
-        if (killed == 0 && ai->despawnFlag == 0 && ai->noRespawn == 0) {
-            if (F5_PTR_GET(ai->aliveCount, s32) != NULL) {
-                (*F5_PTR_GET(ai->aliveCount, s32))--;
+        if (killed == 0 && ai->ownsObject == 0 && ai->leftByPath == 0) {
+            if (F5_PTR_GET(ai->groupCount, s32) != NULL) {
+                (*F5_PTR_GET(ai->groupCount, s32))--;
             }
         } else {
-            if (F5_PTR_GET(ai->aliveCount, s32) != NULL) {
-                (*F5_PTR_GET(ai->aliveCount, s32))--;
+            if (F5_PTR_GET(ai->groupCount, s32) != NULL) {
+                (*F5_PTR_GET(ai->groupCount, s32))--;
             }
-            if (F5_PTR_GET(ai->deadCount, s32) != NULL) {
-                (*F5_PTR_GET(ai->deadCount, s32))++;
+            if (F5_PTR_GET(ai->groupCount2, s32) != NULL) {
+                (*F5_PTR_GET(ai->groupCount2, s32))++;
             }
         }
     }
@@ -1007,7 +986,7 @@ s32 Ai_OnDestroyed(AiRec *ai, u8 killed, LevelActor *actor, u8 savePos, void *fl
 void Ai_SaveState(AiRec *ai, LevelActor *actor) {
     Vec3 euler;
     Vec3 *framePos;
-    if (ai->isClone == 0) {
+    if (ai->healthIsValue == 0) {
         framePos = Obj_GetFrame(ai->myId);
         Frame_GetEuler(framePos, &euler);
         actor->pos = *framePos;
@@ -1016,46 +995,46 @@ void Ai_SaveState(AiRec *ai, LevelActor *actor) {
 }
 
 s32 Ai_InitHealth(AiRec *ai, s32 *hpTable, void *actorArg) {
-    LevelActor *actor = (LevelActor *)actorArg;
-    if (ai->isClone == 0) {
-        F5_PTR_SET(ai->health.table, s32, hpTable);
-        if (((LevelActor *)actorArg)->savedHealth == (s32)0x80000000) {
-            ((LevelActor *)actorArg)->savedHealth = hpTable[g_Difficulty];
+    HealthActor *actor = (HealthActor *)actorArg;
+    if (ai->healthIsValue == 0) {
+        F5_PTR_STORE(&ai->health, s32, hpTable);
+        if (((HealthActor *)actorArg)->savedHealth == (s32)0x80000000) {
+            ((HealthActor *)actorArg)->savedHealth = hpTable[g_Difficulty];
         }
         ai->maxHealth = actor->savedHealth;
     } else {
-        ai->health.value = hpTable[g_Difficulty];
+        ai->health = hpTable[g_Difficulty];
         ai->maxHealth = hpTable[g_Difficulty];
     }
     return hpTable[g_Difficulty];
 }
 
 s32 ai_get_hp(AiRec *ai) {
-    if (ai->isClone != 0) {
-        return ai->health.value;
+    if (ai->healthIsValue != 0) {
+        return ai->health;
     }
-    return F5_PTR_GET(ai->health.table, s32)[g_Difficulty];
+    return F5_PTR_LOAD(&ai->health, s32)[g_Difficulty];
 }
 
 s32 ai_sub_hp(AiRec *ai, s32 amount) {
-    if (ai->isClone != 0) {
-        return (ai->health.value -= amount);
+    if (ai->healthIsValue != 0) {
+        return (ai->health -= amount);
     }
-    return (F5_PTR_GET(ai->health.table, s32)[g_Difficulty] -= amount);
+    return (F5_PTR_LOAD(&ai->health, s32)[g_Difficulty] -= amount);
 }
 
 s32 ai_get_damage_taken(AiRec *ai) {
-    if (ai->isClone != 0) {
-        return ai->maxHealth - ai->health.value;
+    if (ai->healthIsValue != 0) {
+        return ai->maxHealth - ai->health;
     }
-    return ai->maxHealth - F5_PTR_GET(ai->health.table, s32)[g_Difficulty];
+    return ai->maxHealth - F5_PTR_LOAD(&ai->health, s32)[g_Difficulty];
 }
 
 f32 ai_get_hp_percent(AiRec *ai) {
-    if (ai->isClone != 0) {
-        return ((f32)ai->health.value / (f32)ai->maxHealth) * 100.0f;
+    if (ai->healthIsValue != 0) {
+        return ((f32)ai->health / (f32)ai->maxHealth) * 100.0f;
     }
-    return ((f32)F5_PTR_GET(ai->health.table, s32)[g_Difficulty] / (f32)ai->maxHealth) * 100.0f;
+    return ((f32)F5_PTR_LOAD(&ai->health, s32)[g_Difficulty] / (f32)ai->maxHealth) * 100.0f;
 }
 
 s32 pose_point_in_xz_cone(ObjFrame *pose, f32 maxRange, f32 cosLimit, Vec3 *target) {
@@ -1186,9 +1165,9 @@ f32 pose_angle_axis_dist_to_point(ObjFrame *pose, Vec3 *target, Vec3 *outAxis, f
 s32 Ai_IsVisible(void *pos, f32 radius) {
     s32 i;
     for (i = 0; i < 1; i++) {
-        Viewport144 *vp = &g_Viewports[i];
+        PlayerView *vp = &g_Viewports[i];
         f32 depth;
-        if (vp->active != 0 && frustum_sphere_test(&vp->view, NULL, pos, radius, &depth) != 0) {
+        if (*(u8 *)&vp->flags != 0 && frustum_sphere_test(vp->pad08, NULL, pos, radius, &depth) != 0) {
             return 1;
         }
     }
@@ -1202,7 +1181,7 @@ s32 actor_get_faction(u16 objId) {
     obj = Obj_Get(objId);
     ai = F5_PTR_GET(obj->ai, AiRec);
     if (ai != NULL) {
-        return ai->side;
+        return ai->mode;
     }
     return 3 - ((u8)(obj->flags & 0xFF) >> 6);
 }
@@ -1210,33 +1189,33 @@ s32 actor_get_faction(u16 objId) {
 void Ai_SetMode(AiRec *ai, s16 side) {
     GameObj *obj;
 
-    ai->side = side;
+    ai->mode = side;
     obj = Obj_Get(ai->myId);
     obj->flags = (u16)((obj->flags & 0xFF3F) | ((3 - side) << 6));
 }
 
 s16 ai_get_faction(AiRec *ai) {
-    return ai->side;
+    return ai->mode;
 }
 
 void ai_target_cone_init(AiRec *ai, f32 coneDeg, f32 range, f32 playerConeDeg, f32 playerRange) {
     f32 initialDelay;
 
-    ai->target.cosLimit = __cosf(coneDeg * 0.017453292f);
-    ai->target.range = range * 0.25f;
-    ai->target.playerCosLimit = __cosf(playerConeDeg * 0.017453292f);
-    ai->target.playerRange = playerRange * 0.25f;
+    AI_TARGET(ai)->cosLimit = __cosf(coneDeg * 0.017453292f);
+    AI_TARGET(ai)->range = range * 0.25f;
+    AI_TARGET(ai)->playerCosLimit = __cosf(playerConeDeg * 0.017453292f);
+    AI_TARGET(ai)->playerRange = playerRange * 0.25f;
     initialDelay = (f32)(Rand_Next() % 30) * 0.033333335f;
-    ai->target.idleOnly = 0;
-    ai->target.playerLock = 0;
-    ai->target.enabled = 1;
-    ai->target.timer = initialDelay;
+    AI_TARGET(ai)->idleOnly = 0;
+    AI_TARGET(ai)->playerLock = 0;
+    AI_TARGET(ai)->enabled = 1;
+    AI_TARGET(ai)->timer = initialDelay;
 }
 
 ObjFrame *ai_get_target_pose(AiRec *ai, ObjFrame *outBody) {
     GameObj *obj;
 
-    obj = Obj_Get(actor_list_iter_begin(ai->target.group, NULL) & 0xFFFF);
+    obj = Obj_Get(actor_list_iter_begin(AI_TARGET(ai)->group, NULL) & 0xFFFF);
     if ((outBody == NULL) || (F5_PTR_GET(obj->inst, void) == NULL)) {
         return F5_PTR_GET(obj->frame, ObjFrame);
     }
@@ -1246,13 +1225,13 @@ ObjFrame *ai_get_target_pose(AiRec *ai, ObjFrame *outBody) {
 }
 
 s32 ai_get_target_id(AiRec *ai) {
-    return actor_list_iter_begin(ai->target.group, 0) & 0xFFFF;
+    return actor_list_iter_begin(AI_TARGET(ai)->group, 0) & 0xFFFF;
 }
 
 void ai_clear_target(AiRec *ai) {
     AiTarget *target;
 
-    target = &ai->target;
+    target = AI_TARGET(ai);
     if ((target->active == 1) && (target->id != 0xFFFF)) {
         if ((actor_list_iter_begin(target->group, NULL) & 0xFFFF) != 0xFFFF) {
             actor_list_remove(target->node, Obj_Get(target->node));
@@ -1295,9 +1274,9 @@ void ai_set_weapon_slot(AiRec *ai, f32 period, f32 pause, f32 shotsF, f32 varian
     AiGun *gun;
 
     if (slot == 0) {
-        gun = &ai->guns[0];
+        gun = &AI_GUNS(ai)[0];
     } else {
-        gun = &ai->guns[1];
+        gun = &AI_GUNS(ai)[1];
     }
     shotsInt = (s32)shotsF;
     clampedCone = coneDeg;
@@ -1359,9 +1338,9 @@ void ai_update_weapon(AiRec *ai, f32 dt, f32 unused, s32 slot) {
     AiGun *gun;
 
     if (slot == 0) {
-        gun = &ai->guns[0];
+        gun = &AI_GUNS(ai)[0];
     } else {
-        gun = &ai->guns[1];
+        gun = &AI_GUNS(ai)[1];
     }
     ai_weapon_burst_update(ai, gun, dt, unused);
 }
@@ -1370,9 +1349,9 @@ void ai_set_weapon_sub_delay(AiRec *ai, f32 delay, s32 slot) {
     AiGun *gun;
 
     if (slot == 0) {
-        gun = &ai->guns[0];
+        gun = &AI_GUNS(ai)[0];
     } else {
-        gun = &ai->guns[1];
+        gun = &AI_GUNS(ai)[1];
     }
     if ((F5_FPTR_GET(gun->callback, AiGunCallback) != NULL) && (gun->armed != 0)) {
         gun->delay = delay;
@@ -1391,10 +1370,10 @@ void ai_apply_aim_spread(AiRec *ai, ObjFrame *frame, u8 reuseWobble) {
     Quat pitchRot;
     Quat yawRot;
 
-    if (ai->guns[0].cone != 0) {
+    if (AI_GUNS(ai)[0].cone != 0) {
         hal_VecCross(&right, &frame->up, &frame->fwd);
         if (reuseWobble == 0) {
-            f32 spread = (f32)ai->guns[0].cone * 0.35433072f;
+            f32 spread = (f32)AI_GUNS(ai)[0].cone * 0.35433072f;
             f32 r = (f32)(Rand_Next() & 0x7F);
             f32 div = 64.0f / spread;
             g_AiWobblePitch = (r - 64.0f) / div;
@@ -1420,11 +1399,11 @@ u8 ai_check_line_of_fire_offset(AiRec *ai, void *frame, f32 fwdOffset, s32 gunOr
 }
 
 f32 ai_get_weapon_rate_scale(AiRec *ai) {
-    return ai->guns[0].damageScale;
+    return AI_GUNS(ai)[0].damageScale;
 }
 
 s32 ai_set_weapon_rate_scale(AiRec *ai, f32 scale) {
-    ai->guns[0].damageScale = scale;
+    AI_GUNS(ai)[0].damageScale = scale;
     return 1;
 }
 

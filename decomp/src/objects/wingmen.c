@@ -110,16 +110,10 @@ typedef struct {
     u16 flags;
 } ParticleCfg;
 typedef struct {
-    u8 pad0[0x198];
-    u16 id;
-} WingmanAiRec;
-typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f rot;
+    LevelActor hdr;
     Vec3f scale;
     u8 zones[0x2C];
     s32 reqFlag;
@@ -177,8 +171,8 @@ typedef struct {
     ObjFrame frame;
     F5_PTR_CELL(ModelInst) model;
     F5_PTR_CELL(WingmanCfg) cfg;
-    F5_PTR_CELL(WingmanAiRec) ai;
-    F5_PTR_CELL(void) shadow;
+    F5_PTR_CELL(AiRec) ai;
+    F5_PTR_CELL(Shadow) shadow;
     f32 bound_r;
     f32 scale;
     u16 g0;
@@ -200,8 +194,7 @@ typedef struct {
     u8 pad88[0x10];
     F5_PTR_CELL(ModelNode) wing1;
     F5_PTR_CELL(ModelNode) wing2;
-    s32 snd_handle;
-    u8 padA4[0x40];
+    s32 sndEmitter[0x11];
     f32 wingAngle;
     f32 wingPhase;
     f32 sfoil_dir;
@@ -275,7 +268,7 @@ extern void hob_inst_destroy(ModelInst *);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern void pose_set_euler(WingmanData *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void * shadow_mesh_alloc(f32, f32, s32);
+extern Shadow *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern u16 Player_GetObjId(s32);
 extern void weapon_hit_fx_spawn(void *);
@@ -773,7 +766,7 @@ void Wingman_SpawnEffects(WingmanData *wingman) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, WingmanAiRec)->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, AiRec)->myId, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, wingman, 0);
     cfg.numFrames = 6;
@@ -798,7 +791,7 @@ void Wingman_SpawnEffects(WingmanData *wingman) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, WingmanAiRec)->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, AiRec)->myId, &off, 0.0f);
 
     particle_emitter_cfg_init(&cfg, wingman, 0);
     cfg.numFrames = 6;
@@ -823,7 +816,7 @@ void Wingman_SpawnEffects(WingmanData *wingman) {
     off.x = 0.0f;
     off.z = -0.2f;
     off.y = 0.05f;
-    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, WingmanAiRec)->id, &off, 0.0f);
+    Particle_AttachEmitter(id, F5_PTR_GET(wingman->ai, AiRec)->myId, &off, 0.0f);
 }
 
 s32 Wingman_UpdateMove(WingmanData *crashObj, f32 dt) {
@@ -947,10 +940,10 @@ void Wingman_UpdateBank(WingmanData *data, f32 dt) {
     hal_MtxSetRotZ(F5_PTR_GET(data->wing1, ModelNode)->local, data->wingAngle);
     hal_MtxSetRotZ(F5_PTR_GET(data->wing2, ModelNode)->local, -data->wingAngle);
     if (data->snd_active != 0) {
-        active = sndCheckEmitter(&data->snd_handle);
+        active = sndCheckEmitter(data->sndEmitter);
         data->snd_active = active;
         if (active) {
-            sndUpdateEmitter(&data->snd_handle, data, &data->frame.vel, data->snd_volume);
+            sndUpdateEmitter(data->sndEmitter, data, &data->frame.vel, data->snd_volume);
         }
     }
 }
@@ -995,17 +988,17 @@ s32 Wingman_Handler(GameObj *obj, u16 msg, void *param) {
         }
         F5_PTR_SET(data->model, ModelInst, hob_inst_create(mname));
         F5_PTR_SET(data->cfg, WingmanCfg, (WingmanCfg *)param);
-        data->frame.pos.x = ((WingmanCfg *)param)->pos.x;
-        data->frame.pos.y = ((WingmanCfg *)param)->pos.y;
-        data->frame.pos.z = ((WingmanCfg *)param)->pos.z;
-        pose_set_euler(data, ((WingmanCfg *)param)->rot.x, ((WingmanCfg *)param)->rot.y, ((WingmanCfg *)param)->rot.z);
+        data->frame.pos.x = ((WingmanCfg *)param)->hdr.pos.x;
+        data->frame.pos.y = ((WingmanCfg *)param)->hdr.pos.y;
+        data->frame.pos.z = ((WingmanCfg *)param)->hdr.pos.z;
+        pose_set_euler(data, ((WingmanCfg *)param)->hdr.euler.x, ((WingmanCfg *)param)->hdr.euler.y, ((WingmanCfg *)param)->hdr.euler.z);
         data->frame.vel.x = data->frame.vel.y = data->frame.vel.z = 0.0f;
         inv_r = 1.0f / F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->boundingRadius;
         data->scale = inv_r * ((WingmanCfg *)param)->scale.x;
         hal_MtxSetScale(F5_PTR_GET(data->model, ModelInst)->local, inv_r * ((WingmanCfg *)param)->scale.x, inv_r * ((WingmanCfg *)param)->scale.y, inv_r * ((WingmanCfg *)param)->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->rot.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->rot.y);
-        rot_matrix_angle_fill(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->rot.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(data->model, ModelInst)->local, ((WingmanCfg *)param)->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(data->model, ModelInst)->local, data->frame.pos.x, data->frame.pos.y, data->frame.pos.z);
         F5_PTR_SET(obj->frame, WingmanData, data);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(data->model, ModelInst));
@@ -1038,26 +1031,26 @@ s32 Wingman_Handler(GameObj *obj, u16 msg, void *param) {
         }
         switch (data->kind) {
         case WINGMAN_X:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.25f, 0.25f, 2));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.25f, 0.25f, 2));
             break;
         case WINGMAN_Y:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.15f, 0.3f, 3));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.15f, 0.3f, 3));
             break;
         case WINGMAN_A:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 0));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.125f, 0.125f, 0));
             break;
         case WINGMAN_V:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.2f, 0.15f, 1));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.2f, 0.15f, 1));
             break;
         case WINGMAN_SPEEDER:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.125f, 0.125f, 4));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.125f, 0.125f, 4));
             break;
         case WINGMAN_FALCON:
         case WINGMAN_TIE:
-            F5_PTR_SET(data->shadow, void, NULL);
+            F5_PTR_SET(data->shadow, Shadow, NULL);
             break;
         case WINGMAN_T16:
-            F5_PTR_SET(data->shadow, void, shadow_mesh_alloc(0.25f, 0.25f, 6));
+            F5_PTR_SET(data->shadow, Shadow, shadow_mesh_alloc(0.25f, 0.25f, 6));
             break;
         }
         data->timer = 0;
@@ -1065,9 +1058,9 @@ s32 Wingman_Handler(GameObj *obj, u16 msg, void *param) {
     }
     case MSG_DESTROY:
         if (data->kind == 0) {
-            if (data->snd_active != 0 && sndCheckEmitter(&data->snd_handle)) {
+            if (data->snd_active != 0 && sndCheckEmitter(data->sndEmitter)) {
                 data->snd_active = 0;
-                _sndRemoveEmitter(&data->snd_handle);
+                _sndRemoveEmitter(data->sndEmitter);
             }
         }
         if (F5_PTR_GET(data->shadow, void) != NULL) {

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/math/math_lib (32 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
 
@@ -17,31 +18,10 @@ typedef struct F5Mat3x4 {
     f32 t[3];
 } F5Mat3x4;
 typedef struct {
-    u8 pad00[0x10];
-    s32 width;
-    s32 height;
-    u8 pad18[0x8];
-    f32 fovDeg;
-    f32 zNear;
-    f32 zFar;
-    f32 matrix[12];
-} HalView;
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
     f32 fov;
     f32 cot;
 } FovCache;
-typedef struct {
-    u32 width;
-    u32 height;
-    f32 aspect;
-    u32 modeHeight;
-} HalCtx;
-typedef struct { f32 m[3][3]; f32 t[3]; } Mtx34;
 typedef struct { s16 i[4][4]; s16 f[4][4]; } MtxFixed;
-typedef struct { f32 m[3][3]; f32 t[3]; } Mat34;
 
 extern u8 matrix_to_quat_nxt[4];
 extern FovCache g_math_camera_fov_cache;
@@ -266,7 +246,7 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
                 radius *= k;
             px = p.x * k;
             py = p.y * k;
-            right = ((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
+            right = ((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect;
             bottom = -1.0f;
             top = 1.0f;
             left = -right;
@@ -343,7 +323,7 @@ s32 frustum_sphere_test(HalView *cam, void *m, void *center, f32 radius, f32 *ou
                 }
         {
             f32 aspect;
-            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)coldtbl_ptr.modeHeight / (f32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
+            px = (p.x * k) / (((f32)cam->width / (f32)cam->height) * ((f32)(u32)coldtbl_ptr.modeHeight / (f32)(u32)coldtbl_ptr.width) * coldtbl_ptr.aspect);
             py = p.y * k;
             {
                 s32 ret = 0;
@@ -374,7 +354,7 @@ void hal_MtxIdentity(f32 *m) {
     m[6] = m[7] = m[11] = m[3] = m[5] = m[10] = m[1] = m[2] = m[9] = 0.0f;
 }
 
-void vec3_add_inplace(Mtx34 *mtx, f32 x, f32 y, f32 z) {
+void vec3_add_inplace(F5Mat3x4 *mtx, f32 x, f32 y, f32 z) {
     mtx->t[0] = (f32) (mtx->t[0] + x);
     mtx->t[1] = (f32) (mtx->t[1] + y);
     mtx->t[2] = (f32) (mtx->t[2] + z);
@@ -569,7 +549,7 @@ void quat_to_matrix_convert(f32 *q, f32 *m) {
     m[9] = m[10] = m[11] = 0.0f;
 }
 
-static inline void quat_to_mtx33(Mtx34 *dst, f32 *q) {
+static inline void quat_to_mtx33(F5Mat3x4 *dst, f32 *q) {
     f32 s = 2.0f / ((q[1] * q[1]) + (q[2] * q[2]) + (q[3] * q[3]) + (q[0] * q[0]));
     f32 xs = q[1] * s, ys = q[2] * s, zs = q[3] * s;
     f32 wx = q[0] * xs, wy = q[0] * ys, wz = q[0] * zs;
@@ -585,7 +565,7 @@ static inline void quat_to_mtx33(Mtx34 *dst, f32 *q) {
 }
 
 void quat_to_matrix_convert_b(void *dst, f32 *q) {
-    Mtx34 m;
+    F5Mat3x4 m;
     quat_to_mtx33(&m, q);
     hal_MtxMul(&m, dst, dst);
 }
@@ -625,7 +605,7 @@ f32 hal_VecCross2D(Vec3f *a, Vec3f *b) {
     return (a->x * b->y) - (a->y * b->x);
 }
 
-void mtx34_to_fixed_rsp(MtxFixed *dst, Mat34 *src) {
+void mtx34_to_fixed_rsp(MtxFixed *dst, F5Mat3x4 *src) {
     s32 row, col, v;
     for (row = 0; row < 3; row++) {
         for (col = 0; col < 3; col++) {

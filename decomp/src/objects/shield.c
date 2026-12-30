@@ -48,15 +48,11 @@ typedef struct {
     ShieldRipple ripples[4];
 } ShieldFx;
 typedef struct {
-    u8 pad_0[0x6];
-    u16 objId;
-    u8 pad_8[0x8];
-    Vec3f pos;
-    u8 pad_1C[0xC];
+    LevelActor hdr;
     Vec3f scale;
-    u8 pad_34[0x38];
+    u8 zones[0x38];
     s32 removeWhenFar;
-    u8 pad_70[0x4];
+    s32 reserved70;
     s32 counter;
     s32 counterValue;
     s32 flag;
@@ -324,9 +320,9 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(obj->data, void, shield);
         F5_PTR_SET(obj->frame, ObjFrame, &shield->body);
         F5_PTR_SET(shield->actor, ShieldActor, a);
-        shield->body.pos.x = a->pos.x;
-        shield->body.pos.y = a->pos.y;
-        shield->body.pos.z = a->pos.z;
+        shield->body.pos.x = a->hdr.pos.x;
+        shield->body.pos.y = a->hdr.pos.y;
+        shield->body.pos.z = a->hdr.pos.z;
         shield->body.up.x = 0.0f;
         shield->body.up.y = 1.0f;
         shield->body.up.z = 0.0f;
@@ -363,9 +359,9 @@ s32 Shield_Handler(GameObj *obj, u16 msg, void *data) {
     }
     case MSG_DESTROY:
         heap_free(F5_PTR_GET(shield->fx.colorLists, void));
-        F5_PTR_GET(shield->actor, ShieldActor)->objId = 0xFFFF;
+        F5_PTR_GET(shield->actor, ShieldActor)->hdr.objId = 0xFFFF;
         if (shield->state == 0) {
-            Map_AllocNode(F5_PTR_GET(shield->actor, ShieldActor), &F5_PTR_GET(shield->actor, ShieldActor)->pos);
+            Map_AllocNode(F5_PTR_GET(shield->actor, ShieldActor), &F5_PTR_GET(shield->actor, ShieldActor)->hdr.pos);
         }
         hob_inst_destroy(F5_PTR_GET(shield->inst, ModelInst));
         break;

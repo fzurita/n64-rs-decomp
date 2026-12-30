@@ -141,7 +141,7 @@
 +        while (node->dist < detail[nextBand]) {
              band = nextBand;
              if (band == 3) {
-                 stopNode = F5_PTR_GET(node->prev, SortNode);
+                 stopNode = F5_PTR_GET(node->prev, TileNode);
 @@ -807,7 +838,7 @@
              case TERRAIN_BAND_FAR_MORPH:
                  score += 2;
@@ -162,11 +162,11 @@
                  score += 3;
 @@ -880,6 +911,7 @@
          }
-         node = F5_PTR_GET(node->next, SortNode);
+         node = F5_PTR_GET(node->next, TileNode);
      }
 +    }
  
-     for (; node != stopNode; node = F5_PTR_GET(node->prev, SortNode)) {
+     for (; node != stopNode; node = F5_PTR_GET(node->prev, TileNode)) {
          s32 gz;
 @@ -1272,7 +1304,7 @@
          void *patches;

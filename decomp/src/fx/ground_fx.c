@@ -182,10 +182,6 @@ typedef struct {
 } HitPosVel;
 typedef struct {
     u8 pad00[0x10];
-    Vec3f pos;
-} LevelActor;
-typedef struct {
-    u8 pad00[0x10];
     u32 numPoints;
     F5_PTR_CELL(F5Ptr32) points;
 } LevelActorTable;

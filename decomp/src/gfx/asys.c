@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/text2/hal/asys (16 TUs, profile=kmc_o2_r4k_g32_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 #define ASYS_MAX 32
 
@@ -10,14 +11,6 @@ typedef struct HalMatrix {
 typedef struct HalQuat {
     f32 w, x, y, z;
 } HalQuat;
-typedef struct HalNode {
-    F5_PTR_CELL(struct HalNode) next;
-    F5_PTR_CELL(struct HalNode) prev;
-    F5_PTR_CELL(struct HalNode) parent;
-    F5_PTR_CELL(struct HalNode) children;
-    u32 pad_10[3];
-    HalMatrix local;
-} HalNode;
 typedef struct AsysNodeAnim {
     u32 numKeys;
     u32 keyFlags;
@@ -172,17 +165,17 @@ void asys_FlattenNodes(void *node) {
     }
 }
 
-static inline void asys_FlattenNodes_inline(HalNode *node) {
-    F5_PTR_STORE(F5_PTR_POSTINC(g_asysFlatPtr, F5Ptr32), HalMatrix, &node->local);
-    if (F5_PTR_GET(node->children, struct HalNode) != NULL) {
-        asys_FlattenNodes(F5_PTR_GET(node->children, struct HalNode));
+static inline void asys_FlattenNodes_inline(ModelNode *node) {
+    F5_PTR_STORE(F5_PTR_POSTINC(g_asysFlatPtr, F5Ptr32), f32, node->local);
+    if (F5_PTR_GET(node->child, ModelNode) != NULL) {
+        asys_FlattenNodes(F5_PTR_GET(node->child, ModelNode));
     }
-    if (F5_PTR_GET(node->next, struct HalNode) != NULL) {
-        asys_FlattenNodes(F5_PTR_GET(node->next, struct HalNode));
+    if (F5_PTR_GET(node->next, ModelNode) != NULL) {
+        asys_FlattenNodes(F5_PTR_GET(node->next, ModelNode));
     }
 }
 
-u32 asys_Create(HalNode *root, AsysData *data) {
+u32 asys_Create(ModelNode *root, AsysData *data) {
     u32 n = F5_PTR_GET(data->tracks, AsysTrack)[0].numNodes;
     void *flat = gsys_malloc(n * sizeof(F5_PTR_CELL(HalMatrix)), 0);
     u32 h;

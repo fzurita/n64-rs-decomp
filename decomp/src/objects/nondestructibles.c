@@ -4,14 +4,13 @@
 #include "rs_enums.h"
 
 typedef struct {
-    u16 type;
-    u8 pad2[4];
-    u16 objId;
-    u8 pad8[8];
-    f32 posX, posY, posZ;
-    f32 rotX, rotY, rotZ;
+    LevelActor hdr;
     Vec3 scale;
-    u8 pad34[0x28];
+    u16 zones[12];
+    u32 flags;
+    u32 reserved50;
+    u32 stateFlags;
+    u32 reserved58;
     F5_PTR_CELL(void) modelName;
     u8 pad60[0x10];
     s32 skipTargetList;
@@ -56,10 +55,10 @@ s32 NonDestructible_Handler_ovl0(GameObj *obj, u16 msg_id, void *msg_data) {
         ActorDef *def = (ActorDef *)msg_data;
         f32 maxScale;
         F5_PTR_SET(obj->frame, void, &s1->frame.pos);
-        pose_set_euler(&s1->frame.pos, def->rotX, def->rotY, def->rotZ);
-        s1->frame.pos.x = def->posX;
-        s1->frame.pos.y = def->posY;
-        s1->frame.pos.z = def->posZ;
+        pose_set_euler(&s1->frame.pos, def->hdr.euler.x, def->hdr.euler.y, def->hdr.euler.z);
+        s1->frame.pos.x = def->hdr.pos.x;
+        s1->frame.pos.y = def->hdr.pos.y;
+        s1->frame.pos.z = def->hdr.pos.z;
         s1->frame.vel.x = s1->frame.vel.y = s1->frame.vel.z = 0.0f;
         s1->despawnTimer = 0;
         F5_PTR_SET(s1->def, ActorDef, def);
@@ -83,7 +82,7 @@ s32 NonDestructible_Handler_ovl0(GameObj *obj, u16 msg_id, void *msg_data) {
         }
         s1->boundRadius = F5_PTR_GET(F5_PTR_GET(s1->model, ModelInst)->def, ModelDef)->boundRadius * maxScale;
         actor_list_add(g_ObjListIds[14], obj);
-        if (def->type != 0x4F) {
+        if (def->hdr.baseType != 0x4F) {
             obj->flags |= 0x100;
             s1->isSpecialType = 0;
             if (def->skipTargetList == 0) {
@@ -103,7 +102,7 @@ s32 NonDestructible_Handler_ovl0(GameObj *obj, u16 msg_id, void *msg_data) {
         break;
     }
     case MSG_DESTROY:
-        F5_PTR_GET(s1->def, ActorDef)->objId = 0xFFFF;
+        F5_PTR_GET(s1->def, ActorDef)->hdr.objId = 0xFFFF;
         Map_AllocNode(F5_PTR_GET(s1->def, ActorDef), &s1->frame.pos);
         Sfx_FreeGlows(&s1->glowSlot, F5_PTR_GET(s1->model, ModelInst));
         hob_inst_destroy(F5_PTR_GET(s1->model, ModelInst));
@@ -140,7 +139,7 @@ s32 NonDestructible_Handler_ovl0(GameObj *obj, u16 msg_id, void *msg_data) {
             } else {
                 weapon_hit_fx_spawn(msg);
                 sndAddEmitter(0, &s1->frame.pos, &s1->frame.vel, 24.0f, 0.8f, 0, 0xB, 0x7F, 0x50);
-                if (F5_PTR_GET(s1->def, ActorDef)->type == 0x33 && msg->shooterId == Player_GetObjId(0) && s1->hitSpeechDone == 0) {
+                if (F5_PTR_GET(s1->def, ActorDef)->hdr.baseType == 0x33 && msg->shooterId == Player_GetObjId(0) && s1->hitSpeechDone == 0) {
                     s1->hitSpeechDone = 1;
                     Speech_Queue(0x15B, 0x73, 0, 8);
                 }

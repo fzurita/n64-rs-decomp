@@ -4,9 +4,13 @@
 
 typedef struct {
     u8 lives;
-    u8 pad1[3];
+    u8 rank;
+    u8 secondaryType;
+    u8 secondaryAmmo;
     u8 status;
-    u8 pad5[7];
+    u8 bonusBits;
+    u8 objectiveBits;
+    u8 pad7[5];
     u8 medals[0x13];
     u8 maxLevel;
     u8 showIntro;
@@ -19,11 +23,22 @@ typedef struct {
     u8 level;
     u8 craft;
     s8 variant;
-    u8 pad03[0x0D];
+    u8 secondaryWeapon;
+    u8 saveSlot;
+    u8 controlScheme;
+    u8 language;
+    char pilotName[4];
+    s32 cheatFlags;
     s32 flags1;
-    s32 pad14;
+    u8 demoIndex;
+    u8 demoSet;
+    u8 inputLocked;
     s32 flags2;
-    u8 pad1C[0x0C];
+    s32 progressFlagsHi;
+    u8 volume[3];
+    u8 expansionPak;
+    u8 rank;
+    u8 pad25[3];
     s32 playerCount;
 } MissionState;
 typedef struct {

@@ -1,21 +1,10 @@
 /* Merged Pure-C TU: main/engine/ui/ui_frontend_core (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; F5_PTR_CELL(void) texels; } HalTexLock;
 typedef struct { F5_PTR_CELL(HalTexLock) tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
-typedef struct { u32 hdr0, hdr1, hdr2, bufferSize, texels; } HalTexLockRaw;
-typedef struct { F5_PTR_CELL(void) buf; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnimLoadSlot;
-typedef struct { s32 size; u32 hdr; u8 pad[0x1C]; F5_PTR_CELL(void) palette; } BitmapRes;
-typedef struct { u8 pad[6]; s16 flags; u8 pad2[8]; } TexAnimInitSlot;
-typedef struct { u8 pad[4]; s16 flags; u8 pad2[4]; } PalAnimClearSlot;
-typedef struct {
-    u16 tex;
-    s8 first;
-    s8 count;
-    u16 flags;
-    u16 rate;
-    u16 accum;
-} PalAnimSlot;
+typedef struct { s32 size; HalTexInfo tex; } BitmapRes;
 typedef struct {
     u16 tex;
     u8 first;
@@ -23,13 +12,13 @@ typedef struct {
     u16 flags;
     u16 rate;
     u16 accum;
-} PalAnimUpdateSlot;
+} PalAnimSlot;
 
 extern s32 g_texAnimCount;
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 extern F5_PTR_CELL(TexAnim) tanim_tab;
-extern PalAnimUpdateSlot g_texAnims[8];
+extern PalAnimSlot g_texAnims[8];
 
 extern void *heap_alloc(u32, s32);
 extern void heap_free(void *);
@@ -44,7 +33,7 @@ extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern void c_memcpy(void *, void *, u32);
 extern s32 hal_TexAnimConvertFrame(void *, void *, void *, void *);
-extern u8 hal_TexAnimBegin(u16, HalTexLockRaw *);
+extern u8 hal_TexAnimBegin(u16, HalTexLock *);
 extern void tex_hdr_relocate(void *, void *);
 extern u16 hal_TexGetPalette(u16);
 extern s32 hal_TexRotatePalette(u16, u8, u8, s8);
@@ -89,7 +78,7 @@ void TexAnim_Tick(f32 dt) {
 
 u16 TexAnim_Load(char *matName, char *resName) {
     u16 mat = hal_MaterialFind(matName);
-    HalTexLockRaw lock;
+    HalTexLock lock;
     u16 slot;
     TexAnim *ta;
     u32 len, size;
@@ -125,9 +114,9 @@ u16 TexAnim_Load(char *matName, char *resName) {
     rec = data;
     for (i = 0; i < ta->numFrames; i++) {
         void *dst;
-        tex_hdr_relocate(&rec->hdr, &rec->hdr);
+        tex_hdr_relocate(&rec->tex, &rec->tex);
         dst = (u8 *)F5_PTR_GET(ta->tex, HalTexLock) + (lock.bufferSize * i + 0x14);
-        hal_TexAnimConvertFrame(F5_PTR_GET(ta->tex, HalTexLock), &dst, &rec->hdr, F5_PTR_GET(rec->palette, void));
+        hal_TexAnimConvertFrame(F5_PTR_GET(ta->tex, HalTexLock), &dst, &rec->tex, F5_PTR_GET(rec->tex.palette, void));
         rec = F5_PTR(BitmapRes, (F5_PTR_ADDR((u8 *)rec + rec->size) + 7) & ~3);
     }
     heap_free(data);
@@ -193,7 +182,7 @@ u16 TexAnim_Add(const char *matName, s8 first, s8 count, f32 rate, u16 flags) {
     s32 i;
     PalAnimSlot *slot;
 
-    for (i = 0, slot = (PalAnimSlot *)g_texAnims; i < 8; i++, slot++) {
+    for (i = 0, slot = g_texAnims; i < 8; i++, slot++) {
         if (slot->flags == 0) {
             u16 tex = hal_MaterialFind(matName);
             if (tex != 0xFFFF) {
@@ -215,7 +204,7 @@ u16 TexAnim_Add(const char *matName, s8 first, s8 count, f32 rate, u16 flags) {
 
 void TexAnim_Update(f32 dt) {
     s32 i;
-    PalAnimUpdateSlot *slot;
+    PalAnimSlot *slot;
 
     for (i = 0, slot = g_texAnims; i < 8; i++, slot++) {
         if (slot->flags != 0) {

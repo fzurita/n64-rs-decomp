@@ -5,10 +5,11 @@
 
 typedef struct {
     u16 baseType;
-    u8 noHealthPad[2];
+    u8 category;
+    u8 reserved03;
     u16 id;
     u16 objId;
-    u32 pad08;
+    u32 reserved08;
     F5_PTR_CELL(char) name;
     Vec3f pos;
 } ActorRec;
@@ -18,22 +19,22 @@ typedef struct {
     Vec3f scale;
     u16 zones[12];
     u32 flags;
-    u32 pad50;
+    u32 reserved50;
     u32 stateFlags;
-    u32 pad58;
+    u32 reserved58;
     F5_PTR_CELL(char) model;
 } ObjectActor;
 typedef struct {
     ActorRec rec;
     s32 numKeys;
     F5_PTR_CELL(void) data20;
-    u32 pad24;
+    u32 reserved24;
     u32 count28;
     F5_PTR_CELL(void) data2c;
 } PathRec;
 typedef struct {
     ActorRec rec;
-    u8 pad1C[0xC];
+    Vec3f euler;
     Vec3f size;
     u32 flags;
 } AreaRec;

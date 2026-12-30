@@ -2,22 +2,6 @@
 #include "types.h"
 #include "rs_types.h"
 
-typedef struct FontLayer {
-    /* 0x00 */ F5_PTR_CELL(struct FontLayer) next;
-    /* 0x04 */ F5_PTR_CELL(struct FontLayer) prev;
-    /* 0x08 */ u16 cols;
-    /* 0x0A */ u16 rows;
-    /* 0x0C */ F5_PTR_CELL(u16) tiles;
-    /* 0x10 */ F5_PTR_CELL(s16) positions;
-    /* 0x14 */ u32 flags;
-    /* 0x18 */ f32 x;
-    /* 0x1C */ f32 y;
-    /* 0x20 */ f32 fog;
-    /* 0x24 */ f32 scaleX;
-    /* 0x28 */ f32 scaleY;
-    /* 0x2C */ Color4 rgba;
-} FontLayer;
-
 typedef struct {
     F5_PTR_CELL(void) layer;
     u8 priority;
@@ -80,7 +64,7 @@ FontLayer *LayerPool_BuildDrawList(LayerPool *pool) {
     for (i = 0; i < pool->numLayers; i++) {
         if (F5_PTR_GET(pool->items, LayerPoolItem)[i].visible != 0) {
             l = F5_PTR_GET(F5_PTR_GET(pool->items, LayerPoolItem)[i].layer, FontLayer);
-            if (((l->flags & 1) == 0 || l->rgba.a != 0) && l->cols != 0 && l->rows != 0) {
+            if (((l->flags & 1) == 0 || l->rgba[3] != 0) && l->cols != 0 && l->rows != 0) {
                 layers[n++] = l;
             }
         }

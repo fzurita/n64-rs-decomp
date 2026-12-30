@@ -2,7 +2,30 @@
 #include "types.h"
 
 typedef struct {
-    u8 pad0[0x44];
+    s32 useDefaultMode;
+    F5_PTR_CELL(void) entry;
+    s32 timerCb;
+    s32 timerMs;
+    u16 modeFlags;
+    s16 w;
+    s16 h;
+    s16 bpp;
+    u8 swapMode;
+    u8 tripleBuf;
+    u32 audioFreq;
+    u8 voiceNum;
+    u8 maxMusic;
+    u8 maxSfx;
+    u16 audioFlags;
+    u32 hwArg;
+    u32 xformStreamBlocks;
+    u32 dlArenaSize;
+    u32 fifoSize;
+    u32 mtxBufSize;
+    u16 maxMat;
+    u16 maxTex;
+    u16 padTop;
+    u16 padBottom;
     u32 mode_flags;
 } ModeCfg;
 typedef struct {
@@ -26,14 +49,6 @@ typedef struct HeapSaveState {
     F5_PTR_CELL(HeapBlockHdr) start;
     F5_PTR_CELL(HeapBlockHdr) end;
 } HeapSaveState;
-typedef struct HeapHdr {
-    u16 flags;
-    u32 size;
-} HeapHdr;
-typedef struct SysCfg {
-    u8 pad[0x44];
-    s32 flags;
-} SysCfg;
 
 extern u8 g_heap_tertiary_inhibit_flag;
 extern u32 fb0_base_w[4];

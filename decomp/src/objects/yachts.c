@@ -12,9 +12,7 @@ typedef enum YachtState {
 
 typedef struct { f32 x, y, z, w; } Quat;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f rot;
+    LevelActor hdr;
     Vec3f scale;
     u8 zones[0x58 - 0x34];
     s32 fullHealth;
@@ -36,12 +34,8 @@ typedef struct {
     s32 hitPoints[3];
 } YachtActor;
 typedef struct {
-    u8 pad0[2];
-    u8 noHealth;
-} AppearObj;
-typedef struct {
     F5_PTR_CELL(const char) name;
-    F5_PTR_CELL(AppearObj) appearObj;
+    F5_PTR_CELL(LevelActor) appearObj;
     F5_PTR_CELL(Vec3f) appearPos;
     F5_PTR_CELL(YachtActor) cloneParam;
 } SpawnAltParams;
@@ -78,13 +72,11 @@ typedef struct {
     f32 bobAmount;
     Vec3f restFwd;
     Vec3f restUp;
-    s32 engine;
-    u8 pad88[0xC8 - 0x88];
+    s32 engine[0x11];
     u8 engineOn;
     u8 state;
     u8 padCA[2];
-    u8 glows;
-    u8 padCD[0x104 - 0xCD];
+    u8 glows[0x38];
 } YachtVars;
 
 extern s32 g_Difficulty;
@@ -250,14 +242,14 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(obj->data, YachtVars, yacht);
         if ((obj->flags & 0x20) == 0) {
             F5_PTR_SET(yacht->actor, YachtActor, a);
-            yacht->frame.pos.x = a->pos.x;
-            yacht->frame.pos.y = a->pos.y;
-            yacht->frame.pos.z = a->pos.z;
+            yacht->frame.pos.x = a->hdr.pos.x;
+            yacht->frame.pos.y = a->hdr.pos.y;
+            yacht->frame.pos.z = a->hdr.pos.z;
             pathName = F5_PTR(u8, (u32)a->path_off + F5_PTR_ADDR(a));
         } else {
             a = F5_PTR_GET(alt->cloneParam, YachtActor);
             F5_PTR_SET(yacht->actor, YachtActor, a);
-            if (F5_PTR_GET(alt->appearObj, AppearObj)->noHealth == 3) {
+            if (F5_PTR_GET(alt->appearObj, LevelActor)->noHealth == 3) {
                 yacht->frame.pos = *F5_PTR_GET(alt->appearPos, Vec3f);
                 pathName = (u8 *)F5_PTR_GET(alt->name, const char);
             } else {
@@ -268,12 +260,12 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
             }
         }
         F5_PTR_SET(yacht->inst, ModelInst, hob_inst_create(F5_PTR_GET(a->model_name, const char)));
-        pose_set_euler(yacht, a->rot.x, a->rot.y, a->rot.z);
+        pose_set_euler(yacht, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         yacht->frame.vel.x = yacht->frame.vel.y = yacht->frame.vel.z = 0.0f;
         hal_MtxSetScale(F5_PTR_GET(yacht->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.y);
-        rot_matrix_angle_fill(F5_PTR_GET(yacht->inst, ModelInst)->local, a->rot.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(yacht->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(yacht->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(yacht->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(yacht->inst, ModelInst)->local, yacht->frame.pos.x, yacht->frame.pos.y, yacht->frame.pos.z);
         F5_PTR_SET(obj->frame, YachtVars, yacht);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(yacht->inst, ModelInst));
@@ -298,7 +290,7 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 ai_path_trigger_pitch_up(F5_PTR_GET(yacht->ai, void));
             }
             yacht->engineOn = 1;
-            sndAddEmitterEx(&yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
+            sndAddEmitterEx(yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 10.0f, 0.1f, 0xF, 0x35, 1, 0x6E, 0x28);
         }
         yacht->farTicks = 0;
         yacht->reserved48 = 0;
@@ -307,16 +299,16 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 spark_arc_actor_spawn(NULL, obj->id, 0.6f, 1);
             }
         }
-        Sfx_AttachCraftGlows(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst));
+        Sfx_AttachCraftGlows(yacht->glows, F5_PTR_GET(yacht->inst, ModelInst));
         break;
     }
     case MSG_DESTROY:
         if (yacht->engineOn == 1) {
-            _sndRemoveEmitter(&yacht->engine);
+            _sndRemoveEmitter(yacht->engine);
         }
         Ai_OnDestroyed(F5_PTR_GET(yacht->ai, void), ai_get_hp(F5_PTR_GET(yacht->ai, void)) <= 0, F5_PTR_GET(yacht->actor, YachtActor), 0, F5_PTR_GET(yacht->actor, YachtActor)->destroyed);
         actor_ai_destroy(&yacht->ai);
-        Sfx_FreeGlows(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst));
+        Sfx_FreeGlows(yacht->glows, F5_PTR_GET(yacht->inst, ModelInst));
         hob_inst_destroy(F5_PTR_GET(yacht->inst, ModelInst));
         break;
     case MSG_UPDATE: {
@@ -366,19 +358,19 @@ s32 Yacht_Handler(GameObj *obj, u16 msg, void *data) {
                 return 1;
             }
         }
-        if (yacht->glows != 0xFF) {
-            Sfx_AnimateGlows(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), *(f32 *)data);
+        if (yacht->glows[0] != 0xFF) {
+            Sfx_AnimateGlows(yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), *(f32 *)data);
         }
         actor_ai_despawn_if_flagged(F5_PTR_GET(yacht->ai, void));
         break;
     }
     case MSG_DRAW:
         pose_to_mtx34_vec_scale(F5_PTR_GET(yacht->inst, ModelInst)->local, yacht, &F5_PTR_GET(yacht->actor, YachtActor)->scale);
-        if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(yacht->inst, ModelInst), yacht, yacht->radius) != 0 && yacht->glows != 0xFF) {
-            model_flares_submit(&yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), data);
+        if (Model_Draw(F5_PTR_LOAD(data, void), F5_PTR_GET(yacht->inst, ModelInst), yacht, yacht->radius) != 0 && yacht->glows[0] != 0xFF) {
+            model_flares_submit(yacht->glows, F5_PTR_GET(yacht->inst, ModelInst), data);
         }
         if (yacht->engineOn == 1) {
-            sndUpdateEmitter(&yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 0x6E);
+            sndUpdateEmitter(yacht->engine, &yacht->frame.pos, &yacht->frame.vel, 0x6E);
         }
         break;
     case MSG_CONTACT: {

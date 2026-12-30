@@ -23,14 +23,7 @@ typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
-    u8 pad0[0x10];
-    f32 heightShift;
-    f32 fadeHeight;
-} Shadow;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f euler;
+    LevelActor hdr;
     Vec3f scale;
     u8 zones[0x38];
     s32 health[1];
@@ -57,11 +50,6 @@ typedef struct {
     f32 aimSpread;
     f32 weaponRateScale;
 } ProbeActor;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    f32 radius;
-} AreaActor;
 typedef struct {
     ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
@@ -136,7 +124,7 @@ extern s32 actor_send_msg(u16, u32, void *);
 extern void actor_destroy(u16);
 extern u16 actor_list_iter_begin(u16, void *);
 extern Vec3f *Obj_GetFrame(u16);
-extern AreaActor *Actor_Find(const char *);
+extern LevelActor *Actor_Find(const char *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
@@ -372,15 +360,15 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
     case MSG_CREATE: {
         ProbeActor *a = (ProbeActor *)data;
         const u8 *pathName;
-        AreaActor *link;
+        LevelActor *link;
 
         droid = (ProbeVars *)heap_alloc(sizeof(ProbeVars), 0);
         F5_PTR_SET(obj->data, ProbeVars, droid);
         F5_PTR_SET(droid->actor, ProbeActor, a);
         F5_PTR_SET(droid->inst, ModelInst, hob_inst_create("probe_droid"));
         F5_PTR_SET(F5_PTR_GET(droid->inst, ModelInst)->lodDist, void, g_probedroid_lod_dist);
-        pose_set_euler(droid, a->euler.x, a->euler.y, a->euler.z);
-        droid->frame.pos = a->pos;
+        pose_set_euler(droid, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
+        droid->frame.pos = a->hdr.pos;
         droid->frame.vel.z = 0.0001f;
         droid->frame.vel.y = 0.0001f;
         droid->frame.vel.x = 0.0001f;
@@ -410,7 +398,7 @@ s32 ProbeDroid_Handler(GameObj *obj, s16 msg, void *data) {
         pathName = F5_PTR(const u8, (u32)a->areaName + F5_PTR_ADDR(a));
         if (pathName[0] != '-' && (link = Actor_Find((const char *)pathName)) != NULL) {
             droid->home = link->pos;
-            droid->wanderRange = link->radius - droid->radius;
+            droid->wanderRange = link->euler.x - droid->radius;
             if (droid->wanderRange < 0.0f) {
                 droid->wanderRange = 0.0f;
             }

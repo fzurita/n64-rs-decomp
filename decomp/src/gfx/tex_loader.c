@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/fx/tex_loader (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 enum HalTexFormat {
     HALTEX_CI4    = 0,
@@ -11,27 +12,9 @@ enum HalTexFormat {
 };
 
 typedef struct {
-    F5_PTR_CELL(u8) mips[8];
-    F5_PTR_CELL(void) palette;
-    F5_PTR_CELL(char) name;
-    s16 width;
-    s16 height;
-    u16 numMips;
-    u16 flags;
-} TexInfo;
-typedef struct {
     u32 size;
-    TexInfo tex;
+    HalTexInfo tex;
 } BitmapRes;
-typedef struct {
-    s16 flags;
-    f32 scaleU;
-    f32 scaleV;
-    s32 extraFlags;
-    s8 active;
-    u8 pad11[3];
-    char name[0x14];
-} HalMaterial;
 typedef struct {
     s16 flags;
     f32 scaleU;
@@ -39,19 +22,8 @@ typedef struct {
     s32 extraFlags;
     u8 active;
     u8 pad11[3];
-    char name[16];
+    char name[0x14];
 } HalMaterialDesc;
-typedef struct {
-    F5_PTR_CELL(u8) mips[8];
-    F5_PTR_CELL(u8) palette;
-    F5_PTR_CELL(u8) name;
-    u8 pad28[6];
-    u16 flags;
-} TexHeader;
-typedef struct {
-    u32 size;
-    TexHeader hdr;
-} TexResource;
 
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
@@ -65,15 +37,15 @@ extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern u32 drive_entry_size_field_select(s32, char *);
 extern s32 sprintf(char *, const char *, ...);
 extern char *name_table_entry_walk(char *, char *);
-extern TexResource *asset_load_file(char *);
+extern BitmapRes *asset_load_file(char *);
 extern char *record_name_field_copy(char *, char *, s32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 
-static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
+static inline void Bitmap_Fixup(HalTexInfo *tex, void *base) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (F5_PTR_GET(tex->mips[i], u8) != NULL) {
-            F5_PTR_SET(tex->mips[i], u8, F5_PTR(u8, F5_PTR_ADDR(F5_PTR_GET(tex->mips[i], u8)) + F5_PTR_ADDR(base)));
+        if (F5_PTR_GET(tex->mip[i], u8) != NULL) {
+            F5_PTR_SET(tex->mip[i], u8, F5_PTR(u8, F5_PTR_ADDR(F5_PTR_GET(tex->mip[i], u8)) + F5_PTR_ADDR(base)));
         }
     }
     if (F5_PTR_GET(tex->palette, void) != NULL) {
@@ -85,7 +57,7 @@ static inline void Bitmap_Fixup(TexInfo *tex, void *base) {
 }
 
 u16 *tex_load_pack(char *path, char *namePrefix, u16 *outIds, s32 texFlags, s32 groupStride) {
-    HalMaterial mat;
+    HalMaterialDesc mat;
     u8 *data;
     u32 size;
     s32 slot;
@@ -153,7 +125,7 @@ u16 *tex_load_pack(char *path, char *namePrefix, u16 *outIds, s32 texFlags, s32 
 }
 
 void tex_load_strip_frames(char *path, char *namePrefix, u16 frameHeight, u16 *outIds, s32 maxFrames, s32 texFlags) {
-    HalMaterial mat;
+    HalMaterialDesc mat;
     u32 length;
     BitmapRes *data;
     s32 slot;
@@ -169,7 +141,7 @@ void tex_load_strip_frames(char *path, char *namePrefix, u16 frameHeight, u16 *o
 
     Bitmap_Fixup(&data->tex, &data->tex);
 
-    frames = data->tex.height / (s32)frameHeight;
+    frames = (s16)data->tex.height / (s32)frameHeight;
     if (frames > maxFrames) {
         frames = maxFrames;
     }
@@ -177,30 +149,30 @@ void tex_load_strip_frames(char *path, char *namePrefix, u16 frameHeight, u16 *o
 
     switch (data->tex.flags & 0xF) {
     case HALTEX_CI4:
-        rowBytes = (data->tex.width + 1) >> 1;
+        rowBytes = ((s16)data->tex.width + 1) >> 1;
         break;
     case HALTEX_CI8:
-        rowBytes = data->tex.width;
+        rowBytes = (s16)data->tex.width;
         break;
     case HALTEX_RGBA16:
-        rowBytes = data->tex.width * 2;
+        rowBytes = (s16)data->tex.width * 2;
         break;
     case HALTEX_RGBA32:
         if (data->tex.flags & 0x8000) {
-            rowBytes = data->tex.width * 4;
+            rowBytes = (s16)data->tex.width * 4;
         } else {
-            rowBytes = data->tex.width * 3;
+            rowBytes = (s16)data->tex.width * 3;
         }
         break;
     case HALTEX_I4:
         if (data->tex.flags & 0x8000) {
-            rowBytes = data->tex.width;
+            rowBytes = (s16)data->tex.width;
         } else {
-            rowBytes = (data->tex.width + 1) >> 1;
+            rowBytes = ((s16)data->tex.width + 1) >> 1;
         }
         break;
     case HALTEX_I8:
-        rowBytes = data->tex.width;
+        rowBytes = (s16)data->tex.width;
         break;
     default:
         rowBytes = 0;
@@ -220,18 +192,18 @@ void tex_load_strip_frames(char *path, char *namePrefix, u16 frameHeight, u16 *o
         sprintf(mat.name, "%s_%d", namePrefix, i);
         name_table_entry_walk(F5_PTR_GET(data->tex.name, char), mat.name);
         *outIds = hal_MaterialCreateAuto(&mat, &data->tex, 0);
-        F5_PTR_ADD(data->tex.mips[0], u8, rowBytes);
+        F5_PTR_ADD(data->tex.mip[0], u8, rowBytes);
         outIds++;
     }
     heap_free(data);
 }
 
-void tex_hdr_relocate(TexHeader *hdr, void *base) {
+void tex_hdr_relocate(HalTexInfo *hdr, void *base) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (F5_PTR_GET(hdr->mips[i], u8) != NULL) {
-            F5_PTR_ADD(hdr->mips[i], u8, F5_PTR_ADDR(base));
+        if (F5_PTR_GET(hdr->mip[i], u8) != NULL) {
+            F5_PTR_ADD(hdr->mip[i], u8, F5_PTR_ADDR(base));
         }
     }
     if (F5_PTR_GET(hdr->palette, u8) != NULL) {
@@ -242,11 +214,11 @@ void tex_hdr_relocate(TexHeader *hdr, void *base) {
     }
 }
 
-static inline void fixup_tex(TexHeader *hdr, u32 base) {
+static inline void fixup_tex(HalTexInfo *hdr, u32 base) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (F5_PTR_GET(hdr->mips[i], u8) != NULL) {
-            F5_PTR_ADD(hdr->mips[i], u8, base);
+        if (F5_PTR_GET(hdr->mip[i], u8) != NULL) {
+            F5_PTR_ADD(hdr->mip[i], u8, base);
         }
     }
     if (F5_PTR_GET(hdr->palette, u8) != NULL) {
@@ -259,22 +231,22 @@ static inline void fixup_tex(TexHeader *hdr, u32 base) {
 
 u16 tex_load_single(char *path, char *nameOverride, u16 texFlags) {
     HalMaterialDesc desc;
-    TexResource *res = asset_load_file(path);
+    BitmapRes *res = asset_load_file(path);
     u16 ret;
-    fixup_tex(&res->hdr, F5_PTR_ADDR(&res->hdr));
+    fixup_tex(&res->tex, F5_PTR_ADDR(&res->tex));
     desc.flags = 1;
     desc.extraFlags = 0;
     desc.active = 1;
     desc.scaleU = 0.2f;
     desc.scaleV = 1.0f;
-    res->hdr.flags |= texFlags;
+    res->tex.flags |= texFlags;
     if (nameOverride != NULL) {
         record_name_field_copy(desc.name, nameOverride, 16);
-        F5_PTR_SET(res->hdr.name, u8, (u8 *)desc.name);
+        F5_PTR_SET(res->tex.name, char, desc.name);
     } else {
-        record_name_field_copy(desc.name, (char *)F5_PTR_GET(res->hdr.name, u8), 16);
+        record_name_field_copy(desc.name, F5_PTR_GET(res->tex.name, char), 16);
     }
-    ret = hal_MaterialCreateAuto(&desc, &res->hdr, 0);
+    ret = hal_MaterialCreateAuto(&desc, &res->tex, 0);
     heap_free(res);
     return ret;
 }

@@ -20,14 +20,6 @@ typedef struct {
     u8 isPoint;
 } ParticleForce;
 typedef struct {
-    s16 flags;
-    f32 scaleU;
-    f32 scaleV;
-    s32 extraFlags;
-    u8 active;
-    u32 name[4];
-} HalMaterialDesc;
-typedef struct {
     ObjFrame frame;
     F5_PTR_CELL(ModelInst) inst;
     Vec3f size;
@@ -76,7 +68,7 @@ extern u16 g_ObjListMisc[1];
 extern void heap_free(void *);
 extern u8 hal_MaterialFree(u16);
 extern u16 hal_MaterialFind(void *);
-extern u16 hal_MaterialCreateAuto(HalMaterialDesc *, void *, s32);
+extern u16 hal_MaterialCreateAuto(HalMaterial *, void *, s32);
 extern u16 TexAnim_Load(void *, void *);
 extern void TexAnim_Play(u16, f32, u16);
 extern void tex_hdr_relocate(void *, void *);
@@ -107,7 +99,7 @@ extern void *hob_inst_create(void *);
 extern void hob_inst_destroy(void *);
 
 void quad_particle_palettes_init(void) {
-    HalMaterialDesc desc;
+    HalMaterial desc;
     ModelInst *inst;
     u16 mat, newMat;
     u8 *data;
@@ -130,8 +122,8 @@ void quad_particle_palettes_init(void) {
     hal_MaterialFree(mat);
     data = asset_load_file(k_str_gnrc_wtrspray_anm);
     desc.flags = 1;
-    desc.extraFlags = 0;
-    desc.active = 1;
+    desc.blend = 0;
+    ((u8 *)&desc.reserved10)[0] = 1;
     desc.scaleU = 1.0f;
     desc.scaleV = 1.0f;
     __builtin_memcpy(desc.name, k_str_waterwhite_1, 13);

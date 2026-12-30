@@ -1,7 +1,6 @@
 /* Merged Pure-C TU: main/engine/sys/speech_mgr (20 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 
-typedef struct { f32 delay; s16 id; s16 flags; s8 vol; } SpeechQueueEntry;
 typedef struct {
     f32 delay;
     u16 id;

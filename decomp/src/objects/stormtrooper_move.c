@@ -11,12 +11,19 @@ typedef struct {
 
 typedef struct {
     ObjFrame frame;
-    u8 pad30[8];
-    F5_PTR_CELL(void) ai;
-    u8 pad3C[0xC];
+    F5_PTR_CELL(ModelInst) inst;
+    F5_PTR_CELL(void) actor;
+    F5_PTR_CELL(AiRec) ai;
+    F5_PTR_CELL(Shadow) shadow;
+    f32 radius;
+    f32 scale;
     f32 yaw;
     f32 pitch;
-    u8 pad50[0xC];
+    u16 objNode;
+    u16 targetNode;
+    u16 sideNode;
+    u16 radarNode;
+    f32 moveSpeed;
     f32 turnRate;
 } TrooperObj;
 

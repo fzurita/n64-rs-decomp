@@ -12,9 +12,7 @@ typedef enum ScrollerState {
 } ScrollerState;
 
 typedef struct Actor {
-    u8 pad00[0x10];
-    Vec3 pos;
-    Vec3 rot;
+    LevelActor hdr;
     Vec3 scale;
 } Actor;
 typedef struct {
@@ -57,9 +55,10 @@ typedef struct ScrollerLine {
     F5_PTR_CELL(struct ScrollerLine) prev;
     u32 parent;
     u32 flags;
-    u32 pad10;
+    u32 fogDist;
     u32 numVerts;
-    u8 pad18[8];
+    u32 numNormals;
+    F5_PTR_CELL(void) lights;
     F5_PTR_CELL(ScrollerLetter) prims;
     F5_PTR_CELL(Vec3) objVerts;
     u8 pad28[0x34];
@@ -814,8 +813,8 @@ void ui_hangar_models_init(u8 idx) {
         }
         g = Actor_FindIn(F5_PTR_GET(g_ScrollerLevel, void), F5_PTR_GET(o->name, char) + 1);
         F5_PTR_SET(o->actor, Actor, g);
-        o->pos = g->pos;
-        o->rot = g->rot;
+        o->pos = g->hdr.pos;
+        o->rot = g->hdr.euler;
         o->scale = g->scale;
         mtx = F5_PTR_GET(o->inst, ModelInst)->local;
         hal_MtxSetScale(mtx, o->scale.x, o->scale.y, o->scale.z);
@@ -844,7 +843,7 @@ void ui_hangar_models_init(u8 idx) {
         F5_PTR_SET(g_ScrollerFlyObjs[i].craftFX, void, Glow_Create(F5_PTR_GET(g_ScrollerFlyObjs[i].inst, ModelInst)));
         sprintf(name, "route_%d", (u16)(i % 3));
         a = level_spline_find_by_name(F5_PTR_GET(g_ScrollerLevel, void), &g_ScrollerFlyObjs[i].route, name);
-        g_ScrollerFlyObjs[i].origin = a->pos;
+        g_ScrollerFlyObjs[i].origin = a->hdr.pos;
         Camera_SplineLookAt(&g_ScrollerFlyObjs[i].route, &g_ScrollerFlyObjs[i].origin, &g_ScrollerFlyObjs[i].pos, &g_ScrollerFlyObjs[i].rot, 0.0f);
         g_ScrollerFlyObjs[i].prevPos.x = 0.0f;
         g_ScrollerFlyObjs[i].prevPos.y = 0.0f;

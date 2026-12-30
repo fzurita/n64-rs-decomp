@@ -14,27 +14,11 @@ typedef enum ProfTimerFlags {
     PROF_FLAG_SINGLE_ON  = 4,
     PROF_FLAG_SINGLE_OFF = 8
 } ProfTimerFlags;
-typedef struct ProfilerTimer {
-    /* 0x00 */ u32 start_time;
-    /* 0x04 */ u32 accum_time;
-    /* 0x08 */ u32 paused_time;
-    /* 0x0C */ u32 pause_start;
-    /* 0x10 */ u8 active;
-    /* 0x11 */ u8 single_sample;
-    /* 0x12 */ u8 r;
-    /* 0x13 */ u8 g;
-    /* 0x14 */ u8 b;
-    /* 0x18 */ u32 sample_count;
-    /* 0x1C */ u32 target_time;
-    /* 0x20 */ u32 label;
-    /* 0x24 */ f32 percent;
-} ProfilerTimer;
 
 extern u8 g_profiler_enabled;
 extern u64 g_boot_os_clock_rate;
 extern F5_PTR_CELL(ProfGfxCmd) dl_capacity_watermark;
 extern u32 g_profiler_last_time;
-extern ProfilerTimer g_profiler_timers[32];
 extern u8 g_profiler_rdp_enabled;
 extern u32 g_vi_ticks_per_frame;
 

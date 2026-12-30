@@ -36,20 +36,9 @@ typedef struct {
     f32 max_p;
 } PitchLimits;
 typedef struct {
-    u8 pad0[0x4C];
-    u32 flags;
-    Vec3f pivot;
+    LevelActor hdr;
     Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeInfo;
-typedef struct {
-    u16 baseType;
-    u8 pad2[0xE];
-    Vec3f pos;
-    Vec3f euler;
-    Vec3f scale;
-    u8 pad34[0x38];
+    u8 zones[0x38];
     s32 health[1];
     s32 destroyed_70;
     s32 destroyed_74;
@@ -102,9 +91,9 @@ typedef struct {
     F5_PTR_CELL(ModelNode) tnode_Body;
     F5_PTR_CELL(ModelNode) tnode_Guns;
     F5_PTR_CELL(ModelNode) tnode_Barrels;
-    F5_PTR_CELL(NodeInfo) turretInfo;
-    F5_PTR_CELL(NodeInfo) gunsInfo;
-    F5_PTR_CELL(NodeInfo) barrelsInfo;
+    F5_PTR_CELL(ModelNodeInfo) turretInfo;
+    F5_PTR_CELL(ModelNodeInfo) gunsInfo;
+    F5_PTR_CELL(ModelNodeInfo) barrelsInfo;
     f32 scale;
     f32 radius;
     f32 yaw;
@@ -599,13 +588,13 @@ void static_prop_actor_handler(TurretVars *v) {
     }
     a = F5_PTR_GET(v->actor, TurretActor);
     hal_MtxSetScale(F5_PTR_GET(v->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-    sincos_rotate_buffer_scaled(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.x);
-    rot_matrix_angle_neg_call(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.y);
-    rot_matrix_angle_fill(F5_PTR_GET(v->inst, ModelInst)->local, a->euler.z);
+    sincos_rotate_buffer_scaled(F5_PTR_GET(v->inst, ModelInst)->local, a->hdr.euler.x);
+    rot_matrix_angle_neg_call(F5_PTR_GET(v->inst, ModelInst)->local, a->hdr.euler.y);
+    rot_matrix_angle_fill(F5_PTR_GET(v->inst, ModelInst)->local, a->hdr.euler.z);
     vec3_add_inplace(F5_PTR_GET(v->inst, ModelInst)->local, v->frame.pos.x, v->frame.pos.y, v->frame.pos.z);
 }
 
-static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
+static __inline__ void node_mtx_begin(f32 *m, ModelNodeInfo *info) {
     hal_MtxIdentity(m);
     if (info->flags & 1) {
         vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -618,11 +607,11 @@ static __inline__ void node_mtx_begin(f32 *m, NodeInfo *info) {
     }
 }
 
-static __inline__ void node_mtx_end(f32 *m, NodeInfo *info) {
+static __inline__ void node_mtx_end(f32 *m, ModelNodeInfo *info) {
     if ((info->flags & 9) == 9) {
-        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if (info->flags & 1) {
         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
@@ -638,7 +627,7 @@ s32 Turret_Handler(GameObj *obj, s16 msg, void *data) {
         s32 health;
         const char *modelName;
 
-        switch (a->baseType) {
+        switch (a->hdr.baseType) {
         case ACTORTYPE_GUN_TURRET:
         default:
             type = 0;
@@ -676,16 +665,16 @@ s32 Turret_Handler(GameObj *obj, s16 msg, void *data) {
             break;
         }
         F5_PTR_SET(turret->inst, ModelInst, hob_inst_create(modelName));
-        turret->frame.pos.x = a->pos.x;
-        turret->frame.pos.y = a->pos.y;
-        turret->frame.pos.z = a->pos.z;
-        pose_set_euler(turret, a->euler.x, a->euler.y, a->euler.z);
+        turret->frame.pos.x = a->hdr.pos.x;
+        turret->frame.pos.y = a->hdr.pos.y;
+        turret->frame.pos.z = a->hdr.pos.z;
+        pose_set_euler(turret, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         turret->frame.vel.x = turret->frame.vel.y = turret->frame.vel.z = 0.0f;
         turret->scale = (1.0f / F5_PTR_GET(F5_PTR_GET(turret->inst, ModelInst)->def, ModelDef)->boundingRadius) * a->scale.x;
         hal_MtxSetScale(F5_PTR_GET(turret->inst, ModelInst)->local, a->scale.x, a->scale.y, a->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.y);
-        rot_matrix_angle_fill(F5_PTR_GET(turret->inst, ModelInst)->local, a->euler.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(turret->inst, ModelInst)->local, a->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(turret->inst, ModelInst)->local, a->hdr.euler.y);
+        rot_matrix_angle_fill(F5_PTR_GET(turret->inst, ModelInst)->local, a->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(turret->inst, ModelInst)->local, turret->frame.pos.x, turret->frame.pos.y, turret->frame.pos.z);
         F5_PTR_SET(obj->frame, void, turret);
         F5_PTR_SET(obj->inst, void, F5_PTR_GET(turret->inst, ModelInst));
@@ -861,22 +850,22 @@ s32 Turret_Handler(GameObj *obj, s16 msg, void *data) {
         DrawMsgArgs *args = (DrawMsgArgs *)data;
         if (turret->state != 3) {
             f32 *m;
-            NodeInfo *info;
+            ModelNodeInfo *info;
 
             m = F5_PTR_GET(turret->tnode_Body, ModelNode)->local;
-            info = F5_PTR_GET(turret->turretInfo, NodeInfo);
+            info = F5_PTR_GET(turret->turretInfo, ModelNodeInfo);
             node_mtx_begin(m, info);
             rot_matrix_angle_neg_call(m, turret->yaw);
             node_mtx_end(m, info);
 
             m = F5_PTR_GET(turret->tnode_Guns, ModelNode)->local;
-            info = F5_PTR_GET(turret->gunsInfo, NodeInfo);
+            info = F5_PTR_GET(turret->gunsInfo, ModelNodeInfo);
             node_mtx_begin(m, info);
             sincos_rotate_buffer_scaled(m, turret->pitch);
             node_mtx_end(m, info);
 
             m = F5_PTR_GET(turret->tnode_Barrels, ModelNode)->local;
-            info = F5_PTR_GET(turret->barrelsInfo, NodeInfo);
+            info = F5_PTR_GET(turret->barrelsInfo, ModelNodeInfo);
             node_mtx_begin(m, info);
             vec3_add_inplace(m, 0.0f, 0.0f, turret->recoil * 4.0f);
             node_mtx_end(m, info);
@@ -945,7 +934,7 @@ s32 Turret_Handler(GameObj *obj, s16 msg, void *data) {
         Ai_ForwardHit(obj, data);
         break;
     case MSG_QUERY:
-        ((ActorQuery *)data)->type = F5_PTR_GET(turret->actor, TurretActor)->baseType;
+        ((ActorQuery *)data)->type = F5_PTR_GET(turret->actor, TurretActor)->hdr.baseType;
         return 1;
     }
     return 1;

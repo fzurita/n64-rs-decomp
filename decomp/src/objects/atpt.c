@@ -42,25 +42,7 @@ typedef struct {
     u8 pad14[0xC];
 } PtShotInit;
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3 pivot;
-    Vec3 scale;
-    u8 rot[0x10];
-    Vec3 trans;
-} ModelNodeInfo;
-typedef struct {
-    u8 pad0[0x4];
-    f32 offsFwd;
-    u8 pad8[0x8];
-    f32 heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} Shadow;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x38];
     s32 health;
@@ -94,7 +76,7 @@ typedef struct {
 } AtptActor;
 typedef struct {
     F5_PTR_CELL(u8) name;
-    F5_PTR_CELL(u8) appearObj;
+    F5_PTR_CELL(LevelActor) appearObj;
     F5_PTR_CELL(Vec3) appearPos;
     F5_PTR_CELL(AtptActor) cloneParam;
 } SpawnAltParams;
@@ -158,10 +140,6 @@ typedef struct {
     u8 padB[0xD];
     u8 kind;
 } NoteMsg;
-typedef struct {
-    u8 pad0[0x28];
-    Mat3x4 view;
-} CameraCtx;
 
 extern s32 g_Difficulty;
 extern f32 g_atpt_walk_sfx_times[];
@@ -176,7 +154,7 @@ extern u8 g_ExpansionPakPresent[];
 extern s32 g_CurrentLevelId;
 extern f32 g_MissionTime;
 extern u8 g_HeightCache;
-extern F5_PTR_CELL(CameraCtx) g_ViewCamera;
+extern F5_PTR_CELL(f32) g_ViewCamera;
 extern u16 g_ObjListIds[];
 extern s32 g_atpt_lod_dist_hires;
 extern s32 g_atpt_lod_dist_lores;
@@ -556,14 +534,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
 
             if ((obj->flags & 0x20) == 0) {
                 F5_PTR_SET(atpt->actor, AtptActor, a);
-                atpt->body.pos.x = a->pos.x;
-                atpt->body.pos.y = a->pos.y;
-                atpt->body.pos.z = a->pos.z;
+                atpt->body.pos.x = a->hdr.pos.x;
+                atpt->body.pos.y = a->hdr.pos.y;
+                atpt->body.pos.z = a->hdr.pos.z;
                 pathName = F5_PTR(u8, a->pathNameOfs + F5_PTR_ADDR(a));
             } else {
                 a = F5_PTR_GET(alt->cloneParam, AtptActor);
                 F5_PTR_SET(atpt->actor, AtptActor, a);
-                if (F5_PTR_GET(alt->appearObj, u8)[2] == 3) {
+                if (F5_PTR_GET(alt->appearObj, LevelActor)->noHealth == 3) {
                     atpt->body.pos = *F5_PTR_GET(alt->appearPos, Vec3);
                     pathName = F5_PTR_GET(alt->name, u8);
                 } else {
@@ -575,14 +553,14 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
             }
             F5_PTR_SET(atpt->inst, ModelInst, hob_inst_create("atpt_imp"));
             F5_PTR_SET(F5_PTR_GET(atpt->inst, ModelInst)->lodDist, void, (g_ExpansionPakPresent[0] != 0) ? &g_atpt_lod_dist_hires : &g_atpt_lod_dist_lores);
-            pose_set_euler(atpt, a->euler.x, a->euler.y, a->euler.z);
+            pose_set_euler(atpt, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
             atpt->body.vel.x = atpt->body.vel.y = atpt->body.vel.z = 0.0f;
             inv = 1.0f / F5_PTR_GET(F5_PTR_GET(atpt->inst, ModelInst)->def, ModelDef)->boundingRadius;
             atpt->scale = inv * a->scale.x;
             hal_MtxSetScale(F5_PTR_GET(atpt->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(F5_PTR_GET(atpt->inst, ModelInst)->local, a->euler.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(atpt->inst, ModelInst)->local, a->hdr.euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(atpt->inst, ModelInst)->local, a->hdr.euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(atpt->inst, ModelInst)->local, a->hdr.euler.z);
             vec3_add_inplace(F5_PTR_GET(atpt->inst, ModelInst)->local, atpt->body.pos.x, atpt->body.pos.y, atpt->body.pos.z);
             F5_PTR_SET(obj->frame, void, atpt);
             F5_PTR_SET(obj->inst, void, F5_PTR_GET(atpt->inst, ModelInst));
@@ -792,7 +770,7 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     pt.x = atpt->body.pos.x - (atpt->body.fwd.x * atpt->scale * 0.3f);
                     pt.y = atpt->body.pos.y - (atpt->scale * 20.0f);
                     pt.z = atpt->body.pos.z - (atpt->body.fwd.z * atpt->scale * 0.3f);
-                    m = F5_PTR_GET(g_ViewCamera, CameraCtx)->view.m;
+                    m = F5_PTR_GET(g_ViewCamera, f32) + 10;
                     from.x = m[9];
                     from.y = m[10];
                     from.z = m[11];
@@ -822,9 +800,9 @@ s32 Atpt_Handler(GameObj *obj, u16 msg, void *data) {
                     }
                     vec3_add_inplace(m, 0.0f, 0.0f, atpt->recoil.f * -2.0f);
                     if ((info->flags & 9) == 9) {
-                        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+                        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
                     } else if ((info->flags & 9) == 8) {
-                        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+                        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
                     } else if (info->flags & 1) {
                         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
                     }

@@ -35,19 +35,6 @@ typedef struct {
     s8 pad_rec_type;
     u8 reserved;
 } PadReplyRecord;
-typedef struct {
-    u8 pad0[4];
-    u8 pad_rec_type;
-    u8 pad5;
-} PadStatus;
-typedef struct {
-    u8 pad0[0x68];
-    u8 pad_ready;
-    u8 probe_tried;
-    u8 pad6a;
-    u8 motor_active;
-    u8 pad6c[0x1C];
-} PadRec;
 
 extern volatile u8 pad_gate_open_flag;
 extern volatile s32 pad_press_record_author_msgq;

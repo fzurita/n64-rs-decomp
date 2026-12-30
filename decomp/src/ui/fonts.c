@@ -3,28 +3,8 @@
 #include "rs_types.h"
 
 typedef struct {
-    u16 flags;
+    u16 kind;
     u16 pad02;
-    f32 scaleU;
-    f32 scaleV;
-    u32 texHandle;
-    u32 palHandle;
-    char name[16];
-} HalMaterial;
-
-typedef struct {
-    F5_PTR_CELL(u8) mip[9];
-    F5_PTR_CELL(char) name;
-    u16 width;
-    u16 height;
-    u8 mipCount;
-    u8 pad2D;
-    u16 flags;
-    Color4 colorKey;
-} HalTexInfo;
-
-typedef struct {
-    u32 pad00;
     u16 width;
     u16 height;
     u8 colourKey[3];
@@ -36,22 +16,6 @@ typedef struct {
     s16 x;
     s16 y;
 } Offset2;
-
-typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    u16 cols;
-    u16 rows;
-    F5_PTR_CELL(u16) tiles;
-    F5_PTR_CELL(s16) positions;
-    u32 flags;
-    f32 x;
-    f32 y;
-    f32 fog;
-    f32 scaleX;
-    f32 scaleY;
-    u8 rgba[4];
-} FontLayer;
 
 typedef struct {
     FontLayer header;
@@ -194,9 +158,9 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
     u8 mipmap_level = 0;
     HalMaterial mat = { 1, 0, 1.0f, 1.0f, 0, 0, "___" };
 #ifdef PC_PORT
-    HalTexInfo tex = { { 0 }, 0, 0, 0, 1, 0, 4, { 0, 0, 0, 0 } };
+    HalTexInfo tex = { { 0 }, 0, 0, 0, 0, 1, 0, 4, 0 };
 #else
-    HalTexInfo tex = { { NULL }, "___", 0, 0, 1, 0, 4, { 0, 0, 0, 0 } };
+    HalTexInfo tex = { { NULL }, NULL, "___", 0, 0, 1, 0, 4, 0 };
 #endif
     u8 *fontMem[8];
     char suffix[8];
@@ -235,9 +199,9 @@ void Font_Load(void *pool, u16 font_id, u16 num_layers, u16 maxChars) {
         gsys_UnloadResource(g_GameThreadId, slot);
         mipmap_level = i + 1;
     }
-    tex.colorKey.r = fontMem[0][8];
-    tex.colorKey.g = fontMem[0][9];
-    tex.colorKey.b = fontMem[0][10];
+    ((u8 *)&tex.colourKey)[0] = fontMem[0][8];
+    ((u8 *)&tex.colourKey)[1] = fontMem[0][9];
+    ((u8 *)&tex.colourKey)[2] = fontMem[0][10];
     tex.height = f->textureHeight;
     F5_PTR_GET(tex.name, char)[0] = f->idChar;
     mat.name[0] = f->idChar;
@@ -333,9 +297,9 @@ void terrain_tex_cache_init(u8 skipSolid) {
         HalImage *img;
         sprintf(path, "fonts/%s", F5_PTR_GET(s_fxBitmapNames[i], char));
         img = asset_load_file(path);
-        tex.colorKey.r = img->colourKey[0];
-        tex.colorKey.g = img->colourKey[1];
-        tex.colorKey.b = img->colourKey[2];
+        ((u8 *)&tex.colourKey)[0] = img->colourKey[0];
+        ((u8 *)&tex.colourKey)[1] = img->colourKey[1];
+        ((u8 *)&tex.colourKey)[2] = img->colourKey[2];
         tex.width = img->width;
         tex.height = img->height;
         F5_PTR_GET(tex.name, char)[0] = 'X';
@@ -884,9 +848,9 @@ GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
 #ifdef PC_PORT
     /* N64 uses 32-bit char* directly in static aggregate; on 64-bit PC_PORT
      * zero-init F5Ptr32 slot and populate via F5_PTR_SET below. */
-    HalTexInfo tex_info = { { 0 }, 0, 0, 0, 1, 0, 5, { 0, 0, 0, 0 } };
+    HalTexInfo tex_info = { { 0 }, 0, 0, 0, 0, 1, 0, 5, 0 };
 #else
-    HalTexInfo tex_info = { { NULL }, "ZA_fnt", 0, 0, 1, 0, 5, { 0, 0, 0, 0 } };
+    HalTexInfo tex_info = { { NULL }, NULL, "ZA_fnt", 0, 0, 1, 0, 5, 0 };
 #endif
     GlowLayer *b;
 #ifdef PC_PORT
@@ -900,7 +864,7 @@ GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize) {
     mem_fill_byte_fast(F5_PTR_GET(tex_info.mip[0], u8), 0xFF, xsize * ysize);
     b->matID = hal_MaterialCreateAuto(&mat, &tex_info, 0);
     heap_free(F5_PTR_GET(tex_info.mip[0], u8));
-    F5_PTR_SET(b->header.prev, void, F5_PTR_SET(b->header.next, void, NULL));
+    F5_PTR_SET(b->header.next, FontLayer, F5_PTR_SET(b->header.prev, FontLayer, NULL));
     b->header.cols = b->header.rows = 1;
     b->header.x = b->header.y = 0.0f;
     b->header.scaleX = b->header.scaleY = 1.0f;

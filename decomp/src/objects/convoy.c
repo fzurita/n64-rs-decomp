@@ -21,10 +21,6 @@ enum ConvoyState {
 };
 
 typedef struct {
-    u8 pad0[0xC];
-    f32 projSpeed;
-} WepEntry;
-typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
@@ -37,22 +33,6 @@ typedef struct {
     f32 pitch_min[2];
     f32 recoil_scale[2];
 } TurretDef;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
-    u8 pad0[0x4];
-    f32 offsFwd;
-    u8 pad8[0x8];
-    f32 heightShift;
-    f32 fadeHeight;
-    f32 maxAlpha;
-} Shadow;
 typedef struct {
     f32 fadeHeight;
     f32 heightShift;
@@ -72,14 +52,7 @@ typedef struct {
     u8 glowsRest[0x37];
 } ConvoyAi;
 typedef struct {
-    u8 pad0[0x1A8];
-    F5_PTR_CELL(ConvoyAi) vars;
-} AiRec;
-typedef struct {
-    u16 baseType;
-    u8 pad2[0xE];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
     u8 zones[0x38];
     s32 health;
@@ -119,8 +92,8 @@ typedef struct {
     F5_PTR_CELL(AiRec) ai;
     F5_PTR_CELL(ModelNode) swivel[2];
     F5_PTR_CELL(ModelNode) barrel[2];
-    F5_PTR_CELL(NodeAnimInfo) swivelInfo[2];
-    F5_PTR_CELL(NodeAnimInfo) barrelInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) swivelInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) barrelInfo[2];
     f32 radius;
     f32 scale;
     union {
@@ -165,7 +138,7 @@ typedef struct {
 
 extern s32 g_Difficulty;
 extern f32 g_convoy_gun_c_range;
-extern WepEntry g_convoy_gun_c_params;
+extern f32 g_convoy_gun_c_params[4];
 extern Vec3f g_convoy_forward;
 extern u8 g_InFrontend;
 extern s32 g_CurrentLevelId;
@@ -174,7 +147,7 @@ extern u16 g_ObjListIds[];
 extern s32 g_convoy_lod_dist;
 extern ConvoyShadowInfo g_ConvoyShadow[];
 extern f32 g_ConvoyComplainTime;
-extern WepEntry g_ConvoyGuns[];
+extern f32 g_ConvoyGuns[][4];
 extern TurretDef g_ConvoyTurrets[];
 
 extern s32 Ai_InitHealth(void *, void *, void *);
@@ -182,7 +155,7 @@ extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
 extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
-extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, WepEntry *, s32, f32, f32);
+extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
@@ -295,13 +268,13 @@ void Convoy_OnAiReset(GameObj *obj) {
 
     switch (s->kind) {
         case CONVOY_REBEL_TRANSPORT:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_A, 0, g_ConvoyGuns[s->kind].projSpeed, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_A, 0, g_ConvoyGuns[s->kind][3], 15.0f, 0.0f);
             break;
         case CONVOY_CARGO:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_B, 0, g_ConvoyGuns[s->kind].projSpeed, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_B, 0, g_ConvoyGuns[s->kind][3], 15.0f, 0.0f);
             break;
         case CONVOY_REBEL_COMBAT:
-            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_D, 0, g_ConvoyGuns[s->kind].projSpeed, 15.0f, 0.0f);
+            ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_D, 0, g_ConvoyGuns[s->kind][3], 15.0f, 0.0f);
             ai_set_weapon_slot(F5_PTR_GET(s->ai, void), cfg->gunPeriod, cfg->gunPause, cfg->gunShots, cfg->gunVariance, Convoy_AimGun_C, 1, g_convoy_gun_c_range, 15.0f, 0.0f);
             break;
     }
@@ -316,11 +289,11 @@ s32 Convoy_AimGun_A(GameObj *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, CraftActor)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind][3], val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->recoilTimer[0] = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind][3], spd);
         sndAddEmitter(NULL, obj, &obj->frame.vel, 18.0f, 0.5f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
@@ -335,11 +308,11 @@ s32 Convoy_AimGun_B(GameObj *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, CraftActor)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind][3], val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->recoilTimer[0] = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 2, &mat, g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind][3], spd);
         sndAddEmitter(NULL, obj, &obj->frame.vel, 18.0f, 0.4f, 0, 0x47, 0x6E, 0x28);
     }
     return 0;
@@ -357,13 +330,13 @@ s32 Convoy_AimGun_C(GameObj *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a_b", 1, &mat1, &mat2, 1);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, CraftActor)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params.projSpeed, val);
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat1, g_convoy_gun_c_params.projSpeed, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat0, g_convoy_gun_c_params[3], val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat1, g_convoy_gun_c_params[3], val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat0, (void *)1, &spd) == 1) {
         obj->recoilTimer[1] = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat0, &g_convoy_gun_c_params, 1, g_convoy_gun_c_params.projSpeed, spd);
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat1, &g_convoy_gun_c_params, 0, g_convoy_gun_c_params.projSpeed, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat0, g_convoy_gun_c_params, 1, g_convoy_gun_c_params[3], spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat1, g_convoy_gun_c_params, 0, g_convoy_gun_c_params[3], spd);
         sndAddEmitter(NULL, obj, &obj->frame.vel, 18.0f, 0.3f, 0, 0x1C, 0x78, 0x28);
     }
     return 0;
@@ -378,11 +351,11 @@ s32 Convoy_AimGun_D(GameObj *wrap) {
     hob_inst_get_hardpoint(F5_PTR_GET(obj->inst, void), "a", 0, &mat, 0, 0);
     val = *F5_PTR(f32, (u32)(g_Difficulty * 4) + F5_PTR_ADDR(F5_PTR_GET(obj->actor, CraftActor)) + 0xDC);
     if (val != 0.0f) {
-        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind].projSpeed, val);
+        ai_turn_toward_lead_target(F5_PTR_GET(obj->ai, void), &mat, g_ConvoyGuns[obj->kind][3], val);
     }
     if (ai_check_line_of_fire(F5_PTR_GET(obj->ai, void), &mat, NULL, &spd) == 1) {
         obj->recoilTimer[0] = 0.0f;
-        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, &g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind].projSpeed, spd);
+        ai_fire_projectile(F5_PTR_GET(obj->ai, void), 0, &mat, g_ConvoyGuns[obj->kind], 1, g_ConvoyGuns[obj->kind][3], spd);
         sndAddEmitter(NULL, obj, &obj->frame.vel, 19.0f, 0.5f, 0, 0x47, 0x78, 0x28);
     }
     return 0;
@@ -596,7 +569,7 @@ void Convoy_UpdateDrawFrames(ConvoyVars *convoy, f32 dt) {
     for (i = 0; i < 2; i++) {
         if (F5_PTR_GET(convoy->swivel[i], ModelNode) != NULL) {
             f32 *m = F5_PTR_GET(convoy->swivel[i], ModelNode)->local;
-            NodeAnimInfo *info = F5_PTR_GET(convoy->swivelInfo[i], NodeAnimInfo);
+            ModelNodeInfo *info = F5_PTR_GET(convoy->swivelInfo[i], ModelNodeInfo);
             hal_MtxIdentity(m);
             if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -609,16 +582,16 @@ void Convoy_UpdateDrawFrames(ConvoyVars *convoy, f32 dt) {
             }
             rot_matrix_angle_neg_call(m, convoy->yaw.f[i]);
             if ((info->flags & 9) == 9) {
-                vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+                vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
             } else if ((info->flags & 9) == 8) {
-                vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+                vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
             } else if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
             }
         }
         if (F5_PTR_GET(convoy->barrel[i], ModelNode) != NULL) {
             f32 *m = F5_PTR_GET(convoy->barrel[i], ModelNode)->local;
-            NodeAnimInfo *info = F5_PTR_GET(convoy->barrelInfo[i], NodeAnimInfo);
+            ModelNodeInfo *info = F5_PTR_GET(convoy->barrelInfo[i], ModelNodeInfo);
             hal_MtxIdentity(m);
             if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, -info->pivot.x, -info->pivot.y, -info->pivot.z);
@@ -632,9 +605,9 @@ void Convoy_UpdateDrawFrames(ConvoyVars *convoy, f32 dt) {
             vec3_add_inplace(m, 0.0f, 0.0f, -convoy->recoil[i] * g_ConvoyTurrets[convoy->kind].recoil_scale[i]);
             sincos_rotate_buffer_scaled(m, convoy->pitch.f[i]);
             if ((info->flags & 9) == 9) {
-                vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+                vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
             } else if ((info->flags & 9) == 8) {
-                vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+                vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
             } else if ((info->flags & 1) != 0) {
                 vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
             }
@@ -679,7 +652,7 @@ s32 Convoy_Handler(GameObj *obj, u16 msg, void *data) {
             ConvoyShadowInfo *si;
 
             F5_PTR_SET(convoy->actor, CraftActor, a);
-            switch (a->baseType) {
+            switch (a->hdr.baseType) {
                 case ACTORTYPE_REBEL_TRANSPORT:
                     convoy->kind = 0;
                     modelName = "reb_transport";
@@ -697,17 +670,17 @@ s32 Convoy_Handler(GameObj *obj, u16 msg, void *data) {
             }
             F5_PTR_SET(convoy->inst, ModelInst, hob_inst_create(modelName));
             F5_PTR_SET(F5_PTR_GET(convoy->inst, ModelInst)->lodDist, void, &g_convoy_lod_dist);
-            convoy->frame.pos.x = a->pos.x;
-            convoy->frame.pos.y = a->pos.y;
-            convoy->frame.pos.z = a->pos.z;
-            pose_set_euler(convoy, a->euler.x, a->euler.y, a->euler.z);
+            convoy->frame.pos.x = a->hdr.pos.x;
+            convoy->frame.pos.y = a->hdr.pos.y;
+            convoy->frame.pos.z = a->hdr.pos.z;
+            pose_set_euler(convoy, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
             convoy->frame.vel.x = convoy->frame.vel.y = convoy->frame.vel.z = 0.0f;
             inv = 1.0f / F5_PTR_GET(F5_PTR_GET(convoy->inst, ModelInst)->def, ModelDef)->boundingRadius;
             convoy->scale = inv * a->scale.x;
             hal_MtxSetScale(F5_PTR_GET(convoy->inst, ModelInst)->local, inv * a->scale.x, inv * a->scale.y, inv * a->scale.z);
-            sincos_rotate_buffer_scaled(F5_PTR_GET(convoy->inst, ModelInst)->local, a->euler.x);
-            rot_matrix_angle_neg_call(F5_PTR_GET(convoy->inst, ModelInst)->local, a->euler.y);
-            rot_matrix_angle_fill(F5_PTR_GET(convoy->inst, ModelInst)->local, a->euler.z);
+            sincos_rotate_buffer_scaled(F5_PTR_GET(convoy->inst, ModelInst)->local, a->hdr.euler.x);
+            rot_matrix_angle_neg_call(F5_PTR_GET(convoy->inst, ModelInst)->local, a->hdr.euler.y);
+            rot_matrix_angle_fill(F5_PTR_GET(convoy->inst, ModelInst)->local, a->hdr.euler.z);
             vec3_add_inplace(F5_PTR_GET(convoy->inst, ModelInst)->local, convoy->frame.pos.x, convoy->frame.pos.y, convoy->frame.pos.z);
             convoy->radius = F5_PTR_GET(F5_PTR_GET(convoy->inst, ModelInst)->def, ModelDef)->boundRadius * convoy->scale;
             F5_PTR_SET(obj->frame, void, convoy);

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: main/engine/fx/level_config (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 #include "rs_enums.h"
 
 enum LevelConfigFlag {
@@ -14,10 +15,6 @@ enum LevelConfigFlag {
 };
 
 typedef struct {
-    u8 bytes[4];
-} LevelRgbaBytes;
-
-typedef struct {
     s32 flags;
     u16 dlPoolAKb;
     u16 dlPoolBKb;
@@ -28,7 +25,7 @@ typedef struct {
     s32 skyStripFlags;
     f32 skyYOff;
     f32 skyYDiv;
-    LevelRgbaBytes skyZenithRgba;
+    Color4 skyZenithRgba;
     u8 skyHorizonR;
     u8 skyHorizonG;
     u8 skyHorizonB;
@@ -36,29 +33,30 @@ typedef struct {
 } LevelConfigEntry;
 
 typedef struct {
-    u8 levelId;
-    u8 pad_01[0xf];
-    s32 flags;
-    u8 pad_14[2];
-    u8 modeByte;
-    u8 pad_17[0xc];
-    u8 expansionPak;
-} GameInfoState;
-
-typedef struct {
-    u8 pad_0[0x12];
+    s32 useDefaultMode;
+    F5_PTR_CELL(void) entry;
+    s32 timerCb;
+    s32 timerMs;
+    u16 modeFlags;
     s16 screenWidth;
     s16 screenHeight;
     s16 borderHeight;
-    u8 pad_18[0x10];
+    u8 swapMode;
+    u8 tripleBuf;
+    u32 audioFreq;
+    u8 voiceNum;
+    u8 maxMusic;
+    u8 maxSfx;
+    u16 audioFlags;
     s32 extraPoolSize;
-    u8 pad_2c[4];
+    u32 xformStreamBlocks;
     s32 dlPoolA;
     s32 dlPoolC;
     s32 dlPoolB;
     s16 vtxCapA;
     s16 vtxCapB;
-    u8 pad_40[4];
+    u16 padTop;
+    u16 padBottom;
     s32 renderFlags;
 } LevelDisplayCfg;
 
@@ -70,13 +68,13 @@ extern u16 g_screen_height;
 
 s32 level_config_get_flag(u32 flagId);
 
-extern GameInfoState g_GameInfo;
+extern GameInfo g_GameInfo;
 
 void level_config_apply_display(void) {
 
-    g_default_display_cfg.dlPoolA = k_level_configs[g_GameInfo.levelId].dlPoolAKb << 10;
-    g_default_display_cfg.dlPoolB = k_level_configs[g_GameInfo.levelId].dlPoolBKb << 10;
-    g_default_display_cfg.dlPoolC = k_level_configs[g_GameInfo.levelId].dlPoolCKb << 10;
+    g_default_display_cfg.dlPoolA = k_level_configs[g_GameInfo.level].dlPoolAKb << 10;
+    g_default_display_cfg.dlPoolB = k_level_configs[g_GameInfo.level].dlPoolBKb << 10;
+    g_default_display_cfg.dlPoolC = k_level_configs[g_GameInfo.level].dlPoolCKb << 10;
     g_default_display_cfg.renderFlags = 0;
     if (g_GameInfo.flags & 1) {
         g_default_display_cfg.screenWidth = 400;
@@ -104,7 +102,7 @@ void level_config_apply_display(void) {
         g_default_display_cfg.dlPoolB -= 0xB400;
     }
     g_default_display_cfg.extraPoolSize = 0;
-    switch (g_GameInfo.levelId) {
+    switch (g_GameInfo.level) {
     case LEVEL_CORELLIA:
     case LEVEL_CONSTRUCTION_YARDS:
     case LEVEL_KESSEL_2:
@@ -119,42 +117,42 @@ s32 level_config_get_flag(u32 flagId) {
     switch (flagId) {
     case LEVELCFG_FLAG_LOW_SKY:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 1;
+            return k_level_configs[g_GameInfo.level].flags & 1;
         }
         return 0;
     case LEVELCFG_FLAG_HIRES_ATST:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 2;
+            return k_level_configs[g_GameInfo.level].flags & 2;
         }
         return 1;
     case LEVELCFG_FLAG_TERRAIN_DETAIL:
         if (g_GameInfo.expansionPak == 0) {
-            return k_level_configs[g_GameInfo.levelId].flags & 4;
+            return k_level_configs[g_GameInfo.level].flags & 4;
         }
         return 1;
     case LEVELCFG_FLAG_HIRES_EXPLOSION:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 0x20;
+            return k_level_configs[g_GameInfo.level].flags & 0x20;
         }
         return 1;
     case LEVELCFG_FLAG_LOWMEM_6:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 0x40;
+            return k_level_configs[g_GameInfo.level].flags & 0x40;
         }
         return 0;
     case LEVELCFG_FLAG_LOWMEM_WATER:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 0x80;
+            return k_level_configs[g_GameInfo.level].flags & 0x80;
         }
         return 0;
     case LEVELCFG_FLAG_LORES_PLATFORM:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 8;
+            return k_level_configs[g_GameInfo.level].flags & 8;
         }
         return 0;
     case LEVELCFG_FLAG_LORES_TURRET:
         if ((g_GameInfo.expansionPak == 0) && (g_InFrontend == 0)) {
-            return k_level_configs[g_GameInfo.levelId].flags & 0x10;
+            return k_level_configs[g_GameInfo.level].flags & 0x10;
         }
         return 0;
     default:
@@ -172,64 +170,64 @@ u16 Subtitles_LayoutHeight(void) {
 
 s32 Level_GetFarTerrainFlags(void) {
 
-    if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6 || g_GameInfo.levelId == 7)) {
+    if ((g_GameInfo.flags & 1) && (g_GameInfo.level == 13 || g_GameInfo.level == 6 || g_GameInfo.level == 7)) {
         return 0;
     }
-    return k_level_configs[g_GameInfo.levelId].terrainFlags;
+    return k_level_configs[g_GameInfo.level].terrainFlags;
 }
 
 s32 Level_GetNearTerrainFlags(void) {
 
-    if ((g_GameInfo.flags & 1) && (g_GameInfo.levelId == 13 || g_GameInfo.levelId == 6)) {
+    if ((g_GameInfo.flags & 1) && (g_GameInfo.level == 13 || g_GameInfo.level == 6)) {
         return 0;
     }
-    return k_level_configs[g_GameInfo.levelId].terrainFlags;
+    return k_level_configs[g_GameInfo.level].terrainFlags;
 }
 
 s32 Level_GetSkyDomeFlags(void) {
 
-    return k_level_configs[g_GameInfo.levelId].skyDomeFlags;
+    return k_level_configs[g_GameInfo.level].skyDomeFlags;
 }
 
 s32 Level_GetSkyStripFlags(void) {
 
-    return k_level_configs[g_GameInfo.levelId].skyStripFlags;
+    return k_level_configs[g_GameInfo.level].skyStripFlags;
 }
 
 f32 level_config_get_sky_y_off(void) {
 
-    return k_level_configs[g_GameInfo.levelId].skyYOff;
+    return k_level_configs[g_GameInfo.level].skyYOff;
 }
 
 f32 level_config_get_sky_y_div(void) {
 
-    return k_level_configs[g_GameInfo.levelId].skyYDiv;
+    return k_level_configs[g_GameInfo.level].skyYDiv;
 }
 
 void level_config_get_sky_horizon_rgb(u8 *outRgb) {
 
-    outRgb[0] = k_level_configs[g_GameInfo.levelId].skyHorizonR;
-    outRgb[1] = k_level_configs[g_GameInfo.levelId].skyHorizonG;
-    outRgb[2] = k_level_configs[g_GameInfo.levelId].skyHorizonB;
+    outRgb[0] = k_level_configs[g_GameInfo.level].skyHorizonR;
+    outRgb[1] = k_level_configs[g_GameInfo.level].skyHorizonG;
+    outRgb[2] = k_level_configs[g_GameInfo.level].skyHorizonB;
 }
 
-void level_config_get_sky_zenith_rgba(LevelRgbaBytes *outRgba) {
+void level_config_get_sky_zenith_rgba(Color4 *outRgba) {
 
-    *outRgba = k_level_configs[g_GameInfo.levelId].skyZenithRgba;
+    *outRgba = k_level_configs[g_GameInfo.level].skyZenithRgba;
 }
 
 s16 level_config_get_sky_skirt_height(void) {
 
-    return k_level_configs[g_GameInfo.levelId].skySkirtHeight;
+    return k_level_configs[g_GameInfo.level].skySkirtHeight;
 }
 
 s32 level_config_get_tile_cache_size(void) {
 
     if (g_GameInfo.expansionPak != 0) return 0x800;
-    if (g_GameInfo.levelId == 3) return 400;
-    if (g_GameInfo.levelId == 7) return 625;
-    if (g_GameInfo.levelId == 5) return 600;
-    if (g_GameInfo.levelId == 14) return 600;
+    if (g_GameInfo.level == 3) return 400;
+    if (g_GameInfo.level == 7) return 625;
+    if (g_GameInfo.level == 5) return 600;
+    if (g_GameInfo.level == 14) return 600;
     return 500;
 }
 
@@ -238,7 +236,7 @@ s32 level_config_get_extra_map_nodes(void) {
     if (g_GameInfo.expansionPak != 0) {
         return 2000;
     }
-    switch (g_GameInfo.levelId) {
+    switch (g_GameInfo.level) {
     case LEVEL_GERRARD_V:
     case LEVEL_KESSEL_2:
     case LEVEL_SULLUST:

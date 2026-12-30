@@ -8,16 +8,24 @@ typedef struct {
 
 typedef struct {
     ObjFrame frame;
-    u8 pad30[8];
+    F5_PTR_CELL(ModelInst) model;
+    F5_PTR_CELL(void) cfg;
     F5_PTR_CELL(void) ai;
-    u8 pad3C[0x18];
+    F5_PTR_CELL(ModelNode) part1;
+    F5_PTR_CELL(ModelNode) part2;
+    F5_PTR_CELL(ModelNodeInfo) part1_def;
+    F5_PTR_CELL(ModelNodeInfo) part2_def;
+    f32 bound_r;
+    f32 scale;
     f32 yaw;
     f32 pitch;
     f32 pivot_y;
     f32 turn_rate;
-    u8 pad64[8];
-    s32 snd_handle;
-    u8 pad70[0x40];
+    u16 g0;
+    u16 g1;
+    u16 g2;
+    u16 g3;
+    s32 sndEmitter[0x11];
     u8 snd_active;
 } TurretObj;
 
@@ -73,7 +81,7 @@ void RadarDish_UpdateMove(TurretObj *dish, f32 dt) {
         if (ang > 0.001f) {
             if (ang > 10.0f && dish->snd_active == 0) {
                 dish->snd_active = 1;
-                sndAddEmitterEx(&dish->snd_handle, &dish->frame.pos, &dish->frame.vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
+                sndAddEmitterEx(dish->sndEmitter, &dish->frame.pos, &dish->frame.vel, 8.0f, 0.1f, 7, 0x4A, 1, 0x64, 0x28);
             }
             max_ang = dish->turn_rate * (dt * 30.0f);
             if (ang > max_ang) {
@@ -112,7 +120,7 @@ void RadarDish_UpdateMove(TurretObj *dish, f32 dt) {
         } else {
             if (dish->snd_active == 1) {
                 dish->snd_active = 0;
-                _sndRemoveEmitter(&dish->snd_handle);
+                _sndRemoveEmitter(dish->sndEmitter);
             }
         }
     } else {

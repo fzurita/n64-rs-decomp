@@ -1,41 +1,44 @@
 /* Merged Pure-C TU: ovl0/fx/level_objects (44 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
-#include "rs_math.h"
+#include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 
 typedef void (*LevelVoidFn)(void);
 typedef void (*LevelUpdateFn)(f32);
-typedef struct {
-    F5_FPTR_CELL(LevelVoidFn) fn;
-    u8 pad[0x0C];
-} FnEntry;
 typedef struct {
     F5_FPTR_CELL(LevelVoidFn) init;
     F5_FPTR_CELL(LevelVoidFn) start;
     F5_FPTR_CELL(LevelVoidFn) end;
     F5_FPTR_CELL(LevelUpdateFn) update;
 } LevelFuncs;
-typedef struct { u16 sourceId; u16 targetId; s16 shotType; u16 damage; s32 hitPos; u8 pad[4]; } MsgDmg;
 typedef struct { u16 queryId; s16 type; s32 health; } MsgHealth;
 typedef struct {
-    u16 baseType;
-    u8 pad2[4];
-    u16 objId;
-    u8 pad8[0x64];
-    s32 health[1];
-    s32 evt0;
-    s32 evt1;
-    s32 evt2;
-    s32 evt3;
-    s32 evt4;
-    s32 evt5;
-} ObjRef;
-typedef struct { u8 pad[6]; u16 objId; u8 pad8[0x64]; s32 health[1]; } ObjBase;
+    LevelActor base;
+    u8 pad28[0x44];
+    union {
+        s32 health[4];
+        struct {
+            s32 health0;
+            s32 evt0;
+            s32 evt1;
+            s32 evt2;
+            s32 evt3;
+            s32 evt4;
+            s32 evt5;
+        } flagEvt;
+    } u;
+} MissionActor;
 typedef struct { u8 pad[0x4C]; f32 pathStart; f32 pathSpeed; u8 pad2[0xBE]; u8 pathState; } AiActor;
-typedef struct { u8 pad[0x10]; F5_PTR_CELL(AiActor) ai; u8 pad14[2]; u16 id; } ObjWrap;
-typedef struct { u8 pad[5]; u8 bonusBits; u8 objectiveBits; } MissionGameState;
+typedef struct {
+    u8 lives;
+    u8 rank;
+    u8 secondaryType;
+    u8 secondaryAmmo;
+    u8 status;
+    u8 bonusBits;
+    u8 objectiveBits;
+} MissionGameState;
 typedef struct { s32 side; f32 speed; s32 reserved; f32 accel; s8 flags; u8 pad[7]; s8 kind; u8 pad2[7]; } Msg20;
-typedef struct { u8 pad[2]; u8 noHealth; u8 pad3[3]; u16 objId; u8 pad8[0x64]; s32 health[4]; } ActorHealthRef;
 
 extern s32 g_CurrentLevelId;
 extern s32 g_Difficulty;
@@ -70,7 +73,7 @@ extern f32 ai_get_hp_percent(void *);
 extern void SongMgr_QueueBoxSong(const char *, s32);
 extern void SongMgr_ForceBoxSong(const char *, s32);
 extern void SongMgr_PlayJingle(s32);
-extern ObjWrap *Obj_Get(u16);
+extern GameObj *Obj_Get(u16);
 extern void *Actor_Find(const void *);
 extern void Speech_Queue(s32, u8, f32, s16);
 
@@ -94,20 +97,20 @@ void Level_CallUpdate(f32 dt) {
 
 s32 Script_DamageActor(const char *actorName, s32 damage) {
     s32 res = 0;
-    ObjBase *obj = Actor_Find(actorName);
+    MissionActor *obj = Actor_Find(actorName);
     if (obj != NULL) {
-        if (obj->objId != 0xFFFF) {
-            MsgDmg dmg;
-            ObjWrap *w;
-            dmg.shotType = 7;
+        if (obj->base.objId != 0xFFFF) {
+            HitMsg dmg;
+            GameObj *w;
+            dmg.type = 7;
             dmg.sourceId = 0xFFFF;
-            dmg.targetId = 0xFFFF;
+            dmg.shooterId = 0xFFFF;
             dmg.damage = (damage <= 0xFFFF) ? (u16)damage : 0xFFFF;
-            dmg.hitPos = 0;
-            actor_send_msg(obj->objId, 5, &dmg);
-            w = Obj_Get(obj->objId);
+            F5_PTR_SET(dmg.pos, void, NULL);
+            actor_send_msg(obj->base.objId, 5, &dmg);
+            w = Obj_Get(obj->base.objId);
             if (F5_PTR_GET(w->ai, AiActor) != NULL) {
-                res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->objId)->ai, AiActor));
+                res = ai_get_hp(F5_PTR_GET(Obj_Get(obj->base.objId)->ai, AiActor));
             } else {
                 MsgHealth h;
                 h.queryId = 0xFFFF;
@@ -116,15 +119,15 @@ s32 Script_DamageActor(const char *actorName, s32 damage) {
                 if (h.type != -1) {
                     res = h.health;
                 } else {
-                    res = *(obj->health + g_Difficulty);
+                    res = *(obj->u.health + g_Difficulty);
                 }
             }
         } else {
-            ObjRef *a = F5_PTR(ObjRef, F5_PTR_ADDR(obj) | ((F5_PTR_ADDR(obj) << 1) & 1U));
-            *(a->health + g_Difficulty) -= damage;
-            res = *(a->health + g_Difficulty);
-            if (a->baseType == 0x14) {
-                Actor_ApplyFlags(a->evt2, a->evt3, a->evt0, a->evt1, a->evt4, a->evt5);
+            MissionActor *a = F5_PTR(MissionActor, F5_PTR_ADDR(obj) | ((F5_PTR_ADDR(obj) << 1) & 1U));
+            *(a->u.health + g_Difficulty) -= damage;
+            res = *(a->u.health + g_Difficulty);
+            if (a->base.baseType == 0x14) {
+                Actor_ApplyFlags(a->u.flagEvt.evt2, a->u.flagEvt.evt3, a->u.flagEvt.evt0, a->u.flagEvt.evt1, a->u.flagEvt.evt4, a->u.flagEvt.evt5);
             }
         }
     }
@@ -282,14 +285,14 @@ void Script_PlayCutscene(const char *cameraName) {
 }
 
 f32 Script_DistanceToActor(void *actorName) {
-    ObjBase *p;
+    MissionActor *p;
     Vec3f *a;
     Vec3f *b;
     Vec3f d;
 
     p = Actor_Find(actorName);
-    if (p != NULL && p->objId != 0xFFFF) {
-        a = Obj_GetFrame(p->objId);
+    if (p != NULL && p->base.objId != 0xFFFF) {
+        a = Obj_GetFrame(p->base.objId);
         b = Obj_GetFrame((u16)Player_GetObjId(0));
         d.x = a->x - b->x;
         d.y = a->y - b->y;
@@ -305,14 +308,14 @@ f32 Script_GetPlayerHeight(void) {
 
 void Script_SendToActor(const char *actorName, f32 paramA, s8 paramB, f32 paramC) {
     Msg20 msg;
-    ObjBase *obj = Actor_Find(actorName);
-    if (obj != NULL && obj->objId != 0xFFFF) {
+    MissionActor *obj = Actor_Find(actorName);
+    if (obj != NULL && obj->base.objId != 0xFFFF) {
         msg.kind = 5;
         msg.speed = paramA;
         msg.reserved = 0;
         msg.accel = paramC;
         msg.flags = paramB;
-        actor_send_msg(obj->objId, 9, &msg);
+        actor_send_msg(obj->base.objId, 9, &msg);
     }
 }
 
@@ -320,14 +323,14 @@ s32 Script_ActorFollowPathA(s32 actorNameAddr, s32 pathNameAddr) {
     f32 pathSpeed;
     f32 pathStart;
     AiActor *ai;
-    ObjBase *pathObj;
-    ObjBase *actorObj;
+    MissionActor *pathObj;
+    MissionActor *actorObj;
 
     actorObj = Actor_Find(F5_PTR(const void, actorNameAddr));
-    if (actorObj != NULL && actorObj->objId != 0xFFFF) {
+    if (actorObj != NULL && actorObj->base.objId != 0xFFFF) {
         pathObj = Actor_Find(F5_PTR(const void, pathNameAddr));
         if (pathObj != NULL) {
-            ai = F5_PTR_GET(Obj_Get(actorObj->objId)->ai, AiActor);
+            ai = F5_PTR_GET(Obj_Get(actorObj->base.objId)->ai, AiActor);
             if (ai != NULL) {
                 if (ai->pathState == 1) {
                     pathStart = ai->pathStart;
@@ -344,11 +347,11 @@ s32 Script_ActorFollowPathA(s32 actorNameAddr, s32 pathNameAddr) {
 }
 
 s32 Script_ActorFollowPathB(const char *actorName, const char *pathName) {
-    ObjBase *a = Actor_Find(actorName);
-    if (a != NULL && a->objId != 0xFFFF) {
-        ObjBase *b = Actor_Find(pathName);
+    MissionActor *a = Actor_Find(actorName);
+    if (a != NULL && a->base.objId != 0xFFFF) {
+        MissionActor *b = Actor_Find(pathName);
         if (b != NULL) {
-            AiActor *p = F5_PTR_GET(Obj_Get(a->objId)->ai, AiActor);
+            AiActor *p = F5_PTR_GET(Obj_Get(a->base.objId)->ai, AiActor);
             if (p != NULL && p->pathState == 1) {
                 f32 t = p->pathStart;
                 f32 s = p->pathSpeed;
@@ -361,32 +364,32 @@ s32 Script_ActorFollowPathB(const char *actorName, const char *pathName) {
 
 s32 Script_GetActorHealth(const char *actorName) {
     MsgHealth msg;
-    ActorHealthRef *obj = Actor_Find(actorName);
+    MissionActor *obj = Actor_Find(actorName);
     if (obj != NULL) {
-        if (obj->objId != 0xFFFF) {
-            void *ai = F5_PTR_GET(Obj_Get(obj->objId)->ai, AiActor);
+        if (obj->base.objId != 0xFFFF) {
+            void *ai = F5_PTR_GET(Obj_Get(obj->base.objId)->ai, AiActor);
             if (ai != NULL) {
                 return ai_get_hp(ai);
             }
             msg.queryId = 0xFFFF;
             msg.type = -1;
-            actor_send_msg(obj->objId, 0xB, &msg);
+            actor_send_msg(obj->base.objId, 0xB, &msg);
             if (msg.type != -1) {
                 return msg.health;
             }
             return 0x7FFFFFFF;
         }
-        if (obj->noHealth == 0) {
-            return *(obj->health + g_Difficulty);
+        if (obj->base.noHealth == 0) {
+            return *(obj->u.health + g_Difficulty);
         }
     }
     return 0x7FFFFFFF;
 }
 
 f32 Script_GetActorAiValue(s32 actorNameAddr) {
-    ObjBase *p = Actor_Find(F5_PTR(const void, actorNameAddr));
-    if (p != NULL && p->objId != 0xFFFF) {
-        void *ai = F5_PTR_GET(Obj_Get(p->objId)->ai, AiActor);
+    MissionActor *p = Actor_Find(F5_PTR(const void, actorNameAddr));
+    if (p != NULL && p->base.objId != 0xFFFF) {
+        void *ai = F5_PTR_GET(Obj_Get(p->base.objId)->ai, AiActor);
         if (ai != NULL) {
             return ai_get_hp_percent(ai);
         }
@@ -396,11 +399,11 @@ f32 Script_GetActorAiValue(s32 actorNameAddr) {
 
 void Script_SetActorMode(const char *actorName, s32 mode) {
     Msg20 msg;
-    ObjBase *obj = Actor_Find(actorName);
-    if (obj != NULL && obj->objId != 0xFFFF && mode >= 0 && mode < 3) {
+    MissionActor *obj = Actor_Find(actorName);
+    if (obj != NULL && obj->base.objId != 0xFFFF && mode >= 0 && mode < 3) {
         msg.kind = 8;
         msg.side = mode;
-        actor_send_msg(obj->objId, 9, &msg);
+        actor_send_msg(obj->base.objId, 9, &msg);
     }
 }
 

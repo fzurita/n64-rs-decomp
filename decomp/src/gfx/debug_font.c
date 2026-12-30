@@ -2,6 +2,7 @@
 #include "f5_main_ext_types.h"
 #include "f5_main_types.h"
 #include "types.h"
+#include "rs_types.h"
 #include "f5_gbi.h"
 
 typedef struct {
@@ -12,16 +13,6 @@ typedef struct {
     u16 flags;
     u16 texIdx;
 } MatSlot;
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 ch;
-} DbgChar;
-typedef struct {
-    u16 x;
-    u16 y;
-    u8 ch;
-} DbgCharSlot;
 typedef struct 
 {
   u8 fmt;
@@ -36,67 +27,12 @@ typedef struct
 {
   u32 w[3];
 } Vec3W;
-typedef struct 
-{
-  u8 pad0[0x14];
-  Vec3W v;
-  u8 pad20[8];
-} MatDesc;
-typedef struct 
-{
-  F5_PTR_CELL(void) pixels;
-  u8 pad4[0x1C];
-  F5_PTR_CELL(void) pal;
-  F5_PTR_CELL(void) name;
-  u16 w;
-  u16 h;
-  u8 mipCount;
-  u16 flags;
-  u8 keyR;
-  u8 keyG;
-  u8 keyB;
-  u8 pad33[5];
-} TexDesc;
 typedef struct DbgFontChar
 {
     s16 x;
     s16 y;
     u8 ch;
 } DbgFontChar;
-typedef struct DbgFontAsset
-{
-    u32 flags;
-    u32 pad_04;
-    u16 tile_w;
-    u16 tile_h;
-    u8 pad_0c[4];
-    u8 palette[0x30];
-    u8 pixels[1];
-} DbgFontAsset;
-typedef struct TexMatSlot
-{
-    u16 flags;
-    u16 inst_idx;
-} TexMatSlot;
-typedef struct TexRelayDesc
-{
-    F5_PTR_CELL(void) pixels;
-    F5_PTR_CELL(void) aux_pixels;
-    u32 pad_08;
-    u8 pad_0c[0xC];
-    u32 pad_18;
-    u8 pad_1c[0x4];
-    F5_PTR_CELL(void) palette;
-    F5_PTR_CELL(const char) name_ptr;
-    u16 tile_w;
-    u16 tile_h;
-    s8 mips;
-    u8 fmt;
-    s32 flags;
-    F5ColorRGBA color;
-    u8 pad_38[0x4];
-    s32 ref_count;
-} TexRelayDesc;
 
 extern F5_PTR_CELL(char) g_dbg_font_charset;
 extern F5_PTR_CELL(GfxCmd) dl_capacity_watermark;
@@ -123,11 +59,10 @@ extern FontImg *heap_alloc(u32, u16);
 extern s32 drive_ring_post_open(s32, void *, s32, const char *, u16);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern unsigned short gsys_UnloadResource(s32, s32);
-extern u16 hal_MaterialCreateAuto(MatDesc *, TexDesc *, s32);
+extern u16 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, s32);
 extern void heap_free(void *);
 extern void drive_ring_post_close(s32 fd);
 extern s32 drive_mount_release(s32);
-extern u16 tex_desc_relay(TexRelayArg *relay, TexRelayDesc *desc);
 extern __inline__ void dbg_putchar_inline(s16 x, s16 y, u8 ch);
 void debug_font_puts(u8 *str);
 void debug_font_set_cursor(s32 col, s32 row);
@@ -234,8 +169,8 @@ void debug_font_puts(u8 *s) {
 
 void debug_font_init(s32 threadId)
 {
-  MatDesc mat;
-  TexDesc tex;
+  HalMaterial mat;
+  HalTexInfo tex;
   s32 drive;
   u16 height;
   u32 sz;
@@ -253,18 +188,18 @@ void debug_font_init(s32 threadId)
     fd = drive_ring_post_open(threadId, (void *) 0, drive, k_str_dbg_font, 0);
     drive_ring_post_read(threadId, (void *) 0, fd, 0, sz, buf);
     gsys_UnloadResource(threadId, fd);
-    F5_PTR_SET(tex.pixels, void, buf->pixels);
-    F5_PTR_SET(tex.pal, void, buf->pal);
-    F5_PTR_SET(tex.name, void, (void *) k_str_dbg_fonttex);
-    tex.w = buf->w;
+    F5_PTR_SET(tex.mip[0], void, buf->pixels);
+    F5_PTR_SET(tex.palette, void, buf->pal);
+    F5_PTR_SET(tex.name, char, (char *) k_str_dbg_fonttex);
+    tex.width = buf->w;
     height = buf->h;
     tex.mipCount = 1;
-    tex.h = height;
+    tex.height = height;
     tex.flags = buf->fmt | 0x4000;
-    tex.keyR = 0;
-    tex.keyG = 0;
-    tex.keyB = 0;
-    mat.v = k_str_dbg_fontmat;
+    ((u8 *)&tex.colourKey)[0] = 0;
+    ((u8 *)&tex.colourKey)[1] = 0;
+    ((u8 *)&tex.colourKey)[2] = 0;
+    *(Vec3W *)mat.name = k_str_dbg_fontmat;
     g_boot_texmat_slot_index = hal_MaterialCreateAuto(&mat, &tex, 1);
     heap_free(buf);
     drive_mount_release(drive);

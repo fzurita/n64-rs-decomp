@@ -1,27 +1,14 @@
 /* Merged Pure-C TU: main/engine/fx/frame_timer (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
-
-#include "rs_math.h"
-typedef struct {
-    f32 m[3][4];
-} HalMatrix;
-typedef struct {
-    f32 m[4][3];
-} Mat43;
-typedef struct {
-    u8 pad_0x00[0x24];
-    f32 nearPlane;
-    u8 pad_0x28[4];
-    Mat43 viewMtx;
-} FrustumView;
+#include "rs_types.h"
 
 extern Vec3 k_bbox_corner_signs[8];
 extern u8 k_bbox_edge_indices[12][2];
 
 extern f32 math_scalar_util(f32);
-extern void rot_matrix_angle_fill_b(HalMatrix *, f32);
+extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void hal_MtxMul(Mat43 *, Mat43 *, Mat43 *);
+extern void hal_MtxMul(void *, void *, void *);
 extern f64 fabs(f64);
 extern void hal_SplineEval(void *, f32, void *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
@@ -31,7 +18,7 @@ void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *an
     Vec3f p1;
     Vec3f dir;
     Vec3f v;
-    HalMatrix rot;
+    Mat3x4 rot;
     f32 prevYaw;
     f32 turn;
 
@@ -84,13 +71,13 @@ void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *an
     turn = angles->z + turn * smooth; angles->z = turn * 0.9375f;
 }
 
-u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth, s32 unused) {
+u32 Frustum_TestBox(HalView *view, Mat3x4 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 skipDepth, s32 unused) {
     Vec3 corners[8];
     Vec3 proj;
-    Mat43 mv;
+    Mat3x4 mv;
     u8 i;
 
-    hal_MtxMul(&view->viewMtx, mtx, &mv);
+    hal_MtxMul(view->matrix, mtx, &mv);
 
     for (i = 0; i < 8; i++) {
         corners[i].x = (k_bbox_corner_signs[i].x < 0.0f) ? minPt->x : maxPt->x;
@@ -104,7 +91,7 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
             proj.x = corners[i].x * (1.0f / corners[i].z);
             proj.y = corners[i].y * (1.0f / corners[i].z);
             proj.z = corners[i].z * (1.0f / corners[i].z);
-            if (proj.z > view->nearPlane && fabs((f64)proj.x) < 1.0 && fabs((f64)proj.y) < 1.0) {
+            if (proj.z > view->zNear && fabs((f64)proj.x) < 1.0 && fabs((f64)proj.y) < 1.0) {
                 return 1;
             }
         }
@@ -118,7 +105,7 @@ u32 Frustum_TestBox(FrustumView *view, Mat43 *mtx, Vec3 *minPt, Vec3 *maxPt, u8 
         Vec3 *p0 = &corners[k_bbox_edge_indices[i][0]];
         Vec3 *p1;
 
-        if (p0->z <= view->nearPlane && corners[k_bbox_edge_indices[i][1]].z <= view->nearPlane) {
+        if (p0->z <= view->zNear && corners[k_bbox_edge_indices[i][1]].z <= view->zNear) {
             continue;
         }
         if (p0->x < -p0->z) c0 |= 1;

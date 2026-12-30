@@ -29,10 +29,6 @@ typedef struct {
     f32 m[16];
 } Matrix4x4;
 typedef struct {
-    Mat3x4 m;
-    u8 pad30[0x2A0 - 0x30];
-} OrientSlot;
-typedef struct {
     u16 flags;
     u16 camType;
     u16 mode;
@@ -45,10 +41,8 @@ typedef struct {
     u8 padDC[0x3E0 - 0xDC];
 } CamState;
 typedef struct {
-    u16 type;
-    u8 pad2[0x0E];
-    Vec3f pos;
-    u8 pad1C[0x60 - 0x1C];
+    LevelActor hdr;
+    u8 pad28[0x60 - 0x28];
     s32 flagIdx;
     s32 counterIdx;
     s32 counterMin;
@@ -58,9 +52,7 @@ typedef struct {
     F5_PTR_CELL(F5Ptr32) items;
 } NodeList;
 typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f rot;
+    LevelActor hdr;
     u8 pad28[0x84 - 0x28];
     f32 min_y;
     f32 max_y;
@@ -75,24 +67,14 @@ typedef struct {
     f32 max_z;
 } WorldBounds;
 typedef struct {
-    Vec3f euler;
-    u8 padC[0x2A0 - 0xC];
-} Vec3fSlot;
-typedef struct {
     u8 pad[0x18];
     s8 eventId;
     u8 pad2[7];
 } Msg20;
-typedef struct {
-    s32 i;
-} S32Cell;
-typedef struct {
-    u8 pad0[0x1A4];
-    Vec3f normal[2];
-    u8 valid;
-} CraftGroundOverlay;
 
 #define GAMEINFO_CTRL_FLAGS(idx) (((GameInfo *)((u8 *)&g_GameInfo + (idx) * 4))->cheatFlags)
+#define PLAYER_ORIENT(idx) ((Mat3x4 *)((u8 *)g_Players[0].craft.orient + (idx) * sizeof(PlayerEntry)))
+#define PLAYER_EULER(idx)  ((Vec3f *)((u8 *)g_Players[0].craft.eulerCopy + (idx) * sizeof(PlayerEntry)))
 
 extern u16 g_craft_rumble_duration[];
 extern u16 g_craft_rumble_step_count[];
@@ -124,7 +106,6 @@ extern u8 g_ScriptFlags[];
 extern WorldBounds world_hmap;
 extern s32 g_LoopFlags;
 extern CamState g_TrackCameraDeath[];
-extern Vec3fSlot g_PlayerEulerAngles[];
 extern s32 g_LoopEvents;
 extern u8 g_CurPlayer;
 extern u8 g_PlayerDying;
@@ -155,7 +136,7 @@ extern void rot_matrix_angle_neg_call(void *, f32);
 extern void rot_matrix_angle_fill(void *, f32);
 extern void *Obj_Get(u16);
 extern SpawnNode *Actor_Find(void *);
-extern void matrix_scatter_copy_orthonormalize(Vec3f *, OrientSlot *);
+extern void matrix_scatter_copy_orthonormalize(Vec3f *, void *);
 extern void actor_entry_clear_dead(void *);
 extern void Camera_StartExplodeView(CraftVars *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
@@ -182,7 +163,6 @@ extern void fx_predict_position(void *, void *, void *, f32);
 extern void Cockpit_HitShake(void *, Vec3f *, f32);
 extern void SongMgr_Stub2(s32, s32);
 
-extern OrientSlot g_PlayerOrientMtx[];
 extern void Vec_SafeNormalize(Vec3f *);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
@@ -254,7 +234,7 @@ void Craft_SteerInBounds(CraftVars *craft, f32 dt) {
     Vec3f v1;
     Vec3f v2;
     Vec3f *pos;
-    OrientSlot *slot;
+    Mat3x4 *orient;
     f32 dist;
     f32 dot;
     f32 ang;
@@ -275,10 +255,10 @@ void Craft_SteerInBounds(CraftVars *craft, f32 dt) {
         dist = pos->z - g_LevelMaxZ;
     }
 
-    slot = &g_PlayerOrientMtx[craft->player];
-    v1.x = slot->m.m[0];
-    v1.y = slot->m.m[3];
-    v1.z = slot->m.m[6];
+    orient = PLAYER_ORIENT(craft->player);
+    v1.x = orient->m[0];
+    v1.y = orient->m[3];
+    v1.z = orient->m[6];
 
     v2.x = 0.0f;
     v2.z = 0.0f;
@@ -624,61 +604,61 @@ flying_alt:
             } else {
                 t = 1.0f;
             }
-            if (((CraftGroundOverlay *)cv)->valid != 0) {
+            if (cv->groundNormalValid != 0) {
                 u32 i;
                 for (i = 0; i < 2; i++) {
-                    if (((CraftGroundOverlay *)cv)->normal[i].x < ground[i].normal.x) {
-                        ((CraftGroundOverlay *)cv)->normal[i].x += dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].x > ground[i].normal.x) {
-                            ((CraftGroundOverlay *)cv)->normal[i].x = ground[i].normal.x;
+                    if (cv->groundNormal[i].x < ground[i].normal.x) {
+                        cv->groundNormal[i].x += dt * 0.5f;
+                        if (cv->groundNormal[i].x > ground[i].normal.x) {
+                            cv->groundNormal[i].x = ground[i].normal.x;
                         }
-                    } else if (((CraftGroundOverlay *)cv)->normal[i].x > ground[i].normal.x) {
-                        ((CraftGroundOverlay *)cv)->normal[i].x -= dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].x < ground[i].normal.x) {
-                            ((CraftGroundOverlay *)cv)->normal[i].x = ground[i].normal.x;
-                        }
-                    }
-                    if (((CraftGroundOverlay *)cv)->normal[i].y < ground[i].normal.y) {
-                        ((CraftGroundOverlay *)cv)->normal[i].y += dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].y > ground[i].normal.y) {
-                            ((CraftGroundOverlay *)cv)->normal[i].y = ground[i].normal.y;
-                        }
-                    } else if (((CraftGroundOverlay *)cv)->normal[i].y > ground[i].normal.y) {
-                        ((CraftGroundOverlay *)cv)->normal[i].y -= dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].y < ground[i].normal.y) {
-                            ((CraftGroundOverlay *)cv)->normal[i].y = ground[i].normal.y;
+                    } else if (cv->groundNormal[i].x > ground[i].normal.x) {
+                        cv->groundNormal[i].x -= dt * 0.5f;
+                        if (cv->groundNormal[i].x < ground[i].normal.x) {
+                            cv->groundNormal[i].x = ground[i].normal.x;
                         }
                     }
-                    if (((CraftGroundOverlay *)cv)->normal[i].z < ground[i].normal.z) {
-                        ((CraftGroundOverlay *)cv)->normal[i].z += dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].z > ground[i].normal.z) {
-                            ((CraftGroundOverlay *)cv)->normal[i].z = ground[i].normal.z;
+                    if (cv->groundNormal[i].y < ground[i].normal.y) {
+                        cv->groundNormal[i].y += dt * 0.5f;
+                        if (cv->groundNormal[i].y > ground[i].normal.y) {
+                            cv->groundNormal[i].y = ground[i].normal.y;
                         }
-                    } else if (((CraftGroundOverlay *)cv)->normal[i].z > ground[i].normal.z) {
-                        ((CraftGroundOverlay *)cv)->normal[i].z -= dt * 0.5f;
-                        if (((CraftGroundOverlay *)cv)->normal[i].z < ground[i].normal.z) {
-                            ((CraftGroundOverlay *)cv)->normal[i].z = ground[i].normal.z;
+                    } else if (cv->groundNormal[i].y > ground[i].normal.y) {
+                        cv->groundNormal[i].y -= dt * 0.5f;
+                        if (cv->groundNormal[i].y < ground[i].normal.y) {
+                            cv->groundNormal[i].y = ground[i].normal.y;
                         }
                     }
-                    hal_VecNormalize(&((CraftGroundOverlay *)cv)->normal[i]);
+                    if (cv->groundNormal[i].z < ground[i].normal.z) {
+                        cv->groundNormal[i].z += dt * 0.5f;
+                        if (cv->groundNormal[i].z > ground[i].normal.z) {
+                            cv->groundNormal[i].z = ground[i].normal.z;
+                        }
+                    } else if (cv->groundNormal[i].z > ground[i].normal.z) {
+                        cv->groundNormal[i].z -= dt * 0.5f;
+                        if (cv->groundNormal[i].z < ground[i].normal.z) {
+                            cv->groundNormal[i].z = ground[i].normal.z;
+                        }
+                    }
+                    hal_VecNormalize(&cv->groundNormal[i]);
                 }
             } else {
-                ((CraftGroundOverlay *)cv)->normal[0] = ground[0].normal;
-                ((CraftGroundOverlay *)cv)->normal[1] = ground[1].normal;
-                ((CraftGroundOverlay *)cv)->valid = 1;
+                cv->groundNormal[0] = ground[0].normal;
+                cv->groundNormal[1] = ground[1].normal;
+                cv->groundNormalValid = 1;
             }
             {
                 f32 fwdZ;
                 oldFwd.x = __sinf(*yaw * -0.01745329238474369f);
                 oldFwd.y = 0.0f;
                 oldFwd.z = __cosf(*yaw * -0.01745329238474369f);
-                gp[0] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[0], &oldFwd)) * 57.2957763671875f;
-                gp[1] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[1], &oldFwd)) * 57.2957763671875f;
+                gp[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gp[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
                 fwdZ = oldFwd.z;
                 oldFwd.z = -oldFwd.x;
                 oldFwd.x = fwdZ;
-                gr[0] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[0], &oldFwd)) * 57.2957763671875f;
-                gr[1] = -math_scalar_util(three_component_dot_product(&((CraftGroundOverlay *)cv)->normal[1], &oldFwd)) * 57.2957763671875f;
+                gr[0] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[0], &oldFwd)) * 57.2957763671875f;
+                gr[1] = -math_scalar_util(three_component_dot_product(&cv->groundNormal[1], &oldFwd)) * 57.2957763671875f;
                 gp[0] = gp[0] * 0.6f + gp[1] * 0.4f;
                 gr[0] = -(gr[0] * 0.6f + gr[1] * 0.4f);
             }
@@ -794,12 +774,12 @@ CheckpointNode *Craft_FindCheckpoint(Vec3f *pos) {
 
     for (i = 0; i < F5_PTR_GET(g_TrigGrid, NodeList)->count; i++) {
         node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, NodeList)->items, F5Ptr32), i, CheckpointNode);
-        if (node->type == 2) {
+        if (node->hdr.baseType == 2) {
             if ((node->flagIdx == 0 || g_ScriptFlags[node->flagIdx - 1] != 0) &&
                 (node->counterIdx == 0 || g_GameCounters[node->counterIdx - 1] >= node->counterMin)) {
-                diff.x = pos->x - node->pos.x;
-                diff.y = pos->y - node->pos.y;
-                diff.z = pos->z - node->pos.z;
+                diff.x = pos->x - node->hdr.pos.x;
+                diff.y = pos->y - node->hdr.pos.y;
+                diff.z = pos->z - node->hdr.pos.z;
                 d = vec3_length(&diff);
                 if (d < best_dist) {
                     best_dist = d;
@@ -818,10 +798,10 @@ void Craft_PlaceAtStart(CraftVars *craft, Vec3f *checkpointPos) {
     if (checkpointPos == NULL || (node = (SpawnNode *)Craft_FindCheckpoint(checkpointPos)) == NULL) {
         SpawnNode *node2 = Actor_Find("player_StartPosition");
         if (node2 != NULL) {
-            craft->pos.x = node2->pos.x;
-            craft->pos.y = node2->pos.y;
-            craft->pos.z = node2->pos.z;
-            rot = node2->rot;
+            craft->pos.x = node2->hdr.pos.x;
+            craft->pos.y = node2->hdr.pos.y;
+            craft->pos.z = node2->hdr.pos.z;
+            rot = node2->hdr.euler;
             g_LevelMinX = world_hmap.min_x + node2->margin;
             g_LevelMaxX = world_hmap.max_x - node2->margin;
             g_LevelMinZ = world_hmap.min_z + node2->margin;
@@ -848,20 +828,20 @@ void Craft_PlaceAtStart(CraftVars *craft, Vec3f *checkpointPos) {
             g_CraftMaxY = 15.0f;
         }
     } else {
-        craft->pos.x = node->pos.x;
-        craft->pos.y = node->pos.y;
-        craft->pos.z = node->pos.z;
-        rot = node->rot;
+        craft->pos.x = node->hdr.pos.x;
+        craft->pos.y = node->hdr.pos.y;
+        craft->pos.z = node->hdr.pos.z;
+        rot = node->hdr.euler;
     }
-    mtx33_from_euler_deg(&g_PlayerOrientMtx[craft->player], 0.0f, 0.0f, 0.0f);
-    sincos_rotate_buffer_scaled(&g_PlayerOrientMtx[craft->player], rot.x);
-    rot_matrix_angle_neg_call(&g_PlayerOrientMtx[craft->player], rot.y);
-    rot_matrix_angle_fill(&g_PlayerOrientMtx[craft->player], rot.z);
-    g_PlayerOrientMtx[craft->player].m.m[9] = craft->pos.x;
-    g_PlayerOrientMtx[craft->player].m.m[10] = craft->pos.y;
-    g_PlayerOrientMtx[craft->player].m.m[11] = craft->pos.z;
-    matrix_scatter_copy_orthonormalize(&craft->pos, &g_PlayerOrientMtx[craft->player]);
-    mtx43_decompose_pos_euler(&g_PlayerOrientMtx[craft->player], &rot, &craft->yaw);
+    mtx33_from_euler_deg(PLAYER_ORIENT(craft->player), 0.0f, 0.0f, 0.0f);
+    sincos_rotate_buffer_scaled(PLAYER_ORIENT(craft->player), rot.x);
+    rot_matrix_angle_neg_call(PLAYER_ORIENT(craft->player), rot.y);
+    rot_matrix_angle_fill(PLAYER_ORIENT(craft->player), rot.z);
+    PLAYER_ORIENT(craft->player)->m[9] = craft->pos.x;
+    PLAYER_ORIENT(craft->player)->m[10] = craft->pos.y;
+    PLAYER_ORIENT(craft->player)->m[11] = craft->pos.z;
+    matrix_scatter_copy_orthonormalize(&craft->pos, PLAYER_ORIENT(craft->player));
+    mtx43_decompose_pos_euler(PLAYER_ORIENT(craft->player), &rot, &craft->yaw);
     actor_entry_clear_dead(Obj_Get(craft->objId));
 }
 
@@ -914,12 +894,12 @@ void Craft_Explode(CraftVars *craft, u8 hitGround) {
         if (ground.pos.y <= craft->pos.y) {
             craft->pos.y = ground.pos.y - 0.125f;
         }
-        ((S32Cell *)&craft->vel.y)->i = 0;
+        craft->vel.y = 0.0f;
         g_LoopFlags |= 0x100;
         craft->statusFlags = (craft->statusFlags & 0xFFF6) | 0x190;
         craft->invulnTimer = 0.5f;
         actor_entry_mark_dead(Obj_Get(craft->objId));
-        ((S32Cell *)&craft->rollImpulseDecay)->i = 0;
+        craft->rollImpulseDecay = 0.0f;
         cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
         diff.x = craft->pos.x - cam->pos.x;
         diff.y = craft->pos.y - cam->pos.y;
@@ -935,7 +915,7 @@ void Craft_Explode(CraftVars *craft, u8 hitGround) {
                 Camera_StartExplodeView(craft);
             }
         }
-        ((S32Cell *)&craft->health)->i = 0;
+        craft->health = 0.0f;
         play_force(craft, 0xC);
         World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, &ground);
         if (ground.pos.y <= craft->pos.y) {
@@ -984,16 +964,15 @@ void Craft_Die(CraftVars *craft) {
         return;
     }
     if ((flags & 0x20) == 0) {
-        OrientSlot *ob = (OrientSlot *)g_Players[0].craft.orient;
         u16 fire_id;
-        horiz.x = ob[craft->player].m.m[2];
-        horiz.y = ob[craft->player].m.m[5];
-        horiz.z = ob[craft->player].m.m[8];
+        horiz.x = PLAYER_ORIENT(craft->player)->m[2];
+        horiz.y = PLAYER_ORIENT(craft->player)->m[5];
+        horiz.z = PLAYER_ORIENT(craft->player)->m[8];
         horiz.y = 0.0f;
         Vec_SafeNormalize(&horiz);
-        fwd.x = ob[craft->player].m.m[2];
-        fwd.y = ob[craft->player].m.m[5];
-        fwd.z = ob[craft->player].m.m[8];
+        fwd.x = PLAYER_ORIENT(craft->player)->m[2];
+        fwd.y = PLAYER_ORIENT(craft->player)->m[5];
+        fwd.z = PLAYER_ORIENT(craft->player)->m[8];
         if (90.0f - math_scalar_util(three_component_dot_product(&horiz, &fwd)) * 57.29578f > 60.0f &&
             g_Players[craft->player].craft.orient[5] < 0.0f) {
             s32 r;
@@ -1014,7 +993,7 @@ void Craft_Die(CraftVars *craft) {
         } else {
             craft->rollImpulseDecay = 60.0f;
         }
-        *(s32 *)&craft->health = 0;
+        craft->health = 0.0f;
         {
             s32 r = Rand_Next() & 3;
             if (r >= 3) {
@@ -1059,8 +1038,8 @@ void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
     Vec3f tmp_eul;
     Mat3x4 scale;
     u8 hit_ground;
-    OrientSlot *orient = &g_PlayerOrientMtx[craft->player];
-    OrientSlot *o2;
+    Mat3x4 *orient = PLAYER_ORIENT(craft->player);
+    Mat3x4 *o2;
 
     if (craft->fwd.y < 0.0f) {
         craft->fwd.y += dt * 0.5f;
@@ -1081,9 +1060,9 @@ void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
     craft->vel.z = craft->speed * craft->fwd.z;
     craft->speed *= 1.01f;
     Vec_AddScaled(&craft->pos, &craft->pos, dt, &craft->vel);
-    orient->m.m[9] = craft->pos.x;
-    orient->m.m[10] = craft->pos.y;
-    orient->m.m[11] = craft->pos.z;
+    orient->m[9] = craft->pos.x;
+    orient->m[10] = craft->pos.y;
+    orient->m[11] = craft->pos.z;
     mtx43_decompose_pos_euler(orient, &tmp_eul, &craft->yaw);
     matrix_scatter_copy_orthonormalize(&craft->pos, orient);
     if (craft->explodeTimer > 0.0f) {
@@ -1107,7 +1086,7 @@ void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
                 craft->up.y = 1.0f;
                 craft->up.z = 0.0f;
                 basis_orthonormalize(&craft->pos);
-                pose_to_mtx34_scaled(&g_PlayerOrientMtx[craft->player], &craft->pos, 1.0f);
+                pose_to_mtx34_scaled(PLAYER_ORIENT(craft->player), &craft->pos, 1.0f);
                 shadow_spawn_static_decal(&craft->pos, 0.375f, 0.46875f, 0xC);
             }
         }
@@ -1125,7 +1104,7 @@ void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
                 craft->up.y = 1.0f;
                 craft->up.z = 0.0f;
                 basis_orthonormalize(&craft->pos);
-                pose_to_mtx34_scaled(&g_PlayerOrientMtx[craft->player], &craft->pos, 1.0f);
+                pose_to_mtx34_scaled(PLAYER_ORIENT(craft->player), &craft->pos, 1.0f);
                 shadow_spawn_static_decal(&craft->pos, 0.375f, 0.46875f, 0xC);
             }
         }
@@ -1148,29 +1127,29 @@ void Sfx_DebrisHandler(CraftVars *craft, f32 dt) {
     }
     basis_orthonormalize(&craft->pos);
     pose_to_mtx34_scaled(orient, &craft->pos, 1.0f);
-    o2 = &g_PlayerOrientMtx[craft->player];
-    o2->m.m[9] = craft->pos.x;
-    o2->m.m[10] = craft->pos.y;
-    o2->m.m[11] = craft->pos.z;
+    o2 = PLAYER_ORIENT(craft->player);
+    o2->m[9] = craft->pos.x;
+    o2->m[10] = craft->pos.y;
+    o2->m[11] = craft->pos.z;
     if (craft->craftType == 5) {
         set_sc(&scale, 0.021875f);
     } else {
         set_sc(&scale, 0.0125f);
     }
     hal_MtxMul(o2, &scale, F5_PTR_GET(craft->inst, ModelInst)->local);
-    g_PlayerEulerAngles[craft->player].euler = *(Vec3f *)&craft->yaw;
+    *PLAYER_EULER(craft->player) = *(Vec3f *)&craft->yaw;
 }
 
 void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
     Quat q;
     WorldHit ground;
     Mat3x4 scale;
-    OrientSlot *orient = &g_PlayerOrientMtx[craft->player];
+    Mat3x4 *orient = PLAYER_ORIENT(craft->player);
 
     craft->invulnTimer -= dt;
     if (craft->invulnTimer <= 0.0f) {
         craft->statusFlags |= 0x100;
-        if ((*(u16 *)((u8 *)&g_PlayerOrientMtx[craft->player] - 0xD0) & 0x20) == 0) {
+        if ((g_Players[craft->player].craft.statusFlags & 0x20) == 0) {
             craft->statusFlags = (craft->statusFlags & 0xFFE6) | 0x20;
             craft->health = 0.0f;
             craft->invulnTimer = 20.0f;
@@ -1185,7 +1164,7 @@ void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
             }
         }
     } else {
-        OrientSlot *o2;
+        Mat3x4 *o2;
         CamState *cam;
         if (craft->vel.x > 0.0f || craft->vel.z > 0.0f) {
             craft->pos.x += craft->vel.x * dt;
@@ -1208,13 +1187,13 @@ void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
         Vec_SafeNormalize(&craft->up);
         basis_orthonormalize(&craft->pos);
         pose_to_mtx34_scaled(orient, &craft->pos, 1.0f);
-        o2 = &g_PlayerOrientMtx[craft->player];
-        o2->m.m[9] = craft->pos.x;
-        o2->m.m[10] = craft->pos.y;
-        o2->m.m[11] = craft->pos.z;
+        o2 = PLAYER_ORIENT(craft->player);
+        o2->m[9] = craft->pos.x;
+        o2->m[10] = craft->pos.y;
+        o2->m[11] = craft->pos.z;
         if (craft->craftType == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
         hal_MtxMul(o2, &scale, F5_PTR_GET(craft->inst, ModelInst)->local);
-        g_PlayerEulerAngles[craft->player].euler = *(Vec3f *)&craft->yaw;
+        *PLAYER_EULER(craft->player) = *(Vec3f *)&craft->yaw;
         cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
         if (cam->mode == 4) {
             if (cam->rollOffset < 0.0f) {
@@ -1450,7 +1429,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         }
     }
 
-    m = &((OrientSlot *)g_Players[0].craft.orient)[cv->player].m;
+    m = PLAYER_ORIENT(cv->player);
     if (g_WarningTimer > 0.0f) {
         g_WarningTimer -= dt;
     }
@@ -1737,7 +1716,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
                         cv->up.y = 1.0f;
                         cv->up.z = 0.0f;
                         basis_orthonormalize(&cv->pos);
-                        pose_to_mtx34_scaled(&((OrientSlot *)g_Players[0].craft.orient)[cv->player].m, &cv->pos, 1.0f);
+                        pose_to_mtx34_scaled(PLAYER_ORIENT(cv->player), &cv->pos, 1.0f);
                         shadow_spawn_static_decal(&cv->pos, 0.375f, 0.46875f, 0xC);
                     }
                 }
@@ -1893,7 +1872,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
     body->up.z = m->m[7];
 
     {
-        Mat3x4 *om = &((OrientSlot *)g_Players[0].craft.orient)[cv->player].m;
+        Mat3x4 *om = PLAYER_ORIENT(cv->player);
         om->m[9] = cv->pos.x;
         om->m[10] = cv->pos.y;
         om->m[11] = cv->pos.z;
@@ -1903,10 +1882,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
             Mtx_SetUniformScale(&scaleMtx, 0.0125f);
         }
         hal_MtxMul(om, &scaleMtx, F5_PTR_GET(cv->inst, ModelInst)->local);
-        {
-            Vec3fSlot *anglesBase = (Vec3fSlot *)g_Players[0].craft.eulerCopy;
-            anglesBase[cv->player].euler = *(Vec3f *)&cv->yaw;
-        }
+        *PLAYER_EULER(cv->player) = *(Vec3f *)&cv->yaw;
     }
 }
 
@@ -1967,9 +1943,9 @@ void Craft_InitSpeed(CraftVars *craft) {
     Camera_Setup(craft->player, craft->craftType, (s32)F5_PTR_ADDR(&craft->pos));
     g_GroundPitchBlend = 0.0f;
     g_GroundRollBlend = 0.0f;
-    ((S32Cell *)&craft->impulse.z)->i = 0;
-    ((S32Cell *)&craft->impulse.y)->i = 0;
-    ((S32Cell *)&craft->impulse.x)->i = 0;
+    craft->impulse.z = 0.0f;
+    craft->impulse.y = 0.0f;
+    craft->impulse.x = 0.0f;
     g_LoopFlags &= ~0x100;
     Craft_ResetControls(craft);
     Craft_ResetGlobals();

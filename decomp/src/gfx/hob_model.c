@@ -3,22 +3,9 @@
 #include "rs_types.h"
 
 typedef struct {
-    F5_PTR_CELL(void) mip[8];
-    F5_PTR_CELL(void) palette;
-    F5_PTR_CELL(void) name;
-    u8 pad28[0x0C];
-} HalTexInfo;
-
-typedef struct {
     u16 numTex;
     HalTexInfo tex[1];
 } TexTable;
-
-typedef struct {
-    u16 flags;
-    u16 texture;
-    u8 pad04[0x20];
-} HalMaterial;
 
 typedef struct {
     u16 numMaterials;

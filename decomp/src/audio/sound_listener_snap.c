@@ -1,8 +1,10 @@
 #include "types.h"
+#include "rs_types.h"
 
-#include "rs_math.h"
 typedef struct {
-    u8 pad_00[0x4C];
+    CamMode header;
+    u8 pad08[0x20];
+    f32 basis[9];
     Vec3f pos;
 } ListenerCam;
 

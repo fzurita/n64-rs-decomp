@@ -39,10 +39,11 @@ typedef struct {
 } GsysResSlot;
 typedef struct {
     u16 status;
-    u32 pad4;
-    u32 pad8;
+    u16 seq;
+    u8 flags;
+    F5_PTR_CELL(void) replyMq;
     s32 result;
-    u32 pad10;
+    u32 reserved10;
 } GsysResReply;
 typedef struct {
     s32 handleIdx;
@@ -58,14 +59,17 @@ typedef struct {
             /* On N64 big-endian, op=0x8000|kind stores kind in the high-offset
              * byte (offset +1); on little-endian PC hosts, low byte is +0. */
             u8 kind;
-            u8 pad0;
+            u8 opFlags;
 #else
-            u8 pad0;
+            u8 opFlags;
             u8 kind;
 #endif
         } bytes;
     } hdr;
-    u8 pad2[0x0E];
+    u16 seq;
+    u8 msgFlags;
+    F5_PTR_CELL(void) replyMq;
+    s32 msgResult;
     F5_PTR_CELL(GsysResReply) reply;
     s32 task;
     union {
@@ -73,11 +77,9 @@ typedef struct {
             F5_PTR_CELL(GsysResEntry) entry;
             s32 driveIdx;
             u16 flags;
-            u32 pad24;
         } open;
         struct {
             s32 handleIdx;
-            u8 pad1c[0x0C];
         } close;
         GsysResReadPart read;
     } body;
@@ -742,7 +744,7 @@ s32 drive_mount_load(u8 *mountEntryName) {
     hdr = (u32 *)heap_alloc(8, 9);
     ds = &drive_slot_entries[slot];
     if (F5_PTR_GET(drive_dir_table_base, GsysRootDirEntry)[i].entryState == 0) {
-        req = drive_dma_read_slot_request(drive_blob_data_base + off, hdr, 8);
+        req = drive_dma_read_slot_request(drive_blob_data_base + off, (u8 *)hdr, 8);
         drive_dma_remainder_chunk_pump(req);
         d_off = hdr[0];
         d_sz = hdr[1] & 0x7FFFFFFF;

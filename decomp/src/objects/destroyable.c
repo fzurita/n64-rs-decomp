@@ -28,13 +28,13 @@ typedef struct {
     u8 nextHeader[4];
 } PlayerCraftSlot;
 typedef struct {
-    u8 pad00[0x06];
-    u16 objId;
-    u8 pad08[0x08];
-    Vec3 pos;
-    Vec3 euler;
+    LevelActor hdr;
     Vec3 scale;
-    u8 pad34[0x28];
+    u16 zones[12];
+    u32 flags;
+    u32 reserved50;
+    u32 stateFlags;
+    u32 reserved58;
     F5_PTR_CELL(char) modelName;
     u8 pad60[0x0C];
     s32 health;
@@ -245,9 +245,9 @@ u8 Cutscene_CreateTurret(GameObj *obj, DestroyableVars *modelObj) {
         (F5_PTR_GET(modelObj->actor, DestroyableActor)->dstScale.y != 0.0f) ? (F5_PTR_GET(modelObj->actor, DestroyableActor)->dstScale.y * 0.25f) : (F5_PTR_GET(modelObj->actor, DestroyableActor)->scale.y * scale),
         (F5_PTR_GET(modelObj->actor, DestroyableActor)->dstScale.z != 0.0f) ? (F5_PTR_GET(modelObj->actor, DestroyableActor)->dstScale.z * 0.25f) : (F5_PTR_GET(modelObj->actor, DestroyableActor)->scale.z * scale)
     );
-    sincos_rotate_buffer_scaled(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->euler.x);
-    rot_matrix_angle_neg_call(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->euler.y);
-    rot_matrix_angle_fill(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->euler.z);
+    sincos_rotate_buffer_scaled(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->hdr.euler.x);
+    rot_matrix_angle_neg_call(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->hdr.euler.y);
+    rot_matrix_angle_fill(F5_PTR_GET(modelObj->inst, ModelInst)->local, F5_PTR_GET(modelObj->actor, DestroyableActor)->hdr.euler.z);
     vec3_add_inplace(F5_PTR_GET(modelObj->inst, ModelInst)->local, modelObj->frame.pos.x, modelObj->frame.pos.y, modelObj->frame.pos.z);
     actor_list_add(g_ObjListMisc, obj);
     return 1;
@@ -265,10 +265,10 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
 
         F5_PTR_SET(obj->frame, void, generic);
         F5_PTR_SET(generic->actor, DestroyableActor, a);
-        generic->frame.pos.x = a->pos.x;
-        generic->frame.pos.y = a->pos.y;
-        generic->frame.pos.z = a->pos.z;
-        pose_set_euler(&generic->frame.pos, a->euler.x, a->euler.y, a->euler.z);
+        generic->frame.pos.x = a->hdr.pos.x;
+        generic->frame.pos.y = a->hdr.pos.y;
+        generic->frame.pos.z = a->hdr.pos.z;
+        pose_set_euler(&generic->frame.pos, a->hdr.euler.x, a->hdr.euler.y, a->hdr.euler.z);
         generic->farTicks = 0;
         generic->isWreck = 0;
         generic->frame.vel.x = generic->frame.vel.y = generic->frame.vel.z = 0.0f;
@@ -290,7 +290,7 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         }
         generic->radius = F5_PTR_GET(F5_PTR_GET(generic->inst, ModelInst)->def, ModelDef)->boundRadius * big;
         if (g_InFrontend != 0) {
-            swap = Cutscene_SpawnTurretActor(F5_PTR_GET(a->modelName, char), NULL, &a->pos, F5_PTR_GET(generic->actor, DestroyableActor)->wreck.bytes[WRECK_BYTE_IDX]);
+            swap = Cutscene_SpawnTurretActor(F5_PTR_GET(a->modelName, char), NULL, &a->hdr.pos, F5_PTR_GET(generic->actor, DestroyableActor)->wreck.bytes[WRECK_BYTE_IDX]);
         } else {
             swap = (&F5_PTR_GET(generic->actor, DestroyableActor)->health)[g_Difficulty] <= 0;
         }
@@ -319,9 +319,9 @@ s32 Destroyable_Handler(GameObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_DESTROY:
-        F5_PTR_GET(generic->actor, DestroyableActor)->objId = 0xFFFF;
+        F5_PTR_GET(generic->actor, DestroyableActor)->hdr.objId = 0xFFFF;
         if (generic->isWreck == 0) {
-            Map_AllocNode(F5_PTR_GET(generic->actor, DestroyableActor), &F5_PTR_GET(generic->actor, DestroyableActor)->pos);
+            Map_AllocNode(F5_PTR_GET(generic->actor, DestroyableActor), &F5_PTR_GET(generic->actor, DestroyableActor)->hdr.pos);
         }
         Sfx_FreeGlows(generic->glows, F5_PTR_GET(generic->inst, ModelInst));
         if (F5_PTR_GET(generic->inst, ModelInst) != NULL) {

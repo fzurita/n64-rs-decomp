@@ -18,7 +18,8 @@ typedef struct EffectVars {
     u32 angle;
     f32 scaleX;
     f32 scaleY;
-    u32 pad28;
+    s16 pivotX;
+    s16 pivotY;
     u8 r, g, b, a;
     Vec3f pos;
     f32 frame;

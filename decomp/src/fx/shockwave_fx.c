@@ -130,10 +130,6 @@ struct SfxGlow {
     } u;
 };
 typedef struct {
-    u8 pad00[0x18];
-    s32 glowFlags;
-} GlowModelMeta;
-typedef struct {
     CamMode cam;
     u8 pad08[0x44];
     Vec3f pos;
@@ -620,7 +616,7 @@ s32 Sfx_AttachGlow(SfxGlow *node, void *inst, void *locatorName, s32 glowType, s
     return 0;
 }
 
-#define SFX_GLOW_FLAGS(inst) (F5_PTR_GET(F5_PTR_GET((inst)->def, ModelDef)->root, GlowModelMeta)->glowFlags)
+#define SFX_GLOW_FLAGS(inst) ((s32)F5_PTR_GET(F5_PTR_GET((inst)->def, ModelDef)->root, ModelNode)->glowFlags)
 
 s32 Sfx_AttachCraftGlows(u8 *glowRoot, ModelInst *inst) {
     s32 glowFlags;

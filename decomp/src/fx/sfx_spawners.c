@@ -18,14 +18,7 @@ typedef struct {
     u8 rgba[4][4];
 } SfxTrailQuad;
 typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) parent;
-    F5_PTR_CELL(void) children;
-    F5_PTR_CELL(void) objects;
-    u32 nodeFlags;
-    u8 pad_0x18[4];
-    u8 local[0x30];
+    ModelNode node;
     F5_PTR_CELL(void) obj_prev;
     F5_PTR_CELL(void) obj_next;
     F5_PTR_CELL(void) obj_source;
@@ -128,10 +121,10 @@ void Sfx_Init(void) {
     s32 j;
 
     hob_model_load("gnrc_stuff/sfx", NULL, 0, 0);
-    F5_PTR_SET(g_sfxTrailTemplate.next, void, F5_PTR_SET(g_sfxTrailTemplate.prev, void, F5_PTR_SET(g_sfxTrailTemplate.parent, void, F5_PTR_SET(g_sfxTrailTemplate.children, void, NULL))));
-    F5_PTR_SET(g_sfxTrailTemplate.objects, void, &g_sfxTrailTemplate.obj_prev);
-    g_sfxTrailTemplate.nodeFlags = 0;
-    hal_MtxIdentity(g_sfxTrailTemplate.local);
+    F5_PTR_SET(g_sfxTrailTemplate.node.next, ModelNode, F5_PTR_SET(g_sfxTrailTemplate.node.prev, ModelNode, F5_PTR_SET(g_sfxTrailTemplate.node.parent, ModelNode, F5_PTR_SET(g_sfxTrailTemplate.node.child, ModelNode, NULL))));
+    F5_PTR_SET(g_sfxTrailTemplate.node.objects, void, &g_sfxTrailTemplate.obj_prev);
+    g_sfxTrailTemplate.node.nodeFlags = 0;
+    hal_MtxIdentity(g_sfxTrailTemplate.node.local);
 
     F5_PTR_SET(g_sfxTrailTemplate.obj_prev, void, F5_PTR_SET(g_sfxTrailTemplate.obj_next, void, NULL));
     F5_PTR_SET(g_sfxTrailTemplate.obj_source, void, NULL);

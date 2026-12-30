@@ -10,19 +10,9 @@ typedef enum DishState {
 } DishState;
 
 typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
+    LevelActor hdr;
     Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} PartDef;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3f pos;
-    Vec3f rot;
-    Vec3f scale;
-    u8 pad34[0x6C - 0x34];
+    u8 zones[0x38];
     s32 health;
     s32 destroyCounter;
     s32 destroyCounterDelta;
@@ -30,7 +20,7 @@ typedef struct {
     s32 destroyFlagState;
     s32 destroyExtraArg0;
     s32 destroyExtraArg1;
-    u8 pad88[4];
+    s32 removeWhenFar;
     s32 team;
     s32 isPriorityTarget;
     f32 track_speed;
@@ -46,8 +36,8 @@ typedef struct {
     F5_PTR_CELL(void) ai;
     F5_PTR_CELL(ModelNode) part1;
     F5_PTR_CELL(ModelNode) part2;
-    F5_PTR_CELL(PartDef) part1_def;
-    F5_PTR_CELL(PartDef) part2_def;
+    F5_PTR_CELL(ModelNodeInfo) part1_def;
+    F5_PTR_CELL(ModelNodeInfo) part2_def;
     f32 bound_r;
     f32 scale;
     f32 yaw;
@@ -58,8 +48,7 @@ typedef struct {
     u16 g1;
     u16 g2;
     u16 g3;
-    s32 snd_handle;
-    u8 pad70[0xB0 - 0x70];
+    s32 sndEmitter[0x11];
     u8 snd_active;
     u8 state;
     u16 timer;
@@ -141,17 +130,17 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
         f32 inv_r;
         F5_PTR_SET(data->cfg, SpawnCfg, cfg);
         F5_PTR_SET(data->model, ModelInst, hob_inst_create(k_radardish_model_name));
-        data->frame.pos.x = cfg->pos.x;
-        data->frame.pos.y = cfg->pos.y;
-        data->frame.pos.z = cfg->pos.z;
-        pose_set_euler(data, cfg->rot.x, cfg->rot.y + 180.0f, cfg->rot.z);
+        data->frame.pos.x = cfg->hdr.pos.x;
+        data->frame.pos.y = cfg->hdr.pos.y;
+        data->frame.pos.z = cfg->hdr.pos.z;
+        pose_set_euler(data, cfg->hdr.euler.x, cfg->hdr.euler.y + 180.0f, cfg->hdr.euler.z);
         data->frame.vel.x = data->frame.vel.y = data->frame.vel.z = 0.0f;
         inv_r = 1.0f / F5_PTR_GET(F5_PTR_GET(data->model, ModelInst)->def, ModelDef)->boundingRadius;
         data->scale = inv_r * cfg->scale.x;
         hal_MtxSetScale(F5_PTR_GET(data->model, ModelInst)->local, inv_r * cfg->scale.x, inv_r * cfg->scale.y, inv_r * cfg->scale.z);
-        sincos_rotate_buffer_scaled(F5_PTR_GET(data->model, ModelInst)->local, cfg->rot.x);
-        rot_matrix_angle_neg_call(F5_PTR_GET(data->model, ModelInst)->local, cfg->rot.y + 180.0f);
-        rot_matrix_angle_fill(F5_PTR_GET(data->model, ModelInst)->local, cfg->rot.z);
+        sincos_rotate_buffer_scaled(F5_PTR_GET(data->model, ModelInst)->local, cfg->hdr.euler.x);
+        rot_matrix_angle_neg_call(F5_PTR_GET(data->model, ModelInst)->local, cfg->hdr.euler.y + 180.0f);
+        rot_matrix_angle_fill(F5_PTR_GET(data->model, ModelInst)->local, cfg->hdr.euler.z);
         vec3_add_inplace(F5_PTR_GET(data->model, ModelInst)->local, data->frame.pos.x, data->frame.pos.y, data->frame.pos.z);
         F5_PTR_SET(obj->frame, TurretData, data);
         F5_PTR_SET(obj->inst, ModelInst, F5_PTR_GET(data->model, ModelInst));
@@ -178,7 +167,7 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
     case MSG_DESTROY:
         if (data->snd_active == 1) {
             data->snd_active = 0;
-            _sndRemoveEmitter(&data->snd_handle);
+            _sndRemoveEmitter(data->sndEmitter);
         }
         Ai_OnDestroyed(F5_PTR_GET(data->ai, void), ai_get_hp(F5_PTR_GET(data->ai, void)) <= 0, F5_PTR_GET(data->cfg, SpawnCfg), 0, &F5_PTR_GET(data->cfg, SpawnCfg)->destroyCounter);
         actor_ai_destroy(&data->ai);
@@ -248,10 +237,10 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
         return 1;
     }
     case MSG_DRAW: {
-        PartDef *pd;
+        ModelNodeInfo *pd;
         f32 *pm;
 
-        pd = F5_PTR_GET(data->part1_def, PartDef);
+        pd = F5_PTR_GET(data->part1_def, ModelNodeInfo);
         pm = F5_PTR_GET(data->part1, ModelNode)->local;
         hal_MtxIdentity(pm);
         if (pd->flags & 1) {
@@ -265,14 +254,14 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
         }
         rot_matrix_angle_neg_call(pm, data->yaw);
         if ((pd->flags & 9) == 9) {
-            vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+            vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
         } else if ((pd->flags & 9) == 8) {
-            vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+            vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
         } else if (pd->flags & 1) {
             vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
         }
 
-        pd = F5_PTR_GET(data->part2_def, PartDef);
+        pd = F5_PTR_GET(data->part2_def, ModelNodeInfo);
         pm = F5_PTR_GET(data->part2, ModelNode)->local;
         hal_MtxIdentity(pm);
         if (pd->flags & 1) {
@@ -286,9 +275,9 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
         }
         sincos_rotate_buffer_scaled(pm, data->pitch);
         if ((pd->flags & 9) == 9) {
-            vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+            vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
         } else if ((pd->flags & 9) == 8) {
-            vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+            vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
         } else if (pd->flags & 1) {
             vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
         }
@@ -298,7 +287,7 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
             model_flares_submit(data->fire_fx, F5_PTR_GET(data->model, ModelInst), msg_data);
         }
         if (data->snd_active != 0) {
-            sndUpdateEmitter(&data->snd_handle, &data->frame.pos, &data->frame.vel, 0x64);
+            sndUpdateEmitter(data->sndEmitter, &data->frame.pos, &data->frame.vel, 0x64);
         }
         return 1;
     }
@@ -325,7 +314,7 @@ s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {
                 actor_entry_mark_dead(obj);
                 if (data->snd_active == 1) {
                     data->snd_active = 0;
-                    _sndRemoveEmitter(&data->snd_handle);
+                    _sndRemoveEmitter(data->sndEmitter);
                 }
             }
         }

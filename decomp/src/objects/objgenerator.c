@@ -4,13 +4,7 @@
 #include "rs_enums.h"
 
 typedef struct {
-    u8 pad0[2];
-    u8 category;
-    u8 pad3[3];
-    u16 objId;
-    u8 pad8[8];
-    Vec3f pos;
-    u8 pad1C[0xC];
+    LevelActor hdr;
     s32 choice;
     s32 alive;
     s32 killed;
@@ -35,7 +29,7 @@ typedef struct {
 
 typedef struct {
     F5_PTR_CELL(char) name;
-    F5_PTR_CELL(ObjGenActor) appearObj;
+    F5_PTR_CELL(LevelActor) appearObj;
     F5_PTR_CELL(Vec3f) appearPos;
     F5_PTR_CELL(void) l3dCloneParam;
     F5_PTR_CELL(s32) killed;
@@ -45,7 +39,7 @@ typedef struct {
 extern F5_RET_ABI(u16, s32) actor_list_add(u16, GameObj *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3f *);
-extern ObjGenActor *Actor_Find(void *);
+extern LevelActor *Actor_Find(void *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern F5_RET_ABI(u16, s32) Actor_SpawnAlt(SpawnAltParams *);
 extern s32 Ai_ForwardHit(GameObj *, void *);
@@ -63,9 +57,9 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
     case MSG_CREATE: {
         ObjGenActor *a = (ObjGenActor *)data;
         F5_PTR_SET(gen->l3dParam, ObjGenActor, a);
-        gen->body.pos.x = a->pos.x;
-        gen->body.pos.y = a->pos.y;
-        gen->body.pos.z = a->pos.z;
+        gen->body.pos.x = a->hdr.pos.x;
+        gen->body.pos.y = a->hdr.pos.y;
+        gen->body.pos.z = a->hdr.pos.z;
         gen->body.fwd.x = gen->body.fwd.y = gen->body.fwd.z = 0.0f;
         gen->body.vel.x = gen->body.vel.y = gen->body.vel.z = 0.0f;
         F5_PTR_SET(obj->frame, void, &gen->body.pos);
@@ -75,9 +69,9 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_DESTROY:
-        F5_PTR_GET(gen->l3dParam, ObjGenActor)->objId = 0xFFFF;
+        F5_PTR_GET(gen->l3dParam, ObjGenActor)->hdr.objId = 0xFFFF;
         if (F5_PTR_GET(gen->l3dParam, ObjGenActor)->killed < F5_PTR_GET(gen->l3dParam, ObjGenActor)->maxTotal || F5_PTR_GET(gen->l3dParam, ObjGenActor)->maxTotal <= 0) {
-            Map_AllocNode(F5_PTR_GET(gen->l3dParam, ObjGenActor), &F5_PTR_GET(gen->l3dParam, ObjGenActor)->pos);
+            Map_AllocNode(F5_PTR_GET(gen->l3dParam, ObjGenActor), &F5_PTR_GET(gen->l3dParam, ObjGenActor)->hdr.pos);
         }
         break;
     case MSG_UPDATE: {
@@ -102,7 +96,7 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
                 char name[256];
                 SpawnAltParams nm;
                 char *targets = F5_PTR(char, (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->targetsOfs + F5_PTR_ADDR(F5_PTR_GET(gen->l3dParam, ObjGenActor)));
-                ObjGenActor *appear;
+                LevelActor *appear;
 
                 if (F5_PTR_GET(gen->l3dParam, ObjGenActor)->randomChoice != 0) {
                     Ai_GetRandomChoice(targets, name);
@@ -110,24 +104,24 @@ s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
                     F5_PTR_GET(gen->l3dParam, ObjGenActor)->choice = Ai_GetChoice(targets, F5_PTR_GET(gen->l3dParam, ObjGenActor)->choice, name);
                 }
                 appear = Actor_Find(name);
-                switch (appear->category) {
+                switch (appear->noHealth) {
                 case ACTORCAT_PATH:
-                    F5_PTR_SET(nm.appearObj, ObjGenActor, appear);
+                    F5_PTR_SET(nm.appearObj, LevelActor, appear);
                     F5_PTR_SET(nm.appearPos, Vec3f, &appear->pos);
                     break;
                 case ACTORCAT_SPHERE:
-                    F5_PTR_SET(nm.appearObj, ObjGenActor, appear);
+                    F5_PTR_SET(nm.appearObj, LevelActor, appear);
                     F5_PTR_SET(nm.appearPos, Vec3f, &appear->pos);
                     break;
                 case ACTORCAT_BOX:
-                    F5_PTR_SET(nm.appearObj, ObjGenActor, appear);
+                    F5_PTR_SET(nm.appearObj, LevelActor, appear);
                     F5_PTR_SET(nm.appearPos, Vec3f, &appear->pos);
                     break;
                 default:
-                    F5_PTR_SET(nm.appearObj, ObjGenActor, NULL);
+                    F5_PTR_SET(nm.appearObj, LevelActor, NULL);
                     break;
                 }
-                if (F5_PTR_GET(nm.appearObj, ObjGenActor) != NULL && Ai_IsVisible(F5_PTR_GET(nm.appearPos, Vec3f), 2.0f) == 0) {
+                if (F5_PTR_GET(nm.appearObj, LevelActor) != NULL && Ai_IsVisible(F5_PTR_GET(nm.appearPos, Vec3f), 2.0f) == 0) {
                     F5_PTR_SET(nm.name, char, name);
                     F5_PTR_SET(nm.l3dCloneParam, void, Actor_Find(F5_PTR(char, (u32)F5_PTR_GET(gen->l3dParam, ObjGenActor)->cloneOfs + F5_PTR_ADDR(F5_PTR_GET(gen->l3dParam, ObjGenActor)))));
                     F5_PTR_SET(nm.killed, s32, &F5_PTR_GET(gen->l3dParam, ObjGenActor)->killed);

@@ -1,15 +1,11 @@
 /* Merged Pure-C TU: main/text2/frontend/cheats (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_types.h"
 
 typedef enum CheatApplyMode {
     CHEAT_MODE_ENABLE  = 0,
     CHEAT_MODE_DISABLE = 1
 } CheatApplyMode;
-
-typedef struct {
-    u8 pad_0[0x18];
-    s32 progressFlags[2];
-} GameInfo;
 
 extern GameInfo g_GameInfo;
 extern s32 g_CheatCodeCrc[];
