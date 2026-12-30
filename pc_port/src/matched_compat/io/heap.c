@@ -1,5 +1,9 @@
-/* Merged Pure-C TU: main/io/heap (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: io/heap (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+#include "rs_math_api.h"
 
 typedef struct {
     s32 useDefaultMode;
@@ -50,7 +54,6 @@ typedef struct HeapSaveState {
     F5_PTR_CELL(HeapBlockHdr) end;
 } HeapSaveState;
 
-extern u8 g_heap_tertiary_inhibit_flag;
 extern u32 fb0_base_w[4];
 extern u8 heap_mutex;
 extern s32 g_heap_mutex_msgq_buf;
@@ -64,14 +67,6 @@ extern F5_PTR_CELL(HeapBlockHdr) g_heap_region_secondary_head;
 extern F5_PTR_CELL(HeapBlockHdr) heap_region_tertiary_pp;
 extern F5_PTR_CELL(ModeCfg) mode_starter_fptr_pp;
 
-extern u32 vi_free_slot_wait_value(void);
-extern u32 coldtbl_wh_frame_size_bytes(void);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
-extern void osCreateMesgQueue(void *, void *, s32);
-extern s32 sprintf(char *, const char *, ...);
-extern void mem_fill_byte_fast(void *, s32, u32);
-extern void * record_name_field_copy(void *, void *, s32);
 void heap_region_build_and_reserve_descs(F5_PTR_CELL(HeapBlockHdr) *head_pp, u32 count, HeapDesc *descs, u32 start, u32 end, u8 init_flag);
 
 void heap_tertiary_region_lazy_build(void) {

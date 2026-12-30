@@ -2,9 +2,10 @@
 
 This repository does **not** contain any retail N64 ROM images,
 compressed/uncompressed game assets, IPL3 binaries, RSP microcode binaries,
-raw retail data tables, or proprietary SDK binaries. Users must supply their
-own legally obtained retail `.z64` copy (`NRSE`, USA Rev A, `16,777,216 B`,
-`MD5: 2e458d7cc355d7918493b0e0362c9a20`).
+raw retail data tables, or proprietary Nintendo/SGI SDK headers or binaries.
+Minimal clean-room N64 hardware/ABI headers live under `decomp/include/ultralib/`.
+Users must supply their own legally obtained retail `.z64` copy (`NRSE`, USA
+Rev A, `16,777,216 B`, `MD5: 2e458d7cc355d7918493b0e0362c9a20`).
 
 External tools, upstream dependencies, and patches referenced or downloaded by
 the build scripts retain their respective licenses:

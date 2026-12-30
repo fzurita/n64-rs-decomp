@@ -1,5 +1,5 @@
 /* @rodata_base_mod8 4 */
-/* Merged Pure-C TU: ovl1/rs3d/camera_modes (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
+/* Merged Pure-C TU: frontend/select_craft (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"

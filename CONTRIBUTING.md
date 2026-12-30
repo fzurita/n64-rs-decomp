@@ -18,5 +18,5 @@ Contributions are welcome across all areas of the repository:
    - Test Linux (`build_stub`, `build_offline`, `build_interactive`) and Windows MinGW (`build_win`) builds when modifying host/runtime code.
 
 3. **`tools/` (Toolchain & Matching Kit):**
-   - Avoid hardcoding personal host paths (`/home/...`, `/Users/...`, private LAN IPs); use environment variables (`RS_TOOLCHAIN_DIR`, `RS3D_ROOT`) and repo-relative paths.
+   - Avoid hardcoding personal host paths (`/home/...`, `/Users/...`, private LAN IPs); use environment variables (`RS_TOOLCHAIN_DIR`) and repo-relative paths.
    - Run the leak & hygiene checks in `.github/workflows/ci.yml` locally before opening a PR.

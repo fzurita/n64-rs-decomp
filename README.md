@@ -23,7 +23,7 @@ ROM of *Star Wars: Rogue Squadron* (`NRSE`, `16,777,216 B`,
 
 | Directory | What it provides | Verified Output |
 |---|---|---|
-| [`decomp/`](decomp/README.md) | **100% matching N64 Pure-C decompilation:** all **2,433 / 2,433** C functions reconstructed 1:1 into **293 unified retail `.o` translation units** (`0` raw-integer switch cases, named structs/enums aligned with BFN64 & `rs3d`, LP64-safe `F5_PTR` pointers, `0` asm-hygiene violations). | `rs.z64` (`MD5 2e458d7cc355d7918493b0e0362c9a20`, `0` diff bytes) + `rs_game.elf` (`2,471` functions) |
+| [`decomp/`](decomp/README.md) | **100% matching N64 Pure-C decompilation:** all **2,433 / 2,433** C functions reconstructed 1:1 into **293 unified retail `.o` translation units** (`0` raw-integer switch cases, named structs/enums and subsystem headers, LP64-safe `F5_PTR` pointers, `0` asm-hygiene violations). | `rs.z64` (`MD5 2e458d7cc355d7918493b0e0362c9a20`, `0` diff bytes) + `rs_game.elf` (`2,471` functions) |
 | [`pc_port/`](pc_port/README.md) | **Source-level native PC port (`RS64`):** compiles the 293 retail C TUs directly to x86_64, sparse 32-bit guest VA mirror, HLE OS/threads/MusyX v1 audio, **RT64** with custom **`gspF5Rogue`** microcode HLE (heightmap terrain, HOB 3D models, billboards, JPEG backdrops), SDL3, Dear ImGui, and GUI launcher (`rs_launcher`). | Linux stub, Linux RT64 offline & interactive, Windows x86_64 (`pc_port_boot.exe` + `rs_launcher.exe`, Vulkan + D3D12) |
 | [`tools/`](tools/README.md) | **Reproducible matching toolchain & kit:** automated compiler setup (`setup_toolchain.sh` + `Dockerfile`), compiler host patches, and standalone ROM-agnostic matching tools. | Reproducible on Linux & Docker |
 | [`docs/`](docs/ARCHITECTURE.md) | Architecture overview, retail memory map, zero-copyright extraction pipeline, and GCC 2.8.1 matching notes ([`decomp/docs/MATCHING_TRICKS.md`](decomp/docs/MATCHING_TRICKS.md)). | Complete build & engineering reference |
@@ -153,3 +153,13 @@ See [`pc_port/README.md`](pc_port/README.md) for all build flavors and CLI optio
 ## License
 
 Original repository code is licensed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party upstream toolchains, patches, and libraries.
+
+---
+
+## Legal & Trademark Disclaimer
+
+This is an independent, non-commercial research and preservation project. It is **not** affiliated with, endorsed by, or sponsored by Lucasfilm Ltd., Disney, Electronic Arts, Factor 5, Silicon Graphics, or Nintendo.
+
+*Star Wars*, *Rogue Squadron*, *LucasArts*, *Nintendo*, and *Nintendo 64* are trademarks or registered trademarks of their respective owners.
+
+This repository contains **zero** copyrighted retail ROM bytes, game assets, IPL3 binaries, RSP microcode binaries, raw ROM data tables, or proprietary Nintendo/SGI SDK headers or binaries. Building or running the software requires a legally obtained retail copy of the game provided by the user.

@@ -513,7 +513,7 @@
       "status": "complete"
     },
     {
-      "id": "main/engine/rs3d/camera_core",
+      "id": "main/engine/game/camera_core",
       "section": ".main.text2",
       "vma": "0x800440d0",
       "size": 27852,
@@ -3213,7 +3213,7 @@
       "status": "complete"
     },
     {
-      "id": "ovl0/rs3d/camera_modes",
+      "id": "ovl0/game/camera_modes",
       "section": ".ovl0.text",
       "vma": "0x8009ae20",
       "size": 2948,
@@ -3258,7 +3258,7 @@
       "status": "complete"
     },
     {
-      "id": "ovl0/rs3d/camera_core",
+      "id": "ovl0/game/camera_core",
       "section": ".ovl0.text",
       "vma": "0x8009d610",
       "size": 4176,
@@ -3813,7 +3813,7 @@
       "status": "complete"
     },
     {
-      "id": "ovl0/rs3d/actor_ai_lifecycle",
+      "id": "ovl0/game/actor_ai_lifecycle",
       "section": ".ovl0.text",
       "vma": "0x800ddbd0",
       "size": 1500,
@@ -3873,7 +3873,7 @@
       "status": "complete"
     },
     {
-      "id": "ovl0/rs3d/ai_forwardhit",
+      "id": "ovl0/game/ai_forwardhit",
       "section": ".ovl0.text",
       "vma": "0x800e1840",
       "size": 92,
@@ -3903,7 +3903,7 @@
       "status": "complete"
     },
     {
-      "id": "ovl0/rs3d/ai_flight_path",
+      "id": "ovl0/game/ai_flight_path",
       "section": ".ovl0.text",
       "vma": "0x800e4d80",
       "size": 28808,
