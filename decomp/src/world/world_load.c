@@ -116,25 +116,6 @@ struct HalLight {
     /* 0x38 */ u8 pad38[0x20];
 }; /* sizeof == 0x58 */
 
-typedef struct WorldMap {
-    /* 0x00 */ F5_PTR_CELL(u16) tileGrid;
-    /* 0x04 */ F5_PTR_CELL(HmpTileInfo) tiles;
-    /* 0x08 */ F5_PTR_CELL(u16) cellHeads;
-    /* 0x0C */ F5_PTR_CELL(u16) texTable;
-    /* 0x10 */ f32 heightScale;
-    /* 0x14 */ Vec3f origin;
-    /* 0x20 */ f32 minX;
-    /* 0x24 */ f32 maxX;
-    /* 0x28 */ f32 sizeX;
-    /* 0x2C */ f32 minZ;
-    /* 0x30 */ f32 maxZ;
-    /* 0x34 */ f32 sizeZ;
-    /* 0x38 */ u16 width;
-    /* 0x3A */ u16 height;
-    /* 0x3C */ Vec3f ambColor;
-    /* 0x48 */ F5_PTR_CELL(WorldLight) dirLights[4];
-} WorldMap; /* sizeof == 0x58 */
-
 typedef struct WorldVars {
     /* 0x000 */ ModelNode node;
     /* 0x04C */ HalObject farObj;

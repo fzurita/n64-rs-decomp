@@ -207,13 +207,6 @@ typedef struct {
     Vec3f dir;
 } LogoLights;
 typedef struct {
-    F5_PTR_CELL(u16) tile_map;
-    F5_PTR_CELL(u8) tile_records;
-    u8 pad08[0x30];
-    u16 map_width;
-    u16 map_height;
-} WorldMap;
-typedef struct {
     LevelActor base;
     u32 reserved28;
     F5_PTR_CELL(LevelActor) link;
@@ -1739,28 +1732,28 @@ static __inline__ u8 radar_texels(const u8 *rec, s32 i) {
 void Radar_FillColumn(RadarState *r, s32 col) {
     s32 z = r->cellZ - 0x10;
     s32 end = r->cellZ + 0x10;
-    s32 max_z = world_hmap.map_height - 1;
+    s32 max_z = world_hmap.height - 1;
     u8 *dst = r->image + (col & 0x1F);
     u16 *cell;
     u8 *tiles;
 
     if (col < 0) {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16);
-    } else if (col >= world_hmap.map_width) {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16) + (world_hmap.map_width - 1);
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16);
+    } else if (col >= world_hmap.width) {
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16) + (world_hmap.width - 1);
     } else {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16) + col;
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16) + col;
     }
 
     if (z > 0) {
         if (z <= max_z) {
-            cell += z * world_hmap.map_width;
+            cell += z * world_hmap.width;
         } else {
-            cell += max_z * world_hmap.map_width;
+            cell += max_z * world_hmap.width;
         }
     }
 
-    tiles = F5_PTR_GET(world_hmap.tile_records, u8);
+    tiles = F5_PTR_GET(world_hmap.tiles, u8);
     while (z < end) {
         u8 *rec = tiles + (*cell & 0x1FFF) * 0x1E;
         u8 *p = dst + ((z & 0x1F) << 6);
@@ -1768,7 +1761,7 @@ void Radar_FillColumn(RadarState *r, s32 col) {
         p[0x20] = radar_texels(rec, 0xF);
         z++;
         if (z > 0 && z < max_z) {
-            cell += world_hmap.map_width;
+            cell += world_hmap.width;
         }
     }
 }
@@ -1776,17 +1769,17 @@ void Radar_FillColumn(RadarState *r, s32 col) {
 void hud_craft_radar_init(RadarState *r, s32 row) {
     s32 x = r->cellX - 0x10;
     s32 end = r->cellX + 0x10;
-    s32 max_x = world_hmap.map_width - 1;
+    s32 max_x = world_hmap.width - 1;
     u8 *dst = r->image + ((row & 0x1F) << 6);
     u16 *cell;
     u8 *tiles;
 
     if (row < 0) {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16);
-    } else if (row < world_hmap.map_height) {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16) + row * world_hmap.map_width;
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16);
+    } else if (row < world_hmap.height) {
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16) + row * world_hmap.width;
     } else {
-        cell = F5_PTR_GET(world_hmap.tile_map, u16) + (world_hmap.map_height - 1) * world_hmap.map_width;
+        cell = F5_PTR_GET(world_hmap.tileGrid, u16) + (world_hmap.height - 1) * world_hmap.width;
     }
 
     if (x > 0) {
@@ -1797,7 +1790,7 @@ void hud_craft_radar_init(RadarState *r, s32 row) {
         }
     }
 
-    tiles = F5_PTR_GET(world_hmap.tile_records, u8);
+    tiles = F5_PTR_GET(world_hmap.tiles, u8);
     while (x < end) {
         u8 *rec = tiles + (*cell & 0x1FFF) * 0x1E;
         u8 *p = dst + (x & 0x1F);

@@ -108,10 +108,6 @@ typedef struct {
     u8 hit;
 } BombVars;
 typedef struct {
-    u8 pad0[0x20];
-    F5_PTR_CELL(HalSprite) spriteList;
-} DrawList;
-typedef struct {
     ObjListIter iter;
     Vec3f delta;
 } RayIter;
@@ -825,24 +821,24 @@ s32 bomb_actor_handler(GameObj *obj, u16 msg_id, void *msg_data) {
                 bv->spr.pos[0] = (s16)(s32)((bv->pos.x - ctx->camPos.x) * 256.0f);
                 bv->spr.pos[1] = (s16)(s32)((bv->pos.y - ctx->camPos.y) * 256.0f);
                 bv->spr.pos[2] = (s16)(s32)((bv->pos.z - ctx->camPos.z) * 256.0f);
-                F5_PTR_SET(bv->spr.next, HalSprite, F5_PTR_GET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite));
+                F5_PTR_SET(bv->spr.next, HalSprite, F5_PTR_GET(F5_PTR_GET(ctx->overlay, HalObject)->prims, HalSprite));
                 if (F5_PTR_GET(bv->spr.next, HalSprite) != NULL) {
                     F5_PTR_SET(F5_PTR_GET(bv->spr.next, HalSprite)->prev, HalSprite, &bv->spr);
                 }
                 F5_PTR_SET(bv->spr.prev, HalSprite, NULL);
-                F5_PTR_SET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite, &bv->spr);
+                F5_PTR_SET(F5_PTR_GET(ctx->overlay, HalObject)->prims, HalSprite, &bv->spr);
 
                 for (i = 0; i < 2; i++) {
                     bv->trailSpr[i].pos[0] = (s16)(s32)((bv->trailPos[i].x - ctx->camPos.x) * 256.0f);
                     bv->trailSpr[i].pos[1] = (s16)(s32)((bv->trailPos[i].y - ctx->camPos.y) * 256.0f);
                     bv->trailSpr[i].pos[2] = (s16)(s32)((bv->trailPos[i].z - ctx->camPos.z) * 256.0f);
-                    head = F5_PTR_GET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite);
+                    head = F5_PTR_GET(F5_PTR_GET(ctx->overlay, HalObject)->prims, HalSprite);
                     F5_PTR_SET(bv->trailSpr[i].next, HalSprite, head);
                     if (head != NULL) {
                         F5_PTR_SET(head->prev, HalSprite, &bv->trailSpr[i]);
                     }
                     F5_PTR_SET(bv->trailSpr[i].prev, HalSprite, NULL);
-                    F5_PTR_SET(F5_PTR_GET(ctx->overlay, DrawList)->spriteList, HalSprite, &bv->trailSpr[i]);
+                    F5_PTR_SET(F5_PTR_GET(ctx->overlay, HalObject)->prims, HalSprite, &bv->trailSpr[i]);
                 }
             }
             return 1;

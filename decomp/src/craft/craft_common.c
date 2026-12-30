@@ -42,19 +42,6 @@ typedef struct {
     f32 max_y;
     f32 margin;
 } SpawnNode;
-typedef struct {
-    u8 pad0[0x20];
-    f32 min_x;
-    f32 max_x;
-    f32 pad28;
-    f32 min_z;
-    f32 max_z;
-} WorldBounds;
-typedef struct {
-    u8 pad[0x18];
-    s8 eventId;
-    u8 pad2[7];
-} Msg20;
 
 #define GAMEINFO_CTRL_FLAGS(idx) (((GameInfo *)((u8 *)&g_GameInfo + (idx) * 4))->cheatFlags)
 #define PLAYER_ORIENT(idx) ((Mat3x4 *)((u8 *)g_Players[0].craft.orient + (idx) * sizeof(PlayerEntry)))
@@ -87,7 +74,7 @@ extern s32 g_CurrentLevelId;
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
-extern WorldBounds world_hmap;
+extern WorldMap world_hmap;
 extern s32 g_LoopFlags;
 extern Camera g_TrackCameraDeath[][4];
 extern s32 g_LoopEvents;
@@ -140,7 +127,7 @@ extern void craft_contrail_disable(s32);
 extern f32 float_fmod_wrap(f32, f32);
 extern s32 L3d_CheckZone(void *, f32, void *);
 extern void Camera_Setup(s32, s32, s32);
-extern s32 actor_send_msg(u16, s32, Msg20 *);
+extern s32 actor_send_msg(u16, s32, CraftEventMsg *);
 extern F5_RET_ABI(u16, s32) Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void spark_arc_actor_spawn(Vec3f *, u16, f32, u8);
 extern void fx_predict_position(void *, void *, void *, f32);
@@ -786,10 +773,10 @@ void Craft_PlaceAtStart(CraftVars *craft, Vec3f *checkpointPos) {
             craft->pos.y = node2->hdr.pos.y;
             craft->pos.z = node2->hdr.pos.z;
             rot = node2->hdr.euler;
-            g_LevelMinX = world_hmap.min_x + node2->margin;
-            g_LevelMaxX = world_hmap.max_x - node2->margin;
-            g_LevelMinZ = world_hmap.min_z + node2->margin;
-            g_LevelMaxZ = world_hmap.max_z - node2->margin;
+            g_LevelMinX = world_hmap.minX + node2->margin;
+            g_LevelMaxX = world_hmap.maxX - node2->margin;
+            g_LevelMinZ = world_hmap.minZ + node2->margin;
+            g_LevelMaxZ = world_hmap.maxZ - node2->margin;
             if (node2->min_y < node2->max_y) {
                 g_CraftMinY = node2->min_y;
                 g_CraftMaxY = node2->max_y;
@@ -798,16 +785,16 @@ void Craft_PlaceAtStart(CraftVars *craft, Vec3f *checkpointPos) {
                 g_CraftMaxY = 15.0f;
             }
         } else {
-            craft->pos.x = world_hmap.min_x + (world_hmap.max_x - world_hmap.min_x) * 0.5f;
-            craft->pos.z = world_hmap.min_z + (world_hmap.max_z - world_hmap.min_z) * 0.5f;
+            craft->pos.x = world_hmap.minX + (world_hmap.maxX - world_hmap.minX) * 0.5f;
+            craft->pos.z = world_hmap.minZ + (world_hmap.maxZ - world_hmap.minZ) * 0.5f;
             craft->pos.y = World_GetHeight(craft->pos.x, craft->pos.z, &g_HeightCache, 0) - 10.0f;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 1.0f;
-            g_LevelMinX = world_hmap.min_x + 15.0f;
-            g_LevelMaxX = world_hmap.max_x - 15.0f;
-            g_LevelMinZ = world_hmap.min_z + 15.0f;
-            g_LevelMaxZ = world_hmap.max_z - 15.0f;
+            g_LevelMinX = world_hmap.minX + 15.0f;
+            g_LevelMaxX = world_hmap.maxX - 15.0f;
+            g_LevelMinZ = world_hmap.minZ + 15.0f;
+            g_LevelMaxZ = world_hmap.maxZ - 15.0f;
             g_CraftMinY = -15.0f;
             g_CraftMaxY = 15.0f;
         }
@@ -1951,7 +1938,7 @@ void Craft_InitSpeed(CraftVars *craft) {
 
 void Craft_OnHit(CraftVars *craft, HitMsg *hit) {
     Vec3f hitDir;
-    Msg20 wingmanMsg;
+    CraftEventMsg wingmanMsg;
     Vec3f fxPos;
     f32 dy;
     f32 fxScale;
@@ -2041,7 +2028,7 @@ void Craft_OnHit(CraftVars *craft, HitMsg *hit) {
                 Cockpit_HitShake(craft, &hitDir, shakeScale);
             }
             SongMgr_Stub2(0, 0);
-            wingmanMsg.eventId = 0xB;
+            wingmanMsg.kind = 0xB;
             actor_send_msg(g_ObjListWingmen, 9, &wingmanMsg);
         }
     }

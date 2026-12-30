@@ -70,14 +70,6 @@ typedef struct {
     F5_PTR_CELL(F5Ptr32) names;
 } LevelFile;
 typedef struct {
-    u8 pad00[0x20];
-    f32 boxMinX;
-    f32 boxMaxX;
-    f32 pad28;
-    f32 boxMinZ;
-    f32 boxMaxZ;
-} WorldHmap;
-typedef struct {
     F5_PTR_CELL(LevelFile) actors;
     f32 minX;
     f32 minZ;
@@ -114,7 +106,7 @@ extern u8 g_FrontendActive;
 extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
 extern u8 l3d_HideType32;
-extern WorldHmap world_hmap;
+extern WorldMap world_hmap;
 extern u8 g_WorldLightObj[];
 extern s32 g_PendingCount;
 extern s32 g_Difficulty;
@@ -207,10 +199,10 @@ void *level_objects_load(const char *level) {
     sprintf(path, "%s/dat", level);
     f = asset_load_file(path);
 
-    minB.x = world_hmap.boxMinX;
-    minB.z = world_hmap.boxMinZ;
-    maxB.x = world_hmap.boxMaxX;
-    maxB.z = world_hmap.boxMaxZ;
+    minB.x = world_hmap.minX;
+    minB.z = world_hmap.minZ;
+    maxB.x = world_hmap.maxX;
+    maxB.z = world_hmap.maxZ;
     minB.y = maxB.y = 0.0f;
 
     if (f->numActors != 0) {

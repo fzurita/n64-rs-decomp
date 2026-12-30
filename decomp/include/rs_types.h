@@ -549,4 +549,52 @@ typedef struct Camera {
     /* 0xF4 */ u16 targetRef;
 } Camera; /* sizeof == 0xF8 */
 
+/* Loaded heightmap world descriptor (world_hmap) */
+typedef struct WorldMap {
+    /* 0x00 */ F5_PTR_CELL(u16) tileGrid;
+    /* 0x04 */ F5_PTR_CELL(void) tiles;
+    /* 0x08 */ F5_PTR_CELL(u16) cellHeads;
+    /* 0x0C */ F5_PTR_CELL(u16) texTable;
+    /* 0x10 */ f32 heightScale;
+    /* 0x14 */ Vec3f origin;
+    /* 0x20 */ f32 minX;
+    /* 0x24 */ f32 maxX;
+    /* 0x28 */ f32 sizeX;
+    /* 0x2C */ f32 minZ;
+    /* 0x30 */ f32 maxZ;
+    /* 0x34 */ f32 sizeZ;
+    /* 0x38 */ u16 width;
+    /* 0x3A */ u16 height;
+    /* 0x3C */ Vec3f ambColor;
+    /* 0x48 */ F5_PTR_CELL(void) dirLights[4];
+} WorldMap; /* sizeof == 0x58 */
+
+/* Frame timing snapshot returned by sample_frame_time_ratios */
+typedef struct HalFrameTiming {
+    /* 0x00 */ f32 samples[7];
+    /* 0x1C */ f32 frameStep;
+    /* 0x20 */ f32 sinceLastCall;
+    /* 0x24 */ u32 reserved24;
+} HalFrameTiming; /* sizeof == 0x28 */
+
+/* Actor query / notification messages */
+typedef struct ActorQuery {
+    /* 0x00 */ u16 reserved00;
+    /* 0x02 */ u16 type;
+    /* 0x04 */ s32 health;
+} ActorQuery; /* sizeof == 0x08 */
+
+typedef struct ActorNote {
+    /* 0x00 */ s32 side;
+    /* 0x04 */ u8 pad04[0x14];
+    /* 0x18 */ u8 kind;
+} ActorNote; /* sizeof == 0x1C */
+
+/* 32-byte craft / wingman event message */
+typedef struct CraftEventMsg {
+    /* 0x00 */ u8 pad00[0x18];
+    /* 0x18 */ s8 kind;
+    /* 0x19 */ u8 pad19[7];
+} CraftEventMsg; /* sizeof == 0x20 */
+
 #endif /* RS_TYPES_H */

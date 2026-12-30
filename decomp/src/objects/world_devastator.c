@@ -136,7 +136,7 @@ typedef struct {
     u8 flagValue;
     u8 padB[0xD];
     u8 kind;
-} ActorNote;
+} DevNote;
 typedef struct {
     u16 objId;
     Vec3 pos;
@@ -400,7 +400,7 @@ static __inline__ void Devastator_UpdateVacuumPull(DevVars *wdev) {
 }
 
 static __inline__ void Devastator_SendFadeNote(GameObj *obj, DevVars *wdev) {
-    ActorNote note;
+    DevNote note;
     s32 i;
     note.kind = 0x10;
     note.u.child.id = obj->id;
@@ -617,7 +617,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
                         wdev->sectionHealth[which] -= hit->damage;
                         if (wdev->sectionHealth[which] <= 0) {
                             if (wdev->vortexIds[which] != 0xFFFF) {
-                                ActorNote note;
+                                DevNote note;
                                 note.kind = 0x10;
                                 note.u.child.id = obj->id;
                                 note.u.child.what = 0;
@@ -700,7 +700,7 @@ s32 actor_comm_tower_handler(GameObj *obj, u16 msg, void *data) {
         break;
     }
     case MSG_NOTE: {
-        ActorNote *note = (ActorNote *)data;
+        DevNote *note = (DevNote *)data;
         s32 i;
         switch (note->kind) {
         case NOTE_PATH_WAIT:
@@ -970,7 +970,7 @@ s32 Devastator_TurretHandler(GameObj *obj, u16 msg, void *data) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(NULL, &wgun->body.pos, &wgun->body.vel, 24.0f, 0.4f, 0, 0x29, 0x7E, 0x3C);
             if (ai_sub_hp(F5_PTR_GET(wgun->ai, void), hit->damage) <= 0) {
-                ActorNote note;
+                DevNote note;
                 wgun->dying = 1;
                 wgun->explosionsLeft = 3;
                 wgun->explosionTimer = 0.0f;
@@ -1101,7 +1101,7 @@ s32 Devastator_ShieldGenActorHandler(GameObj *obj, u16 msg, void *data) {
             weapon_hit_fx_spawn(hit);
             sndAddEmitter(NULL, &wgen->body.pos, &wgen->body.vel, 20.0f, 0.4f, 0, 0x29, 0x78, 0x3C);
             if (ai_sub_hp(F5_PTR_GET(wgen->ai, void), hit->damage) <= 0) {
-                ActorNote note;
+                DevNote note;
                 wgen->destroyed = 1;
                 actor_list_remove(wgen->objNode, obj);
                 actor_list_remove(wgen->groupNode, obj);
@@ -1219,7 +1219,7 @@ s32 Devastator_VortexHandler(GameObj *obj, u16 msg, void *data) {
             vortex->scale.y -= dt * 3.0f;
             if (vortex->scale.y <= 0.0f) {
                 if (g_InFrontend == 0) {
-                    ActorNote note;
+                    DevNote note;
                     note.kind = 0xF;
                     note.u.child.id = obj->id;
                     note.u.child.what = 2;
@@ -1264,7 +1264,7 @@ s32 Devastator_VortexHandler(GameObj *obj, u16 msg, void *data) {
         return 1;
     }
     case MSG_NOTE:
-        if (((ActorNote *)data)->kind == 0x10) {
+        if (((DevNote *)data)->kind == 0x10) {
             vortex->fading = 1;
         }
         return 1;

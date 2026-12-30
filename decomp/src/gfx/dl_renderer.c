@@ -139,12 +139,6 @@ typedef struct {
     F5_PTR_CELL(void) ptr;
 } EngineMsg8;
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} VtxPos;
-typedef struct {
     u8 b[8];
 } Vtx8;
 typedef struct {
@@ -306,7 +300,7 @@ typedef struct HmTile {
 typedef struct HalSprite {
     F5_PTR_CELL(struct HalSprite) next;
     F5_PTR_CELL(struct HalSprite) prev;
-    VtxPos vtx;
+    Vec3sPad vtx;
     u16 flags;
     u16 matIdx;
     s16 dirX;
@@ -1333,7 +1327,7 @@ static inline Gfx *alloc_colors(Gfx *dl, u8 *colIdx, u32 **pColPtr, u8 count, u3
 }
 
 u32 dl_mesh_prim_emit(PolyHdr *poly, HalRenderObj *obj, u32 prevFlags, void *lightArg) {
-    F5_PTR_CELL(VtxPos) vtxPtrs[4];
+    F5_PTR_CELL(Vec3sPad) vtxPtrs[4];
     u8 vtxIdx[4];
     u32 colIdx;
     u32 *colPtr;
@@ -1391,17 +1385,17 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, HalRenderObj *obj, u32 prevFlags, void *lig
         n = (flags & 8) ? 4 : 3;
         for (i = 0; i < n; i++) {
             Vec3f *v = &src[vtxIds[i]];
-            F5_PTR_GET(vtxPtrs[i], VtxPos)->x = (s16)(s32)(v->x * 256.0f);
-            F5_PTR_GET(vtxPtrs[i], VtxPos)->y = (s16)(s32)(v->y * 256.0f);
-            F5_PTR_GET(vtxPtrs[i], VtxPos)->z = (s16)(s32)(v->z * 256.0f);
+            F5_PTR_GET(vtxPtrs[i], Vec3sPad)->x = (s16)(s32)(v->x * 256.0f);
+            F5_PTR_GET(vtxPtrs[i], Vec3sPad)->y = (s16)(s32)(v->y * 256.0f);
+            F5_PTR_GET(vtxPtrs[i], Vec3sPad)->z = (s16)(s32)(v->z * 256.0f);
         }
     } else {
         Vtx8 *src = (Vtx8 *)F5_PTR_GET(obj->verts, void);
-        *(Vtx8 *)F5_PTR_GET(vtxPtrs[0], VtxPos) = src[vtxIds[0]];
-        *(Vtx8 *)F5_PTR_GET(vtxPtrs[1], VtxPos) = src[vtxIds[1]];
-        *(Vtx8 *)F5_PTR_GET(vtxPtrs[2], VtxPos) = src[vtxIds[2]];
+        *(Vtx8 *)F5_PTR_GET(vtxPtrs[0], Vec3sPad) = src[vtxIds[0]];
+        *(Vtx8 *)F5_PTR_GET(vtxPtrs[1], Vec3sPad) = src[vtxIds[1]];
+        *(Vtx8 *)F5_PTR_GET(vtxPtrs[2], Vec3sPad) = src[vtxIds[2]];
         if (flags & 8) {
-            *(Vtx8 *)F5_PTR_GET(vtxPtrs[3], VtxPos) = src[vtxIds[3]];
+            *(Vtx8 *)F5_PTR_GET(vtxPtrs[3], Vec3sPad) = src[vtxIds[3]];
         }
     }
 
@@ -1477,7 +1471,7 @@ u32 dl_mesh_prim_emit(PolyHdr *poly, HalRenderObj *obj, u32 prevFlags, void *lig
     return flags;
 }
 
-void dl_cached_prim_update(PolyMatHdr *prim, u32 *colDst, u32 *colSrc, VtxPos *vtxDst, VtxPos *vtxSrc, void *lightArg, HalRenderObj *obj, u8 mask, u8 count) {
+void dl_cached_prim_update(PolyMatHdr *prim, u32 *colDst, u32 *colSrc, Vec3sPad *vtxDst, Vec3sPad *vtxSrc, void *lightArg, HalRenderObj *obj, u8 mask, u8 count) {
     u32 offsets = prim->offsets;
     s32 i;
     u32 pflags = prim->flags;
@@ -1502,7 +1496,7 @@ void dl_cached_prim_update(PolyMatHdr *prim, u32 *colDst, u32 *colSrc, VtxPos *v
                 }
             }
         } else {
-            VtxPos *sv = (VtxPos *)F5_PTR_GET(obj->verts, void);
+            Vec3sPad *sv = (Vec3sPad *)F5_PTR_GET(obj->verts, void);
             s32 j = 0;
             bit = 1;
             for (i = 0; i < n; i++, bit <<= 1) {
@@ -1802,9 +1796,9 @@ void stamp_bucket_writer(HalRenderObj *obj, Mat34 *mat, void *viewToModel, u8 *o
                         z = (s32)(mat->m[2][0] * v->x + mat->m[2][1] * v->y + mat->m[2][2] * v->z + mat->tz);
                     } else {
                         f32 pos[3];
-                        pos[0] = (f32)F5_PTR(VtxPos, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->x * 0.00390625f;
-                        pos[1] = (f32)F5_PTR(VtxPos, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->y * 0.00390625f;
-                        pos[2] = (f32)F5_PTR(VtxPos, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->z * 0.00390625f;
+                        pos[0] = (f32)F5_PTR(Vec3sPad, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->x * 0.00390625f;
+                        pos[1] = (f32)F5_PTR(Vec3sPad, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->y * 0.00390625f;
+                        pos[2] = (f32)F5_PTR(Vec3sPad, (vIdx * 8) + F5_PTR_ADDR(F5_PTR_GET(obj->verts, void)))->z * 0.00390625f;
                         z = (s32)(mat->m[2][0] * pos[0] + mat->m[2][1] * pos[1] + mat->m[2][2] * pos[2] + mat->tz);
                     }
                     i = (s32)(((f32)z * 256.0f) * 0.015625f);
@@ -2606,11 +2600,11 @@ void walk_sprite_rec_chain(HalRenderObj *obj, Mat34 *mat, u8 *outSolidFlat, u8 *
     }
 }
 
-static __inline__ Gfx *emit_vtx(Gfx *dl, u16 *out_idx, VtxPos *v) {
+static __inline__ Gfx *emit_vtx(Gfx *dl, u16 *out_idx, Vec3sPad *v) {
     if (32 - g_dl_vtx_batch.count <= 0) {
         dl = dl_vtx_batch_flush_and_open(dl, 0);
     }
-    F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos)[g_dl_vtx_batch.count] = *v;
+    F5_PTR_GET(g_dl_vtx_batch.buf, Vec3sPad)[g_dl_vtx_batch.count] = *v;
     *out_idx = g_dl_vtx_batch.count++;
     return dl;
 }
@@ -2620,7 +2614,7 @@ Gfx *texmat_cell_consumer(Gfx *dl, HalSprite *spr, void *mtx) {
     Vec3f pos_in;
     Vec3f dir_xf;
     Vec3f dir_in;
-    VtxPos vtx;
+    Vec3sPad vtx;
     u16 idx[4];
     f32 cos_a;
     f32 sin_a;
@@ -2740,11 +2734,11 @@ Gfx *texmat_cell_consumer(Gfx *dl, HalSprite *spr, void *mtx) {
     return dl;
 }
 
-static __inline__ Gfx *emit_vtx_u35(Gfx *dl, u16 *out_idx, VtxPos *v) {
+static __inline__ Gfx *emit_vtx_u35(Gfx *dl, u16 *out_idx, Vec3sPad *v) {
     if (32 - g_dl_vtx_batch.count <= 0) {
         dl = dl_vtx_batch_flush_and_open(dl, 0);
     }
-    F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos)[g_dl_vtx_batch.count] = *v;
+    F5_PTR_GET(g_dl_vtx_batch.buf, Vec3sPad)[g_dl_vtx_batch.count] = *v;
     *out_idx = g_dl_vtx_batch.count++;
     return dl;
 }
@@ -2758,7 +2752,7 @@ static __inline__ void vtx_open(void) {
     }
     F5_PTR_SET(g_dl_vtx_batch.dl, Gfx, p++);
     g_dl_vtx_batch.count = 0;
-    F5_PTR_SET(g_dl_vtx_batch.buf, VtxPos, dl_vtx_chunk_alloc());
+    F5_PTR_SET(g_dl_vtx_batch.buf, Vec3sPad, dl_vtx_chunk_alloc());
     F5_PTR_SET(dl_write_cursor_ptr, Gfx, p);
 }
 
@@ -2766,7 +2760,7 @@ static __inline__ void vtx_flush(void) {
     Gfx *p = F5_PTR_GET(g_dl_vtx_batch.dl, Gfx);
     u8 cnt = g_dl_vtx_batch.count;
     p->w0 = 0x04000000 | (((cnt << 10) | ((((cnt * 8) + 15) & 0xFFF0) - 1)) & 0xFFFF);
-    p->w1 = F5_PTR_ADDR(F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos));
+    p->w1 = F5_PTR_ADDR(F5_PTR_GET(g_dl_vtx_batch.buf, Vec3sPad));
     vtx_cache_gen_w++;
     if (vtx_cache_gen_w == 0) {
         vtx_cache_gen_w = 1;
@@ -3024,7 +3018,7 @@ u32 bucket_record_emit(Mat34 *mtx, void *unused, HalRenderObj *obj, void *unused
                                 if (32 - g_dl_vtx_batch.count <= 0) {
                                     dl = dl_vtx_batch_flush_and_open(dl, 0);
                                 }
-                                F5_PTR_GET(g_dl_vtx_batch.buf, VtxPos)[g_dl_vtx_batch.count] = rec->vtx;
+                                F5_PTR_GET(g_dl_vtx_batch.buf, Vec3sPad)[g_dl_vtx_batch.count] = rec->vtx;
                                 vtx_idx = g_dl_vtx_batch.count++;
                                 F5_PTR_SET(dl_write_cursor_ptr, Gfx, dl);
                             }

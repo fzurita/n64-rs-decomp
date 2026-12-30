@@ -26,26 +26,6 @@ typedef struct {
     f32 radius;
 } TileLight;
 typedef struct {
-    F5_PTR_CELL(u16) tiles;
-    F5_PTR_CELL(TileRec) recs;
-    F5_PTR_CELL(u16) cellHeads;
-    F5_PTR_CELL(u16) tcache;
-    f32 heightScale;
-    Vec3f origin;
-    f32 minX;
-    f32 sizeX;
-    f32 maxX;
-    f32 minZ;
-    f32 sizeZ;
-    f32 maxZ;
-    u16 width;
-    u16 height;
-    f32 ambR;
-    f32 ambG;
-    f32 ambB;
-    F5_PTR_CELL(TileLight) sun;
-} WorldMap;
-typedef struct {
     u16 prev;
     u16 next;
     u16 kind;
@@ -144,7 +124,7 @@ s32 TileNorm_Reclaim(void) {
 
 void TileNorm_Corners(CachedTile *tile, WorldMap *map) {
     s32 cell = tile->tx + tile->tz * map->width;
-    s8 *center = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell] & 0x1FFF].h;
+    s8 *center = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell] & 0x1FFF].h;
     f32 ny = 256.0f / map->heightScale;
 
     if (tile->norm[0] == 0) {
@@ -166,24 +146,24 @@ void TileNorm_Corners(CachedTile *tile, WorldMap *map) {
         f32 len;
 
         if (tile->tx > 0) {
-            left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell - 1] & 0x1FFF].h;
+            left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell - 1] & 0x1FFF].h;
         } else {
-            left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell] & 0x1FFF].h;
+            left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell] & 0x1FFF].h;
         }
         if (tile->tx < map->width - 1) {
-            right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell + 1] & 0x1FFF].h;
+            right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell + 1] & 0x1FFF].h;
         } else {
-            right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell] & 0x1FFF].h;
+            right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell] & 0x1FFF].h;
         }
         if (tile->tz > 0) {
-            up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell - map->width] & 0x1FFF].h;
+            up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell - map->width] & 0x1FFF].h;
         } else {
-            up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell] & 0x1FFF].h;
+            up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell] & 0x1FFF].h;
         }
         if (tile->tz < map->height - 1) {
-            down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell + map->width] & 0x1FFF].h;
+            down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell + map->width] & 0x1FFF].h;
         } else {
-            down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cell] & 0x1FFF].h;
+            down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cell] & 0x1FFF].h;
         }
 
         ny2 = ny * ny;
@@ -222,7 +202,7 @@ void TileNorm_Corners(CachedTile *tile, WorldMap *map) {
 
 void TileNorm_Middles(CachedTile *tile, WorldMap *map) {
     s32 cellIdx = tile->tx + tile->tz * map->width;
-    s8 *center = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+    s8 *center = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     f32 dy = 256.0f / map->heightScale;
     Vec3f *out;
     s8 *left;
@@ -243,24 +223,24 @@ void TileNorm_Middles(CachedTile *tile, WorldMap *map) {
 
     out = &F5_PTR_GET(cnorm_pool, Vec3f)[tile->norm[1]];
     if (tile->tx > 0) {
-        left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx - 1] & 0x1FFF].h;
+        left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx - 1] & 0x1FFF].h;
     } else {
-        left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tx < map->width - 1) {
-        right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx + 1] & 0x1FFF].h;
+        right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx + 1] & 0x1FFF].h;
     } else {
-        right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tz > 0) {
-        up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx - map->width] & 0x1FFF].h;
+        up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx - map->width] & 0x1FFF].h;
     } else {
-        up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tz < map->height - 1) {
-        down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx + map->width] & 0x1FFF].h;
+        down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx + map->width] & 0x1FFF].h;
     } else {
-        down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
 
     dy2 = dy * dy;
@@ -305,7 +285,7 @@ void TileNorm_Middles(CachedTile *tile, WorldMap *map) {
 
 void TileNorm_Rest(CachedTile *tile, WorldMap *map) {
     s32 cellIdx = tile->tx + tile->tz * map->width;
-    s8 *center = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+    s8 *center = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     f32 dy = 256.0f / map->heightScale;
     s8 *left;
     s8 *right;
@@ -327,24 +307,24 @@ void TileNorm_Rest(CachedTile *tile, WorldMap *map) {
     }
 
     if (tile->tx > 0) {
-        left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx - 1] & 0x1FFF].h;
+        left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx - 1] & 0x1FFF].h;
     } else {
-        left = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        left = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tx < map->width - 1) {
-        right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx + 1] & 0x1FFF].h;
+        right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx + 1] & 0x1FFF].h;
     } else {
-        right = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        right = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tz > 0) {
-        up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx - map->width] & 0x1FFF].h;
+        up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx - map->width] & 0x1FFF].h;
     } else {
-        up = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        up = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
     if (tile->tz < map->height - 1) {
-        down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx + map->width] & 0x1FFF].h;
+        down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx + map->width] & 0x1FFF].h;
     } else {
-        down = F5_PTR_GET(map->recs, TileRec)[F5_PTR_GET(map->tiles, u16)[cellIdx] & 0x1FFF].h;
+        down = F5_PTR_GET(map->tiles, TileRec)[F5_PTR_GET(map->tileGrid, u16)[cellIdx] & 0x1FFF].h;
     }
 
     out = &F5_PTR_GET(cnorm_pool, Vec3f)[tile->norm[2]];
@@ -450,15 +430,15 @@ void TileLight_BakeVertex(Color4 *outColor, Vec3f *normal, TileLight **lights, f
     f32 atten;
     TileLight *light;
 
-    atten = normal->x * F5_PTR_GET(world_hmap.sun, TileLight)->pos.x + normal->y * F5_PTR_GET(world_hmap.sun, TileLight)->pos.y + normal->z * F5_PTR_GET(world_hmap.sun, TileLight)->pos.z;
+    atten = normal->x * F5_PTR_GET(world_hmap.dirLights[0], TileLight)->pos.x + normal->y * F5_PTR_GET(world_hmap.dirLights[0], TileLight)->pos.y + normal->z * F5_PTR_GET(world_hmap.dirLights[0], TileLight)->pos.z;
     if (atten > 0.0f) {
-        r = world_hmap.ambR + F5_PTR_GET(world_hmap.sun, TileLight)->r * atten;
-        g = world_hmap.ambG + F5_PTR_GET(world_hmap.sun, TileLight)->g * atten;
-        b = world_hmap.ambB + F5_PTR_GET(world_hmap.sun, TileLight)->b * atten;
+        r = world_hmap.ambColor.x + F5_PTR_GET(world_hmap.dirLights[0], TileLight)->r * atten;
+        g = world_hmap.ambColor.y + F5_PTR_GET(world_hmap.dirLights[0], TileLight)->g * atten;
+        b = world_hmap.ambColor.z + F5_PTR_GET(world_hmap.dirLights[0], TileLight)->b * atten;
     } else {
-        r = world_hmap.ambR;
-        g = world_hmap.ambG;
-        b = world_hmap.ambB;
+        r = world_hmap.ambColor.x;
+        g = world_hmap.ambColor.y;
+        b = world_hmap.ambColor.z;
     }
 
     while ((light = *lights++) != NULL) {
@@ -652,7 +632,7 @@ s32 TileLight_AddToMap(TileLight *light, s32 insert) {
         cellIdx = x + z * world_hmap.width;
         for (; x <= xMax; x++) {
             f32 dz = light->pos.z - (f32)z;
-            TileRec *tile = &F5_PTR_GET(world_hmap.recs, TileRec)[F5_PTR_GET(world_hmap.tiles, u16)[cellIdx] & 0x1FFF];
+            TileRec *tile = &F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.tileGrid, u16)[cellIdx] & 0x1FFF];
             f32 dx;
             f32 dy;
 
@@ -973,7 +953,7 @@ void DLight_AddToMap(TileLight *light, u16 *outNodes) {
     r *= r;
     xMax -= xMin;
     remaining = 0x40;
-    tilePtr = &F5_PTR_GET(world_hmap.tiles, u16)[cellIdx];
+    tilePtr = &F5_PTR_GET(world_hmap.tileGrid, u16)[cellIdx];
     headPtr = &F5_PTR_GET(world_hmap.cellHeads, u16)[cellIdx];
     xMin = (world_hmap.width - xMax) - 1;
 
@@ -993,9 +973,9 @@ void DLight_AddToMap(TileLight *light, u16 *outNodes) {
             distSq = dz + dx * dx;
             if (distSq < r) {
                 s32 tid = *tilePtr & 0x1FFF;
-                f32 dy = (f32)F5_PTR_GET(world_hmap.recs, TileRec)[tid].minH * hScale - cy;
+                f32 dy = (f32)F5_PTR_GET(world_hmap.tiles, TileRec)[tid].minH * hScale - cy;
                 if (dy < 0.0f) {
-                    dy = cy - (f32)F5_PTR_GET(world_hmap.recs, TileRec)[tid].maxH * hScale;
+                    dy = cy - (f32)F5_PTR_GET(world_hmap.tiles, TileRec)[tid].maxH * hScale;
                     if (dy < 0.0f) {
                         dy = 0.0f;
                     }

@@ -50,13 +50,6 @@ typedef struct CloudVars {
     /* 0x2BB0 */ CloudLayer layers[4];
 } CloudVars; /* sizeof == 0x2C90 */
 
-typedef struct SkyVert {
-    /* 0x00 */ s16 x;
-    /* 0x02 */ s16 y;
-    /* 0x04 */ s16 z;
-    /* 0x06 */ s16 pad;
-} SkyVert; /* sizeof == 0x08 */
-
 typedef struct SkyQuad {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 word1;
@@ -88,7 +81,7 @@ typedef struct SkyVars {
     /* 0x01C */ HalObject a[16];
     /* 0x5DC */ HalMesh mesh[16];
     /* 0x6DC */ SkyQuad strips[30];
-    /* 0xB14 */ SkyVert stripVerts[30][4];
+    /* 0xB14 */ Vec3sPad stripVerts[30][4];
     /* 0xED4 */ F5_PTR_CELL(ModelInst) moons[2];
     /* 0xEDC */ s32 numMoons;
     /* 0xEE0 */ Vec3f moonDir[2];
@@ -107,25 +100,6 @@ typedef struct WorldLight {
     /* 0x10 */ Vec3f dir;
     /* 0x1C */ f32 radius;
 } WorldLight; /* sizeof == 0x20 */
-
-typedef struct WorldMap {
-    /* 0x00 */ F5_PTR_CELL(u16) tileGrid;
-    /* 0x04 */ F5_PTR_CELL(void) tiles;
-    /* 0x08 */ F5_PTR_CELL(u16) cellHeads;
-    /* 0x0C */ F5_PTR_CELL(u16) texTable;
-    /* 0x10 */ f32 heightScale;
-    /* 0x14 */ Vec3f origin;
-    /* 0x20 */ f32 minX;
-    /* 0x24 */ f32 maxX;
-    /* 0x28 */ f32 sizeX;
-    /* 0x2C */ f32 minZ;
-    /* 0x30 */ f32 maxZ;
-    /* 0x34 */ f32 sizeZ;
-    /* 0x38 */ u16 width;
-    /* 0x3A */ u16 height;
-    /* 0x3C */ Vec3f ambColor;
-    /* 0x48 */ F5_PTR_CELL(WorldLight) dirLights[4];
-} WorldMap; /* sizeof == 0x58 */
 
 extern s32 k_cloud_quad_verts;
 extern f32 k_cloud_layer_tilt_angles[];
@@ -411,7 +385,7 @@ void Sky_DrawClouds(F5Ptr32 *drawList, void *view, SkyVars *sky, ObjFrame *cam, 
 void sky_dome_build_octants(SkyVars *sky) {
     u16 *pie_faces[16];
     u16 count[16];
-    SkyVert mid;
+    Vec3sPad mid;
     Color4 horizonColor;
     ModelDef *def;
     u8 *nf;
@@ -420,7 +394,7 @@ void sky_dome_build_octants(SkyVars *sky) {
     s32 maxY = -20000;
     s32 maxX = -20000;
     HalMesh *mesh;
-    SkyVert *verts;
+    Vec3sPad *verts;
     s32 i;
     s32 j;
     s32 k;
@@ -434,7 +408,7 @@ void sky_dome_build_octants(SkyVars *sky) {
     level_config_get_sky_zenith_rgba(&horizonColor);
     def = hob_model_find_simple("sky");
     mesh = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(def->root, ModelNode)->objects, HalObject)->prims, HalMesh);
-    verts = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(def->root, ModelNode)->objects, HalObject)->verts, SkyVert);
+    verts = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(def->root, ModelNode)->objects, HalObject)->verts, Vec3sPad);
     hal_MaterialFind("sky_horizon");
 
     for (i = 0; i < 16; i++) {
@@ -515,7 +489,7 @@ void sky_dome_build_octants(SkyVars *sky) {
                 poly = (u32 *)((u8 *)poly + ((poly[1] & 0x3F000000) >> 22));
             }
         } else {
-            SkyVert *v;
+            Vec3sPad *v;
             if (g_CurrentLevelId != 10) {
                 F5_PTR_SET(sky->mesh[i].polys, void, &sky->strips[n]);
                 sky->mesh[i].numPolys = count[i];

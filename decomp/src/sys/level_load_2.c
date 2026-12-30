@@ -2,14 +2,12 @@
 #include "types.h"
 #include "rs_types.h"
 
-typedef struct { u8 pad[0x20]; f32 boxMinX, boxMaxX, boxY, boxMinZ, boxMaxZ; } WorldHmap;
-
 extern F5_PTR_CELL(const char) g_CockpitModels[];
 extern F5_PTR_CELL(const char) g_CraftNames[];
 extern F5_PTR_CELL(void) g_CraftCreateFns[];
 extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
-extern WorldHmap world_hmap;
+extern WorldMap world_hmap;
 extern Vec3 g_LevelCentre;
 extern PlayerEntry g_Players[];
 extern u32 g_MissionStats;
@@ -67,8 +65,8 @@ void GameLoop_CreatePlayerCraft(s32 *craftTypes) {
     f32 id[8];
     s32 i;
     g_LevelCentre.y = 0.0f;
-    g_LevelCentre.x = world_hmap.boxMinX + (world_hmap.boxMaxX - world_hmap.boxMinX) * 0.5f;
-    g_LevelCentre.z = world_hmap.boxMinZ + (world_hmap.boxMaxZ - world_hmap.boxMinZ) * 0.5f;
+    g_LevelCentre.x = world_hmap.minX + (world_hmap.maxX - world_hmap.minX) * 0.5f;
+    g_LevelCentre.z = world_hmap.minZ + (world_hmap.maxZ - world_hmap.minZ) * 0.5f;
     if (g_CurrentLevelId == 0x14) {
         g_Players[0].craft.craftSel = 0;
         sprintf(buf, "imp_stuff/atst_hi");

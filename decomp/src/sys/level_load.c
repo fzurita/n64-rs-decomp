@@ -35,14 +35,8 @@ typedef struct {
     u16 unused[14];
     u16 fxList, triggerList, scriptList, reservedList, soundList, particleList;
 } ObjLists;
-typedef struct {
-    f32 samples[7];
-    f32 frameStep;
-    f32 sinceLastCall;
-} HalFrameTiming;
 typedef struct { s8 lives[4]; u8 result; } GameState;
 typedef struct { char name[16]; Vec3f pos; } ActorSpawn;
-typedef struct { u8 pad00[0x180]; s32 statusFlags; } PlayerCraftVars;
 
 extern s16 g_screen_bpp;
 extern s32 k_cam_zero_vec;
@@ -84,7 +78,7 @@ extern f32 g_HudAlpha;
 extern Vec3f g_FixedCamPos;
 extern HalView g_Viewport0View;
 extern u8 g_SelectedCraft;
-extern PlayerCraftVars g_PlayerCraftVars;
+extern PlayerEntry g_Players[];
 
 extern void Rand_Seed(s32);
 extern void mem_fill_byte_fast(void *, s32, s32);
@@ -651,7 +645,7 @@ s32 GameLoop_OnCutscene(void) {
 
 s32 GameLoop_OnRespawn(void) {
     HalView *view;
-    if (g_PlayerCraftVars.statusFlags & 0x380000) {
+    if (F5_BE_U32_HI16_MASK(*(u32 *)&g_Players[0].craft.statusFlags, 0x38)) {
         if (--g_GameState.lives[g_CurPlayer] == 0) {
             g_GameState.result = 3;
             g_LoopEvents |= 1;
@@ -669,7 +663,7 @@ s32 GameLoop_OnRespawn(void) {
     g_LoopFlags &= ~8;
     hud_target_entry_reset();
     craft_contrail_stop_all(0);
-    Craft_PlaceAtStart(&g_PlayerCraftVars, (u8 *)&g_PlayerCraftVars + 4);
+    Craft_PlaceAtStart(&g_Players[0].craft, &g_Players[0].craft.pos);
     Camera_OnRespawn(0);
     view = &g_Viewport0View;
     World_SetViewAspect(1.0f);
@@ -685,7 +679,7 @@ s32 GameLoop_OnRespawn(void) {
     g_BlankFrames = 3;
     TileTexCache_Reset();
     hob_model_evict_chunks(0);
-    if (g_PlayerCraftVars.statusFlags & 0x780000) {
+    if (F5_BE_U32_HI16_MASK(*(u32 *)&g_Players[0].craft.statusFlags, 0x78)) {
         hud_target_entry_update();
         g_LoopMode = 1;
         g_LoopSubState = 1;

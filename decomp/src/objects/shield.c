@@ -5,10 +5,6 @@
 #include "rs_enums.h"
 
 typedef struct {
-    s16 x, y, z, pad;
-} ShieldVec3s;
-
-typedef struct {
     u8 color[4];
     f32 delta[4];
     f32 threshold;
@@ -152,7 +148,7 @@ void Shield_FxDraw(ShieldFx *ctx) {
     HalObject *mesh = F5_PTR_GET(ctx->mesh, HalObject);
     F5_PTR_CELL(u32) *lists = F5_PTR_GET(ctx->colorLists, F5_PTR_CELL(u32));
     s32 count = mesh->numVerts;
-    ShieldVec3s *norm = F5_PTR_GET(mesh->verts, ShieldVec3s);
+    Vec3sPad *norm = F5_PTR_GET(mesh->verts, Vec3sPad);
 
     while (count > 0) {
         f32 r, g, b, a;

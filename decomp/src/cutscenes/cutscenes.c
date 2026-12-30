@@ -346,12 +346,6 @@ typedef struct {
     u32 flags;
     u8 pad20[0x18];
 } Backdrop;
-typedef struct {
-    u8 pad[0x1C];
-    f32 refreshPeriod;
-    f32 flipTime;
-    u8 pad2[0x4];
-} HalFrameTiming;
 
 extern u8 g_CsBlankFrames;
 extern F5_PTR_CELL(void) g_CsFadePool;
@@ -3664,14 +3658,14 @@ f32 Cutscene_GetFrameTime(void) {
     f32 rem;
 
     sample_frame_time_ratios(&timing);
-    t = timing.flipTime;
+    t = timing.sinceLastCall;
     g_RenderFrameCount++;
-    rem = float_fmod_wrap(t, timing.refreshPeriod);
+    rem = float_fmod_wrap(t, timing.frameStep);
     if (rem > 0.0f) {
-        if ((rem / timing.refreshPeriod) < 0.5f) {
+        if ((rem / timing.frameStep) < 0.5f) {
             t -= rem;
         } else {
-            t = (t + timing.refreshPeriod) - rem;
+            t = (t + timing.frameStep) - rem;
         }
     }
     if (t <= 0.0f) {

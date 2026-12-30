@@ -66,16 +66,6 @@ typedef struct {
     u8 pad47;
     u8 glows[1];
 } DestroyableVars;
-typedef struct {
-    s32 side;
-    u8 pad04[0x14];
-    u8 kind;
-} ActorNote;
-typedef struct {
-    u16 pad00;
-    u16 type;
-    s32 health;
-} ActorQuery;
 
 extern char k_str_koelsch_hmt[];
 extern s32 g_data_drive;

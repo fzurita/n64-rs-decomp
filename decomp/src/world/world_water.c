@@ -10,27 +10,6 @@ typedef struct {
     s8 h[25];
 } TileRec;
 typedef struct {
-    F5_PTR_CELL(u16) grid;
-    F5_PTR_CELL(TileRec) tiles;
-    F5_PTR_CELL(u16) cellHeads;
-    F5_PTR_CELL(u16) codes;
-    f32 scaleY;
-    Vec3f origin;
-    f32 minX;
-    f32 sizeX;
-    f32 maxX;
-    f32 minZ;
-    f32 sizeZ;
-    f32 maxZ;
-    u16 width;
-    u16 height;
-    f32 ambR;
-    f32 ambG;
-    f32 ambB;
-    F5_PTR_CELL(void) sun;
-    u8 pad4C[0x0C];
-} WorldMap;
-typedef struct {
     u8 pad0[0x60];
     s32 waterHeight;
     s32 waveAmp;
@@ -132,7 +111,7 @@ void Water_Init(WorldMap *map, s32 numTiles) {
             g_WaterAmp = (f32)water->waveAmp;
             g_WaterRateX = water->waveFreq;
             g_WaterRateZ = water->waveSpeed;
-            g_WaterAmpY = (g_WaterAmp * map->scaleY) * 0.00390625f;
+            g_WaterAmpY = (g_WaterAmp * map->heightScale) * 0.00390625f;
 
             tile = F5_PTR_GET(map->tiles, TileRec);
             for (j = 0; j < numTiles; j++, tile++) {
@@ -152,10 +131,10 @@ void Water_Init(WorldMap *map, s32 numTiles) {
             j = 0;
             i = 0;
             for (; j < map->width * map->height; j++) {
-                if (tile[F5_PTR_GET(map->grid, u16)[j] & 0x1FFF].flags & 0x18) {
-                    F5_PTR_GET(map->grid, u16)[j] |= 0x2000;
-                    F5_PTR_GET(map->grid, u16)[j] &= 0x3FFF;
-                    if (tile[F5_PTR_GET(map->grid, u16)[j] & 0x1FFF].flags & 0x10) {
+                if (tile[F5_PTR_GET(map->tileGrid, u16)[j] & 0x1FFF].flags & 0x18) {
+                    F5_PTR_GET(map->tileGrid, u16)[j] |= 0x2000;
+                    F5_PTR_GET(map->tileGrid, u16)[j] &= 0x3FFF;
+                    if (tile[F5_PTR_GET(map->tileGrid, u16)[j] & 0x1FFF].flags & 0x10) {
                         i++;
                     }
                 }
@@ -167,7 +146,7 @@ void Water_Init(WorldMap *map, s32 numTiles) {
             }
 
             c_memcpy(&g_WaterMap, map, sizeof(WorldMap));
-            F5_PTR_SET(g_WaterMap.grid, u16, g_WaterMapTiles);
+            F5_PTR_SET(g_WaterMap.tileGrid, u16, g_WaterMapTiles);
             g_WaterMap.height = 4;
             g_WaterMap.width = 4;
             F5_PTR_SET(g_WaterMap.tiles, TileRec, g_WaterRecs[0]);
@@ -305,7 +284,7 @@ void Water_DrawTile(CachedTile *tile) {
         return;
     }
     dst = F5_PTR_GET(hmap_buffer_t[g_WaterFrame], u8) + g_WaterBufUsed * 25;
-    src = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[tile->tx + tile->tz * world_hmap.width] & 0x1FFF].h;
+    src = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.tileGrid, u16)[tile->tx + tile->tz * world_hmap.width] & 0x1FFF].h;
     ov = g_WaterRecs[g_WaterFrame][(tile->tz & 1) * 2 + (tile->tx & 1)].h;
     for (i = 0; i < 25; i++) {
         dst[i] = (src[i] >= g_WaterSampleLevel) ? ov[i] : src[i];
@@ -327,7 +306,7 @@ Color4 *Water_TileLevel(CachedTile *tile) {
     if (tile->flags & 0x40) {
         return src;
     }
-    mask = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[(s16)tx + (s16)tz * world_hmap.width] & 0x1FFF].h;
+    mask = F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.tileGrid, u16)[(s16)tx + (s16)tz * world_hmap.width] & 0x1FFF].h;
     for (i = 0; i < 25; i++) {
         if (mask[i] >= g_WaterSampleLevel) {
             tile->colors[i] = src[i];
@@ -353,7 +332,7 @@ void World_InitTexAnims(s32 baseCode) {
     do {
         *q-- = i--;
     } while (i >= 0);
-    p = (AnimHdr *)((u8 *)F5_PTR_GET(world_hmap.codes, u16) + baseCode * 4);
+    p = (AnimHdr *)((u8 *)F5_PTR_GET(world_hmap.texTable, u16) + baseCode * 4);
     i = 0;
     off = baseCode + 3;
     for (; i < 16; i++) {
@@ -375,7 +354,7 @@ void World_InitTexAnims(s32 baseCode) {
         g_TexAnims[i].off = off;
         g_TexAnims[i].count = p->count;
         g_TexAnims[i].code = p->code;
-        F5_PTR_GET(world_hmap.codes, u16)[p->code * 2] = off | 0x8000;
+        F5_PTR_GET(world_hmap.texTable, u16)[p->code * 2] = off | 0x8000;
         for (j = 0; j < p->count; j++) {
             p->entries[(j * 2) | 1] = 0xFFFF;
         }
@@ -420,9 +399,9 @@ void World_UpdateTexAnims(f32 dt) {
         frame = (t->off + ((s32)t->phase % (s32)t->count)) | 0x8000;
 #endif
         if (count < 4) {
-            if ((((TileCodePair *)F5_PTR_GET(world_hmap.codes, u16))[t->code].code & 0x4000) && (((TileCodePair *)F5_PTR_GET(world_hmap.codes, u16))[t->code].code & ~0x4000) != frame) {
+            if ((((TileCodePair *)F5_PTR_GET(world_hmap.texTable, u16))[t->code].code & 0x4000) && (((TileCodePair *)F5_PTR_GET(world_hmap.texTable, u16))[t->code].code & ~0x4000) != frame) {
                 moved[count++] = i;
-                ((TileCodePair *)F5_PTR_GET(world_hmap.codes, u16))[t->code].code = frame;
+                ((TileCodePair *)F5_PTR_GET(world_hmap.texTable, u16))[t->code].code = frame;
             }
         }
     }

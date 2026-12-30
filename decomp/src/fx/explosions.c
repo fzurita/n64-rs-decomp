@@ -30,10 +30,6 @@ typedef struct EffectVars {
     u8 type;
 } EffectVars;
 typedef struct {
-    u8 pad0[0x20];
-    F5_PTR_CELL(EffectVars) head;
-} RenderList;
-typedef struct {
     F5_PTR_CELL(Vec3f) pos;
     F5_PTR_CELL(u8) color;
     f32 startSize;
@@ -107,12 +103,12 @@ s32 explosion_sprite_actor_handler(GameObj *obj, u16 msg, void *data) {
                 p->sx = (s16)((p->pos.x - ctx->camPos.x) * 256.0f);
                 p->sy = (s16)((p->pos.y - ctx->camPos.y) * 256.0f);
                 p->sz = (s16)((p->pos.z - ctx->camPos.z) * 256.0f);
-                F5_PTR_SET(p->next, EffectVars, F5_PTR_GET(F5_PTR_GET(ctx->overlay, RenderList)->head, EffectVars));
+                F5_PTR_SET(p->next, EffectVars, F5_PTR_GET(F5_PTR_GET(ctx->overlay, HalObject)->prims, EffectVars));
                 if (F5_PTR_GET(p->next, EffectVars) != NULL) {
                     F5_PTR_SET(F5_PTR_GET(p->next, EffectVars)->prev, EffectVars, p);
                 }
                 F5_PTR_SET(p->prev, EffectVars, NULL);
-                F5_PTR_SET(F5_PTR_GET(ctx->overlay, RenderList)->head, EffectVars, p);
+                F5_PTR_SET(F5_PTR_GET(ctx->overlay, HalObject)->prims, EffectVars, p);
             }
             return 1;
         }
@@ -205,13 +201,13 @@ s32 ion_spark_actor_handler(GameObj *obj, u16 msg, void *data) {
             p->sx = (s16)(s32)((p->pos.x - rc->camPos.x) * 256.0f);
             p->sy = (s16)(s32)((p->pos.y - rc->camPos.y) * 256.0f);
             p->sz = (s16)(s32)((p->pos.z - rc->camPos.z) * 256.0f);
-            head = F5_PTR_GET(F5_PTR_GET(rc->overlay, RenderList)->head, EffectVars);
+            head = F5_PTR_GET(F5_PTR_GET(rc->overlay, HalObject)->prims, EffectVars);
             F5_PTR_SET(p->next, EffectVars, head);
             if (head != NULL) {
                 F5_PTR_SET(head->prev, EffectVars, p);
             }
             F5_PTR_SET(p->prev, EffectVars, NULL);
-            F5_PTR_SET(F5_PTR_GET(rc->overlay, RenderList)->head, EffectVars, p);
+            F5_PTR_SET(F5_PTR_GET(rc->overlay, HalObject)->prims, EffectVars, p);
         }
         return 1;
     }
@@ -269,12 +265,12 @@ s32 smoke_puff_actor_handler(GameObj *actor, u16 msg, void *data) {
             obj->sx = (s16)((obj->pos.x - d->camPos.x) * 256.0f);
             obj->sy = (s16)((obj->pos.y - d->camPos.y) * 256.0f);
             obj->sz = (s16)((obj->pos.z - d->camPos.z) * 256.0f);
-            F5_PTR_SET(obj->next, EffectVars, F5_PTR_GET(F5_PTR_GET(d->overlay, RenderList)->head, EffectVars));
+            F5_PTR_SET(obj->next, EffectVars, F5_PTR_GET(F5_PTR_GET(d->overlay, HalObject)->prims, EffectVars));
             if (F5_PTR_GET(obj->next, EffectVars) != NULL) {
                 F5_PTR_SET(F5_PTR_GET(obj->next, EffectVars)->prev, EffectVars, obj);
             }
             F5_PTR_SET(obj->prev, EffectVars, NULL);
-            F5_PTR_SET(F5_PTR_GET(d->overlay, RenderList)->head, EffectVars, obj);
+            F5_PTR_SET(F5_PTR_GET(d->overlay, HalObject)->prims, EffectVars, obj);
             break;
         }
     }

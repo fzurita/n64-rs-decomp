@@ -16,21 +16,15 @@ typedef struct {
     f32 w;
 } HalQuat;
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} TrailGlowVert;
-typedef struct {
     F5_PTR_CELL(HalObject) fn;
 } ModelNamedObj;
 typedef struct {
     F5_PTR_CELL(ModelNamedObj) entries[4];
     u8 count;
     u8 quads;
-    F5_PTR_CELL(TrailGlowVert) verts[4][4];
-    TrailGlowVert rest[4][4];
-    TrailGlowVert center[4];
+    F5_PTR_CELL(Vec3sPad) verts[4][4];
+    Vec3sPad rest[4][4];
+    Vec3sPad center[4];
     f32 prevSpeed;
     f32 glowScale;
 } TrailGlowState;
@@ -123,21 +117,21 @@ void Trails_SetupGlow(CraftVars *cv) {
             u32 layout = *(u32 *)(poly + 4);
             u16 *idx = (u16 *)(poly + ((layout >> 16) & 0xFC));
 
-            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]]);
-            g_TrailGlowState.rest[g_TrailGlowState.quads][0] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[0]];
-            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[1]]);
-            g_TrailGlowState.rest[g_TrailGlowState.quads][1] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[1]];
-            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[2]]);
-            g_TrailGlowState.rest[g_TrailGlowState.quads][2] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[2]];
-            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert, &F5_PTR_GET(obj->verts, TrailGlowVert)[idx[3]]);
-            g_TrailGlowState.rest[g_TrailGlowState.quads][3] = F5_PTR_GET(obj->verts, TrailGlowVert)[idx[3]];
+            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], Vec3sPad, &F5_PTR_GET(obj->verts, Vec3sPad)[idx[0]]);
+            g_TrailGlowState.rest[g_TrailGlowState.quads][0] = F5_PTR_GET(obj->verts, Vec3sPad)[idx[0]];
+            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], Vec3sPad, &F5_PTR_GET(obj->verts, Vec3sPad)[idx[1]]);
+            g_TrailGlowState.rest[g_TrailGlowState.quads][1] = F5_PTR_GET(obj->verts, Vec3sPad)[idx[1]];
+            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], Vec3sPad, &F5_PTR_GET(obj->verts, Vec3sPad)[idx[2]]);
+            g_TrailGlowState.rest[g_TrailGlowState.quads][2] = F5_PTR_GET(obj->verts, Vec3sPad)[idx[2]];
+            F5_PTR_SET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], Vec3sPad, &F5_PTR_GET(obj->verts, Vec3sPad)[idx[3]]);
+            g_TrailGlowState.rest[g_TrailGlowState.quads][3] = F5_PTR_GET(obj->verts, Vec3sPad)[idx[3]];
 
-            g_TrailGlowState.center[g_TrailGlowState.quads].x = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert)->x + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert)->x +
-                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->x + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->x) >> 2;
-            g_TrailGlowState.center[g_TrailGlowState.quads].y = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert)->y + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert)->y +
-                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->y + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->y) >> 2;
-            g_TrailGlowState.center[g_TrailGlowState.quads].z = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], TrailGlowVert)->z +
-                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], TrailGlowVert)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], TrailGlowVert)->z) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].x = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], Vec3sPad)->x + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], Vec3sPad)->x +
+                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], Vec3sPad)->x + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], Vec3sPad)->x) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].y = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], Vec3sPad)->y + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], Vec3sPad)->y +
+                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], Vec3sPad)->y + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], Vec3sPad)->y) >> 2;
+            g_TrailGlowState.center[g_TrailGlowState.quads].z = (u32)(F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][0], Vec3sPad)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][1], Vec3sPad)->z +
+                                                F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][2], Vec3sPad)->z + F5_PTR_GET(g_TrailGlowState.verts[g_TrailGlowState.quads][3], Vec3sPad)->z) >> 2;
 #ifdef PC_PORT
             /* On N64 BE, top byte of u32 layout sits at poly+4; on PC LE use layout >> 22. */
             poly += (layout >> 22) & 0xFC;
@@ -197,7 +191,7 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
     target = (g_TrailGlowState.glowScale < 2.2f) ? g_TrailGlowState.glowScale : 2.2f;
 
     for (q = 0; q < g_TrailGlowState.quads; q++) {
-        TrailGlowVert *c = &g_TrailGlowState.center[q];
+        Vec3sPad *c = &g_TrailGlowState.center[q];
         f32 angle;
         for (v = 0; v < 4; v++) {
             off[v].x = (f32)(g_TrailGlowState.rest[q][v].x - c->x) * target;
@@ -212,13 +206,13 @@ void craft_thruster_glow_update(CraftVars *cv, f32 dt) {
 #ifdef PC_PORT
             /* On N64 MIPS, trunc.w.s converts negative floats to signed 32-bit
              * before truncating to 16 bits; avoid C UB from (u32)vec on x86-64. */
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (s16)(s32)vec.x;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (s16)(s32)vec.y;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (s16)(s32)vec.z;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->x = c->x + (s16)(s32)vec.x;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->y = c->y + (s16)(s32)vec.y;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->z = c->z + (s16)(s32)vec.z;
 #else
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->x = c->x + (u16)(u32)vec.x;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->y = c->y + (u16)(u32)vec.y;
-            F5_PTR_GET(g_TrailGlowState.verts[q][v], TrailGlowVert)->z = c->z + (u16)(u32)vec.z;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->x = c->x + (u16)(u32)vec.x;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->y = c->y + (u16)(u32)vec.y;
+            F5_PTR_GET(g_TrailGlowState.verts[q][v], Vec3sPad)->z = c->z + (u16)(u32)vec.z;
 #endif
         }
     }

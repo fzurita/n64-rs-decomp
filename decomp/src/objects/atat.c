@@ -176,7 +176,7 @@ typedef struct {
     u8 pad08[0x10];
     u8 kind;
     u8 pad19[0x07];
-} ActorNote;
+} AtatNote;
 
 extern F5_PTR_CELL(char) g_atat_tow_corner_locators[];
 extern s32 g_Difficulty;
@@ -612,7 +612,7 @@ void Atat_StompNearby(Atat *atat) {
     Iter iter;
     Vec3f diff;
     s8 name[4];
-    ActorNote msg;
+    AtatNote msg;
     u16 id;
     Vec3f *pos;
     f32 r;
@@ -810,7 +810,7 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
             s32 detach[12];
         } c1;
         struct {
-            ActorNote note;
+            AtatNote note;
             u8 pad20[0x20];
             ObjFrame saved;
         } c3;
@@ -1305,7 +1305,7 @@ s32 Atat_Handler(GameObj *obj, u16 msg, void *data) {
         return 1;
     }
     case MSG_NOTE: {
-        ActorNote *note = (ActorNote *)data;
+        AtatNote *note = (AtatNote *)data;
         switch (note->kind) {
         case NOTE_HALT:
             atat->savedSpeed = ai_path_get_speed(F5_PTR_GET(atat->ai, void));

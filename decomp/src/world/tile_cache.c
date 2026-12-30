@@ -31,22 +31,6 @@ typedef struct {
     s8 h[25];
 } TileRec;
 typedef struct {
-    F5_PTR_CELL(u16) grid;
-    F5_PTR_CELL(TileRec) recs;
-    F5_PTR_CELL(u16) cells;
-    F5_PTR_CELL(u16) tcache;
-    f32 scaleY;
-    Vec3f origin;
-    f32 minX;
-    f32 sizeX;
-    f32 maxX;
-    f32 minZ;
-    f32 sizeZ;
-    f32 maxZ;
-    u16 width;
-    u16 height;
-} WorldMap;
-typedef struct {
     u16 prev;
     u16 next;
     u16 kind;
@@ -307,7 +291,7 @@ void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
     }
 
     cellIdx = tileX + tileZ * world_hmap.width;
-    head = F5_PTR_GET(world_hmap.cells, u16)[cellIdx];
+    head = F5_PTR_GET(world_hmap.cellHeads, u16)[cellIdx];
     {
         u32 h = head;
         if (h != 0xFFFF) {
@@ -317,7 +301,7 @@ void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
         }
     }
 
-    if ((F5_PTR_GET(world_hmap.grid, u16)[cellIdx] & 0x1FFF) == 0xFFFF) {
+    if ((F5_PTR_GET(world_hmap.tileGrid, u16)[cellIdx] & 0x1FFF) == 0xFFFF) {
         return NULL;
     }
 
@@ -350,7 +334,7 @@ void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
                 if (F5_PTR_GET(map_nodes_pool, MapNode)[head].prev != 0xFFFF) {
                     F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(map_nodes_pool, MapNode)[head].prev].next = F5_PTR_GET(map_nodes_pool, MapNode)[head].next;
                 } else {
-                    F5_PTR_GET(world_hmap.cells, u16)[tile->x + tile->z * world_hmap.width] = F5_PTR_GET(map_nodes_pool, MapNode)[head].next;
+                    F5_PTR_GET(world_hmap.cellHeads, u16)[tile->x + tile->z * world_hmap.width] = F5_PTR_GET(map_nodes_pool, MapNode)[head].next;
                 }
                 if (F5_PTR_GET(map_nodes_pool, MapNode)[head].next != 0xFFFF) {
                     F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(map_nodes_pool, MapNode)[head].next].prev = F5_PTR_GET(map_nodes_pool, MapNode)[head].prev;
@@ -376,8 +360,8 @@ void *TileCache_Get(s32 tileX, s32 tileZ, s32 returnCached) {
         tile->x = tileX;
         tile->z = tileZ;
         {
-            TileRec *ti = &F5_PTR_GET(world_hmap.recs, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[cellIdx] & 0x1FFF];
-            tile->midY = ((f32)ti->minY + (f32)(ti->maxY - ti->minY) * 0.5f) * world_hmap.scaleY * 0.00390625f * 0.5f;
+            TileRec *ti = &F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.tileGrid, u16)[cellIdx] & 0x1FFF];
+            tile->midY = ((f32)ti->minY + (f32)(ti->maxY - ti->minY) * 0.5f) * world_hmap.heightScale * 0.00390625f * 0.5f;
             tile->flags = 3;
         }
         return tile;
@@ -407,7 +391,7 @@ CachedTile *TileCache_GetOutside(s32 tileX, s32 tileZ) {
         y = world_hmap.height - 1;
     }
 
-    tile = F5_PTR_GET(world_hmap.cells, u16)[x + y * world_hmap.width];
+    tile = F5_PTR_GET(world_hmap.cellHeads, u16)[x + y * world_hmap.width];
     t32 = tile;
     if (t32 != 0xFFFF && (tile & 0x8000)) {
         u16 idx;
@@ -510,23 +494,23 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             } else {
                 g_MapNodeFree = F5_PTR_GET(map_nodes_pool, MapNode)[n].next;
             }
-            F5_PTR_GET(map_nodes_pool, MapNode)[n].next = F5_PTR_GET(world_hmap.cells, u16)[cell];
+            F5_PTR_GET(map_nodes_pool, MapNode)[n].next = F5_PTR_GET(world_hmap.cellHeads, u16)[cell];
             if (F5_PTR_GET(map_nodes_pool, MapNode)[n].next != 0xFFFF) {
-                F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(world_hmap.cells, u16)[cell]].prev = n;
+                F5_PTR_GET(map_nodes_pool, MapNode)[F5_PTR_GET(world_hmap.cellHeads, u16)[cell]].prev = n;
             }
             F5_PTR_GET(map_nodes_pool, MapNode)[n].prev = 0xFFFF;
             F5_PTR_GET(map_nodes_pool, MapNode)[n].kind = 0;
             do { do { F5_PTR_GET(map_nodes_pool, MapNode)[n].cell = (u16)cell; } while (0); } while (0);
-            F5_PTR_GET(world_hmap.cells, u16)[cell] = n | 0x8000;
+            F5_PTR_GET(world_hmap.cellHeads, u16)[cell] = n | 0x8000;
             F5_PTR_SET(F5_PTR_GET(map_nodes_pool, MapNode)[n].data, void, t);
             t->mapNode = n;
         }
 
-        rec = &F5_PTR_GET(world_hmap.recs, TileRec)[F5_PTR_GET(world_hmap.grid, u16)[cell] & 0x1FFF];
-        if (F5_PTR_GET(world_hmap.grid, u16)[cell] & 0x8000) {
+        rec = &F5_PTR_GET(world_hmap.tiles, TileRec)[F5_PTR_GET(world_hmap.tileGrid, u16)[cell] & 0x1FFF];
+        if (F5_PTR_GET(world_hmap.tileGrid, u16)[cell] & 0x8000) {
             t->flags |= 4;
         }
-        if (F5_PTR_GET(world_hmap.grid, u16)[cell] & 0x4000) {
+        if (F5_PTR_GET(world_hmap.tileGrid, u16)[cell] & 0x4000) {
             t->flags |= 8;
         }
         if (rec->flags & 8) {
@@ -558,27 +542,27 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             u16 slotIdx;
             TileTexSlot *s;
             n = anim2;
-        if (F5_PTR_GET(world_hmap.tcache, u16)[n] & 0x8000) {
+        if (F5_PTR_GET(world_hmap.texTable, u16)[n] & 0x8000) {
             if (anim2 & 1) {
                 u32 q0 = t->flags;
                 u32 q1 = t->index;
                 do {
                     if (q0 != 0xFFFF && q1 != 0xFFFF) {
-                        F5_PTR_GET(world_hmap.tcache, u16)[n] = (u16)(F5_PTR_GET(world_hmap.tcache, u16)[n] + q0 + q1 + (anim2 ^ (anim2 >> 1) ^ (anim2 >> 2) ^ (anim2 >> 3) ^ (anim2 >> 4)));
+                        F5_PTR_GET(world_hmap.texTable, u16)[n] = (u16)(F5_PTR_GET(world_hmap.texTable, u16)[n] + q0 + q1 + (anim2 ^ (anim2 >> 1) ^ (anim2 >> 2) ^ (anim2 >> 3) ^ (anim2 >> 4)));
                     }
                 } while (0);
                 return;
             }
-            F5_PTR_GET(world_hmap.tcache, u16)[n] |= 0x4000;
-            n = (F5_PTR_GET(world_hmap.tcache, u16)[n] & 0x3FFF) * 2;
-            if (F5_PTR_GET(world_hmap.tcache, u16)[n | 1] != 0xFFFF) {
-                s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[F5_PTR_GET(world_hmap.tcache, u16)[n | 1] & 0x3FFF];
+            F5_PTR_GET(world_hmap.texTable, u16)[n] |= 0x4000;
+            n = (F5_PTR_GET(world_hmap.texTable, u16)[n] & 0x3FFF) * 2;
+            if (F5_PTR_GET(world_hmap.texTable, u16)[n | 1] != 0xFFFF) {
+                s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[F5_PTR_GET(world_hmap.texTable, u16)[n | 1] & 0x3FFF];
                 if (s->ready != 0) {
-                    do { F5_PTR_GET(world_hmap.tcache, u16)[(t->anim * 2) | 1] = s->material; } while (0);
+                    do { F5_PTR_GET(world_hmap.texTable, u16)[(t->anim * 2) | 1] = s->material; } while (0);
                 }
             }
         }
-        slotIdx = F5_PTR_GET(world_hmap.tcache, u16)[n | 1];
+        slotIdx = F5_PTR_GET(world_hmap.texTable, u16)[n | 1];
         if (slotIdx != 0xFFFF) {
             s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[slotIdx & ~0xC000];
             if (s->ready != 0) {
@@ -603,9 +587,9 @@ void TileCache_Touch(CachedTile *t, f32 use) {
             victimIdx = F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[3].next;
             if (victimIdx != 4 && cell < 32) {
                 s = &F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[victimIdx];
-                F5_PTR_GET(world_hmap.tcache, u16)[n | 1] = victimIdx;
+                F5_PTR_GET(world_hmap.texTable, u16)[n | 1] = victimIdx;
                 if (s->codeIdx != 0xFFFF) {
-                    F5_PTR_GET(world_hmap.tcache, u16)[s->codeIdx | 1] = 0xFFFF;
+                    F5_PTR_GET(world_hmap.texTable, u16)[s->codeIdx | 1] = 0xFFFF;
                 }
                 F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->next].prev = s->prev;
                 F5_PTR_GET(g_TileTexCacheSlots, TileTexSlot)[s->prev].next = s->next;
@@ -619,7 +603,7 @@ void TileCache_Touch(CachedTile *t, f32 use) {
                 s->ready = 0;
                 g_TileTexCacheReqBusy[cell] = 1;
                 F5_PTR_SET(g_TileTexCacheReqs[cell].slot, TileTexSlot, s);
-                g_TileTexCacheReqs[cell].texId = F5_PTR_GET(world_hmap.tcache, u16)[s->codeIdx];
+                g_TileTexCacheReqs[cell].texId = F5_PTR_GET(world_hmap.texTable, u16)[s->codeIdx];
                 drive_completion_release(g_GameThreadId, g_TileTexCacheTask, &g_TileTexCacheReqs[cell], 0);
                 g_space_dust_expired_cnt++;
             }

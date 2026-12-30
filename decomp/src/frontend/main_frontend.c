@@ -91,12 +91,6 @@ typedef union {
 #endif
     } s;
 } LevelInfo;
-typedef struct {
-    u8 pad0[0x1C];
-    f32 refreshPeriod;
-    f32 frameTime;
-    u8 pad24[4];
-} FrameInfo;
 
 extern AppDesc g_default_display_cfg;
 extern ScreenMode g_FrontendScreenModes[];
@@ -150,7 +144,7 @@ extern char *string_table_get(u32);
 extern void pad_button_states_update(void);
 extern u32 Input_GetMenuKeys(s32);
 extern s32 sprintf(char *, char *, ...);
-extern s32 sample_frame_time_ratios(FrameInfo *);
+extern s32 sample_frame_time_ratios(HalFrameTiming *);
 extern f32 float_fmod_wrap(f32, f32);
 extern u8 save_unlock_flag_get(s32);
 extern void Hangar_Init(u8, u8, u32, u8);
@@ -570,19 +564,19 @@ void Medals_UpdateCheatUnlocks(u8 *medals) {
 }
 
 f32 frame_timer_step_dt(void) {
-    FrameInfo frameInfo;
+    HalFrameTiming frameInfo;
     f32 rem;
     f32 dt;
 
     sample_frame_time_ratios(&frameInfo);
-    dt = frameInfo.frameTime;
+    dt = frameInfo.sinceLastCall;
     g_RenderFrameCount += 1;
-    rem = float_fmod_wrap(dt, frameInfo.refreshPeriod);
+    rem = float_fmod_wrap(dt, frameInfo.frameStep);
     if (rem > 0.0f) {
-        if ((rem / frameInfo.refreshPeriod) < 0.5f) {
+        if ((rem / frameInfo.frameStep) < 0.5f) {
             dt -= rem;
         } else {
-            dt = (dt + frameInfo.refreshPeriod) - rem;
+            dt = (dt + frameInfo.frameStep) - rem;
         }
     }
     if (dt <= 0.0f) {

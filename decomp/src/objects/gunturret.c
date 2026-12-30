@@ -118,15 +118,6 @@ typedef struct {
     u16 turnPitch;
     u8 turnSoundOn;
 } TurretVars;
-typedef struct {
-    s32 side;
-    u8 pad4[0x14];
-    u8 kind;
-} ActorNote;
-typedef struct {
-    u16 pad0;
-    u16 type;
-} ActorQuery;
 
 extern s32 g_Difficulty;
 extern s32 g_gunturret_shot_spread;
