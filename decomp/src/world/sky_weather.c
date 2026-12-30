@@ -14,31 +14,7 @@ typedef struct Quat {
     /* 0x0C */ f32 w;
 } Quat; /* sizeof == 0x10 */
 
-typedef struct HalObject HalObject;
-struct HalObject {
-    /* 0x00 */ F5_PTR_CELL(HalObject) next;
-    /* 0x04 */ F5_PTR_CELL(HalObject) prev;
-    /* 0x08 */ F5_PTR_CELL(void) source;
-    /* 0x0C */ u32 flags;
-    /* 0x10 */ F5_PTR_CELL(void) lights;
-    /* 0x14 */ u32 numVerts;
-    /* 0x18 */ u32 numNormals;
-    /* 0x1C */ f32 fogDist;
-    /* 0x20 */ F5_PTR_CELL(void) prims;
-    /* 0x24 */ F5_PTR_CELL(void) verts;
-    /* 0x28 */ F5_PTR_CELL(void) normals;
-    /* 0x2C */ u8 pad2C[0x30];
-}; /* sizeof == 0x5C */
-
 typedef HalObject SkySegNode;
-
-typedef struct HalMesh HalMesh;
-struct HalMesh {
-    /* 0x00 */ F5_PTR_CELL(HalMesh) next;
-    /* 0x04 */ F5_PTR_CELL(HalMesh) prev;
-    /* 0x08 */ F5_PTR_CELL(void) polys;
-    /* 0x0C */ u32 numPolys;
-}; /* sizeof == 0x10 */
 
 typedef struct CloudQuad {
     /* 0x00 */ u32 flags;
@@ -151,13 +127,6 @@ typedef struct WorldMap {
     /* 0x48 */ F5_PTR_CELL(WorldLight) dirLights[4];
 } WorldMap; /* sizeof == 0x58 */
 
-typedef struct ViewCam {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u16 mode;
-    /* 0x08 */ u8 pad08[0x20];
-    /* 0x28 */ Mat3x4 view;
-} ViewCam; /* sizeof == 0x58 */
-
 extern s32 k_cloud_quad_verts;
 extern f32 k_cloud_layer_tilt_angles[];
 extern s32 g_CurrentLevelId;
@@ -167,7 +136,7 @@ extern u8 g_InFrontend;
 extern GameInfo g_GameInfo;
 extern u8 g_ExpansionPakPresent;
 extern WorldMap world_hmap;
-extern F5_PTR_CELL(ViewCam) g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 
 extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
 extern s16 Rand_Next(void);
@@ -241,7 +210,7 @@ void Sky_LoadClouds(SkyVars *sky) {
         cv->nodes[i].nodeFlags = 0;
         F5_PTR_SET(cv->objs[i].prev, HalObject, NULL);
         F5_PTR_SET(cv->objs[i].next, HalObject, NULL);
-        F5_PTR_SET(cv->objs[i].source, void, NULL);
+        F5_PTR_SET(cv->objs[i].source, HalObject, NULL);
         cv->objs[i].flags = 4;
         cv->objs[i].fogDist = 0.0f;
         F5_PTR_SET(cv->objs[i].lights, void, NULL);
@@ -260,7 +229,7 @@ void Sky_LoadClouds(SkyVars *sky) {
     for (i = 0, q = cv->quads; i < 14; i++, q++) {
         F5_PTR_SET(cv->objs[i].prev, HalObject, NULL);
         F5_PTR_SET(cv->shapes[i].next, HalObject, NULL);
-        F5_PTR_SET(cv->shapes[i].source, void, NULL);
+        F5_PTR_SET(cv->shapes[i].source, HalObject, NULL);
         cv->shapes[i].flags = 0x02970008;
         cv->shapes[i].fogDist = 0.0f;
         F5_PTR_SET(cv->shapes[i].lights, void, NULL);
@@ -415,7 +384,7 @@ void Sky_DrawClouds(F5Ptr32 *drawList, void *view, SkyVars *sky, ObjFrame *cam, 
                 if (frustum_sphere_test(view, NULL, &pos, 30.0f, NULL)) {
                     ModelNode *node = &cv->nodes[used];
                     ModelNode *head;
-                    F5_PTR_SET(cv->objs[used].source, void, &shapes[(l >= 3) ? (layer->cells[0][i] + 7) : layer->cells[0][i]]);
+                    F5_PTR_SET(cv->objs[used].source, HalObject, &shapes[(l >= 3) ? (layer->cells[0][i] + 7) : layer->cells[0][i]]);
                     hal_MtxSetScale((Mat3x4 *)node->local, 30.0f, 1.0f, 30.0f);
                     vec3_add_inplace(node->local, pos.x, pos.y, pos.z);
                     if (tilt != 0.0f) {
@@ -928,7 +897,7 @@ s32 sky_weather_actor_handler(GameObj *obj, u16 msgId, void *msgData) {
         DrawMsgArgs *msg = (DrawMsgArgs *)msgData;
         Vec3f centre;
         ObjFrame cam;
-        matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, ViewCam)->view);
+        matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, Camera)->view);
         if (F5_PTR_GET(sv->inst, ModelInst) != NULL) {
             ModelNode *node;
             sv->domeScale = 18.0f;

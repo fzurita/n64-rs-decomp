@@ -64,33 +64,6 @@ struct TileNode {
     /* 0x14 */ F5_PTR_CELL(TerrainTile) tile;
 }; /* sizeof == 0x18 */
 
-/* Local GameInfo view retaining .flag23 at 0x23 for 03_widescreen.patch compatibility */
-typedef struct GlobalState {
-    /* 0x00 */ u8 level;
-    /* 0x01 */ u8 craft;
-    /* 0x02 */ u8 difficulty;
-    /* 0x03 */ u8 secondaryWeapon;
-    /* 0x04 */ u8 saveSlot;
-    /* 0x05 */ u8 controlScheme;
-    /* 0x06 */ u8 language;
-    /* 0x07 */ char pilotName[4];
-    /* 0x0C */ u32 cheatFlags;
-    /* 0x10 */ s32 flags;
-    /* 0x14 */ u8 demoIndex;
-    /* 0x15 */ u8 demoSet;
-    /* 0x16 */ u8 inputLocked;
-    /* 0x18 */ s32 progressFlags[2];
-    /* 0x20 */ u8 volume[3];
-    /* 0x23 */ u8 flag23;
-} GlobalState;
-
-typedef struct ViewCam {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u16 mode;
-    /* 0x08 */ u8 pad08[0x20];
-    /* 0x28 */ Mat3x4 view;
-} ViewCam; /* sizeof == 0x58 */
-
 typedef struct HmpTileInfo {
     /* 0x00 */ u16 anim;
     /* 0x02 */ u8 flags;
@@ -162,22 +135,6 @@ typedef struct WorldMap {
     /* 0x48 */ F5_PTR_CELL(WorldLight) dirLights[4];
 } WorldMap; /* sizeof == 0x58 */
 
-typedef struct HalObject HalObject;
-struct HalObject {
-    /* 0x00 */ F5_PTR_CELL(HalObject) next;
-    /* 0x04 */ F5_PTR_CELL(HalObject) prev;
-    /* 0x08 */ F5_PTR_CELL(void) source;
-    /* 0x0C */ u32 flags;
-    /* 0x10 */ F5_PTR_CELL(void) lights;
-    /* 0x14 */ s32 numVerts;
-    /* 0x18 */ s32 numNormals;
-    /* 0x1C */ f32 fogDist;
-    /* 0x20 */ F5_PTR_CELL(void) prims;
-    /* 0x24 */ F5_PTR_CELL(void) verts;
-    /* 0x28 */ F5_PTR_CELL(void) normals;
-    /* 0x2C */ u8 pad2C[0x30];
-}; /* sizeof == 0x5C */
-
 typedef struct WorldVars {
     /* 0x000 */ ModelNode node;
     /* 0x04C */ HalObject farObj;
@@ -233,8 +190,8 @@ extern s8 g_GridBottom[64][64];
 extern F5_PTR_CELL(void) g_GridTiles[64][64];
 extern WorldMap world_hmap;
 extern F5_PTR_CELL(TileNode) sorted_pool;
-extern GlobalState g_GameInfo;
-extern F5_PTR_CELL(ViewCam) g_ViewCamera;
+extern GameInfo g_GameInfo;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern F5_PTR_CELL(HmpHeader) world_map;
 extern u32 g_HalRenderEnableMask;
 extern u32 g_HalRenderDisableMask;
@@ -842,7 +799,7 @@ s32 World_LinkPatches(TileNode *headNode, F5_PTR_CELL(DrawPatch) *outNearList) {
 void *World_Draw(Vec3f *centre, F5_PTR_CELL(void) *nearList, f32 fovDeg) {
     Mat3x4 m;
     Vec3f v;
-    Mat3x4 *cam = &F5_PTR_GET(g_ViewCamera, ViewCam)->view;
+    Mat3x4 *cam = &F5_PTR_GET(g_ViewCamera, Camera)->view;
     f32 halfFov;
     f32 rad;
     TileNode *list;
@@ -1038,7 +995,7 @@ s32 World_Load(const s32 skipLights, char *worldName, char *unusedName) {
     for (; pass < 2; pass++) {
         for (i = 0; i < F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->count; i++) {
             if (F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].type == 0) {
-                if ((F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].hiMemOnly == 0 || g_GameInfo.flag23 != 0) && numDir <= 0 && pass == 0) {
+                if ((F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].hiMemOnly == 0 || g_GameInfo.expansionPak != 0) && numDir <= 0 && pass == 0) {
                     hal_VecNormalize(&F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].dir);
                     if (F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].neg != 0) {
                         F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.x = -F5_PTR_GET(F5_PTR_GET(world_map, HmpHeader)->lightTable, WorldLightTable)->lights[i].color.x;
@@ -1141,12 +1098,12 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
         wv = (WorldVars *)heap_alloc(sizeof(WorldVars), 0);
         F5_PTR_SET(obj->data, void, wv);
         F5_PTR_SET(wv->farObj.next, HalObject, &wv->nearObj);
-        F5_PTR_SET(wv->farObj.source, void, NULL);
+        F5_PTR_SET(wv->farObj.source, HalObject, NULL);
         F5_PTR_SET(wv->farObj.prev, HalObject, NULL);
         INIT_OBJ(wv->farObj, Level_GetFarTerrainFlags() | 0x80040000);
         F5_PTR_SET(wv->nearObj.next, HalObject, NULL);
         F5_PTR_SET(wv->nearObj.prev, HalObject, &wv->farObj);
-        F5_PTR_SET(wv->nearObj.source, void, NULL);
+        F5_PTR_SET(wv->nearObj.source, HalObject, NULL);
         wv->nearObj.flags = Level_GetNearTerrainFlags();
         wv->nearObj.flags |= 0x80050000;
         F5_PTR_SET(wv->nearObj.lights, void, NULL);
@@ -1195,9 +1152,9 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
             }
             if (ok == 1) {
                 Vec3f dir;
-                dir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2];
-                dir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[5];
-                dir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[8];
+                dir.x = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[2];
+                dir.y = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[5];
+                dir.z = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[8];
                 hal_VecNormalize(&dir);
                 if (three_component_dot_product(&dir, &wv->lastDir) >= 0.9999f) {
                     g_HalRenderEnableMask |= 0x11;
@@ -1216,9 +1173,9 @@ s32 World_Handler(GameObj *obj, u16 msg, void *msgData) {
                 }
             }
         }
-        wv->lastDir.x = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[2];
-        wv->lastDir.y = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[5];
-        wv->lastDir.z = F5_PTR_GET(g_Viewports.cam, ViewCam)->view.m[8];
+        wv->lastDir.x = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[2];
+        wv->lastDir.y = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[5];
+        wv->lastDir.z = F5_PTR_GET(g_Viewports.cam, Camera)->view.m[8];
         hal_VecNormalize(&wv->lastDir);
         if (patches != NULL) {
             F5_PTR_SET(wv->farObj.prims, void, patches);
@@ -1421,7 +1378,7 @@ void World_Init(s32 maxTiles) {
 }
 
 void World_UpdateLod(HalView *fogOut) {
-    f32 y = F5_PTR_GET(g_ViewCamera, ViewCam)->view.m[10];
+    f32 y = F5_PTR_GET(g_ViewCamera, Camera)->view.m[10];
     f32 f;
 
     if (y > g_WorldLodHighY || g_WorldLodHighY <= g_WorldLodLowY) {

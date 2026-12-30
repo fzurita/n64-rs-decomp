@@ -307,26 +307,6 @@ typedef struct GalleryEntry {
     u16 lineCount;
     u16 speech[6];
 } GalleryEntry;
-typedef struct HalMesh {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) polys;
-    u32 count;
-} HalMesh;
-typedef struct HalObj {
-    F5_PTR_CELL(void) source;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    u32 flags;
-    F5_PTR_CELL(void) lights;
-    u32 numVerts;
-    u32 numNorms;
-    u32 pad1C;
-    F5_PTR_CELL(HalMesh) prims;
-    F5_PTR_CELL(void) verts;
-    F5_PTR_CELL(void) norms;
-    u8 pad2C[0x30];
-} HalObj;
 typedef struct TitleQuad {
     u32 flags;
     u32 offsets;
@@ -338,7 +318,7 @@ typedef struct TitleQuad {
 typedef struct StarMesh {
     u16 numTiles;
     ModelNode node;
-    HalObj obj;
+    HalObject obj;
     HalMesh mesh;
     TitleQuad tiles[48];
     Vec3f verts[192];
@@ -370,7 +350,7 @@ typedef struct CtrlBtn {
     f32 labelOffX, labelOffY;
     f32 targetX, targetY;
     ModelNode node;
-    HalObj obj;
+    HalObject obj;
     HalMesh mesh;
     TitleQuad q[2];
     Vec3f boxVerts[4];
@@ -400,8 +380,8 @@ typedef struct Quad38 {
 typedef struct PasscodeWheel {
     ModelNode nodeA;
     ModelNode nodeB;
-    HalObj objA;
-    HalObj objB;
+    HalObject objA;
+    HalObject objB;
     HalMesh meshA;
     HalMesh meshB;
     Quad38 quads[2][29];
@@ -639,7 +619,7 @@ extern SongGroup g_JukeboxSongGroups[0x5E];
 extern u8 g_EndingSongIndex;
 extern s32 k_str_ending_imp_shuttle;
 extern DrawMsgArgs g_EndingDraw;
-extern HalObj g_EndingObj;
+extern HalObject g_EndingObj;
 extern s32 g_EndingDrawLists[4];
 extern StarCfg g_TitleReverb;
 extern StarCfg g_EndingReverb;
@@ -674,7 +654,7 @@ extern Color4 g_TitleLightBlue;
 extern F5_PTR_CELL(Backdrop) g_TitleLogoBackdrop;
 extern FontLayer g_TitleLogoShadowLayer;
 extern F5_PTR_CELL(ModelInst) g_TitleMedalInst;
-extern F5_PTR_CELL(HalObj) g_TitleMedalLayerObj[3];
+extern F5_PTR_CELL(HalObject) g_TitleMedalLayerObj[3];
 extern HalLight g_TitleMedalLights[2];
 extern F5_PTR_CELL(FontLayer) g_TitleMedalShadow2Layer;
 extern F5_PTR_CELL(FontLayer) g_TitleMedalShadowLayer;
@@ -743,8 +723,8 @@ extern void Font_AddLayersToPool(u32, u8);
 extern void Font_SetLineOffsetFn(void *);
 extern void backdrop_gradient_tex_init(f32);
 extern void jpeg_stream_start(u8);
-extern F5_PTR_CELL(HalObj) *hob_inst_find_tag_by_name(void *, void *);
-extern void hob_mesh_replace_material(HalObj *, u16, u16);
+extern F5_PTR_CELL(HalObject) *hob_inst_find_tag_by_name(void *, void *);
+extern void hob_mesh_replace_material(HalObject *, u16, u16);
 extern void Glow_MapCanopy(void *, void *, Vec3 *);
 extern double fabs(double);
 extern void *memcpy(void *, const void *, u32);
@@ -785,7 +765,7 @@ extern void actor_pool_init(void);
 extern void particles_init(void);
 extern void ObjLists_Create(void);
 extern void heap_free(void *);
-extern s32 node_pending_pair_clear(HalObj *);
+extern s32 node_pending_pair_clear(HalObject *);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern void Glow_Draw(void *, void *, f32);
 extern GlowObj *Glow_Create(ModelInst *);
@@ -914,7 +894,7 @@ void Credits_InitState(void);
 void credits_update(CreditsCtx *ctx, f32 fade, f32 dt);
 u32 credits_layout_page(CreditsCtx *c);
 u8 credits_scroll_step(CreditsCtx *c, f32 dt);
-void Frontend_ProjectPoint(HalObj *obj, void *mtx, Vec3 *cam, f32 scale);
+void Frontend_ProjectPoint(HalObject *obj, void *mtx, Vec3 *cam, f32 scale);
 void Intro_InitState(void);
 void Intro_InitView(void);
 void Ending_LoadLevel(void);
@@ -2562,7 +2542,7 @@ static const char s_tag_wnd_a[] = "wnd_a";
 
 void RebelLogo_Load(u8 multiLogo, u8 attachRef) {
     u8 i;
-    F5_PTR_CELL(HalObj) *node;
+    F5_PTR_CELL(HalObject) *node;
 
     hob_model_load((char *)s_model_rebel_logo_path, 0, 0, 0);
     for (i = 0; i < (multiLogo ? 3 : 1); i++) {
@@ -2574,10 +2554,10 @@ void RebelLogo_Load(u8 multiLogo, u8 attachRef) {
     }
     if (attachRef != 0) {
         node = hob_inst_find_tag_by_name(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst), (char *)s_tag_wnd_a);
-        F5_PTR_GET(*node, HalObj)->flags &= ~8;
-        F5_PTR_GET(*node, HalObj)->flags |= 0x01000000;
+        F5_PTR_GET(*node, HalObject)->flags &= ~8;
+        F5_PTR_GET(*node, HalObject)->flags |= 0x01000000;
         {
-            HalObj *faceNode = F5_PTR_GET(*node, HalObj);
+            HalObject *faceNode = F5_PTR_GET(*node, HalObject);
             F5_PTR_SET(g_TitleRebelRefFaceNode, F5Ptr32, (F5Ptr32 *)node);
             hob_mesh_replace_material(faceNode, 0xFFFF, g_TitleRefMat);
         }
@@ -2688,7 +2668,7 @@ void Tally_UpdateFlash(HalView *view, f32 fade, f32 t) {
         pos.x = __cosf(((t * 1.1f) * 3.1415927f) / 180.0f) * 0.4f;
         pos.y = __sinf(((t * 1.3f) * 3.1415927f) / 180.0f) * 0.4f;
         pos.z = (__sinf((t * 3.1415927f) / 180.0f) * 0.1f) + 8.0f;
-        Glow_MapCanopy(F5_PTR_LOAD(F5_PTR_GET(g_TitleRebelRefFaceNode, F5Ptr32), HalObj), F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->local, &pos);
+        Glow_MapCanopy(F5_PTR_LOAD(F5_PTR_GET(g_TitleRebelRefFaceNode, F5Ptr32), HalObject), F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->local, &pos);
 
         sc = (fade * 1.65f) * 1.075f;
         hal_MtxSetScale(F5_PTR_GET(g_TitleRebelLogoInsts[0], ModelInst)->local, sc, sc, sc);
@@ -3508,12 +3488,12 @@ StarMesh *Starfield_Create(void) {
     mem_fill_byte_fast(sf, 0, 0x137C);
     hal_MtxIdentity(sf->node.local);
     F5_PTR_SET(sf->node.objects, void, &sf->obj);
-    F5_PTR_SET(sf->obj.prims, HalMesh, &sf->mesh);
+    F5_PTR_SET(sf->obj.prims, void, &sf->mesh);
     F5_PTR_SET(sf->obj.verts, void, sf->verts);
     sf->obj.numVerts = 0xC0;
     F5_PTR_SET(sf->mesh.polys, void, sf->tiles);
     sf->obj.flags = 0x08260001;
-    sf->mesh.count = 0x30;
+    sf->mesh.numPolys = 0x30;
     for (i = 0; i < 48; i++) {
         TitleQuad *q = &sf->tiles[i];
         q->flags = 0x9E;
@@ -3569,7 +3549,7 @@ void Starfield_BuildMesh(Star *s) {
 
     m->numTiles = numTiles;
     m->obj.numVerts = numTiles * 4;
-    m->mesh.count = numTiles;
+    m->mesh.numPolys = numTiles;
 
     k = 0;
     for (i = 0; i < numTiles; k += 4, i++) {
@@ -3723,12 +3703,12 @@ CtrlBtn *ui_screen_controller_items_init(void) {
 
         hal_MtxIdentity(btns[i].node.local);
         F5_PTR_SET(btns[i].node.objects, void, &btns[i].obj);
-        F5_PTR_SET(btns[i].obj.prims, HalMesh, &btns[i].mesh);
+        F5_PTR_SET(btns[i].obj.prims, void, &btns[i].mesh);
         F5_PTR_SET(btns[i].obj.verts, void, btns[i].boxVerts);
         btns[i].obj.numVerts = 8;
         btns[i].obj.flags = 0x60009;
         F5_PTR_SET(btns[i].mesh.polys, void, btns[i].q);
-        btns[i].mesh.count = 2;
+        btns[i].mesh.numPolys = 2;
         box = btns[i].boxVerts;
 
         btns[i].targetX = g_TitleControlGeom[i].x0;
@@ -3922,22 +3902,22 @@ PasscodeWheel *ui_passcode_wheel_init(void) {
 
     F5_PTR_SET(obj->nodeA.objects, void, &obj->objA);
     F5_PTR_SET(obj->nodeB.objects, void, &obj->objB);
-    F5_PTR_SET(obj->objA.prims, HalMesh, &obj->meshA);
+    F5_PTR_SET(obj->objA.prims, void, &obj->meshA);
     F5_PTR_SET(obj->objA.verts, void, obj->verts);
     obj->objA.numVerts = 0x74;
-    F5_PTR_SET(obj->objA.norms, void, obj->norms);
-    obj->objA.numNorms = 0x1D;
+    F5_PTR_SET(obj->objA.normals, void, obj->norms);
+    obj->objA.numNormals = 0x1D;
     obj->objA.flags = 0x06C6000B;
-    F5_PTR_SET(obj->objB.prims, HalMesh, &obj->meshB);
+    F5_PTR_SET(obj->objB.prims, void, &obj->meshB);
     F5_PTR_SET(obj->objB.verts, void, obj->verts);
     obj->objB.numVerts = 0x74;
-    F5_PTR_SET(obj->objB.norms, void, obj->norms);
-    obj->objB.numNorms = 0x1D;
+    F5_PTR_SET(obj->objB.normals, void, obj->norms);
+    obj->objB.numNormals = 0x1D;
     obj->objB.flags = 0x06D6000B;
     F5_PTR_SET(obj->meshA.polys, void, obj->quads[0]);
-    obj->meshA.count = 0x1D;
+    obj->meshA.numPolys = 0x1D;
     F5_PTR_SET(obj->meshB.polys, void, obj->quads[1]);
-    obj->meshB.count = 0x1D;
+    obj->meshB.numPolys = 0x1D;
 
     for (i = 0; i < 29; i++) {
         Quad38 *qa = &obj->quads[0][i];
@@ -4676,9 +4656,9 @@ void Medal_LoadModel(void *unused0) {
     Model_SetDrawFlags(F5_PTR_GET(g_TitleMedalInst, ModelInst), 0, 0x01060000, 0);
     for (i = 0; i < 3; i++) {
         sprintf(buf, (char *)s_fmt_layer_idx, i);
-        F5_PTR_SET(g_TitleMedalLayerObj[i], HalObj, F5_PTR_GET(F5_PTR_GET(((ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, ModelInst), buf, 0))->objects, HalMesh)->polys, HalObj));
-        F5_PTR_GET(g_TitleMedalLayerObj[i], HalObj)->flags &= ~8;
-        hob_mesh_replace_material(F5_PTR_GET(g_TitleMedalLayerObj[i], HalObj), 0xFFFF, g_TitleRefMat);
+        F5_PTR_SET(g_TitleMedalLayerObj[i], HalObject, F5_PTR_GET(F5_PTR_GET(((ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleMedalInst, ModelInst), buf, 0))->objects, HalObject)->source, HalObject));
+        F5_PTR_GET(g_TitleMedalLayerObj[i], HalObject)->flags &= ~8;
+        hob_mesh_replace_material(F5_PTR_GET(g_TitleMedalLayerObj[i], HalObject), 0xFFFF, g_TitleRefMat);
     }
     RebelLogo_Load(0, 1);
 }
@@ -4702,9 +4682,9 @@ void Medal_Update(HalView *view, f32 alpha, f32 t, f32 phase) {
         pos.x = __cosf((t * 1.1f * 3.1415927f) / 180.0f) * 0.9f;
         pos.y = __sinf((t * 1.3f * 3.1415927f) / 180.0f) * 0.8f;
         pos.z = (__sinf((t * 3.1415927f) / 180.0f) * 0.5f) + 6.0f;
-        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[0], HalObj), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 0.5f);
-        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[1], HalObj), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 2.5f);
-        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[2], HalObj), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 1.0f);
+        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[0], HalObject), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 0.5f);
+        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[1], HalObject), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 2.5f);
+        Frontend_ProjectPoint(F5_PTR_GET(g_TitleMedalLayerObj[2], HalObject), F5_PTR_GET(g_TitleMedalInst, ModelInst)->local, &pos, 1.0f);
         hal_MtxSetScale(&mtx, alpha * 1.54f, alpha * 1.54f, alpha * 1.54f);
         s = math_ease_in_out_quad(phase);
         if (s > 0.5f) {
@@ -5454,7 +5434,7 @@ u8 credits_scroll_step(CreditsCtx *c, f32 dt) {
     return 0;
 }
 
-void Frontend_ProjectPoint(HalObj *obj, void *mtx, Vec3 *cam, f32 scale) {
+void Frontend_ProjectPoint(HalObject *obj, void *mtx, Vec3 *cam, f32 scale) {
     Vec3 localVec;
     Vec3 view;
     s32 i;
@@ -5465,7 +5445,7 @@ void Frontend_ProjectPoint(HalObj *obj, void *mtx, Vec3 *cam, f32 scale) {
         g_TitleProjCache[i] = 0xFFFF;
     }
 
-    count = F5_PTR_GET(obj->prims, HalMesh)->count;
+    count = F5_PTR_GET(obj->prims, HalMesh)->numPolys;
     poly = F5_PTR_GET(F5_PTR_GET(obj->prims, HalMesh)->polys, PolyHdr);
     while (count > 0) {
         u32 layout = poly->layout;
@@ -5487,7 +5467,7 @@ void Frontend_ProjectPoint(HalObj *obj, void *mtx, Vec3 *cam, f32 scale) {
                 if (g_TitleProjCache[slot] != i) {
                     S16Vec *srcN;
                     g_TitleProjCache[slot] = i;
-                    srcN = &F5_PTR_GET(obj->norms, S16Vec)[i];
+                    srcN = &F5_PTR_GET(obj->normals, S16Vec)[i];
                     localVec.x = (f32)srcN->x;
                     localVec.y = (f32)srcN->y;
                     localVec.z = (f32)srcN->z;
@@ -6083,14 +6063,14 @@ void actor_mission_obj_update_special(HalView *view, EndingRec *rec, f32 fade, f
     g_EndingNode.nodeFlags = 0;
     F5_PTR_SET(g_EndingNode.objects, void, &g_EndingObj);
     cast_walk_rec_init_triple(g_EndingNode.local, g_EndingDraw.camPos.x, g_EndingDraw.camPos.y, g_EndingDraw.camPos.z);
-    F5_PTR_SET(g_EndingObj.next, void, NULL);
-    F5_PTR_SET(g_EndingObj.prev, void, NULL);
-    F5_PTR_SET(g_EndingObj.source, void, NULL);
+    F5_PTR_SET(g_EndingObj.source, HalObject, NULL);
+    F5_PTR_SET(g_EndingObj.prev, HalObject, NULL);
+    F5_PTR_SET(g_EndingObj.next, HalObject, NULL);
     g_EndingObj.flags = 0x49000000;
     F5_PTR_SET(g_EndingObj.lights, void, NULL);
-    g_EndingObj.numNorms = 0;
+    g_EndingObj.numNormals = 0;
     g_EndingObj.numVerts = 0;
-    F5_PTR_SET(g_EndingObj.prims, HalMesh, NULL);
+    F5_PTR_SET(g_EndingObj.prims, void, NULL);
     node_pending_pair_clear(&g_EndingObj);
     switch (rec->state) {
     case SHOWCASE_STATE_FADE_IN:
@@ -6286,13 +6266,13 @@ void option_Get(void *unused0) {
 
 void TitleText_LoadModel(void) {
     void *inst;
-    HalObj *sub;
+    HalObject *sub;
 
     hob_model_load((char *)s_model_helmet_path, 0, 0, 0);
     inst = hob_inst_create((char *)s_model_helmet_name);
     F5_PTR_SET(g_TitleHelmetInst, void, inst);
     Model_SetDrawFlags(inst, 0, 0x60000, 0);
-    sub = F5_PTR_GET(F5_PTR_GET(((ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleHelmetInst, void), (char *)s_node_layer_0, 0))->objects, HalMesh)->polys, HalObj);
+    sub = F5_PTR_GET(F5_PTR_GET(((ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(g_TitleHelmetInst, void), (char *)s_node_layer_0, 0))->objects, HalObject)->source, HalObject);
     sub->flags |= 0x800000;
 }
 

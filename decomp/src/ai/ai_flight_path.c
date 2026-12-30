@@ -149,10 +149,6 @@ typedef struct {
     u8 kind;
 } AiPathEventMsg;
 typedef struct {
-    u8 pad0[0x3C];
-    F5_PTR_CELL(F5Ptr32) zones;
-} LevelActors;
-typedef struct {
     LevelActor hdr;
     Vec3f size;
 } AreaActor;
@@ -294,11 +290,6 @@ typedef struct {
 } AiTarget;
 #define AI_MOVE(ai)   ((AiMoveUnion *)(ai)->moveRaw)
 #define AI_TARGET(ai) ((AiTarget *)(ai)->targetRaw)
-typedef struct {
-    u16 flags;
-    u8 pad_2[0x6];
-    s32 slot;
-} Camera;
 typedef struct {
     F5_PTR_CELL(void) ptr;
     char name[0x20];

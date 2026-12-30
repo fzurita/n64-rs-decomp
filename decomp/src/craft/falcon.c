@@ -4,21 +4,9 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
     s32 player;
     f32 speed_scale;
-    F5_PTR_CELL(NodeAnimInfo) info[4];
+    F5_PTR_CELL(ModelNodeInfo) info[4];
     F5_PTR_CELL(ModelNode) node[4];
     u16 target[2];
     Mat3x4 base_mtx[2];
@@ -41,7 +29,6 @@ extern u16 g_ObjListIds[];
 extern PadState g_PadStates[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlHeldTime[][16];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 
 extern void Craft_InitSpeed(void *);
 extern s32 Ctrl_ButtonBitIndex(u16);
@@ -54,7 +41,7 @@ extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, s32, f32, f32);
 extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 Craft_SayOnce(s32, u16);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(NodeAnimInfo) *);
+extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(ModelNodeInfo) *);
 extern void hal_MtxIdentity(Mat3x4 *);
 extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
@@ -101,7 +88,7 @@ void Falcon_Init(FalconVars *vars, s32 player, s16 status_flags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[player].craft;
+    cv = &g_Players[player].craft;
     cv->statusFlags = status_flags;
     vars->player = player;
     cv->craftType = 5;
@@ -153,11 +140,11 @@ void Falcon_Init(FalconVars *vars, s32 player, s16 status_flags) {
 }
 
 void Falcon_Control(FalconVars *ctrl, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[ctrl->player].craft;
+    CraftVars *cv = &g_Players[ctrl->player].craft;
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         f32 target = cv->targetSpeed;
         cam_dist = 0.65625f;
 
@@ -217,7 +204,7 @@ void Falcon_Control(FalconVars *ctrl, f32 dt) {
     Craft_Fly(cv, dt);
     zoom = (cv->speed - 2.25f * ctrl->speed_scale) / (3.375f * ctrl->speed_scale) + 1.0f;
     cam_dist = 0.65625f;
-    Camera_UpdateCraft(ctrl->player, cam_dist, cam_dist, g_PlayerCraftVars[ctrl->player].craft.orient, zoom, dt);
+    Camera_UpdateCraft(ctrl->player, cam_dist, cam_dist, (u8 *)g_Players[0].craft.orient + ctrl->player * sizeof(PlayerEntry), zoom, dt);
 }
 
 static const char s_ro_cd[] = "c_d";
@@ -226,7 +213,7 @@ static const char s_ro_ab[] = "a_b";
 void Falcon_FireLasers(FalconVars *vars, u8 gun_idx) {
     u8 hp_mat[0x30];
     u8 hp_aux[0x30];
-    CraftVars *craft = &g_PlayerCraftVars[vars->player].craft;
+    CraftVars *craft = &g_Players[vars->player].craft;
     hob_inst_get_hardpoint(F5_PTR_GET(craft->inst, void), F5_PTR_GET(g_falcon_gun_locator_names[gun_idx], char), 0, hp_mat, hp_aux, 0);
     weapon_fire_projectile(0, craft->objId, hp_mat, &g_falcon_laser_params, 1, 12.5f, craft->damageScale);
     hob_inst_get_hardpoint(F5_PTR_GET(craft->inst, void), F5_PTR_GET(g_falcon_gun_locator_names[gun_idx], char), 1, hp_mat, hp_aux, 1);
@@ -253,14 +240,14 @@ void Falcon_FindNodes(CraftVars *cv, FalconVars *fv) {
     init_turret(&fv->base_mtx[0], F5_PTR_GET(fv->node[0], ModelNode), (ModelNode *)&F5_PTR_GET(cv->inst, ModelInst)->drawNext);
     init_turret(&fv->base_mtx[1], F5_PTR_GET(fv->node[2], ModelNode), (ModelNode *)&F5_PTR_GET(cv->inst, ModelInst)->drawNext);
 
-    if ((F5_PTR_GET(fv->info[0], NodeAnimInfo)->flags & 1) != 0) {
-        fv->pivot[0] = F5_PTR_GET(fv->info[0], NodeAnimInfo)->pivot;
+    if ((F5_PTR_GET(fv->info[0], ModelNodeInfo)->flags & 1) != 0) {
+        fv->pivot[0] = F5_PTR_GET(fv->info[0], ModelNodeInfo)->pivot;
     } else {
         fv->pivot[0].x = fv->pivot[0].y = fv->pivot[0].z = 0.0f;
     }
 
-    if ((F5_PTR_GET(fv->info[2], NodeAnimInfo)->flags & 1) != 0) {
-        fv->pivot[1] = F5_PTR_GET(fv->info[2], NodeAnimInfo)->pivot;
+    if ((F5_PTR_GET(fv->info[2], ModelNodeInfo)->flags & 1) != 0) {
+        fv->pivot[1] = F5_PTR_GET(fv->info[2], ModelNodeInfo)->pivot;
     } else {
         fv->pivot[1].x = fv->pivot[1].y = fv->pivot[1].z = 0.0f;
     }
@@ -270,7 +257,7 @@ void Falcon_FindNodes(CraftVars *cv, FalconVars *fv) {
     fv->pitch_target[0] = fv->pitch_target[1] = fv->pitch[0] = fv->pitch[1] = 0.0f;
 }
 
-static __inline__ void apply_part_y(ModelNode *inst, NodeAnimInfo *pd, f32 ang) {
+static __inline__ void apply_part_y(ModelNode *inst, ModelNodeInfo *pd, f32 ang) {
     Mat3x4 *pm = (Mat3x4 *)inst->local;
     hal_MtxIdentity(pm);
     if (pd->flags & 1) {
@@ -284,15 +271,15 @@ static __inline__ void apply_part_y(ModelNode *inst, NodeAnimInfo *pd, f32 ang) 
     }
     rot_matrix_angle_neg_call(pm, ang);
     if ((pd->flags & 9) == 9) {
-        vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+        vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
-        vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+        vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
     } else if (pd->flags & 1) {
         vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
     }
 }
 
-static __inline__ void apply_part_x(ModelNode *inst, NodeAnimInfo *pd, f32 ang) {
+static __inline__ void apply_part_x(ModelNode *inst, ModelNodeInfo *pd, f32 ang) {
     Mat3x4 *pm = (Mat3x4 *)inst->local;
     hal_MtxIdentity(pm);
     if (pd->flags & 1) {
@@ -306,9 +293,9 @@ static __inline__ void apply_part_x(ModelNode *inst, NodeAnimInfo *pd, f32 ang) 
     }
     sincos_rotate_buffer_scaled(pm, ang);
     if ((pd->flags & 9) == 9) {
-        vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+        vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
-        vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+        vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
     } else if (pd->flags & 1) {
         vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
     }
@@ -379,10 +366,10 @@ void Falcon_AimTurrets(CraftVars *craft, FalconVars *vars, f32 dt) {
         vars->pitch[i] = Falcon_TurretAngle(vars->pitch[i], vars->pitch_target[i], dt);
     }
 
-    apply_part_y(F5_PTR_GET(vars->node[0], ModelNode), F5_PTR_GET(vars->info[0], NodeAnimInfo), vars->yaw[0]);
-    apply_part_x(F5_PTR_GET(vars->node[1], ModelNode), F5_PTR_GET(vars->info[1], NodeAnimInfo), vars->pitch[0]);
-    apply_part_y(F5_PTR_GET(vars->node[2], ModelNode), F5_PTR_GET(vars->info[2], NodeAnimInfo), vars->yaw[1]);
-    apply_part_x(F5_PTR_GET(vars->node[3], ModelNode), F5_PTR_GET(vars->info[3], NodeAnimInfo), -vars->pitch[1]);
+    apply_part_y(F5_PTR_GET(vars->node[0], ModelNode), F5_PTR_GET(vars->info[0], ModelNodeInfo), vars->yaw[0]);
+    apply_part_x(F5_PTR_GET(vars->node[1], ModelNode), F5_PTR_GET(vars->info[1], ModelNodeInfo), vars->pitch[0]);
+    apply_part_y(F5_PTR_GET(vars->node[2], ModelNode), F5_PTR_GET(vars->info[2], ModelNodeInfo), vars->yaw[1]);
+    apply_part_x(F5_PTR_GET(vars->node[3], ModelNode), F5_PTR_GET(vars->info[3], ModelNodeInfo), -vars->pitch[1]);
 }
 
 void Falcon_Update(FalconVars *vars, f32 dt) {
@@ -394,8 +381,8 @@ void Falcon_Update(FalconVars *vars, f32 dt) {
     CraftVars *cv;
 
     player = vars->player;
-    cv = &g_PlayerCraftVars[player].craft;
-    if (*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) {
+    cv = &g_Players[player].craft;
+    if (*(&g_Players[cv->player].craft.statusFlags) & 1) {
         refire_timer = cv->refireTimer;
         if (refire_timer > 0.0f) {
             cv->refireTimer = refire_timer - dt;

@@ -4,10 +4,6 @@
 #include "rs_enums.h"
 
 typedef struct {
-    u8 pad[0x3C];
-    F5_PTR_CELL(F5Ptr32) zones;
-} LevelActors;
-typedef struct {
     u16 type;
     u16 pad02;
     u16 id;

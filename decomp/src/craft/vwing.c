@@ -4,20 +4,8 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
     s32 craft_idx;
-    F5_PTR_CELL(NodeAnimInfo) flap_info[2];
+    F5_PTR_CELL(ModelNodeInfo) flap_info[2];
     F5_PTR_CELL(ModelNode) flap_node[2];
     f32 spin;
     f32 heat;
@@ -41,7 +29,6 @@ extern PlayerView g_Viewports[];
 extern s32 g_vwing_trail_params;
 extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PlayerEntry g_Players[];
 
 extern void * hob_inst_find_node_by_name(void *, void *, void *);
@@ -107,7 +94,7 @@ static const char s_ro_trl[] = "trl";
 
 void Vwing_Init(void *vars, s32 playerIdx, s16 statusFlags) {
     VwingVars *vv = (VwingVars *)vars;
-    CraftVars *cv = &g_PlayerCraftVars[playerIdx].craft;
+    CraftVars *cv = &g_Players[playerIdx].craft;
     f32 health;
 
     cv->statusFlags = statusFlags;
@@ -164,7 +151,7 @@ void Vwing_Init(void *vars, s32 playerIdx, s16 statusFlags) {
     vv->aim_id = 0xFFFF;
 }
 
-static __inline__ void anim_flap_x(ModelNode *node, NodeAnimInfo *info, f32 pitch) {
+static __inline__ void anim_flap_x(ModelNode *node, ModelNodeInfo *info, f32 pitch) {
     f32 *m = node->local;
     hal_MtxIdentity(m);
     if ((info->flags & 1) != 0) {
@@ -178,28 +165,28 @@ static __inline__ void anim_flap_x(ModelNode *node, NodeAnimInfo *info, f32 pitc
     }
     sincos_rotate_buffer_scaled(m, pitch);
     if ((info->flags & 9) == 9) {
-        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if ((info->flags & 1) != 0) {
         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
 void Vwing_Control(VwingVars *vv, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[vv->craft_idx].craft; f32 cam_dist = 0.375f;
+    CraftVars *cv = &g_Players[vv->craft_idx].craft; f32 cam_dist = 0.375f;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         Vec3f pos;
         Vec3f v;
         Vec3f side;
         Vec3f up;
         f32 target = cv->targetSpeed;
-        f32 *orientTable = g_PlayerCraftVars[0].craft.orient;
+        f32 *orientTable = g_Players[0].craft.orient;
 
-        side.x = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[0];
-        side.y = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[3];
-        side.z = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[6];
+        side.x = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[0];
+        side.y = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[3];
+        side.z = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[6];
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
@@ -263,7 +250,7 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
             f32 *m;
             cv->boostTimer = 12.0f;
 
-            m = g_PlayerCraftVars[vv->craft_idx].craft.orient;
+            m = (f32 *)((u8 *)g_Players[0].craft.orient + vv->craft_idx * sizeof(PlayerEntry));
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
@@ -273,7 +260,7 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
             v.z = m[8];
             sndAddEmitter(NULL, &pos, &v, 20.0f, 0.0f, 0, 0x24, 0x78, 0);
 
-            m = g_PlayerCraftVars[vv->craft_idx].craft.orient;
+            m = (f32 *)((u8 *)g_Players[0].craft.orient + vv->craft_idx * sizeof(PlayerEntry));
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
@@ -303,10 +290,10 @@ void Vwing_Control(VwingVars *vv, f32 dt) {
     Craft_Fly(cv, dt);
     {
         f32 zoom = 1.0f;
-        Camera_UpdateCraft(vv->craft_idx, cam_dist, 0.375f, g_PlayerCraftVars[vv->craft_idx].craft.orient, zoom, dt);
+        Camera_UpdateCraft(vv->craft_idx, cam_dist, 0.375f, (u8 *)g_Players[0].craft.orient + vv->craft_idx * sizeof(PlayerEntry), zoom, dt);
     }
-    anim_flap_x(F5_PTR_GET(vv->flap_node[0], ModelNode), F5_PTR_GET(vv->flap_info[0], NodeAnimInfo), g_CtrlAxes[cv->player][0] * 45.0f);
-    anim_flap_x(F5_PTR_GET(vv->flap_node[1], ModelNode), F5_PTR_GET(vv->flap_info[1], NodeAnimInfo), g_CtrlAxes[cv->player][0] * -45.0f);
+    anim_flap_x(F5_PTR_GET(vv->flap_node[0], ModelNode), F5_PTR_GET(vv->flap_info[0], ModelNodeInfo), g_CtrlAxes[cv->player][0] * 45.0f);
+    anim_flap_x(F5_PTR_GET(vv->flap_node[1], ModelNode), F5_PTR_GET(vv->flap_info[1], ModelNodeInfo), g_CtrlAxes[cv->player][0] * -45.0f);
 }
 
 void Vwing_FireLasers(VwingVars *vv, u32 gunIndex, f32 spinAngle, u8 playSfx, Vec3f *outPos) {
@@ -315,13 +302,13 @@ void Vwing_FireLasers(VwingVars *vv, u32 gunIndex, f32 spinAngle, u8 playSfx, Ve
     Quat rot;
     Vec3f dir;
     Vec3f axis;
-    CraftVars *c = &g_PlayerCraftVars[vv->craft_idx].craft;
+    CraftVars *c = &g_Players[vv->craft_idx].craft;
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIndex & 1, &mat, 0, 0);
     if (F5_PTR_GET(g_Viewports[vv->craft_idx].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&mat, &g_vwing_cockpit_gun_offsets[gunIndex & 1], c);
     }
-    if (((PlayerEntry *)((u32 *)g_PlayerCraftVars - 1))[vv->craft_idx].craft.fireMode == 1) {
+    if (g_Players[vv->craft_idx].craft.fireMode == 1) {
         quat_from_unit_axis_angle(&rot, &mat.fwd, spinAngle);
         quat_rotate_vector(&rot, &mat.up, &v);
         mat.pos.x += v.x * 0.015f;
@@ -342,7 +329,7 @@ void Vwing_FireLasers(VwingVars *vv, u32 gunIndex, f32 spinAngle, u8 playSfx, Ve
         if (F5_PTR_GET(g_Viewports[vv->craft_idx].cam, CamMode)->mode != 3) {
             ang *= 0.4f;
             drive_trig_pair_step(&rot, &axis, ang);
-        } else if (((PlayerEntry *)((u32 *)g_PlayerCraftVars - 1))[vv->craft_idx].craft.fireMode != 1) {
+        } else if (g_Players[vv->craft_idx].craft.fireMode != 1) {
             ang *= 0.8f;
             drive_trig_pair_step(&rot, &axis, ang);
         } else {

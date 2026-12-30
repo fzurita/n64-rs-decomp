@@ -438,4 +438,115 @@ typedef struct AiRec {
     /* 0x1A8 */ F5_PTR_CELL(void) vars;
 } AiRec; /* sizeof == 0x1AC */
 
+/* End-of-mission statistics block (mirrors GameInfo +0x38..+0x47) */
+typedef struct MissionStats {
+    /* 0x00 */ s32 completionTime;
+    /* 0x04 */ s32 shotsFired;
+    /* 0x08 */ s32 hitCount;
+    /* 0x0C */ s16 kills;
+    /* 0x0E */ s8 techPickups;
+    /* 0x0F */ s8 bonusCount;
+} MissionStats; /* sizeof == 0x10 */
+
+/* Loaded level .dat root directory table (g_LevelActors) */
+typedef struct LevelActors {
+    /* 0x00 */ u32 numActors;
+    /* 0x04 */ F5_PTR_CELL(F5Ptr32) actors;
+    /* 0x08 */ u32 numLights;
+    /* 0x0C */ F5_PTR_CELL(F5Ptr32) lights;
+    /* 0x10 */ u32 numPoints;
+    /* 0x14 */ F5_PTR_CELL(F5Ptr32) points;
+    /* 0x18 */ u32 numPaths;
+    /* 0x1C */ F5_PTR_CELL(F5Ptr32) paths;
+    /* 0x20 */ u32 numEvents;
+    /* 0x24 */ F5_PTR_CELL(F5Ptr32) events;
+    /* 0x28 */ u32 numCameras;
+    /* 0x2C */ F5_PTR_CELL(F5Ptr32) cameras;
+    /* 0x30 */ u32 numAreas;
+    /* 0x34 */ F5_PTR_CELL(F5Ptr32) areas;
+    /* 0x38 */ u32 numZones;
+    /* 0x3C */ F5_PTR_CELL(F5Ptr32) zones;
+    /* 0x40 */ u32 reserved40;
+    /* 0x44 */ F5_PTR_CELL(F5Ptr32) names;
+} LevelActors; /* sizeof == 0x48 */
+
+/* HAL polygon mesh list node */
+typedef struct HalMesh {
+    /* 0x00 */ F5_PTR_CELL(struct HalMesh) next;
+    /* 0x04 */ F5_PTR_CELL(struct HalMesh) prev;
+    /* 0x08 */ F5_PTR_CELL(void) polys;
+    /* 0x0C */ u32 numPolys;
+} HalMesh; /* sizeof == 0x10 */
+
+/* Renderable HAL object (mesh / sprite list / heightmap, 0x5C B on N64) */
+typedef struct HalObject {
+    /* 0x00 */ F5_PTR_CELL(struct HalObject) next;
+    /* 0x04 */ F5_PTR_CELL(struct HalObject) prev;
+    /* 0x08 */ F5_PTR_CELL(struct HalObject) source;
+    /* 0x0C */ u32 flags;
+    /* 0x10 */ F5_PTR_CELL(void) lights;
+    /* 0x14 */ u32 numVerts;
+    /* 0x18 */ u32 numNormals;
+    /* 0x1C */ f32 fogDist;
+    /* 0x20 */ F5_PTR_CELL(void) prims;
+    /* 0x24 */ F5_PTR_CELL(void) verts;
+    /* 0x28 */ F5_PTR_CELL(void) normals;
+    /* 0x2C */ u32 flags2;
+    /* 0x30 */ u32 viewStamp;
+    /* 0x34 */ F5_PTR_CELL(void) solidDL;
+    /* 0x38 */ F5_PTR_CELL(void) transDL;
+    /* 0x3C */ s32 dlHead;
+    /* 0x40 */ s32 dlTail;
+    /* 0x44 */ s32 vtxHead0;
+    /* 0x48 */ s32 vtxHead1;
+    /* 0x4C */ s32 colHead0;
+    /* 0x50 */ s32 colHead1;
+    /* 0x54 */ s32 polyHead;
+    /* 0x58 */ s32 patchHead;
+} HalObject; /* sizeof == 0x5C */
+
+/* Active camera controller record (g_Cameras[viewport][slot]) */
+typedef struct Camera {
+    /* 0x00 */ u16 flags;
+    /* 0x02 */ u16 type;
+    /* 0x04 */ u16 mode;
+    /* 0x08 */ s32 slot;
+    /* 0x0C */ s32 viewport;
+    /* 0x10 */ Vec3f pos;
+    /* 0x1C */ f32 euler[3];
+    /* 0x28 */ Mat3x4 view;
+    /* 0x58 */ Vec3f offset;
+    /* 0x64 */ Vec3f offsetAlt;
+    /* 0x70 */ F5_PTR_CELL(Mat3x4) follow;
+    /* 0x74 */ F5_PTR_CELL(Mat3x4) targetMatrix;
+    /* 0x78 */ Vec3f targetOffset;
+    /* 0x84 */ Vec3f lerpFrom;
+    /* 0x90 */ F5_PTR_CELL(f32) eulerSrc;
+    /* 0x94 */ f32 restDist;
+    /* 0x98 */ f32 speed;
+    /* 0x9C */ f32 maxSpeed;
+    /* 0xA0 */ f32 baseSpeed;
+    /* 0xA4 */ f32 minDt;
+    /* 0xA8 */ f32 blendTimer;
+    /* 0xAC */ f32 rollRate;
+    /* 0xB0 */ f32 reservedB0;
+    /* 0xB4 */ f32 blockedTimer;
+    /* 0xB8 */ f32 groundClearance;
+    /* 0xBC */ F5_PTR_CELL(struct Camera) blendA;
+    /* 0xC0 */ F5_PTR_CELL(struct Camera) blendB;
+    /* 0xC4 */ f32 blendTime;
+    /* 0xC8 */ f32 blendDuration;
+    /* 0xCC */ f32 blendDelay;
+    /* 0xD0 */ f32 lookYaw;
+    /* 0xD4 */ f32 lookYawMax;
+    /* 0xD8 */ f32 orbitYawRate;
+    /* 0xDC */ f32 orbitDistRate;
+    /* 0xE0 */ f32 lookPitch;
+    /* 0xE4 */ f32 lookPitchMin;
+    /* 0xE8 */ f32 lookPitchMax;
+    /* 0xEC */ f32 respawnTimer;
+    /* 0xF0 */ F5_PTR_CELL(const char) respawnRef;
+    /* 0xF4 */ u16 targetRef;
+} Camera; /* sizeof == 0xF8 */
+
 #endif /* RS_TYPES_H */

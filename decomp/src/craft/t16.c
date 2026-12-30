@@ -4,10 +4,6 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
     s32 craft_idx;
     f32 speed_scale;
 } CtrlVars;
@@ -27,7 +23,6 @@ extern PlayerView g_Viewports[];
 extern u16 g_ObjListIds[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlHeldTime[][16];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PlayerEntry g_Players[];
 
 extern void Craft_InitSpeed(void *);
@@ -76,7 +71,7 @@ void T16_Init(CtrlVars *t16Vars, s32 craftIdx, s16 statusFlags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[craftIdx].craft;
+    cv = &g_Players[craftIdx].craft;
     cv->statusFlags = statusFlags;
     t16Vars->craft_idx = craftIdx;
     cv->craftType = 7;
@@ -127,11 +122,11 @@ void T16_Init(CtrlVars *t16Vars, s32 craftIdx, s16 statusFlags) {
 }
 
 void T16_Control(CtrlVars *t16Vars, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[t16Vars->craft_idx].craft;
+    CraftVars *cv = &g_Players[t16Vars->craft_idx].craft;
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         f32 target = cv->targetSpeed;
         cam_dist = 0.375f;
 
@@ -191,7 +186,7 @@ void T16_Control(CtrlVars *t16Vars, f32 dt) {
     Craft_Fly(cv, dt);
     zoom = (cv->speed - 1.875f * t16Vars->speed_scale) / (4.125f * t16Vars->speed_scale) + 1.0f;
     cam_dist = 0.375f;
-    Camera_UpdateCraft(t16Vars->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[t16Vars->craft_idx].craft.orient, zoom, dt);
+    Camera_UpdateCraft(t16Vars->craft_idx, cam_dist, cam_dist, (u8 *)g_Players[0].craft.orient + t16Vars->craft_idx * sizeof(PlayerEntry), zoom, dt);
 }
 
 static __inline__ void fire_gun(CtrlVars *t16Vars, s32 gun) {
@@ -323,7 +318,7 @@ s32 T16_Handler(GameObj *obj, u16 msg, void *data) {
 void T16_FireLasers(s32 *craftIdxPtr, s32 gunIdx) {
     Mat3x4 mat;
     Msg58 msg;
-    CraftVars *c = &g_PlayerCraftVars[*craftIdxPtr].craft;
+    CraftVars *c = &g_Players[*craftIdxPtr].craft;
     u16 id;
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIdx & 1, &mat, 0, 0);

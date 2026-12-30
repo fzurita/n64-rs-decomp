@@ -50,11 +50,6 @@ typedef struct {
     u8 collected;
 } TechVars;
 
-typedef struct {
-    u8 pad0[0x0F];
-    u8 techPickups;
-} MissionStats;
-
 extern f32 float_fmod_wrap(f32, f32);
 extern void hal_MtxIdentity(void *);
 extern void vec3_add_inplace(void *, f32, f32, f32);
@@ -167,7 +162,7 @@ s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
             diff.y = pf->pos.y - item->body.pos.y;
             diff.z = pf->pos.z - item->body.pos.z;
             if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z <= item->cullRadius * item->cullRadius) {
-                g_MissionStats.techPickups++;
+                g_MissionStats.bonusCount++;
                 sndAddEmitter(0, &item->body.pos, &item->body.vel, 18.0f, 0.5f, 0, 0x17, 0x50, 0x14);
                 switch (F5_PTR_GET(item->actor, TechActor)->kind) {
                 case TECH_ADV_BLASTERS:

@@ -12,16 +12,6 @@ typedef struct {
     u16 damage;
 } WeaponParams;
 typedef struct {
-    s32 completionTime;
-    s32 shotsFired;
-} PlayerStats;
-typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-} HalObject;
-typedef struct {
     u16 listId;
     u16 node;
     u16 next;
@@ -37,7 +27,7 @@ typedef struct {
 } DLightParams;
 
 extern u8 g_InFrontend;
-extern PlayerStats g_MissionStats;
+extern MissionStats g_MissionStats;
 extern s32 g_Difficulty;
 extern F5_PTR_CELL(void) k_weapon_model_names[15];
 extern s32 g_data_drive;

@@ -25,26 +25,8 @@ typedef struct {
     u32 layout;
 } ShieldPoly;
 typedef struct {
-    u8 pad_0x00[8];
-    F5_PTR_CELL(ShieldPoly) polys;
-    s32 numPolys;
-} ShieldSubMesh;
-typedef struct {
-    u8 pad_0x00[0x0c];
-    u32 flags;
-    u8 pad_0x10[4];
-    s32 numVerts;
-    u8 pad_0x18[0x08];
-    F5_PTR_CELL(ShieldSubMesh) subMesh;
-    F5_PTR_CELL(ShieldVec3s) normals;
-} MeshObj;
-typedef struct {
-    u8 pad_0x00[8];
-    F5_PTR_CELL(MeshObj) mesh;
-} ShieldDrawNode;
-typedef struct {
     F5_PTR_CELL(F5Ptr32) colorLists;
-    F5_PTR_CELL(MeshObj) mesh;
+    F5_PTR_CELL(HalObject) mesh;
     ShieldRipple ripples[4];
 } ShieldFx;
 typedef struct {
@@ -122,15 +104,15 @@ void Shield_FxInit(ShieldFx *ctx, ModelInst *inst) {
     s32 polyRem;
     s32 corner;
     u16 *vertIds;
-    MeshObj *mesh;
-    ShieldSubMesh *subMesh;
+    HalObject *mesh;
+    HalMesh *subMesh;
     ShieldPoly *poly;
-    ShieldDrawNode *drawNode;
+    HalObject *drawNode;
 
-    drawNode = F5_PTR_GET(inst->rootObjects, ShieldDrawNode);
-    mesh = F5_PTR_GET(drawNode->mesh, MeshObj);
-    F5_PTR_SET(ctx->mesh, MeshObj, mesh);
-    subMesh = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(inst->rootObjects, ShieldDrawNode)->mesh, MeshObj)->subMesh, ShieldSubMesh);
+    drawNode = F5_PTR_GET(inst->rootObjects, HalObject);
+    mesh = F5_PTR_GET(drawNode->source, HalObject);
+    F5_PTR_SET(ctx->mesh, HalObject, mesh);
+    subMesh = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(inst->rootObjects, HalObject)->source, HalObject)->prims, HalMesh);
     outColor = heap_alloc((mesh->numVerts + subMesh->numPolys * 4) * 4, 0);
     F5_PTR_SET(ctx->colorLists, F5Ptr32, (F5Ptr32 *)outColor);
     vertIdx = 0;
@@ -167,10 +149,10 @@ void Shield_FxInit(ShieldFx *ctx, ModelInst *inst) {
 }
 
 void Shield_FxDraw(ShieldFx *ctx) {
-    MeshObj *mesh = F5_PTR_GET(ctx->mesh, MeshObj);
+    HalObject *mesh = F5_PTR_GET(ctx->mesh, HalObject);
     F5_PTR_CELL(u32) *lists = F5_PTR_GET(ctx->colorLists, F5_PTR_CELL(u32));
     s32 count = mesh->numVerts;
-    ShieldVec3s *norm = F5_PTR_GET(mesh->normals, ShieldVec3s);
+    ShieldVec3s *norm = F5_PTR_GET(mesh->verts, ShieldVec3s);
 
     while (count > 0) {
         f32 r, g, b, a;
@@ -231,8 +213,8 @@ void Shield_FxDraw(ShieldFx *ctx) {
         lists++;
     }
 
-    F5_PTR_GET(ctx->mesh, MeshObj)->flags |= 0x20;
-    F5_PTR_GET(ctx->mesh, MeshObj)->flags &= ~0x180;
+    F5_PTR_GET(ctx->mesh, HalObject)->flags |= 0x20;
+    F5_PTR_GET(ctx->mesh, HalObject)->flags &= ~0x180;
 }
 
 void Shield_FxUpdate(ShieldFx *lightSet, f32 dt) {

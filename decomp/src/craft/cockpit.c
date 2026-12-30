@@ -38,16 +38,6 @@ typedef struct {
     u8 count;
     u8 phase[6];
 } CockpitData;
-typedef struct {
-    Mat3x4 mat;
-    u8 pad30[0x2A0 - 0x30];
-} PlayerMat;
-typedef struct {
-    u8 pad0[0x58];
-    Vec3f offset;
-    Vec3f offsetAlt;
-    u8 pad70[0x5D0 - 0x70];
-} PlayerCam;
 typedef struct { f32 v; } FloatBox;
 typedef struct { s32 w[12]; } Mat34;
 
@@ -67,8 +57,7 @@ extern f32 g_CtrlAxes[][2];
 extern u16 g_CtrlBindings[][18];
 extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
-extern PlayerMat g_PlayerOrientMtx[];
-extern PlayerCam g_Cameras[];
+extern Camera g_Cameras[][6];
 extern PlayerView g_Viewports[];
 extern u16 g_ObjListMisc;
 extern f32 g_CockpitBlink[][4];
@@ -203,7 +192,7 @@ s32 Cockpit_Handler(GameObj *obj, u16 msg, void *msg_data) {
         g_CockpitHideTimer = data->timer;
         scale = g_CockpitScales[Player_GetCraftType(data->player)];
         Vec_Scale(&v1, scale, &g_CockpitOffsets[Player_GetCraftType(data->player)]);
-        mat = g_PlayerOrientMtx[data->player].mat;
+        mat = *(Mat3x4 *)((u8 *)g_Players[0].craft.orient + data->player * sizeof(PlayerEntry));
         craft = Player_GetCraftType(data->player);
         if (craft == 1) {
         } else if (craft == 5) {
@@ -263,7 +252,7 @@ s32 Cockpit_Handler(GameObj *obj, u16 msg, void *msg_data) {
         }
         ((FloatBox *)&g_CockpitHideTimer)->v = data->timer;
         {
-            PlayerCam *cam = &g_Cameras[data->player];
+            Camera *cam = &g_Cameras[data->player][0];
             cam->offset.x = v1.x;
             cam->offset.y = cam->offsetAlt.y - v1.y;
             cam->offset.z = cam->offsetAlt.z - v1.z;

@@ -94,7 +94,6 @@ typedef struct {
     f32 homingTime;
     s8 homingMode;
 } MsgFire;
-typedef struct { u8 pad[0xC]; u16 kills; } MissionStats;
 
 extern s32 g_AiPlayerPickChance[];
 extern s32 g_AiPlayerFirstChance[];

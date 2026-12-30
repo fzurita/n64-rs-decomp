@@ -31,10 +31,6 @@ typedef struct {
     WorldHit info;  /* 0x04..0x2B */
 } CollideHit;
 typedef struct {
-    Mat3x4 orient;  /* 0x00..0x2F */
-    u8 pad[0x270];  /* 0x30..0x29F */
-} PlayerCraft;
-typedef struct {
     u16 objId;
     u8 handled;
     u8 pad[5];
@@ -46,7 +42,7 @@ typedef struct {
 } QueryMsgB;
 
 extern F5_PTR_CELL(CamMode) g_ViewCamera;
-extern PlayerCraft g_PlayerOrientMtx[];
+extern PlayerEntry g_Players[];
 extern u8 g_HeightCache;
 extern u16 g_ObjListIds[];
 extern u16 g_CollideClasses[];
@@ -132,7 +128,7 @@ u8 Craft_Collide(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll, u8 *gro
         delta.y = cv->vel.y * dt;
         delta.z = cv->vel.z * dt;
         if (delta.x != 0.0f || delta.y != 0.0f || delta.z != 0.0f) {
-            m = &g_PlayerOrientMtx[cv->player].orient;
+            m = (Mat3x4 *)((u8 *)g_Players[0].craft.orient + cv->player * sizeof(PlayerEntry));
             round = 0;
 retry:
                 pts[0] = *(ObjFrame *)&cv->pos;
@@ -367,7 +363,7 @@ finish:
             }
         }
 
-        pose_to_mtx34_scaled(&g_PlayerOrientMtx[cv->player].orient, (ObjFrame *)&cv->pos, 1.0f);
+        pose_to_mtx34_scaled((Mat3x4 *)((u8 *)g_Players[0].craft.orient + cv->player * sizeof(PlayerEntry)), (ObjFrame *)&cv->pos, 1.0f);
     }
     return result;
 }

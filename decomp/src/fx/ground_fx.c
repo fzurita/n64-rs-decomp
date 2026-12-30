@@ -44,10 +44,6 @@ typedef struct {
     u32 meshFlags;
     u16 flags;
 } SfxEmitterParams;
-typedef struct {
-    u8 pad00[0x28];
-    Mat3x4 view;
-} ViewCamera;
 typedef struct SprPrim SprPrim;
 struct SprPrim {
     F5_PTR_CELL(SprPrim) next;
@@ -64,18 +60,6 @@ struct SprPrim {
     s16 pivotY;
     Color4 rgba;
 };
-typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-    F5_PTR_CELL(void) lights;
-    s32 numVerts;
-    s32 numNormals;
-    u32 pad1C;
-    F5_PTR_CELL(SprPrim) prims;
-    u8 pad24[0x38];
-} HalObject;
 typedef struct {
     Vec3f pos;
     Vec3f fwd;
@@ -181,11 +165,6 @@ typedef struct {
     f32 vz;
 } HitPosVel;
 typedef struct {
-    u8 pad00[0x10];
-    u32 numPoints;
-    F5_PTR_CELL(F5Ptr32) points;
-} LevelActorTable;
-typedef struct {
     ObjFrame left;
     ObjFrame right;
     Vec3f fwd;
@@ -227,13 +206,13 @@ extern f32 g_WaterAmpY;
 extern u16 g_ion_exp2_texmat_ids[];
 extern s32 g_weapon_lights_pal;
 extern s32 g_LoopMode;
-extern F5_PTR_CELL(LevelActorTable) g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern f32 g_sfxNextStrikeTime;
 extern f32 g_sfxNextImpactTime;
 extern u8 g_HeightCache[];
 extern u16 g_ObjListMisc[1];
 extern F5_PTR_CELL(u16) g_ParticleSprites;
-extern F5_PTR_CELL(ViewCamera) g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern u8 g_dust_ramp_secondary[];
 extern u8 k_water_spray_white_rgba[];
 
@@ -443,7 +422,7 @@ extern void smoke_puff_spawn(Vec3 *, f32, void *);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 
 static inline u8 Sfx_IsVisible(Vec3 *pos, f32 *outDist) {
-    Mat3x4 *v = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+    Mat3x4 *v = &F5_PTR_GET(g_ViewCamera, Camera)->view;
     Vec3 d;
     Vec3 fwd;
     d.x = pos->x - v->m[9];
@@ -577,7 +556,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
         m->vel.y += dt * 5.0f;
         hal_VecNormalizeTo(&m->fwd, &m->vel);
         angle = math_acos_via_asin_complement(three_component_dot_product(&v, &m->fwd)) * 57.29578f;
-        cam = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+        cam = &F5_PTR_GET(g_ViewCamera, Camera)->view;
         v.x = m->pos.x - cam->m[9];
         v.y = m->pos.y - cam->m[10];
         v.z = m->pos.z - cam->m[11];
@@ -618,7 +597,7 @@ s32 Sfx_EmberHandler(GameObj *obj, u16 msg, void *data) {
             F5_PTR_SET(F5_PTR_GET(m->spr.next, SprPrim)->prev, SprPrim, &m->spr);
         }
         F5_PTR_SET(m->spr.prev, SprPrim, NULL);
-        F5_PTR_SET(F5_PTR_GET(args->overlay, HalObject)->prims, SprPrim, &m->spr);
+        F5_PTR_SET(F5_PTR_GET(args->overlay, HalObject)->prims, void, &m->spr);
         break;
     }
     default:
@@ -633,7 +612,7 @@ void Sfx_SpawnEmbers(Vec3 *pos, f32 size, f32 unusedA, f32 unusedB) {
     u8 colB[4] = { 0x7C, 0x22, 0x06, 0xFF };
     Vec3 p;
     Vec3 diff;
-    Mat3x4 *v = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+    Mat3x4 *v = &F5_PTR_GET(g_ViewCamera, Camera)->view;
     f32 d;
     s32 n, i;
 
@@ -792,14 +771,14 @@ s32 actor_spark_arc_handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(m->node.next, ModelNode, NULL);
         m->node.nodeFlags = 0;
         F5_PTR_SET(m->node.objects, void, &m->obj);
-        F5_PTR_SET(m->obj.source, void, NULL);
-        F5_PTR_SET(m->obj.prev, void, NULL);
-        F5_PTR_SET(m->obj.next, void, NULL);
+        F5_PTR_SET(m->obj.source, HalObject, NULL);
+        F5_PTR_SET(m->obj.prev, HalObject, NULL);
+        F5_PTR_SET(m->obj.next, HalObject, NULL);
         m->obj.flags = 0x49000000U;
         F5_PTR_SET(m->obj.lights, void, NULL);
         m->obj.numNormals = 0;
         m->obj.numVerts = 0;
-        F5_PTR_SET(m->obj.prims, SprPrim, &m->spr);
+        F5_PTR_SET(m->obj.prims, void, &m->spr);
         F5_PTR_SET(m->spr.prev, SprPrim, NULL);
         F5_PTR_SET(m->spr.next, SprPrim, NULL);
         m->spr.pos[2] = 0;
@@ -895,7 +874,7 @@ void fx_random_dir_toward_camera(Vec3 *outScaled, Vec3 *dir, f32 scale, s32 spre
     Quat q1;
     Quat q2;
 
-    matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, ViewCamera)->view);
+    matrix_scatter_copy_orthonormalize(&cam, &F5_PTR_GET(g_ViewCamera, Camera)->view);
     if (mode == 0) {
         if (spread == 0) {
             quat_from_unit_axis_angle(&q, &cam.up, (f32)base);
@@ -1025,7 +1004,7 @@ s32 actor_glow_pulse_handler(GameObj *obj, u16 msg, void *data) {
             }
             if (spr->pull > 0.0f) {
                 f32 diff[3];
-                Mat3x4 *sub = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+                Mat3x4 *sub = &F5_PTR_GET(g_ViewCamera, Camera)->view;
                 diff[0] = sub->m[9] - spr->pos.x;
                 diff[1] = sub->m[10] - spr->pos.y;
                 diff[2] = sub->m[11] - spr->pos.z;
@@ -1052,7 +1031,7 @@ s32 actor_glow_pulse_handler(GameObj *obj, u16 msg, void *data) {
                 F5_PTR_SET(head->prev, SprPrim, &spr->spr);
             }
             F5_PTR_SET(spr->spr.prev, SprPrim, NULL);
-            F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim, &spr->spr);
+            F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, void, &spr->spr);
             break;
         }
         return 1;
@@ -1069,7 +1048,7 @@ void spark_arc_spawn(u16 objId, Vec3 *outWorld, Vec3 *outLocal, f32 scale) {
     Vec3 p;
     Vec3 center;
     Mat3x4 fm;
-    ViewCamera *cam = F5_PTR_GET(g_ViewCamera, ViewCamera);
+    Camera *cam = F5_PTR_GET(g_ViewCamera, Camera);
     ObjFrame *f = Obj_GetFrame(objId);
     f32 dotFwd, dotUp, dotRight;
 
@@ -1195,7 +1174,7 @@ void weapon_hit_fx_spawn(HitMsg *hit) {
 }
 
 static inline f32 dist_to_cam(Vec3 *pos) {
-    Mat3x4 *m = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+    Mat3x4 *m = &F5_PTR_GET(g_ViewCamera, Camera)->view;
     Vec3 diff;
     diff.x = pos->x - m->m[9];
     diff.y = pos->y - m->m[10];
@@ -1220,7 +1199,7 @@ void Sfx_UpdateLevelStrikes(void) {
     s32 n;
 
     if (g_CurrentLevelId == 13 && g_MissionTime > g_sfxNextStrikeTime) {
-        m = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+        m = &F5_PTR_GET(g_ViewCamera, Camera)->view;
         camPos.x = m->m[9];
         camPos.y = m->m[10];
         camPos.z = m->m[11];
@@ -1231,10 +1210,10 @@ void Sfx_UpdateLevelStrikes(void) {
         count = 0;
         do {
             f32 distSq;
-            if (i >= F5_PTR_GET(g_TrigGrid, LevelActorTable)->numPoints) {
+            if (i >= F5_PTR_GET(g_TrigGrid, LevelActors)->numPoints) {
                 break;
             }
-            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->points, F5Ptr32), i, LevelActor);
+            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->points, F5Ptr32), i, LevelActor);
             d.x = point->pos.x - camPos.x;
             d.y = point->pos.y - camPos.y;
             d.z = point->pos.z - camPos.z;
@@ -1254,7 +1233,7 @@ void Sfx_UpdateLevelStrikes(void) {
             Vec3 pos;
             Vec3 epos;
 
-            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->points, F5Ptr32), cand[Rand_Next() % count], LevelActor);
+            point = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->points, F5Ptr32), cand[Rand_Next() % count], LevelActor);
             size = 0.2f;
             dist = dist_to_cam(&point->pos);
             if (dist > 4.0f) {
@@ -1508,7 +1487,7 @@ void craft_wake_spawn_alt(u16 objId, ObjFrame *pos, f32 size, f32 a, f32 b, f32 
         Color4 colB = {0xA6, 0x39, 0x1C, 0xFF};
         Vec3 p3;
         Vec3 diff;
-        Mat3x4 *camMtx = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+        Mat3x4 *camMtx = &F5_PTR_GET(g_ViewCamera, Camera)->view;
         f32 dist;
         f32 sz;
         s32 n;
@@ -1564,7 +1543,7 @@ void spark_arc_actor_spawn(void *pos, s16 objId, f32 size, u8 spawnArc) {
 f32 fx_dist_to_camera(Vec3 *pos) {
     f32 diff[3];
     Mat3x4 *camView;
-    camView = &F5_PTR_GET(g_ViewCamera, ViewCamera)->view;
+    camView = &F5_PTR_GET(g_ViewCamera, Camera)->view;
     diff[0] = pos->x - camView->m[9];
     diff[1] = pos->y - camView->m[10];
     diff[2] = pos->z - camView->m[11];

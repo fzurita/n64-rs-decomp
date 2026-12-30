@@ -42,7 +42,10 @@ typedef struct {
     u8 videoMode;
 } ScreenMode;
 typedef struct {
-    u8 pad0[0x10];
+    s32 flags00;
+    F5_PTR_CELL(void) entry;
+    s32 timerCb;
+    s32 timerMs;
     u16 videoFlags;
     u16 screenWidth;
     u16 screenHeight;
@@ -101,7 +104,7 @@ extern u8 g_FrontendDemoLevelTable[];
 extern u16 g_FrontendState;
 extern AppDesc g_SavedAppDescriptor;
 extern u8 g_FrontendActive;
-extern s32 g_MissionStats;
+extern MissionStats g_MissionStats;
 extern s32 g_data_drive;
 extern u8 g_HighestLevel;
 extern u8 g_FrontendDebugMenuView[];

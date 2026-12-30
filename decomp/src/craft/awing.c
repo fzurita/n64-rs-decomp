@@ -10,24 +10,12 @@ enum AutoAimHemisphere {
 };
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
     s32 player;
-    F5_PTR_CELL(NodeAnimInfo) flapInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) flapInfo[2];
     F5_PTR_CELL(ModelNode) flapNode[2];
-    F5_PTR_CELL(NodeAnimInfo) engInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) engInfo[2];
     F5_PTR_CELL(ModelNode) engNode[2];
-    F5_PTR_CELL(NodeAnimInfo) gunInfo[2];
+    F5_PTR_CELL(ModelNodeInfo) gunInfo[2];
     F5_PTR_CELL(ModelNode) gunNode[2];
     u16 aimId;
     f32 gunPitch;
@@ -107,14 +95,13 @@ extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(void *, f32 *);
 
 extern PadState g_PadStates[];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern u16 g_CtrlBindings[][18];
 extern PlayerView g_Viewports[];
 extern PlayerEntry g_Players[];
 
 void Awing_Init(void *vars, s32 player, s16 status_flags) {
     AwingVars *av = (AwingVars *)vars;
-    CraftVars *cv = &g_PlayerCraftVars[player].craft;
+    CraftVars *cv = &g_Players[player].craft;
     f32 health;
 
     cv->statusFlags = status_flags;
@@ -174,7 +161,7 @@ void Awing_Init(void *vars, s32 player, s16 status_flags) {
     av->gunPitchTarget = 0.0f;
 }
 
-static __inline__ void anim_flap_y(ModelNode *node, NodeAnimInfo *info, f32 yaw) {
+static __inline__ void anim_flap_y(ModelNode *node, ModelNodeInfo *info, f32 yaw) {
     f32 *m = node->local;
     hal_MtxIdentity(m);
     if ((info->flags & 1) != 0) {
@@ -188,19 +175,19 @@ static __inline__ void anim_flap_y(ModelNode *node, NodeAnimInfo *info, f32 yaw)
     }
     rot_matrix_angle_neg_call(m, yaw);
     if ((info->flags & 9) == 9) {
-        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if ((info->flags & 1) != 0) {
         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
 void Awing_Control(AwingVars *vars, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[vars->player].craft;
+    CraftVars *cv = &g_Players[vars->player].craft;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         f32 target = cv->targetSpeed;
 
         if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][9]) != 0) {
@@ -243,13 +230,13 @@ void Awing_Control(AwingVars *vars, f32 dt) {
     }
     Craft_Fly(cv, dt);
     zoom = (cv->speed - 2.25f) / 3.375f + 1.5f;
-    Camera_UpdateCraft(vars->player, 0.28125f, 0.28125f, g_PlayerCraftVars[vars->player].craft.orient, zoom, dt);
+    Camera_UpdateCraft(vars->player, 0.28125f, 0.28125f, (u8 *)g_Players[0].craft.orient + vars->player * sizeof(PlayerEntry), zoom, dt);
     if (((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][3]) == 0) &&
         ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][16]) == 0)) {
-        anim_flap_y(F5_PTR_GET(vars->flapNode[0], ModelNode), F5_PTR_GET(vars->flapInfo[0], NodeAnimInfo), (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
-        anim_flap_y(F5_PTR_GET(vars->engNode[0], ModelNode), F5_PTR_GET(vars->engInfo[0], NodeAnimInfo), (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
-        anim_flap_y(F5_PTR_GET(vars->flapNode[1], ModelNode), F5_PTR_GET(vars->flapInfo[1], NodeAnimInfo), (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
-        anim_flap_y(F5_PTR_GET(vars->engNode[1], ModelNode), F5_PTR_GET(vars->engInfo[1], NodeAnimInfo), (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
+        anim_flap_y(F5_PTR_GET(vars->flapNode[0], ModelNode), F5_PTR_GET(vars->flapInfo[0], ModelNodeInfo), (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
+        anim_flap_y(F5_PTR_GET(vars->engNode[0], ModelNode), F5_PTR_GET(vars->engInfo[0], ModelNodeInfo), (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
+        anim_flap_y(F5_PTR_GET(vars->flapNode[1], ModelNode), F5_PTR_GET(vars->flapInfo[1], ModelNodeInfo), (g_CtrlAxes[cv->player][0] * -20.25f) * 0.5f);
+        anim_flap_y(F5_PTR_GET(vars->engNode[1], ModelNode), F5_PTR_GET(vars->engInfo[1], ModelNodeInfo), (g_CtrlAxes[cv->player][0] * -31.5f) * 0.5f);
     }
 }
 
@@ -343,7 +330,7 @@ void Awing_FireLasers(AwingVars *vars, s32 gun, Vec3 *out_pos) {
     CraftVars *cv;
     s32 side;
 
-    cv = &g_PlayerCraftVars[vars->player].craft;
+    cv = &g_Players[vars->player].craft;
     if (gun & 1) {
         hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), "b", 0, &hp, 0, 0);
     } else {
@@ -372,7 +359,7 @@ void Awing_FireLasers(AwingVars *vars, s32 gun, Vec3 *out_pos) {
     *out_pos = hp.pos;
 }
 
-static __inline__ void apply_part_x(ModelNode *inst, NodeAnimInfo *pd, f32 ang) {
+static __inline__ void apply_part_x(ModelNode *inst, ModelNodeInfo *pd, f32 ang) {
     Mat3x4 *pm = (Mat3x4 *)inst->local;
     hal_MtxIdentity(pm);
     if (pd->flags & 1) {
@@ -386,9 +373,9 @@ static __inline__ void apply_part_x(ModelNode *inst, NodeAnimInfo *pd, f32 ang) 
     }
     sincos_rotate_buffer_scaled(pm, ang);
     if ((pd->flags & 9) == 9) {
-        vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+        vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
-        vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+        vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
     } else if (pd->flags & 1) {
         vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
     }
@@ -485,8 +472,8 @@ no_aim:
         }
     }
 
-    apply_part_x(F5_PTR_GET(vars->gunNode[0], ModelNode), F5_PTR_GET(vars->gunInfo[0], NodeAnimInfo), vars->gunPitch);
-    apply_part_x(F5_PTR_GET(vars->gunNode[1], ModelNode), F5_PTR_GET(vars->gunInfo[1], NodeAnimInfo), vars->gunPitch);
+    apply_part_x(F5_PTR_GET(vars->gunNode[0], ModelNode), F5_PTR_GET(vars->gunInfo[0], ModelNodeInfo), vars->gunPitch);
+    apply_part_x(F5_PTR_GET(vars->gunNode[1], ModelNode), F5_PTR_GET(vars->gunInfo[1], ModelNodeInfo), vars->gunPitch);
     craft_contrail_update(0, dt);
 }
 

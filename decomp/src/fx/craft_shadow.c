@@ -14,10 +14,6 @@ typedef struct {
     f32 z;
 } SunLight;
 typedef struct {
-    u8 pad00[0x4C];
-    Vec3f pos;
-} CamView;
-typedef struct {
     u32 flags;
     u32 offsets;
     u32 mat;
@@ -25,12 +21,6 @@ typedef struct {
     u16 uv[4][2];
     u8 rgba[4];
 } ShadowPoly;
-typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(ShadowPoly) polys;
-    u32 count;
-} ShadowPrims;
 typedef struct {
     f32 offsSide;
     f32 offsFwd;
@@ -45,19 +35,8 @@ typedef struct {
     s16 losTimer;
     s16 alpha;
     ModelNode node;
-    F5_PTR_CELL(void) objPrev;
-    F5_PTR_CELL(void) objNext;
-    F5_PTR_CELL(void) objSource;
-    u32 objFlags;
-    u32 objFogDist;
-    u32 objNumVerts;
-    u32 objNumNormals;
-    F5_PTR_CELL(void) objLights;
-    F5_PTR_CELL(void) objPrims;
-    F5_PTR_CELL(void) objVerts;
-    F5_PTR_CELL(void) objNormals;
-    u8 pad98[0x30];
-    ShadowPrims prims;
+    HalObject obj;
+    HalMesh prims;
     ShadowPoly quads[4];
     Vec3f verts[9];
 } ShadowMesh;
@@ -84,7 +63,7 @@ extern s32 g_HeightCache;
 extern u8 k_shadow_quad_template[];
 extern F5_PTR_CELL(SunLight) g_WorldSun;
 extern s32 g_RenderFrameCount;
-extern F5_PTR_CELL(CamView) g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern u16 g_shadow_raycast_frame_cnt;
 extern s32 g_shadow_raycast_last_frame;
 extern u16 g_ObjListDrawOnly[];
@@ -206,23 +185,24 @@ ShadowMesh *shadow_mesh_alloc(f32 halfWidth, f32 halfLength, s32 shadowType) {
 
     obj->node.child = 0;
     F5_PTR_SET(obj->node.next, ModelNode, F5_PTR_SET(obj->node.prev, ModelNode, F5_PTR_SET(obj->node.parent, ModelNode, NULL)));
-    F5_PTR_SET(obj->node.objects, void, &obj->objPrev);
+    F5_PTR_SET(obj->node.objects, void, &obj->obj);
     obj->node.nodeFlags = 0;
 
-    F5_PTR_SET(obj->objPrev, void, F5_PTR_SET(obj->objNext, void, NULL));
-    F5_PTR_SET(obj->objSource, void, NULL);
-    obj->objFlags = 0x02960001;
-    obj->objFogDist = F5_PTR_ADDR(F5_PTR_SET(obj->objLights, void, NULL));
-    obj->objNumVerts = 9;
-    obj->objNumNormals = 0;
-    F5_PTR_SET(obj->objPrims, void, &obj->prims);
-    F5_PTR_SET(obj->objVerts, void, &obj->verts[0]);
-    F5_PTR_SET(obj->objNormals, void, NULL);
-    node_pending_pair_clear(&obj->objPrev);
+    F5_PTR_SET(obj->obj.next, HalObject, F5_PTR_SET(obj->obj.prev, HalObject, NULL));
+    F5_PTR_SET(obj->obj.source, HalObject, NULL);
+    obj->obj.flags = 0x02960001;
+    obj->obj.fogDist = 0.0f;
+    F5_PTR_SET(obj->obj.lights, void, NULL);
+    obj->obj.numVerts = 9;
+    obj->obj.numNormals = 0;
+    F5_PTR_SET(obj->obj.prims, void, &obj->prims);
+    F5_PTR_SET(obj->obj.verts, void, &obj->verts[0]);
+    F5_PTR_SET(obj->obj.normals, void, NULL);
+    node_pending_pair_clear(&obj->obj);
 
-    F5_PTR_SET(obj->prims.prev, void, F5_PTR_SET(obj->prims.next, void, NULL));
-    F5_PTR_SET(obj->prims.polys, ShadowPoly, &obj->quads[0]);
-    obj->prims.count = 4;
+    F5_PTR_SET(obj->prims.next, HalMesh, F5_PTR_SET(obj->prims.prev, HalMesh, NULL));
+    F5_PTR_SET(obj->prims.polys, void, &obj->quads[0]);
+    obj->prims.numPolys = 4;
     c_memcpy(&obj->quads[0], k_shadow_quad_template, 0xA0);
 
     obj->quads[0].mat = obj->quads[1].mat = obj->quads[2].mat = obj->quads[3].mat = (u32)mat << 16;
@@ -247,10 +227,10 @@ ShadowMesh *shadow_mesh_alloc(f32 halfWidth, f32 halfLength, s32 shadowType) {
     return obj;
 }
 
-static inline void set_prims_alpha(ShadowPrims *prims, u8 a) {
+static inline void set_prims_alpha(HalMesh *prims, u8 a) {
     u32 i;
     ShadowPoly *p = F5_PTR_GET(prims->polys, ShadowPoly);
-    for (i = 0; i < prims->count; ) {
+    for (i = 0; i < prims->numPolys; ) {
         p->rgba[3] = a;
         p++;
         i++;
@@ -288,9 +268,9 @@ void shadow_mesh_submit(ModelNode **renderList, void *view, ObjFrame *frame, Sha
         }
         if (g_shadow_raycast_frame_cnt < 3U) {
             g_shadow_raycast_frame_cnt++;
-            delta.x = F5_PTR_GET(g_ViewCamera, CamView)->pos.x - pos.x;
-            delta.y = F5_PTR_GET(g_ViewCamera, CamView)->pos.y - pos.y;
-            delta.z = F5_PTR_GET(g_ViewCamera, CamView)->pos.z - pos.z;
+            delta.x = F5_PTR_GET(g_ViewCamera, Camera)->view.m[9] - pos.x;
+            delta.y = F5_PTR_GET(g_ViewCamera, Camera)->view.m[10] - pos.y;
+            delta.z = F5_PTR_GET(g_ViewCamera, Camera)->view.m[11] - pos.z;
             if (World_LineOfSight(&pos, &delta, &g_HeightCache, NULL) != 0) {
                 s16 a = sh->alpha;
                 sh->alpha = -(a < 0 ? -a : a);
@@ -369,7 +349,7 @@ s32 actor_static_decal_handler(GameObj *obj, u16 msg, void *param) {
         res->heightShift.i = 0;
         res->fadeHeight = 100.0f;
         shadow_mesh_submit(0, 0, F5_PTR_GET(in->frame, ObjFrame), res);
-        res->objFlags = (res->objFlags & 0xF1FFFFFF) | 0x08000000;
+        res->obj.flags = (res->obj.flags & 0xF1FFFFFF) | 0x08000000;
         state->pos.x = res->node.local[9];
         state->pos.y = res->node.local[10];
         state->pos.z = res->node.local[11];
@@ -420,7 +400,7 @@ s32 actor_scorch_decal_handler(GameObj *obj, u16 msg, void *param) {
         decalFrame.up.y = 1.0f;
         decalFrame.up.z = 0.0f;
         shadow_mesh_submit(0, 0, &decalFrame, res);
-        res->objFlags = (res->objFlags & 0xF1FFFFFF) | 0x08000000;
+        res->obj.flags = (res->obj.flags & 0xF1FFFFFF) | 0x08000000;
         state->pos.x = res->node.local[9];
         state->pos.y = res->node.local[10];
         state->pos.z = res->node.local[11];

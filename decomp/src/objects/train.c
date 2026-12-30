@@ -139,10 +139,6 @@ typedef struct {
     } u;
 } TrainActor;
 typedef struct {
-    s32 count;
-    F5_PTR_CELL(F5Ptr32) actors;
-} LevelActors;
-typedef struct {
     f32 rollPhase;
     f32 rollRate;
     f32 trackingSpeed;

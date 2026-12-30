@@ -21,8 +21,8 @@
 +#define g_SpanLeft   s_pc_SpanLeft
 +#define g_SpanRight  s_pc_SpanRight
 +static const f32 s_pc_WorldDetail[6] = { 4096.0f, 169.0f, 100.0f, 49.0f, 20.25f, 0.0f };
- extern GlobalState g_GameInfo;
- extern F5_PTR_CELL(ViewCam) g_ViewCamera;
+ extern GameInfo g_GameInfo;
+ extern F5_PTR_CELL(Camera) g_ViewCamera;
  extern F5_PTR_CELL(HmpHeader) world_map;
 @@ -411,17 +428,17 @@
          s32 z1 = (s32)v1->z;

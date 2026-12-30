@@ -22,18 +22,6 @@ typedef struct {
     s16 pad;
 } TrailGlowVert;
 typedef struct {
-    u8 pad0[8];
-    F5_PTR_CELL(u8) polys;
-    u32 numPolys;
-} HalMesh;
-typedef struct {
-    u8 pad0[0xC];
-    u32 flags;
-    u8 pad10[0x10];
-    F5_PTR_CELL(HalMesh) prims;
-    F5_PTR_CELL(TrailGlowVert) verts;
-} HalObject;
-typedef struct {
     F5_PTR_CELL(HalObject) fn;
 } ModelNamedObj;
 typedef struct {

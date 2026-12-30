@@ -19,11 +19,6 @@ typedef enum DestroyableWreckType {
 } DestroyableWreckType;
 
 typedef struct {
-    u32 nameOffset;
-    u8 pad_4[0x20];
-    u32 dataOffset;
-} KoelschHmtEntry;
-typedef struct {
     CraftVars craft;
     u8 nextHeader[4];
 } PlayerCraftSlot;
@@ -36,7 +31,9 @@ typedef struct {
     u32 stateFlags;
     u32 reserved58;
     F5_PTR_CELL(char) modelName;
-    u8 pad60[0x0C];
+    s32 validateFlag;
+    s32 validateCounter;
+    s32 counterMin;
     s32 health;
     s32 ev2;
     s32 ev3;
@@ -165,12 +162,12 @@ s32 AddCraft_LoadKoelsch(s32 key) {
         cnt = *(u16 *)(buf + off);
         if (cnt < 0x29) {
             for (i = 0; i < cnt; i++) {
-                KoelschHmtEntry *e;
+                HalTexInfo *e;
                 if (off >= sz) break;
-                e = (KoelschHmtEntry *)(F5_PTR(u8, off + F5_PTR_ADDR(buf)) + 4);
-                if (e->nameOffset == 0 || (e->nameOffset & 3) != 0 || e->nameOffset > sz) break;
-                if (e->dataOffset == 0 || (e->dataOffset & 3) != 0 || e->dataOffset > sz) break;
-                off += 0x34;
+                e = (HalTexInfo *)(F5_PTR(u8, off + F5_PTR_ADDR(buf)) + 4);
+                if (F5_PTR_ADDR(e->mip[0]) == 0 || (F5_PTR_ADDR(e->mip[0]) & 3) != 0 || F5_PTR_ADDR(e->mip[0]) > sz) break;
+                if (F5_PTR_ADDR(e->name) == 0 || (F5_PTR_ADDR(e->name) & 3) != 0 || F5_PTR_ADDR(e->name) > sz) break;
+                off += sizeof(HalTexInfo);
             }
             if (i == cnt) {
                 res = key;

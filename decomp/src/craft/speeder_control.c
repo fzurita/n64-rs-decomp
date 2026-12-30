@@ -3,22 +3,10 @@
 #include "rs_types.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} PartDef;
-typedef struct {
     s32 player;
     f32 brakeT[2];
     F5_PTR_CELL(ModelNode) partNode[4];
-    F5_PTR_CELL(PartDef) partInfo[4];
+    F5_PTR_CELL(ModelNodeInfo) partInfo[4];
     u8 towing;
     u8 slow;
     u8 wrapSaid;
@@ -44,7 +32,7 @@ extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlAxes[][2];
-extern PlayerCraftSlot g_PlayerCraftVars[];
+extern PlayerEntry g_Players[];
 
 extern ModelNode *hob_inst_find_node_by_name(void *, const char *, void *);
 extern void TowCable_Reset(void);
@@ -63,7 +51,7 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[player].craft;
+    cv = &g_Players[player].craft;
     cv->statusFlags = status;
     sv->player = player;
     cv->craftType = 4;
@@ -127,7 +115,7 @@ void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {
     sv->aimId = 0xFFFF;
 }
 
-static __inline__ void Speeder_Flap(ModelNode *inst, PartDef *pd, f32 ang) {
+static __inline__ void Speeder_Flap(ModelNode *inst, ModelNodeInfo *pd, f32 ang) {
     Mat3x4 *pm = (Mat3x4 *)inst->local;
     hal_MtxIdentity(pm);
     if (pd->flags & 1) {
@@ -141,9 +129,9 @@ static __inline__ void Speeder_Flap(ModelNode *inst, PartDef *pd, f32 ang) {
         quat_to_matrix_convert_b(pm, pd->rot);
     }
     if ((pd->flags & 9) == 9) {
-        vec3_add_inplace(pm, pd->trans.x + pd->pivot.x, pd->trans.y + pd->pivot.y, pd->trans.z + pd->pivot.z);
+        vec3_add_inplace(pm, pd->offset.x + pd->pivot.x, pd->offset.y + pd->pivot.y, pd->offset.z + pd->pivot.z);
     } else if ((pd->flags & 9) == 8) {
-        vec3_add_inplace(pm, pd->trans.x, pd->trans.y, pd->trans.z);
+        vec3_add_inplace(pm, pd->offset.x, pd->offset.y, pd->offset.z);
     } else if (pd->flags & 1) {
         vec3_add_inplace(pm, pd->pivot.x, pd->pivot.y, pd->pivot.z);
     }
@@ -159,25 +147,25 @@ static __inline__ void speeder_update_camera(SpeederVars *v, f32 d, f32 dt, f32 
     s32 p = v->slow;
     f32 s = p ? 0.75f : 1.0f;
     if (s != max_s && max_s != min_s && cur_s != s && cur_s != max_s) {}
-    Camera_UpdateCraft(v->player, d, d, g_PlayerCraftVars[p = v->player].craft.orient, s, dt);
+    Camera_UpdateCraft(v->player, d, d, (u8 *)g_Players[0].craft.orient + (p = v->player) * sizeof(PlayerEntry), s, dt);
 }
 
 #define MIN_SPD ((vars->slow == 0) ? 1.875f : 0.9375f)
 #define CRU_SPD ((vars->slow == 0) ? 2.625f : 1.3125f)
 #define MAX_SPD ((vars->slow == 0) ? 3.5625f : 1.78125f)
 void Speeder_Control(SpeederVars *vars, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[vars->player].craft;
+    CraftVars *cv = &g_Players[vars->player].craft;
     u8 rightWingUp = 0;
 
-    if (*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) {
+    if (*(&g_Players[cv->player].craft.statusFlags) & 1) {
         Vec3f right;
         Vec3f up;
         f32 target = cv->targetSpeed;
-        f32 *orientTable = g_PlayerCraftVars[0].craft.orient;
+        f32 *orientTable = g_Players[0].craft.orient;
 
-        right.x = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[0];
-        right.y = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[3];
-        right.z = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerCraftSlot)))[6];
+        right.x = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[0];
+        right.y = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[3];
+        right.z = ((f32 *)((u8 *)orientTable + cv->player * sizeof(PlayerEntry)))[6];
         up.x = 0.0f;
         up.y = -1.0f;
         up.z = 0.0f;
@@ -224,23 +212,23 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             target = MIN_SPD;
         }
 
-        Speeder_Flap(F5_PTR_GET(vars->partNode[0], ModelNode), F5_PTR_GET(vars->partInfo[0], PartDef), (vars->brakeT[0] / 0.5f) * -90.0f);
-        Speeder_Flap(F5_PTR_GET(vars->partNode[1], ModelNode), F5_PTR_GET(vars->partInfo[1], PartDef), (vars->brakeT[1] / 0.5f) * -90.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[0], ModelNode), F5_PTR_GET(vars->partInfo[0], ModelNodeInfo), (vars->brakeT[0] / 0.5f) * -90.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[1], ModelNode), F5_PTR_GET(vars->partInfo[1], ModelNodeInfo), (vars->brakeT[1] / 0.5f) * -90.0f);
 
         if (!(g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][3])) {
             f32 turn = g_CtrlAxes[vars->player][0];
             if (turn < 0.0f) {
                 turn = (1.0f - __cosf(-turn * 1.5707964f));
-                Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], PartDef), turn * 45.0f);
-                Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], ModelNodeInfo), turn * 45.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], ModelNodeInfo), 0.0f);
             } else {
                 turn = 1.0f - __cosf(turn * 1.5707964f);
-                Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
-                Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], PartDef), turn * 45.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], ModelNodeInfo), 0.0f);
+                Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], ModelNodeInfo), turn * 45.0f);
             }
         } else {
-            Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
-            Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
+            Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], ModelNodeInfo), 0.0f);
+            Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], ModelNodeInfo), 0.0f);
         }
 
         if (g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][12]) {
@@ -271,10 +259,10 @@ void Speeder_Control(SpeederVars *vars, f32 dt) {
             cv->speed = target;
         }
     } else {
-        Speeder_Flap(F5_PTR_GET(vars->partNode[0], ModelNode), F5_PTR_GET(vars->partInfo[0], PartDef), 0.0f);
-        Speeder_Flap(F5_PTR_GET(vars->partNode[1], ModelNode), F5_PTR_GET(vars->partInfo[1], PartDef), 0.0f);
-        Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], PartDef), 0.0f);
-        Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], PartDef), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[0], ModelNode), F5_PTR_GET(vars->partInfo[0], ModelNodeInfo), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[1], ModelNode), F5_PTR_GET(vars->partInfo[1], ModelNodeInfo), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[2], ModelNode), F5_PTR_GET(vars->partInfo[2], ModelNodeInfo), 0.0f);
+        Speeder_Flap(F5_PTR_GET(vars->partNode[3], ModelNode), F5_PTR_GET(vars->partInfo[3], ModelNodeInfo), 0.0f);
     }
 
     {

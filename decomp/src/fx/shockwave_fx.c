@@ -46,26 +46,6 @@ typedef struct {
     Color4 rgba[4];
 } TrailPoly;
 typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(TrailPoly) polys;
-    s32 count;
-} TrailPrims;
-typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-    u32 fogDist;
-    s32 numVerts;
-    s32 numNormals;
-    F5_PTR_CELL(void) lights;
-    F5_PTR_CELL(void) prims;
-    F5_PTR_CELL(void) verts;
-    F5_PTR_CELL(void) normals;
-    u8 pad2C[0x30];
-} HalObject;
-typedef struct {
     u16 ownerHandle;     /* 0x00 */
     u16 ownerId;         /* 0x02 */
     u16 count;           /* 0x04 */
@@ -85,7 +65,7 @@ typedef struct {
     /* 0x3C: 0x224 bytes copied from g_sfxTrailTemplate */
     ModelNode node;      /* 0x3C..0x87 */
     HalObject obj;       /* 0x88..0xE3 */
-    TrailPrims prims;    /* 0xE4..0xF3 */
+    HalMesh prims;       /* 0xE4..0xF3 */
     TrailPoly polys[7];  /* 0xF4..0x25F */
     TrailVtx vertsBuf[16]; /* 0x260..0x2DF */
 } TrailData;
@@ -129,17 +109,12 @@ struct SfxGlow {
         SprPrim spr;
     } u;
 };
-typedef struct {
-    CamMode cam;
-    u8 pad08[0x44];
-    Vec3f pos;
-} ViewCamera;
 
 extern F5_PTR_CELL(void) k_sfx_model_names[];
 extern u16 g_explo_texmat_ids[];
 extern u16 g_ion_exp_texmat_ids[];
 extern u16 g_PlayerStatusFlags;
-extern F5_PTR_CELL(ViewCamera) g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern s32 g_sfxTrailTemplate;
 extern s32 g_sfxTrailCount;
 extern f32 k_sfx_glow_sizes[];
@@ -274,7 +249,7 @@ s32 actor_ribbon_trail_handler(GameObj *obj, u16 msg, void *data) {
         F5_PTR_SET(t->node.objects, void, &t->obj);
         F5_PTR_SET(t->obj.prims, void, &t->prims);
         F5_PTR_SET(t->obj.verts, void, t->vertsBuf);
-        F5_PTR_SET(t->prims.polys, TrailPoly, t->polys);
+        F5_PTR_SET(t->prims.polys, void, t->polys);
         if (F5_PTR_GET(((TrailParams *)data)->color, Color4) == NULL) {
             t->color.b = 0xFF;
             t->color.g = 0xFF;
@@ -379,9 +354,9 @@ s32 actor_ribbon_trail_handler(GameObj *obj, u16 msg, void *data) {
                     } else {
                         pose_to_mtx34_scaled(mtx, frame, 1.0f);
                         hal_MtxTransformPoint(mtx, &t->offset, (Vec3f *)posBuf);
-                        sideBuf[0] = posBuf[0] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.x;
-                        sideBuf[1] = posBuf[1] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.y;
-                        sideBuf[2] = posBuf[2] - F5_PTR_GET(g_ViewCamera, ViewCamera)->pos.z;
+                        sideBuf[0] = posBuf[0] - F5_PTR_GET(g_ViewCamera, Camera)->view.m[9];
+                        sideBuf[1] = posBuf[1] - F5_PTR_GET(g_ViewCamera, Camera)->view.m[10];
+                        sideBuf[2] = posBuf[2] - F5_PTR_GET(g_ViewCamera, Camera)->view.m[11];
                         hal_VecCross((Vec3f *)sideBuf, &frame->fwd, (Vec3f *)sideBuf);
                         hal_VecNormalize((Vec3f *)sideBuf);
                         if (sideBuf[0] > 0.0f) {
@@ -502,7 +477,7 @@ s32 actor_ribbon_trail_handler(GameObj *obj, u16 msg, void *data) {
                 Color4 *ramp = F5_PTR_GET(t->colorRamp, Color4);
                 TrailPoly *poly = t->polys;
 
-                t->prims.count = i;
+                t->prims.numPolys = i;
                 t->obj.numVerts = (nPairs + 1) * 2;
                 nPairs = 0x1000;
                 if (i > 0) {
@@ -533,7 +508,7 @@ s32 actor_ribbon_trail_handler(GameObj *obj, u16 msg, void *data) {
                 {
                     s32 playerId = Player_GetObjId(0);
                     if ((t->ownerHandle != 0xFFFF ? (s32)Ref_GetId(t->ownerHandle) == playerId : (s32)t->ownerId == playerId)) {
-                        if ((g_PlayerStatusFlags & 0x100) || F5_PTR_GET(g_ViewCamera, ViewCamera)->cam.mode == 3) {
+                        if ((g_PlayerStatusFlags & 0x100) || F5_PTR_GET(g_ViewCamera, Camera)->mode == 3) {
                             return 1;
                         }
                     }
@@ -776,5 +751,5 @@ void model_flares_submit(SfxGlow *glow, ModelInst *inst, DrawMsgArgs *draw) {
         F5_PTR_SET(F5_PTR_GET(glow->u.spr.next, SprPrim)->prev, SprPrim, &glow->u.spr);
     }
     F5_PTR_SET(glow->u.spr.prev, SprPrim, NULL);
-    F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, SprPrim, &glow->u.spr);
+    F5_PTR_SET(F5_PTR_GET(draw->overlay, HalObject)->prims, void, &glow->u.spr);
 }

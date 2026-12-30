@@ -29,28 +29,12 @@ typedef struct {
     f32 m[16];
 } Matrix4x4;
 typedef struct {
-    u16 flags;
-    u16 camType;
-    u16 mode;
-    u8 pad6[0x10 - 6];
-    Vec3f pos;
-    u8 pad1C[0xC0 - 0x1C];
-    F5_PTR_CELL(void) targetCam;
-    u8 padC4[0xD8 - 0xC4];
-    f32 rollOffset;
-    u8 padDC[0x3E0 - 0xDC];
-} CamState;
-typedef struct {
     LevelActor hdr;
     u8 pad28[0x60 - 0x28];
     s32 flagIdx;
     s32 counterIdx;
     s32 counterMin;
 } CheckpointNode;
-typedef struct {
-    u32 count;
-    F5_PTR_CELL(F5Ptr32) items;
-} NodeList;
 typedef struct {
     LevelActor hdr;
     u8 pad28[0x84 - 0x28];
@@ -93,19 +77,19 @@ extern f32 g_WarningTimer;
 extern s32 g_LastPilotLine;
 extern u8 g_RegenEnabled;
 extern s32 g_LoopMode;
-extern F5_PTR_CELL(CamState) g_ViewCamera;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern f32 g_CraftMinY;
 extern f32 g_CraftMaxY;
 extern f32 g_CtrlAxesPlayer0Y;
 extern f32 g_GroundPitchBlend;
 extern f32 g_GroundRollBlend;
 extern s32 g_CurrentLevelId;
-extern F5_PTR_CELL(NodeList) g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern s32 g_GameCounters[];
 extern u8 g_ScriptFlags[];
 extern WorldBounds world_hmap;
 extern s32 g_LoopFlags;
-extern CamState g_TrackCameraDeath[];
+extern Camera g_TrackCameraDeath[][4];
 extern s32 g_LoopEvents;
 extern u8 g_CurPlayer;
 extern u8 g_PlayerDying;
@@ -489,7 +473,7 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
         sfxSize = -0.2f;
         sfxScale = 0.2f;
         if (clearance < scrapeHeight) {
-            if (F5_PTR_GET(g_ViewCamera, CamState)->mode != 3) {
+            if (F5_PTR_GET(g_ViewCamera, Camera)->mode != 3) {
                 craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 4.0f, -85.0f, 0.05f, 0.2f, &zero, sfxScale);
             }
             Craft_PlayScrapeSound(cv);
@@ -522,7 +506,7 @@ void Craft_LimitAltitude(CraftVars *cv, f32 dt, f32 *pitch, f32 *yaw, f32 *roll,
     }
 
     if (clearance < scrapeHeight) {
-        if (F5_PTR_GET(g_ViewCamera, CamState)->mode != 3) {
+        if (F5_PTR_GET(g_ViewCamera, Camera)->mode != 3) {
             craft_wake_spawn_alt(cv->objId, &cv->pos, sfxSize, 10.0f, 60.0f, 0.2f, 0.5f, &zero, sfxScale);
         }
         Craft_PlayScrapeSound(cv);
@@ -772,8 +756,8 @@ CheckpointNode *Craft_FindCheckpoint(Vec3f *pos) {
     CheckpointNode *node;
     f32 d;
 
-    for (i = 0; i < F5_PTR_GET(g_TrigGrid, NodeList)->count; i++) {
-        node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, NodeList)->items, F5Ptr32), i, CheckpointNode);
+    for (i = 0; i < F5_PTR_GET(g_TrigGrid, LevelActors)->numActors; i++) {
+        node = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5Ptr32), i, CheckpointNode);
         if (node->hdr.baseType == 2) {
             if ((node->flagIdx == 0 || g_ScriptFlags[node->flagIdx - 1] != 0) &&
                 (node->counterIdx == 0 || g_GameCounters[node->counterIdx - 1] >= node->counterMin)) {
@@ -870,7 +854,7 @@ void Craft_Explode(CraftVars *craft, u8 hitGround) {
         return;
     }
     if ((flags & 0x20) == 0) {
-        CamState *cam;
+        Camera *cam;
         f32 dist;
         s32 i;
         s32 count;
@@ -900,18 +884,18 @@ void Craft_Explode(CraftVars *craft, u8 hitGround) {
         craft->invulnTimer = 0.5f;
         actor_entry_mark_dead(Obj_Get(craft->objId));
         craft->rollImpulseDecay = 0.0f;
-        cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
+        cam = F5_PTR_GET(g_Viewports[craft->player].cam, Camera);
         diff.x = craft->pos.x - cam->pos.x;
         diff.y = craft->pos.y - cam->pos.y;
         diff.z = craft->pos.z - cam->pos.z;
         dist = vec3_length(&diff);
-        if (F5_PTR_GET(g_Viewports[craft->player].cam, CamState)->mode == 3 ||
+        if (F5_PTR_GET(g_Viewports[craft->player].cam, Camera)->mode == 3 ||
             ((cam->flags & 0x10) == 0 && cam->mode == 2 && dist < 0.75f)) {
             Camera_StartExplodeView(craft);
-        } else if (cam != &g_TrackCameraDeath[craft->player]) {
+        } else if (cam != &g_TrackCameraDeath[craft->player][0]) {
             if ((cam->flags & 0x10) == 0) {
                 Camera_StartExplodeView(craft);
-            } else if (cam->camType != 4 || F5_PTR_GET(cam->targetCam, void) != &g_TrackCameraDeath[craft->player]) {
+            } else if (cam->type != 4 || F5_PTR_GET(cam->blendB, Camera) != &g_TrackCameraDeath[craft->player][0]) {
                 Camera_StartExplodeView(craft);
             }
         }
@@ -1165,7 +1149,7 @@ void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
         }
     } else {
         Mat3x4 *o2;
-        CamState *cam;
+        Camera *cam;
         if (craft->vel.x > 0.0f || craft->vel.z > 0.0f) {
             craft->pos.x += craft->vel.x * dt;
             craft->pos.z += craft->vel.z * dt;
@@ -1194,17 +1178,17 @@ void Craft_UpdateCrashed(CraftVars *craft, f32 dt) {
         if (craft->craftType == 5) { set_sc(&scale, 0.021875f); } else { set_sc(&scale, 0.0125f); }
         hal_MtxMul(o2, &scale, F5_PTR_GET(craft->inst, ModelInst)->local);
         *PLAYER_EULER(craft->player) = *(Vec3f *)&craft->yaw;
-        cam = F5_PTR_GET(g_Viewports[craft->player].cam, CamState);
+        cam = F5_PTR_GET(g_Viewports[craft->player].cam, Camera);
         if (cam->mode == 4) {
-            if (cam->rollOffset < 0.0f) {
-                cam->rollOffset += 0.5f;
-                if (cam->rollOffset > 0.0f) {
-                    F5_PTR_GET(g_Viewports[craft->player].cam, CamState)->rollOffset = 0.0f;
+            if (cam->orbitYawRate < 0.0f) {
+                cam->orbitYawRate += 0.5f;
+                if (cam->orbitYawRate > 0.0f) {
+                    F5_PTR_GET(g_Viewports[craft->player].cam, Camera)->orbitYawRate = 0.0f;
                 }
             } else {
-                cam->rollOffset -= 0.5f;
-                if (cam->rollOffset < 0.0f) {
-                    F5_PTR_GET(g_Viewports[craft->player].cam, CamState)->rollOffset = 0.0f;
+                cam->orbitYawRate -= 0.5f;
+                if (cam->orbitYawRate < 0.0f) {
+                    F5_PTR_GET(g_Viewports[craft->player].cam, Camera)->orbitYawRate = 0.0f;
                 }
             }
         }
@@ -1413,7 +1397,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         pitchIn = 0.0f;
     }
 
-    if (F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->mode == 2 || F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->mode == 3) {
+    if (F5_PTR_GET(g_Viewports[cv->player].cam, Camera)->mode == 2 || F5_PTR_GET(g_Viewports[cv->player].cam, Camera)->mode == 3) {
         turnIn *= 0.85f;
         pitchIn *= 0.85f;
     }
@@ -1434,7 +1418,7 @@ void Craft_Fly(CraftVars *cv, f32 dt) {
         g_WarningTimer -= dt;
     }
 
-    if (g_PlayerDying != 0 && (F5_PTR_GET(g_Viewports[cv->player].cam, CamState)->flags & 0x80)) {
+    if (g_PlayerDying != 0 && (F5_PTR_GET(g_Viewports[cv->player].cam, Camera)->flags & 0x80)) {
         return;
     }
 

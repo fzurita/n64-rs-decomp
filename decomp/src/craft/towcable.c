@@ -41,10 +41,6 @@ typedef struct {
     f32 endFallSpeed;
     s32 serial;
 } TowCable;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-} ViewportCam;
 
 extern Vec3f k_towUp;
 extern s32 g_HeightCache;
@@ -295,9 +291,9 @@ void TowCable_Draw(F5_PTR_CELL(void) *viewPtr) {
             Vec3 d;
             Vec3 p;
             f32 scale;
-            d.x = link->pos.x - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.x;
-            d.y = link->pos.y - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.y;
-            d.z = link->pos.z - F5_PTR_GET(g_Viewports.cam, ViewportCam)->pos.z;
+            d.x = link->pos.x - F5_PTR_GET(g_Viewports.cam, Camera)->pos.x;
+            d.y = link->pos.y - F5_PTR_GET(g_Viewports.cam, Camera)->pos.y;
+            d.z = link->pos.z - F5_PTR_GET(g_Viewports.cam, Camera)->pos.z;
             scale = (vec3_length(&d) - 1.2f) * 6.2f;
             if (scale < 1.0f) {
                 scale = 1.0f;

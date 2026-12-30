@@ -18,7 +18,7 @@
 +    /* [widescreen] Widescreen widens the terrain frustum by ~1.46x, which
 +     * overflows the 400-tile pool used by intro/cutscenes (k_CsMaxTiles) and
 +     * drops/thrashes visible terrain tiles. Expand to 768 in 8 MiB mode. */
-+    if (maxTiles > 0 && maxTiles < 768 && pc_widescreen_aspect_scale() > 1.01f && g_GameInfo.flag23 != 0) {
++    if (maxTiles > 0 && maxTiles < 768 && pc_widescreen_aspect_scale() > 1.01f && g_GameInfo.expansionPak != 0) {
 +        maxTiles = 768;
 +    }
      g_WorldMaxTiles = maxTiles;

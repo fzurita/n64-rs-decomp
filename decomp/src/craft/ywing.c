@@ -4,23 +4,11 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
     s32 player;
     u16 target_id;
     f32 target_yaw;
     f32 cur_yaw;
-    F5_PTR_CELL(NodeAnimInfo) node_info;
+    F5_PTR_CELL(ModelNodeInfo) node_info;
     F5_PTR_CELL(ModelNode) node;
 } TurretVars;
 typedef struct {
@@ -29,14 +17,12 @@ typedef struct {
 } CockpitVars;
 typedef struct { s32 x; s32 y; s32 z; } Vec3Raw;
 extern s32 g_GameProgressFlags;
-extern u8 g_PlayerOrientMtx[][0x2A0];
 extern Vec3f kYwingRight;
 extern s32 kYwingTurretCockpit;
 extern s32 g_ywing_laser_params;
 extern s32 g_ywing_trail_params;
 extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PadState g_PadStates[];
 extern PlayerView g_Viewports[];
 extern u16 g_CtrlBindings[][18];
@@ -103,7 +89,7 @@ void Ywing_Init(TurretVars *vars, s32 player, s16 status_flags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[player].craft;
+    cv = &g_Players[player].craft;
     cv->statusFlags = status_flags;
     vars->player = player;
     cv->craftType = 1;
@@ -166,8 +152,8 @@ void Ywing_Control(s32 *player_ptr, f32 dt) {
     CraftVars *cv;
 
     player = *player_ptr;
-    cv = &g_PlayerCraftVars[player].craft;
-    if (*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) {
+    cv = &g_Players[player].craft;
+    if (*(&g_Players[cv->player].craft.statusFlags) & 1) {
         buttons = g_PadStates[player].buttons;
         targetSpeed = cv->targetSpeed;
         if ((buttons & g_CtrlBindings[player][9]) && !(buttons & g_CtrlBindings[player][12])) {
@@ -206,7 +192,7 @@ void Ywing_Control(s32 *player_ptr, f32 dt) {
     Craft_Fly(cv, dt);
     {
         f32 one = 1.0f;
-        Camera_UpdateCraft(*player_ptr, 0.28125f, 0.28125f, &g_PlayerOrientMtx[*player_ptr], one, dt);
+        Camera_UpdateCraft(*player_ptr, 0.28125f, 0.28125f, (u8 *)g_Players[0].craft.orient + *player_ptr * sizeof(PlayerEntry), one, dt);
     }
 }
 
@@ -221,7 +207,7 @@ void Ywing_AimTurret(CraftVars *craft, TurretVars *vars, f32 dt) {
     Mat3x4 gun_mat;
     u16 tid;
     f32 pitch;
-    NodeAnimInfo *info;
+    ModelNodeInfo *info;
     Mat3x4 *nm;
 
     tid = Craft_FindAimTargetW(&craft->pos, &aim_pos, vars->target_id, 11.0f, 0.965f, 10.0f);
@@ -270,7 +256,7 @@ void Ywing_AimTurret(CraftVars *craft, TurretVars *vars, f32 dt) {
         }
     }
 
-    info = F5_PTR_GET(vars->node_info, NodeAnimInfo);
+    info = F5_PTR_GET(vars->node_info, ModelNodeInfo);
     nm = (Mat3x4 *)F5_PTR_GET(vars->node, ModelNode)->local;
     {
         f32 yaw = vars->cur_yaw;
@@ -287,9 +273,9 @@ void Ywing_AimTurret(CraftVars *craft, TurretVars *vars, f32 dt) {
         sincos_rotate_buffer_scaled(nm, pitch);
         rot_matrix_angle_neg_call(nm, yaw);
         if ((info->flags & 9) == 9) {
-            vec3_add_inplace(nm, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+            vec3_add_inplace(nm, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
         } else if ((info->flags & 9) == 8) {
-            vec3_add_inplace(nm, info->trans.x, info->trans.y, info->trans.z);
+            vec3_add_inplace(nm, info->offset.x, info->offset.y, info->offset.z);
         } else if (info->flags & 1) {
             vec3_add_inplace(nm, info->pivot.x, info->pivot.y, info->pivot.z);
         }
@@ -447,7 +433,7 @@ void Ywing_FireLasers(s32 *player_ptr, s32 gun, Vec3Raw *out_pos) {
         ObjFrame frame;
         Vec3Raw pos;
     } hp;
-    CraftVars *cv = &g_PlayerCraftVars[*player_ptr].craft;
+    CraftVars *cv = &g_Players[*player_ptr].craft;
     hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), s_ro_a, gun & 1, &hp.frame, 0, 0);
     if (F5_PTR_GET(g_Viewports[*player_ptr].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&hp.frame, &g_ywing_cockpit_gun_offsets[gun & 1], cv);
@@ -458,7 +444,7 @@ void Ywing_FireLasers(s32 *player_ptr, s32 gun, Vec3Raw *out_pos) {
     Vec3Raw hp_pos;
     f32 unused[8];
     CraftVars *cv;
-    cv = &g_PlayerCraftVars[*player_ptr].craft;
+    cv = &g_Players[*player_ptr].craft;
     hob_inst_get_hardpoint(F5_PTR_GET(cv->inst, void), s_ro_a, gun & 1, &hp_pos, 0, 0);
     if (F5_PTR_GET(g_Viewports[*player_ptr].cam, CamMode)->mode == 3) {
         FF_PlayEffect(&hp_pos, &g_ywing_cockpit_gun_offsets[gun & 1], cv);

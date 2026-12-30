@@ -70,27 +70,7 @@ typedef struct {
     Rgba rgba;
 } CockpitFace;
 typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) polys;
-    u32 numPolys;
-} HalMesh;
-typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) src;
-    u32 flags;
-    s32 fog;
-    s32 numVerts;
-    s32 numNorms;
-    union { s32 i; f32 f; } lights;
-    F5_PTR_CELL(HalMesh) prims;
-    F5_PTR_CELL(Vtx3s) verts;
-    F5_PTR_CELL(void) norms;
-    u8 pad2C[0x30];
-} HalObj;
-typedef struct {
-    F5_PTR_CELL(HalObj) obj;
+    F5_PTR_CELL(HalObject) obj;
 } NamedNode;
 typedef struct {
     u8 pad00[0x10];
@@ -129,7 +109,7 @@ typedef struct {
     s16 cellZ;
     Mat3x4 screenMtx;
     ModelNode node;
-    HalObj obj;
+    HalObject obj;
     HalMesh mesh;
     Vtx3s verts[11];
     Vtx3s ckpVerts[11];
@@ -189,7 +169,7 @@ typedef struct {
     u8 activeHint;
     s16 menuPos[300][2];
     ModelNode menuNode;
-    HalObj menuObj;
+    HalObject menuObj;
     HalMesh menuMesh;
     MenuQuad menuPoly;
     Vtx3s menuVerts[4];
@@ -222,10 +202,6 @@ typedef struct {
     s16 label;
     s16 param;
 } MenuItem;
-typedef struct {
-    u8 pad00[0x28];
-    Mat3x4 view;
-} HudMenuCamera;
 typedef struct {
     u8 pad00[0x70];
     Vec3f dir;
@@ -539,13 +515,13 @@ void Hud_SetupFace(CockpitFace *quad, NamedNode *holder, u8 translucent) {
     u32 best;
     u32 i;
 
-    F5_PTR_GET(holder->obj, HalObj)->flags &= ~8U;
-    F5_PTR_GET(holder->obj, HalObj)->flags |= 0x20000U;
+    F5_PTR_GET(holder->obj, HalObject)->flags &= ~8U;
+    F5_PTR_GET(holder->obj, HalObject)->flags |= 0x20000U;
     quad->flags = 0xC;
     quad->offsets = 0x0A0C9005U;
     quad->texShift = 0;
 
-    verts = F5_PTR_GET(F5_PTR_GET(holder->obj, HalObj)->verts, Vtx3s);
+    verts = F5_PTR_GET(F5_PTR_GET(holder->obj, HalObject)->verts, Vtx3s);
 
     best = 0;
     for (i = 1; i < 4; i++) {
@@ -592,7 +568,7 @@ void Hud_SetupFace(CockpitFace *quad, NamedNode *holder, u8 translucent) {
     if (translucent != 0) {
         quad->flags |= 2;
     }
-    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->obj, HalObj)->prims, HalMesh)->polys, void, &quad->flags);
+    F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(holder->obj, HalObject)->prims, HalMesh)->polys, void, &quad->flags);
 }
 
 static __inline__ void Hud_Layout(Hud *h, s32 slot, u16 *tex, s16 (*pos)[2], s16 x, s16 y, f64 scale, u32 flags) {
@@ -1051,15 +1027,15 @@ void hud_craft_pause_init(Hud *pm, f32 dt) {
         cast_walk_rec_init_triple(pm->menuNode.local, 0.0f, 0.0f, 1.0f);
         pm->menuObj.flags = 0x02560000;
         pm->menuObj.numVerts = 4;
-        F5_PTR_SET(pm->menuObj.prims, HalMesh, &pm->menuMesh);
-        F5_PTR_SET(pm->menuObj.prev, void, NULL);
-        F5_PTR_SET(pm->menuObj.next, void, NULL);
-        F5_PTR_SET(pm->menuObj.src, void, NULL);
-        pm->menuObj.lights.f = 0.0f;
-        pm->menuObj.fog = 0;
-        pm->menuObj.numNorms = 0;
-        F5_PTR_SET(pm->menuObj.verts, Vtx3s, pm->menuVerts);
-        F5_PTR_SET(pm->menuObj.norms, void, NULL);
+        F5_PTR_SET(pm->menuObj.prims, void, &pm->menuMesh);
+        F5_PTR_SET(pm->menuObj.prev, HalObject, NULL);
+        F5_PTR_SET(pm->menuObj.next, HalObject, NULL);
+        F5_PTR_SET(pm->menuObj.source, HalObject, NULL);
+        pm->menuObj.fogDist = 0.0f;
+        F5_PTR_SET(pm->menuObj.lights, void, NULL);
+        pm->menuObj.numNormals = 0;
+        F5_PTR_SET(pm->menuObj.verts, void, pm->menuVerts);
+        F5_PTR_SET(pm->menuObj.normals, void, NULL);
         node_pending_pair_clear(&pm->menuObj);
         F5_PTR_SET(pm->menuMesh.polys, void, &pm->menuPoly);
         pm->menuMesh.numPolys = 1;
@@ -1071,8 +1047,8 @@ void hud_craft_pause_init(Hud *pm, f32 dt) {
         pm->menuVerts[1].y = -0x100;
         pm->menuVerts[0].y = -0x100;
         pm->menuVerts[0].x = -0x100;
-        F5_PTR_SET(pm->menuMesh.prev, void, NULL);
-        F5_PTR_SET(pm->menuMesh.next, void, NULL);
+        F5_PTR_SET(pm->menuMesh.prev, HalMesh, NULL);
+        F5_PTR_SET(pm->menuMesh.next, HalMesh, NULL);
         pm->menuPoly.off = 0x060C5140;
         pm->menuPoly.mat = 0;
         pm->menuPoly.v3 = 0;
@@ -1629,12 +1605,12 @@ void hud_craft_pause_render(DrawMsgArgs *args, Hud *h) {
         F5_PTR_SET(F5_PTR_GET(args->view, HalView)->bitmaps, void, &h->menuSpr[0]);
     }
 
-    matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam, HudMenuCamera)->view);
+    matrix_scatter_copy_orthonormalize(&f, &F5_PTR_GET(g_Viewports.cam, Camera)->view);
     f.pos.x += f.fwd.x;
     f.pos.y += f.fwd.y;
     f.pos.z += f.fwd.z;
     pose_to_mtx34_scaled(h->menuNode.local, &f, 1.0f);
-    c_memcpy(h->menuNode.local, &F5_PTR_GET(g_Viewports.cam, HudMenuCamera)->view, 0x30);
+    c_memcpy(h->menuNode.local, &F5_PTR_GET(g_Viewports.cam, Camera)->view, 0x30);
     vec3_add_inplace(h->menuNode.local, h->menuNode.local[2], h->menuNode.local[5], h->menuNode.local[8]);
     scale = h->menuFade / 0.5f;
     if (scale > 1.0f) {
@@ -1879,19 +1855,19 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
 
     r->obj.flags = 0x02770000;
     r->obj.numVerts = 0xB;
-    F5_PTR_SET(r->obj.prims, HalMesh, &r->mesh);
-    F5_PTR_SET(r->obj.prev, void, NULL);
-    F5_PTR_SET(r->obj.next, void, NULL);
-    F5_PTR_SET(r->obj.src, void, NULL);
-    r->obj.lights.i = 0;
-    r->obj.fog = 0;
-    r->obj.numNorms = 0;
-    F5_PTR_SET(r->obj.verts, Vtx3s, r->verts);
-    F5_PTR_SET(r->obj.norms, void, NULL);
+    F5_PTR_SET(r->obj.prims, void, &r->mesh);
+    F5_PTR_SET(r->obj.prev, HalObject, NULL);
+    F5_PTR_SET(r->obj.next, HalObject, NULL);
+    F5_PTR_SET(r->obj.source, HalObject, NULL);
+    r->obj.fogDist = 0.0f;
+    F5_PTR_SET(r->obj.lights, void, NULL);
+    r->obj.numNormals = 0;
+    F5_PTR_SET(r->obj.verts, void, r->verts);
+    F5_PTR_SET(r->obj.normals, void, NULL);
     node_pending_pair_clear(&r->obj);
 
-    F5_PTR_SET(r->mesh.prev, void, NULL);
-    F5_PTR_SET(r->mesh.next, void, NULL);
+    F5_PTR_SET(r->mesh.prev, HalMesh, NULL);
+    F5_PTR_SET(r->mesh.next, HalMesh, NULL);
     F5_PTR_SET(r->mesh.polys, void, r->tris);
     r->mesh.numPolys = 8;
 
@@ -1952,33 +1928,33 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
         r->hasCockpitRim = 1;
         avg.x = avg.y = avg.z = 0.0f;
         for (u = 0; u < 9; u++) {
-            avg.x += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x;
-            avg.y += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y;
-            avg.z += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z;
+            avg.x += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].x;
+            avg.y += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].y;
+            avg.z += (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].z;
         }
         avg.x /= 9.0f;
         avg.y /= 9.0f;
         avg.z /= 9.0f;
 
-        r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].x;
-        r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].y;
-        r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].z;
-        diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].x - avg.x;
-        diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].y - avg.y;
-        diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[0].z - avg.z;
+        r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].x;
+        r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].y;
+        r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].z;
+        diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].x - avg.x;
+        diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].y - avg.y;
+        diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[0].z - avg.z;
         bestD = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         centre = 0;
         for (u = 1; u < 9; u++) {
             f32 d;
-            diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x - avg.x;
-            diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y - avg.y;
-            diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z - avg.z;
+            diff.x = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].x - avg.x;
+            diff.y = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].y - avg.y;
+            diff.z = (f32)F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].z - avg.z;
             d = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
             if (d < bestD) {
                 bestD = d;
-                r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x;
-                r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y;
-                r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].z;
+                r->ckpVerts[10].x = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].x;
+                r->ckpVerts[10].y = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].y;
+                r->ckpVerts[10].z = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].z;
                 centre = u;
             }
         }
@@ -1989,8 +1965,8 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
                 f32 a;
                 u32 at;
                 u32 k;
-                dv.x = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].x - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[centre].x);
-                dv.y = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u].y - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[centre].y);
+                dv.x = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].x - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[centre].x);
+                dv.y = (f32)(F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u].y - F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[centre].y);
                 dv.z = 0.0f;
                 hal_VecNormalize(&dv);
                 a = math_scalar_util_1(dv.x, -dv.y);
@@ -2003,7 +1979,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
                     r->ckpVerts[k] = r->ckpVerts[k - 1];
                     angles[k] = angles[k - 1];
                 }
-                r->ckpVerts[at] = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->verts, Vtx3s)[u];
+                r->ckpVerts[at] = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->verts, Vtx3s)[u];
                 angles[at] = a;
                 count++;
             }
@@ -2015,7 +1991,7 @@ RadarState *hud_craft_radar_assets_init(void *outNode, Mat3x4 **outMtx) {
         }
         r->ckpVerts[0] = last;
 
-        mesh = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObj)->prims, HalMesh);
+        mesh = F5_PTR_GET(F5_PTR_GET(ckp->obj, HalObject)->prims, HalMesh);
         p = F5_PTR_GET(mesh->polys, u32);
         for (u = 0; u < mesh->numPolys; u++) {
             *p |= 0x100;

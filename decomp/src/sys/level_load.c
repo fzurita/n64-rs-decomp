@@ -14,35 +14,14 @@ typedef struct {
     u16 specialMask;
     u16 auxWeaponMask;
 } CtrlBindings;
-typedef struct {
-    u16 flags;
-    s16 mode;
-    u8 pad04[0x24];
-    f32 orientMtx[12];
-    u8 pad58[0x1C];
-    F5_PTR_CELL(void) targetMtx;
-    u8 pad78[0x558];
-} CameraSlot;
-typedef struct { s32 completionTime; s32 shotsFired; s32 hitCount; s16 kills; s8 techPickups; s8 bonusCount; } MissionStats;
 typedef s32 (*LoopEventFn)(u8, f32);
 typedef struct {
     u8 id;
     F5_FPTR_CELL(LoopEventFn) fn;
 } LoopEvent;
 typedef struct {
-    F5_PTR_CELL(void) source;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    u32 flags;
-    F5_PTR_CELL(void) lights;
-    s32 numNormals;
-    s32 numVerts;
-    s32 fogDist;
-    F5_PTR_CELL(void) prims;
-} HalObject;
-typedef struct {
     u8 active;
-    F5_PTR_CELL(CameraSlot) camera;
+    F5_PTR_CELL(Camera) camera;
     HalView view;
     F5_PTR_CELL(void) drawList[4];
     s32 clearCount;
@@ -50,7 +29,6 @@ typedef struct {
     s32 clearRects[8];
     ModelNode overlayNode;
     HalObject overlayObj;
-    u8 pad10C[0x38];
 } Viewport;
 typedef struct {
     u16 friendAir, player, playerAux, shotsA, shotsB, enemyAir, enemyBuilding, enemyGround, friendBuilding, friendGround, misc, hud;
@@ -79,7 +57,7 @@ extern f32 g_MissionTime;
 extern s32 g_Difficulty;
 extern PlayerEntry g_PlayerOrientMtx[];
 extern s32 g_GameCounters;
-extern CameraSlot g_Cameras[];
+extern Camera g_Cameras[][6];
 extern s8 g_OpkgResetFlag;
 extern s8 g_LoopResetFlag;
 extern s32 g_RenderFrameCount;
@@ -302,10 +280,10 @@ void level_load_init(void) {
     Camera_Init();
     for (i = 0; i < 1; i++) {
         if (g_Viewports[i].active != 0) {
-            g_Cameras[i].flags &= ~1;
-            F5_PTR_SET(g_Cameras[i].targetMtx, void, &g_PlayerOrientMtx[i]);
-            Camera_SetPosEuler(&g_Cameras[i], &k_cam_zero_vec, &k_cam_zero_vec);
-            g_Cameras[i].mode = 2;
+            g_Cameras[i][0].flags &= ~1;
+            F5_PTR_SET(g_Cameras[i][0].targetMatrix, Mat3x4, (Mat3x4 *)&g_PlayerOrientMtx[i]);
+            Camera_SetPosEuler(&g_Cameras[i][0], &k_cam_zero_vec, &k_cam_zero_vec);
+            g_Cameras[i][0].type = 2;
         }
     }
     weapons_init();
@@ -454,7 +432,7 @@ void level_run_main_loop(void) {
                 F5_PTR_SET(draw.clear, void, &vp->clearCount);
                 vp->clearCount = 0;
                 F5_PTR_SET(vp->clearRectsPtr, void, vp->clearRects);
-                matrix_scatter_copy_orthonormalize(&draw.camPos, F5_PTR_GET(vp->camera, CameraSlot)->orientMtx);
+                matrix_scatter_copy_orthonormalize(&draw.camPos, F5_PTR_GET(vp->camera, Camera)->view.m);
                 vp->overlayNode.child = 0;
                 F5_PTR_SET(vp->overlayNode.parent, ModelNode, NULL);
                 F5_PTR_SET(vp->overlayNode.prev, ModelNode, NULL);
@@ -462,13 +440,13 @@ void level_run_main_loop(void) {
                 vp->overlayNode.nodeFlags = 0;
                 F5_PTR_SET(vp->overlayNode.objects, void, &vp->overlayObj);
                 cast_walk_rec_init_triple(vp->overlayNode.local, draw.camPos.x, draw.camPos.y, draw.camPos.z);
-                F5_PTR_SET(vp->overlayObj.next, void, NULL);
-                F5_PTR_SET(vp->overlayObj.prev, void, NULL);
-                F5_PTR_SET(vp->overlayObj.source, void, NULL);
+                F5_PTR_SET(vp->overlayObj.source, HalObject, NULL);
+                F5_PTR_SET(vp->overlayObj.prev, HalObject, NULL);
+                F5_PTR_SET(vp->overlayObj.next, HalObject, NULL);
                 vp->overlayObj.flags = 0x49000000;
                 F5_PTR_SET(vp->overlayObj.lights, void, NULL);
-                vp->overlayObj.numVerts = 0;
                 vp->overlayObj.numNormals = 0;
+                vp->overlayObj.numVerts = 0;
                 F5_PTR_SET(vp->overlayObj.prims, void, NULL);
                 node_pending_pair_clear(&vp->overlayObj);
                 F5_PTR_SET(draw.overlay, ModelInst, (ModelInst *)&vp->overlayObj);

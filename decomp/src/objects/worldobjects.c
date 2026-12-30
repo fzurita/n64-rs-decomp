@@ -49,10 +49,6 @@ typedef struct {
     u32 wingmanKind;
 } WorldActorDef;
 typedef struct {
-    u32 numActors;
-    F5_PTR_CELL(F5Ptr32) actors;
-} LevelActorTable;
-typedef struct {
     F5_PTR_CELL(void) name;
     F5_PTR_CELL(LevelActor) appearObj;
     F5_PTR_CELL(Vec3f) appearPos;
@@ -84,7 +80,7 @@ typedef struct {
 extern s32 k_world_obj_level6_tint;
 extern GameInfo g_GameInfo;
 extern s32 g_CurrentLevelId;
-extern F5_PTR_CELL(LevelActorTable) g_TrigGrid;
+extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern u8 g_ActorModelLoaded[0x53];
 extern u16 g_TrooperAnimIds[8];
 extern u8 g_ScriptBytes[6];
@@ -142,8 +138,8 @@ s32 Actor_LoadModels(void) {
     mem_fill_byte_fast(g_ActorModelLoaded, 0, 0x53);
     mem_fill_byte_fast(g_TrooperAnimIds, 0xFF, 0x10);
 
-    for (n = 0; n < F5_PTR_GET(g_TrigGrid, LevelActorTable)->numActors; n++) {
-        WorldActorDef *rec = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef);
+    for (n = 0; n < F5_PTR_GET(g_TrigGrid, LevelActors)->numActors; n++) {
+        WorldActorDef *rec = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5Ptr32), n, WorldActorDef);
         u8 whole;
         u32 type;
 
@@ -226,7 +222,7 @@ s32 Actor_LoadModels(void) {
             break;
         case ACTORTYPE_SHIELD:
             prefix = "gnrc_stuff/";
-            name = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef)->modelH ? "shield_h" : "shield";
+            name = F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5Ptr32), n, WorldActorDef)->modelH ? "shield_h" : "shield";
             whole = 0;
             break;
         case ACTORTYPE_DEVASTATOR:
@@ -352,7 +348,7 @@ s32 Actor_LoadModels(void) {
         case ACTORTYPE_WINGMAN: {
             s32 craft;
             g_ActorModelLoaded[type] = 0;
-            switch (F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActorTable)->actors, F5Ptr32), n, WorldActorDef)->wingmanKind) {
+            switch (F5_PTR_IDX_LOAD(F5_PTR_GET(F5_PTR_GET(g_TrigGrid, LevelActors)->actors, F5Ptr32), n, WorldActorDef)->wingmanKind) {
             case WINGMAN_X:
             default:
                 name = "wmxwng";
@@ -476,7 +472,7 @@ s32 Actor_LoadModels(void) {
             TexAnim_Play(g_TrooperAnimIds[6], 2.4f, 0);
         }
     }
-    { u32 da = (u32)name ^ (u32)g_CurrentLevelId; u32 db = da ^ F5_PTR_ADDR(F5_PTR_GET(g_TrigGrid, LevelActorTable)); da ^= db; }
+    { u32 da = (u32)name ^ (u32)g_CurrentLevelId; u32 db = da ^ F5_PTR_ADDR(F5_PTR_GET(g_TrigGrid, LevelActors)); da ^= db; }
     return 1;
 }
 

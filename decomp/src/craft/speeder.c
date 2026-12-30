@@ -4,17 +4,13 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
     f32 q[4];
 } Quat;
 typedef struct {
     s32 player;
     f32 brakeT[2];
     F5_PTR_CELL(ModelNode) partNode[4];
-    F5_PTR_CELL(void) partInfo[4];
+    F5_PTR_CELL(ModelNodeInfo) partInfo[4];
     u8 towing;
     u8 slow;
     u8 wrap_said;
@@ -44,7 +40,6 @@ extern u16 g_CtrlBindings[][18];
 extern s32 g_LoopFlags;
 extern GameInfo g_GameInfo;
 extern PadState g_PadStates[];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern u8 g_CameraTracking;
 extern s32 g_speeder_trail_params;
 extern PlayerEntry g_Players[];
@@ -170,9 +165,9 @@ void Speeder_Update(SpeederVars *vars, f32 dt) {
     TowMsg msg;
     f32 dist;
     u16 target;
-    CraftVars *cv = &g_PlayerCraftVars[vars->player].craft;
+    CraftVars *cv = &g_Players[vars->player].craft;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         if (cv->refireTimer > 0.0f) {
             cv->refireTimer -= dt;
         } else if ((g_PadStates[vars->player].buttons & g_CtrlBindings[vars->player][13]) != 0) {

@@ -84,10 +84,6 @@ typedef struct {
     Vec3f scale;
 } SoundBoxArea;
 typedef struct {
-    u8 pad0[0x34];
-    F5_PTR_CELL(F5Ptr32) areas;
-} LevelActors;
-typedef struct {
     u16 cat;
     u16 actor;
 } ActorLink;

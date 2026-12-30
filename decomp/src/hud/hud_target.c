@@ -36,15 +36,6 @@ typedef struct {
     u8 emitterActive;         /* 0x274 */
 } SecondarySlot;
 typedef struct {
-    u8 pad00[0x24];
-    Vec3f eye;                /* 0x24..0x2F (cam + 0x4C) */
-} CamView;
-typedef struct {
-    CamMode base;             /* 0x00..0x07 */
-    u8 pad08[0x20];           /* 0x08..0x27 */
-    CamView view;             /* 0x28 */
-} Camera;
-typedef struct {
     u8 ax;
     u8 ay;
 } MarkerAnchor;
@@ -761,7 +752,7 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
     SecondarySlot *s;
     f32 sx;
     f32 sy;
-    CamView *camView;
+    Mat3x4 *camView;
     u32 i;
 
     (void)padVec;
@@ -807,18 +798,18 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                 }
             }
             if (Player_GetCraftType(0) != 4) {
-                pt[1].x = camView->eye.x + frame->fwd.x * 2.0f;
+                pt[1].x = camView->m[9] + frame->fwd.x * 2.0f;
                 pt[0].x = pt[1].x;
-                pt[1].y = camView->eye.y + frame->fwd.y * 2.0f;
+                pt[1].y = camView->m[10] + frame->fwd.y * 2.0f;
                 pt[0].y = pt[1].y;
-                pt[1].z = camView->eye.z + frame->fwd.z * 2.0f;
+                pt[1].z = camView->m[11] + frame->fwd.z * 2.0f;
                 pt[0].z = pt[1].z;
             } else {
-                pt[1].x = camView->eye.x + frame->fwd.x * 2.0f;
+                pt[1].x = camView->m[9] + frame->fwd.x * 2.0f;
                 pt[0].x = pt[1].x;
-                pt[1].y = camView->eye.y + frame->fwd.y * 2.0f + 0.2f;
+                pt[1].y = camView->m[10] + frame->fwd.y * 2.0f + 0.2f;
                 pt[0].y = pt[1].y;
-                pt[1].z = camView->eye.z + frame->fwd.z * 2.0f;
+                pt[1].z = camView->m[11] + frame->fwd.z * 2.0f;
                 pt[0].z = pt[1].z;
             }
         }
@@ -868,18 +859,18 @@ void hud_target_reticle_update(u8 slot, DrawMsgArgs *drawArgs, ObjFrame *frame) 
                     }
                 }
                 if (Player_GetCraftType(0) != 4) {
-                    pt[1].x = camView->eye.x + frame->fwd.x * 2.0f;
+                    pt[1].x = camView->m[9] + frame->fwd.x * 2.0f;
                     pt[0].x = pt[1].x;
-                    pt[1].y = camView->eye.y + frame->fwd.y * 2.0f;
+                    pt[1].y = camView->m[10] + frame->fwd.y * 2.0f;
                     pt[0].y = pt[1].y;
-                    pt[1].z = camView->eye.z + frame->fwd.z * 2.0f;
+                    pt[1].z = camView->m[11] + frame->fwd.z * 2.0f;
                     pt[0].z = pt[1].z;
                 } else {
-                    pt[1].x = camView->eye.x + frame->fwd.x * 2.0f;
+                    pt[1].x = camView->m[9] + frame->fwd.x * 2.0f;
                     pt[0].x = pt[1].x;
-                    pt[1].y = camView->eye.y + frame->fwd.y * 2.0f + 0.2f;
+                    pt[1].y = camView->m[10] + frame->fwd.y * 2.0f + 0.2f;
                     pt[0].y = pt[1].y;
-                    pt[1].z = camView->eye.z + frame->fwd.z * 2.0f;
+                    pt[1].z = camView->m[11] + frame->fwd.z * 2.0f;
                     pt[0].z = pt[1].z;
                 }
             }

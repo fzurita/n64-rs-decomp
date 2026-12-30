@@ -4,23 +4,11 @@
 #include "rs_enums.h"
 
 typedef struct {
-    CraftVars craft;
-    u32 nextHeader;
-} PlayerCraftSlot;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 flags;
-    Vec3f pivot;
-    Vec3f scale;
-    f32 rot[4];
-    Vec3f trans;
-} NodeAnimInfo;
-typedef struct {
     s32 craft_idx;
     u8 sec_gun;
     u16 aim_id;
     Vec3f aim_pos;
-    F5_PTR_CELL(NodeAnimInfo) flap_info[2];
+    F5_PTR_CELL(ModelNodeInfo) flap_info[2];
     F5_PTR_CELL(ModelNode) flap_node[2];
 } NabooVars;
 typedef struct {
@@ -37,7 +25,6 @@ extern s32 g_LoopFlags;
 extern u16 g_ObjListIds[];
 extern u16 g_CtrlBindings[][18];
 extern f32 g_CtrlHeldTime[][16];
-extern PlayerCraftSlot g_PlayerCraftVars[];
 extern PlayerEntry g_Players[];
 
 extern void * hob_inst_find_node_by_name(void *, void *, void *);
@@ -96,7 +83,7 @@ void craft_cfg_init_stap(NabooVars *naboo, s32 craftIdx, s16 statusFlags) {
     f32 health;
     CraftVars *cv;
 
-    cv = &g_PlayerCraftVars[craftIdx].craft;
+    cv = &g_Players[craftIdx].craft;
     cv->statusFlags = statusFlags;
     naboo->craft_idx = craftIdx;
     cv->craftType = 8;
@@ -149,7 +136,7 @@ void craft_cfg_init_stap(NabooVars *naboo, s32 craftIdx, s16 statusFlags) {
     F5_PTR_SET(naboo->flap_node[1], ModelNode, (ModelNode *)hob_inst_find_node_by_name(F5_PTR_GET(cv->inst, void), "f_trns_r", &naboo->flap_info[1]));
 }
 
-static __inline__ void anim_flap(ModelNode *node, NodeAnimInfo *info, f32 pitch) {
+static __inline__ void anim_flap(ModelNode *node, ModelNodeInfo *info, f32 pitch) {
     f32 *m = node->local;
     hal_MtxIdentity(m);
     if ((info->flags & 1) != 0) {
@@ -163,20 +150,20 @@ static __inline__ void anim_flap(ModelNode *node, NodeAnimInfo *info, f32 pitch)
         quat_to_matrix_convert_b(m, info->rot);
     }
     if ((info->flags & 9) == 9) {
-        vec3_add_inplace(m, info->trans.x + info->pivot.x, info->trans.y + info->pivot.y, info->trans.z + info->pivot.z);
+        vec3_add_inplace(m, info->offset.x + info->pivot.x, info->offset.y + info->pivot.y, info->offset.z + info->pivot.z);
     } else if ((info->flags & 9) == 8) {
-        vec3_add_inplace(m, info->trans.x, info->trans.y, info->trans.z);
+        vec3_add_inplace(m, info->offset.x, info->offset.y, info->offset.z);
     } else if ((info->flags & 1) != 0) {
         vec3_add_inplace(m, info->pivot.x, info->pivot.y, info->pivot.z);
     }
 }
 
 void Naboo_Control(NabooVars *naboo, f32 dt) {
-    CraftVars *cv = &g_PlayerCraftVars[naboo->craft_idx].craft;
+    CraftVars *cv = &g_Players[naboo->craft_idx].craft;
     f32 cam_dist;
     f32 zoom;
 
-    if ((*(&g_PlayerCraftVars[cv->player].craft.statusFlags) & 1) != 0) {
+    if ((*(&g_Players[cv->player].craft.statusFlags) & 1) != 0) {
         f32 target = cv->targetSpeed;
         cam_dist = 0.375f;
 
@@ -229,9 +216,9 @@ void Naboo_Control(NabooVars *naboo, f32 dt) {
     Craft_Fly(cv, dt);
     zoom = (cv->speed - 1.6875f) / 4.3125f + 1.0f;
     cam_dist = 0.375f;
-    Camera_UpdateCraft(naboo->craft_idx, cam_dist, cam_dist, g_PlayerCraftVars[naboo->craft_idx].craft.orient, zoom, dt);
-    anim_flap(F5_PTR_GET(naboo->flap_node[0], ModelNode), F5_PTR_GET(naboo->flap_info[0], NodeAnimInfo), g_CtrlAxes[cv->player][0] * 45.0f);
-    anim_flap(F5_PTR_GET(naboo->flap_node[1], ModelNode), F5_PTR_GET(naboo->flap_info[1], NodeAnimInfo), g_CtrlAxes[cv->player][0] * -45.0f);
+    Camera_UpdateCraft(naboo->craft_idx, cam_dist, cam_dist, (u8 *)g_Players[0].craft.orient + naboo->craft_idx * sizeof(PlayerEntry), zoom, dt);
+    anim_flap(F5_PTR_GET(naboo->flap_node[0], ModelNode), F5_PTR_GET(naboo->flap_info[0], ModelNodeInfo), g_CtrlAxes[cv->player][0] * 45.0f);
+    anim_flap(F5_PTR_GET(naboo->flap_node[1], ModelNode), F5_PTR_GET(naboo->flap_info[1], ModelNodeInfo), g_CtrlAxes[cv->player][0] * -45.0f);
 }
 
 void Naboo_FireLasers(NabooVars *laserArg, s32 gunIdx, Vec3f *outMuzzle) {
@@ -239,7 +226,7 @@ void Naboo_FireLasers(NabooVars *laserArg, s32 gunIdx, Vec3f *outMuzzle) {
     Vec3f dir;
     Vec3f axis;
     Quat rot;
-    CraftVars *c = &g_PlayerCraftVars[laserArg->craft_idx].craft;
+    CraftVars *c = &g_Players[laserArg->craft_idx].craft;
     f32 ang;
 
     hob_inst_get_hardpoint(F5_PTR_GET(c->inst, void), "a_b", gunIdx & 1, &mat, 0, 0);

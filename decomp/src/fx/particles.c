@@ -35,18 +35,6 @@ struct HalSprite {
     Color4 rgba;
 };
 typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-    FloatBits fogDist;
-    u32 numVerts;
-    F5_PTR_CELL(void) lights;
-    u32 numNormals;
-    F5_PTR_CELL(HalSprite) prims;
-    u8 pad24[0x38];
-} HalObject;
-typedef struct {
     union {
         Vec3f v;
         struct {
@@ -207,7 +195,7 @@ extern u16 Obj_MakeRef(s32, u16);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 u16 particle_spawn(ParticleEmitter *emitter, Vec3f *baseVel, u16 *listHead, Vec3f *spawnOffset);
-void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5_PTR_CELL(HalSprite) *outPrims, void *drawCtx);
+void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5_PTR_CELL(void) *outPrims, void *drawCtx);
 
 void particles_init(void) {
     s32 i;
@@ -248,13 +236,13 @@ s32 actor_particle_emitter_handler(GameObj *obj, u16 msg, void *data) {
             F5_PTR_SET(vars->node.next, ModelNode, NULL);
             F5_PTR_SET(vars->node.objects, void, &vars->obj);
             vars->node.nodeFlags = 0;
-            F5_PTR_SET(vars->obj.source, void, NULL);
-            F5_PTR_SET(vars->obj.prev, void, NULL);
-            F5_PTR_SET(vars->obj.next, void, NULL);
-            vars->obj.fogDist.bits = 0;
+            F5_PTR_SET(vars->obj.source, HalObject, NULL);
+            F5_PTR_SET(vars->obj.prev, HalObject, NULL);
+            F5_PTR_SET(vars->obj.next, HalObject, NULL);
             F5_PTR_SET(vars->obj.lights, void, NULL);
+            vars->obj.numNormals = 0;
             vars->obj.numVerts = 0;
-            F5_PTR_SET(vars->obj.prims, HalSprite, NULL);
+            F5_PTR_SET(vars->obj.prims, void, NULL);
             vars->attachOffset.x = vars->attachOffset.y = vars->attachOffset.z = 0.0f;
             vars->vel.x = vars->vel.y = vars->vel.z = 0.0f;
             vars->obj.flags = vars->meshFlags | 0x40000000;
@@ -338,7 +326,7 @@ s32 actor_particle_emitter_handler(GameObj *obj, u16 msg, void *data) {
                 vars->dead = 1;
             }
 
-            F5_PTR_SET(vars->obj.prims, HalSprite, NULL);
+            F5_PTR_SET(vars->obj.prims, void, NULL);
             particle_list_update(vars, vars->dtAccum.f, &delta, &vars->obj.prims, draw);
             vars->dtAccum.f = 0.0f;
             if (F5_PTR_GET(vars->obj.prims, HalSprite) != NULL) {
@@ -494,7 +482,7 @@ u16 particle_spawn(ParticleEmitter *emitter, Vec3f *baseVel, u16 *listHead, Vec3
     return idx;
 }
 
-void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5_PTR_CELL(HalSprite) *outPrims, void *drawCtx) {
+void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5_PTR_CELL(void) *outPrims, void *drawCtx) {
     f32 dGravity[3];
     ChildParticleMsg msg;
     f32 drag = emitter->drag;
@@ -655,7 +643,7 @@ void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5
                 F5_PTR_SET(head->prev, HalSprite, &pt->spr);
             }
             F5_PTR_SET(pt->spr.prev, HalSprite, NULL);
-            F5_PTR_SET(*outPrims, HalSprite, &pt->spr);
+            F5_PTR_SET(*outPrims, void, &pt->spr);
         }
     }
 }

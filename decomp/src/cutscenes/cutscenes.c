@@ -188,31 +188,8 @@ typedef struct {
     F5_PTR_CELL(void) rects;
 } ClearRectList;
 typedef struct {
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(u32) polys;
-    s32 numPolys;
-} HalMesh;
-typedef struct {
     s16 x, y, z, w;
 } CsVtx8;
-typedef struct {
-    F5_PTR_CELL(void) next;
-    F5_PTR_CELL(void) prev;
-    F5_PTR_CELL(void) source;
-    u32 flags;
-    F5_PTR_CELL(void) lights;
-    s32 numVerts;
-    s32 numNormals;
-    s32 fogDist;
-    F5_PTR_CELL(HalMesh) prims;
-    F5_PTR_CELL(CsVtx8) verts;
-    F5_PTR_CELL(CsVtx8) normals;
-} HalObject;
-typedef struct {
-    u8 pad0[0x10];
-    Vec3 pos;
-} CsCamObj;
 typedef struct {
     u8 package[0x20];
     u8 name[0x10];
@@ -241,7 +218,10 @@ typedef struct {
     u16 val;
 } Pair16;
 typedef struct {
-    u8 pad0[0x10];
+    s32 flags00;
+    F5_PTR_CELL(void) entry;
+    s32 timerCb;
+    s32 timerMs;
     u16 video_mode;
     u16 video_width;
     u16 video_height;
@@ -408,8 +388,8 @@ extern HalObject g_CsOverlayObj;
 extern Vec3 g_CsCamPos;
 extern u16 g_CsPicHeight;
 extern u16 g_CsFullHeight;
-extern CsCamObj g_CsCamObj;
-extern F5_PTR_CELL(CsCamObj) g_ViewCamera;
+extern Camera g_CsCamObj;
+extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern Vec3 g_CsAttachPos;
 extern f32 g_CsScaleExtra;
 extern F5_PTR_CELL(void) g_CsAnimData[0x20];
@@ -1075,14 +1055,14 @@ void Cutscene_InitNodeMatrices(HalView *view, void *m) {
     F5_PTR_SET(node->objects, void, &g_CsOverlayObj);
     cast_walk_rec_init_triple(node->local, g_CsDraw.camPos.x, g_CsDraw.camPos.y, g_CsDraw.camPos.z);
     obj = &g_CsOverlayObj;
-    F5_PTR_SET(obj->source, void, NULL);
-    F5_PTR_SET(obj->prev, void, NULL);
-    F5_PTR_SET(obj->next, void, NULL);
+    F5_PTR_SET(obj->source, HalObject, NULL);
+    F5_PTR_SET(obj->prev, HalObject, NULL);
+    F5_PTR_SET(obj->next, HalObject, NULL);
     obj->flags = 0x49000000;
     F5_PTR_SET(obj->lights, void, NULL);
     obj->numNormals = 0;
     obj->numVerts = 0;
-    F5_PTR_SET(obj->prims, HalMesh, NULL);
+    F5_PTR_SET(obj->prims, void, NULL);
     node_pending_pair_clear(obj);
 }
 
@@ -1205,7 +1185,7 @@ void *Cutscene_CreateInstance(HalView *view, CsScript *script, u8 camIdx, void *
     drive_trig_pair_step(rotMtx, &target, bank);
     quat_to_matrix_convert_b(camMtx, rotMtx);
     vec3_add_inplace(camMtx, g_CsCamPos.x, g_CsCamPos.y, g_CsCamPos.z);
-    F5_PTR_SET(g_ViewCamera, CsCamObj, &g_CsCamObj);
+    F5_PTR_SET(g_ViewCamera, Camera, &g_CsCamObj);
     g_CsCamObj.pos = g_CsCamPos;
     hal_MtxInverse(view->matrix, camMtx);
     Cutscene_UpdateYWing(&g_CsCamPos, rotMtx);
