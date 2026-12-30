@@ -2,6 +2,17 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_globals.h"
+#include "rs_ui.h"
+#include "rs_libc.h"
+
+extern s32 g_RenderFrameCount;
+
+extern s32 g_data_drive;
 
 typedef enum FrontendState {
     FE_STATE_HANGAR           = 0,
@@ -97,31 +108,17 @@ extern ScreenMode g_FrontendScreenModes[];
 extern u8 g_FrontendDemoLevelTable[];
 extern u16 g_FrontendState;
 extern AppDesc g_SavedAppDescriptor;
-extern u8 g_FrontendActive;
-extern MissionStats g_MissionStats;
-extern s32 g_data_drive;
-extern u8 g_HighestLevel;
 extern u8 g_FrontendDebugMenuView[];
 extern u8 g_FrontendDebugMenuViewMtx[];
 extern u8 g_FrontendUnlocked;
-extern s32 g_RenderFrameCount;
 
-extern s32 level_load_core_dispatch(void *, void *, void *);
 extern s32 drive_mount_load(void *);
 extern u8 drive_mount_release(s32);
-extern void present_barrier_and_frame_record_drain(void);
-extern void c_memcpy(void *, void *, s32);
 extern void ovl_heap_region_enable(u8);
 extern void ovl_heap_region_disable(void);
-extern s32 TextRes_LoadGame(void *);
-extern void string_table_free(void);
-extern void sound_bank_init(void);
-extern void sound_bank_shutdown(void);
 extern void eeprom_async_task_start(u8);
 extern void eeprom_async_task_stop(void);
 extern void pad_button_states_reset(void);
-extern void sndSilence(void);
-extern u8 sndIsIdle(void);
 extern void Fade_Init(void);
 extern void ui_hangar_viewer_run(u8, u8);
 extern void Title_MainRun(u8, u8);
@@ -134,18 +131,8 @@ extern u32 Bridge_Run(void);
 extern void Bridge_Shutdown(void);
 extern s32 pad_records_pump(void);
 extern s32 Rand_Next(void);
-extern s32 ring_cursor_zeroer(void);
-extern s32 dl_frame_seal(void);
-extern s32 frame_post_seal_gc(void);
-extern u8 dl_segment_begin(void *);
-extern s32 dc0_retry_wait(void);
-extern void hal_MtxIdentity(void *);
-extern char *string_table_get(u32);
 extern void pad_button_states_update(void);
 extern u32 Input_GetMenuKeys(s32);
-extern s32 sprintf(char *, char *, ...);
-extern s32 sample_frame_time_ratios(HalFrameTiming *);
-extern f32 float_fmod_wrap(f32, f32);
 extern u8 save_unlock_flag_get(s32);
 extern void Hangar_Init(u8, u8, u32, u8);
 extern u32 Hangar_Run(u8);
@@ -159,7 +146,6 @@ u8 Frontend_LevelToChapter(u8 level);
 
 extern GameState g_GameState;
 extern LevelInfo g_LevelParams[];
-extern GameInfo g_GameInfo;
 
 void Frontend_Run(GameInfo *info, u8 state, s32 subState) {
     g_FrontendState = state;
@@ -348,7 +334,6 @@ u32 Frontend_DebugMenu(u8 mode, void *unused1) {
     u32 count = 0;
     u32 sel = 0;
     u32 i;
-
 
     hal_MtxIdentity(g_FrontendDebugMenuViewMtx);
     switch (mode) {

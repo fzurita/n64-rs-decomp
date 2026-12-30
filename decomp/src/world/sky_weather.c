@@ -2,6 +2,11 @@
 #include "types.h"
 #include "rs_enums.h"
 #include "rs_types.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_libc.h"
+
+extern s16 Rand_Next(void);
 
 enum {
     LEVEL_BONUS_ATST = 20
@@ -113,52 +118,17 @@ extern WorldMap world_hmap;
 extern F5_PTR_CELL(Camera) g_ViewCamera;
 
 extern u16 *tex_load_pack(const char *, void *, void *, s32, s32);
-extern s16 Rand_Next(void);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern f32 math_scalar_util(f32);
-extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
-extern f32 float_fmod_wrap(f32, f32);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern void quat_to_matrix_convert(Quat *, Mat3x4 *);
-extern f32 __sinf(f32);
 extern void heap_free(void *);
-extern void c_memcpy(void *, void *, u32);
-extern f32 math_scalar_util_1(f32, f32);
 extern u16 hal_MaterialFind(void *);
 extern ModelDef *hob_model_find_simple(const char *);
-extern u32 Level_GetSkyDomeFlags(void);
-extern u32 Level_GetSkyStripFlags(void);
-extern void level_config_get_sky_zenith_rgba(Color4 *);
-extern F5_RET_ABI(s16, s32) level_config_get_sky_skirt_height(void);
 extern int abs(int);
-extern f64 fabs(f64);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern f32 __cosf(f32);
-extern u16 Subtitles_LayoutWidth(void);
-extern u16 Subtitles_LayoutHeight(void);
-extern void hal_MtxRotateVector(Mat3x4 *, Vec3f *, Vec3f *);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern s32 sprintf(char *, const char *, ...);
 extern void hob_model_load(const char *, void *, s32, s32);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
 extern void Model_SetDrawFlags(ModelInst *, void *, s32, s32);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
-extern void basis_orthonormalize(ObjFrame *);
-extern s32 level_config_get_flag(s32);
-extern f32 level_config_get_sky_y_off(void);
-extern f32 level_config_get_sky_y_div(void);
 
-extern float fabsf(float);
 extern void *heap_alloc(u32, u16);
 extern s32 node_pending_pair_clear(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern f32 hal_VecNormalize(Vec3f *);
 
 static inline void InitMesh(HalMesh *m, void *polys, s32 n) {
     F5_PTR_SET(m->prev, HalMesh, NULL);

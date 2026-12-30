@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: ui/fonts (39 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_math_api.h"
+#include "rs_globals.h"
+#include "rs_libc.h"
+
+extern s32 g_data_drive;
 
 typedef struct {
     u16 kind;
@@ -96,8 +101,6 @@ typedef struct {
     u8 started;
 } FontGlow;
 
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 extern const HalMaterial k_font_default_material;
 extern char k_str_font_placeholder[];
 extern F5_PTR_CELL(char) s_fxBitmapNames[];
@@ -121,9 +124,6 @@ extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, char *);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern void c_memcpy(void *, void *, u32);
-extern s32 sprintf(char *, const char *, ...);
 extern HalImage *asset_load_file(char *);
 void FontFade_Update(FontFade *fade, f32 masterAlpha, f32 dt);
 GlowLayer *FontGlow_CreateGlowLayer(s16 xsize, s16 ysize);

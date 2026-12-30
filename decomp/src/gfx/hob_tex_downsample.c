@@ -1,10 +1,8 @@
 /* Merged Pure-C TU: gfx/hob_tex_downsample (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
-
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern void c_memcpy(void *, void *, s32);
+#include "rs_libc.h"
+#include "rs_io.h"
 
 void hob_tex_sample_2x2_rgb(u16 *out, u8 *img, s32 stride, f32 x, f32 y) {
     s32 x0, y0, x1, y1;

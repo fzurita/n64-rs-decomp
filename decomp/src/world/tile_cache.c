@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: world/tile_cache (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+
+extern s32 g_data_drive;
 
 typedef struct {
     F5_PTR_CELL(u8) mips[8];
@@ -80,14 +86,10 @@ typedef struct {
 } DmaReq;
 
 extern s32 g_TilePoolCount;
-extern u16 g_CnormFreeCount;
-extern s32 g_DynColorMax;
 extern s32 g_CnormCount;
 extern s32 g_TileTexCacheCount;
 extern u16 g_TileTexCacheCountLo;
 extern s32 g_TileTexFileHandle;
-extern s32 g_data_drive;
-extern u16 g_MapNodeFree;
 extern s32 g_space_dust_expired_cnt;
 extern F5_PTR_CELL(s16) cnorm_free;
 extern F5_PTR_CELL(void) cnorm_pool;
@@ -97,28 +99,13 @@ extern F5_PTR_CELL(TileTexSlot) g_TileTexCacheSlots;
 extern DmaReq g_TileTexCacheReqs[32];
 extern u8 g_TileTexCacheReqBusy[32];
 extern s32 g_TileTexCacheTask;
-extern s32 g_GameThreadId;
-extern WorldMap world_hmap;
 extern F5_PTR_CELL(MapNode) map_nodes_pool;
 
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern s32 engine_task_alloc(s32, s32, s32, void *);
 extern s32 engine_task_start(s32);
-extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-extern u16 hal_TexGetPalette(u16);
-extern u32 get_palette_texel_cursor_gap(void);
-extern s32 sprintf(char *, const char *, ...);
 extern s32 drive_completion_release(s32, s32, void *, s32);
-extern u8 gsys_UnloadResource(s32, s32);
 extern s32 engine_task_destroy(s32);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern DmaReq *drive_sync_wait_result(s32);
-extern void *hal_MaterialLockTexels(u16);
-extern s32 hal_MaterialUnlockTexels(u16, void *);
-extern s32 *hal_PaletteLock(u16);
-extern s32 hal_PaletteUnlock(u16, void *);
 CachedTile *TileCache_GetOutside(s32 tileX, s32 tileZ);
 void TileCache_Touch(CachedTile *t, f32 use);
 void TileTexCache_WorkerThread(s32 *taskId);

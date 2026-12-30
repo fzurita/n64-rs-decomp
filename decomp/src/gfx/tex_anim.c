@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: gfx/tex_anim (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_globals.h"
+#include "rs_libc.h"
+#include "rs_io.h"
+
+extern s32 g_data_drive;
 
 typedef struct { u16 matIdx; u8 pad2[0xA]; s32 bufferSize; F5_PTR_CELL(void) texels; } HalTexLock;
 typedef struct { F5_PTR_CELL(HalTexLock) tex; s16 numFrames; u16 flags; u32 framePos; u32 speed; } TexAnim;
@@ -15,23 +20,13 @@ typedef struct {
 } PalAnimSlot;
 
 extern s32 g_texAnimCount;
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 extern F5_PTR_CELL(TexAnim) tanim_tab;
 extern PalAnimSlot g_texAnims[8];
 
-extern void *heap_alloc(u32, s32);
-extern void heap_free(void *);
 extern u16 hal_MaterialFind(const char *);
 
 extern s32 hal_TexAnimUpload(void *, void *);
 extern void *hal_MaterialLockTexels(u16);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern u8 gsys_UnloadResource(s32, s32);
-extern u32 drive_entry_stored_size(s32, char *);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern u32 drive_entry_size_field_select(s32, char *);
-extern void c_memcpy(void *, void *, u32);
 extern s32 hal_TexAnimConvertFrame(void *, void *, void *, void *);
 extern u8 hal_TexAnimBegin(u16, HalTexLock *);
 extern void tex_hdr_relocate(void *, void *);

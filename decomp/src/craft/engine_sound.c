@@ -3,6 +3,8 @@
 #include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_audio.h"
+#include "rs_globals.h"
 
 typedef struct {
     u16 fx_id;
@@ -31,20 +33,14 @@ typedef struct {
 extern EngineDef g_EngineSoundDefs[];
 extern u32 g_GameProgressFlags;
 extern u16 g_ObjListEngineSounds;
-extern u16 g_PlayerStatusFlags;
 
 extern ObjFrame *Obj_GetFrame(u16);
 extern void actor_destroy(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Player_GetObjId(s32);
-extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern u16 actor_list_add(u16, void *);
 extern void List_Free(u16);
-extern s32 _sndRemoveEmitter(void *);
 extern u16 Ref_GetId(u16);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 sndEmitterVoiceID(void *);
-extern void sndFXPitchbend(s32, u16);
 
 s32 EngineSound_Handler(GameObj *obj, u16 msg, CreateMsg *createMsg) {
     EngineData *s = F5_PTR_GET(obj->data, EngineData);

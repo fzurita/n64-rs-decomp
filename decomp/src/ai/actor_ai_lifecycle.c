@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: ai/actor_ai_lifecycle (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_io.h"
 
 typedef struct AiVarsPage AiVarsPage;
 struct AiVarsPage {
@@ -56,8 +57,6 @@ typedef struct {
 extern F5_PTR_CELL(AiVarsPage) g_AiFreePages;
 extern F5_PTR_CELL(AiVarsPage) g_AiFullPages;
 
-extern AiVarsPage *heap_alloc(s32, s32);
-extern void heap_free(void *);
 extern void Devastator_ResetLevel(void);
 extern void Convoy_ResetLevel(void);
 extern void Atpt_ResetLevel(void);

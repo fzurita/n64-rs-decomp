@@ -2,6 +2,16 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_ui.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum SurfaceType {
     SURFACE_GROUND = 0,
@@ -57,58 +67,24 @@ extern f32 g_LevelMinX;
 extern f32 g_LevelMaxX;
 extern f32 g_LevelMinZ;
 extern f32 g_LevelMaxZ;
-extern Vec3f g_LevelCentre;
 extern s32 g_HitLines[];
 extern s32 g_HitLines15[];
-extern f32 g_WarningTimer;
 extern s32 g_LastPilotLine;
 extern u8 g_RegenEnabled;
-extern s32 g_LoopMode;
 extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern f32 g_CraftMinY;
 extern f32 g_CraftMaxY;
 extern f32 g_CtrlAxesPlayer0Y;
 extern f32 g_GroundPitchBlend;
 extern f32 g_GroundRollBlend;
-extern s32 g_CurrentLevelId;
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
-extern WorldMap world_hmap;
 extern s32 g_LoopFlags;
 extern Camera g_TrackCameraDeath[][4];
-extern s32 g_LoopEvents;
-extern u8 g_CurPlayer;
-extern u8 g_PlayerDying;
-extern s32 g_Difficulty;
 extern u8 g_AutoPitchActive;
-extern PadState g_PadStates[];
-extern u16 g_CtrlKeyLatch_ovl0[];
-extern s32 g_SavedCheatFlags;
-extern u8 g_MissionOver;
 extern u16 g_ObjListWingmen;
 
-extern void pad_controllers_reset_all(void);
-extern s32 pad_record_flags_clear_by_channel(s32);
-extern f32 math_scalar_util(f32);
-extern f32 fabsf(f32);
-extern f32 vec3_length(Vec3f *);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern f32 World_GetHeightEx(f32, f32, void *, WorldHit *);
 extern void craft_wake_spawn_alt(u16, Vec3f *, f32, f32, f32, f32, f32, Vec3f *, f32);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern f32 __sinf(f32);
-extern f32 __cosf(f32);
-extern f64 fabs(f64);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void *Obj_Get(u16);
-extern SpawnNode *Actor_Find(void *);
-extern void matrix_scatter_copy_orthonormalize(Vec3f *, void *);
-extern void actor_entry_clear_dead(void *);
 extern void Camera_StartExplodeView(CraftVars *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
@@ -117,62 +93,28 @@ extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
 extern u16 glow_pulse_spawn_simple(Vec3f *, u16, f32, f32, f32);
 extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
 extern void Speeder_NotifyCableCut(void);
-extern void actor_entry_mark_dead(void *);
-extern void hud_target_visibility(void);
-extern u16 actor_list_add(u16, void *);
 extern void Camera_StartDeathView(CraftVars *);
 extern u16 debris_trail_emitter_create(u16, Vec3f *, f32, f32, f32);
-extern void Vec_Scale(Vec3f *, f32, Vec3f *);
 extern void craft_contrail_disable(s32);
-extern f32 float_fmod_wrap(f32, f32);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern void Camera_Setup(s32, s32, s32);
-extern s32 actor_send_msg(u16, s32, CraftEventMsg *);
 extern F5_RET_ABI(u16, s32) Sfx_SpawnSmokePuff(Vec3f *, f32, f32);
 extern void spark_arc_actor_spawn(Vec3f *, u16, f32, u8);
 extern void fx_predict_position(void *, void *, void *, f32);
 extern void Cockpit_HitShake(void *, Vec3f *, f32);
 extern void SongMgr_Stub2(s32, s32);
 
-extern void Vec_SafeNormalize(Vec3f *);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern PlayerView g_Viewports[];
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
 extern RumbleParams g_CraftFFParams[13];
-extern f32 g_CtrlAxes[][2];
-extern u16 g_CtrlBindings[][18];
-extern GameInfo g_GameInfo;
 extern u32 g_GameInfoFlags[];
 extern s32 g_HeightCache;
 extern u8 g_PilotLineSaid[14];
 extern s32 g_PilotLines[14];
-extern PlayerEntry g_Players[];
 
 extern u8 Craft_Collide(void *, f32, f32 *, f32 *, f32 *, u8 *);
-extern void List_Free(u16);
-extern s16 Rand_Next(void);
-extern u16 Ref_GetId(u16);
 extern void Speech_Queue(s32, u8, f32, u16);
-extern void Vec_AddScaled(void *, void *, f32, Vec3f *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s32 World_GetSurfaceType(f32, f32, void *);
 extern s32 _sndRemoveEmitter(void *);
-extern void actor_destroy(u16);
-extern s32 actor_list_alloc_node(void *);
-extern void basis_orthonormalize(void *);
-extern u8 get_pad_record_active_flag(u8);
-extern void hal_MtxMul(void *, void *, void *);
-extern f32 hal_VecNormalize(Vec3f *);
 extern void ion_spark_spawn(Vec3f *, f32);
-extern void mtx33_from_euler_deg(void *, f32, f32, f32);
-extern void mtx43_decompose_pos_euler(void *, Vec3f *, void *);
-extern s32 pad_press_record_author(u8, void *);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void shadow_spawn_static_decal(void *, f32, f32, s32);
 extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern s32 sync_acquire_release_cycle(s32);
-extern f32 three_component_dot_product(void *, void *);
 
 void craft_rumble_effects_init(CraftVars *craft) {
     s32 i;

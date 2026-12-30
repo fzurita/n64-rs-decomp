@@ -3,6 +3,12 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_world.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
 
 typedef enum CollideKind {
     COLLIDE_OBJECT = 0,
@@ -42,36 +48,11 @@ typedef struct {
 } QueryMsgB;
 
 extern F5_PTR_CELL(CamMode) g_ViewCamera;
-extern PlayerEntry g_Players[];
 extern u8 g_HeightCache;
-extern u16 g_ObjListIds[];
 extern u16 g_CollideClasses[];
 extern F5_PTR_CELL(char) g_CollideLocators[];
 
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern f32 math_scalar_util(f32);
-extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern f32 hal_VecNormalize(void *);
-extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern s32 actor_send_msg(u16, u32, void *);
-extern u16 List_Next(void *);
-extern u16 actor_list_iter_begin(u16, void *);
-extern GameObj *Obj_Get(u16);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
-extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
-extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
-extern s32 coll_ray_vs_model(void *, ObjFrame *, Vec3 *, WorldHit *);
-extern u16 Player_GetObjId(s32);
 extern f32 Craft_GetMinHeight(void);
-extern f64 fabs(f64);
 
 static inline u16 Craft_SweepObjects(ObjFrame *pt, Vec3 *delta, u16 selfId, f32 dt, WorldHit *out, u16 list) {
     ContactMsg iter;

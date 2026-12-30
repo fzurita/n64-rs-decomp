@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_globals.h"
+#include "rs_objects.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum SongIndexSpecial {
     SONG_IDX_NONE = 0,
@@ -128,8 +135,6 @@ extern u8 g_smCondFlagIdx;
 extern u8 g_smCondFlagVal;
 extern u8 g_smCondCounterIdx;
 extern s32 g_smCondCounterVal;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
 extern u16 g_smBoxChoiceSong;
 extern u8 g_smChoiceActive;
 extern u8 g_smChoicePrev;
@@ -151,23 +156,17 @@ extern s32 g_smLoopTarget;
 extern s32 g_smLoopBase;
 extern s32 g_smCurrentSongKey;
 extern s32 g_smInitialSongKey;
-extern s32 g_LoopEvents;
 extern u8 g_smStackPtr;
 extern u8 g_levelSongId[];
-extern s32 g_CurrentLevelId;
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern s32 g_GameThreadId;
 extern BoxState g_smInitBoxInfo;
-extern f32 g_RadarNearDist;
 extern u8 g_smResetStateA;
 extern u8 g_smResetStateB;
 extern u8 g_smResetStateC;
-extern s32 g_sound_samp_handle;
 extern u8 g_smStarted;
 extern F5_PTR_CELL(void) g_sound_sdir_data;
 extern F5_PTR_CELL(void) g_sound_pool_data;
 extern F5_PTR_CELL(void) g_sound_proj_data;
-extern s32 g_LoopMode;
 extern u16 g_jingleSongs[];
 extern u8 g_smCurrentSongVolume;
 
@@ -178,16 +177,11 @@ extern void sndSeqCrossFade(XFadeParams *, s32 *);
 extern u32 sndSeqPlay(u16, u16, void *, void *);
 extern void sndVolume(u8, s32, s32);
 extern u8 sndSeqGetValid(s32);
-extern s16 Rand_Next(void);
 extern u16 sndSeqGetLoopCount(s32);
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern u8 Audio_PushGroup(s16);
 extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u8 sndSeqCrossFadeDone(void *);
 extern u32 sndSeqLoop(u32, u8);
-extern TriggerBox *Actor_Find(const char *);
 extern void Audio_FreeSong(s32);
 
 extern SongTableEntry g_songTable[];

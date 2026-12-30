@@ -2,6 +2,12 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
 
 typedef struct {
     u32 flags;
@@ -81,24 +87,15 @@ typedef struct SfxGlow {
 extern SfxTrailBody g_sfxTrailTemplate;
 extern F5_PTR_CELL(u16) g_ParticleSprites;
 extern GlowModelEntry k_sfx_glow_model_entries[];
-extern u8 g_ExpansionPakPresent;
-extern s32 g_CurrentLevelId;
-extern u8 g_glowFreeCount;
 extern F5_PTR_CELL(u8) g_glowFreeList;
 extern F5_PTR_CELL(void) g_glowFrames;
 extern u16 k_sfx_glow_anim_speeds[][4];
 
 extern void hob_model_load(char *, void *, s32, s32);
-extern void hal_MtxIdentity(void *);
 extern s32 node_pending_pair_clear(void *);
 extern u8 Model_Exists(char *);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_inst_destroy(ModelInst *);
-extern void *heap_alloc(s32, s32);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern u32 heap_largest_free_cell_size(void);
 extern s32 actor_debris_chunk_handler(void *, u16, void *);
 extern s32 coldtbl_record_bytes_total(void);
 extern s32 actor_shockwave_handler(void *, u16, void *);
@@ -106,12 +103,8 @@ extern u16 Player_GetObjId(s32);
 extern s32 actor_ribbon_trail_handler(void *, u16, void *);
 extern s32 hob_inst_get_hardpoint_indexed(void *, char *, u8, s32 *, void *, void *, s32);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void heap_free(void *);
 
-extern void basis_orthonormalize(ObjFrame *);
 extern GameObj *Obj_Get(u16);
-extern s32 g_sfxTrailCount;
-extern s16 Rand_Next(void);
 extern u16 actor_create(void *, void *, s32, u8);
 
 void Sfx_Init(void) {

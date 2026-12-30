@@ -2,6 +2,12 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
 
 typedef struct {
     f32 x;
@@ -105,16 +111,8 @@ extern u8 g_missile_snd_free_count;
 extern u8 g_missile_snd_free_slots[4];
 extern Vec3 g_listener_pos;
 
-extern f32 math_acos_via_asin_complement(f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
-extern double fabs(double);
-extern void c_memcpy(void *, void *, s32);
-extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern s32 actor_send_msg(u16, u32, void *);
 extern u16 weapon_fire_projectile(s32, u16, ObjFrame *, void *, s32, f32, f32);
-extern s32 spatial_cone_query_entities(PickQuery *);
 extern u16 actor_list_alloc_node(GameObj *);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
@@ -122,32 +120,14 @@ extern void actor_destroy(u16);
 extern u16 actor_list_iter_begin(u16, void *);
 extern u16 actor_create(void *, void *, s32, s32);
 extern GameObj *Obj_Get(u16);
-extern s32 DLight_Handler(void *, u32, void *);
-extern ModelInst *hob_inst_create(void *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_vec_scale(f32 *, ObjFrame *, Vec3f *);
 extern u16 Weapon_FindTargetNear(ObjFrame *, u16, f32, u16, u16, WorldHit *);
 extern void Shockwave_Spawn(Vec3 *);
 extern void explosion_spawn(Vec3 *);
 extern void ion_spark_spawn(void *, f32);
-extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern s32 Player_GetCraftType(s32);
 extern u16 Player_GetObjId(s32);
 extern u16 ribbon_trail_spawn(u16, f32, s32, Vec3 *, u8 *, s32, s32);
 extern void ribbon_trail_stop(u16);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void basis_orthonormalize(Vec3f *);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 vec3_length(void *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s32 _sndRemoveEmitter(void *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void sndAddEmitterEx(void *, void *, void *, f32, f32, s32, s32, s32, s32, s32);
 
 void missile_update_guidance(MissileVars *missile, Vec3f *targetPos, f32 dt) {
     Vec3f toTarget;

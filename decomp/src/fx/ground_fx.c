@@ -3,6 +3,15 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
 
 enum SparkFaceAxis {
     SPARK_FACE_Z = 0,
@@ -194,80 +203,34 @@ typedef struct {
 } SfxWakeParams;
 
 extern F5_PTR_CELL(u8) particle_colors;
-extern s32 g_CurrentLevelId;
-extern s32 g_sfxForceDust;
-extern u16 g_explo_texmat_ids[];
-extern s32 g_sfxForceSmoke;
-extern u8 g_sfxWaterSpray;
-extern u8 g_dust_ramp_primary[];
-extern f32 g_lastDecalTime;
-extern f32 g_MissionTime;
-extern f32 g_WaterAmpY;
-extern u16 g_ion_exp2_texmat_ids[];
 extern s32 g_weapon_lights_pal;
-extern s32 g_LoopMode;
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern f32 g_sfxNextStrikeTime;
-extern f32 g_sfxNextImpactTime;
 extern u8 g_HeightCache[];
 extern u16 g_ObjListMisc[1];
 extern F5_PTR_CELL(u16) g_ParticleSprites;
 extern F5_PTR_CELL(Camera) g_ViewCamera;
-extern u8 g_dust_ramp_secondary[];
 extern u8 k_water_spray_white_rgba[];
 
 extern void *Obj_Get(u16);
 extern void *Obj_GetFrame(u16);
-extern s16 Rand_Next(void);
-extern f32 World_GetHeight(f32, f32, void *, void *);
 extern u16 actor_create(void *, void *, s32, u8);
 extern u16 actor_list_add(u16, void *);
 extern s32 actor_water_spray_handler(void *, u16, void *);
-extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
-extern void hal_MtxTransformPoint(void *, void *, void *);
-extern void hal_QuatMul(void *, void *, void *);
 extern void ion_flash_spawn(void *, f32, f32, void *);
 extern u16 particle_emitter_create(void *);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
-extern void quat_from_unit_axis_angle(void *, Vec3f *, f32);
-extern void quat_rotate_vector(void *, Vec3f *, Vec3f *);
 extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
-extern f32 vec3_length(void *);
 
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
 extern void particle_emitter_add_force_field(u16, void *);
-extern f32 math_acos_via_asin_complement(f32);
-extern f32 hal_VecNormalizeTo(void *, void *);
 extern void actor_destroy(u16);
-extern void basis_orthonormalize(SfxEmber *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern s32 World_GetSurfaceType(f32, f32, void *);
 extern u16 Player_GetObjId(s32);
 extern u16 debris_chunk_spawn(f32, f32, f32, f32, s16);
-extern void hal_MtxInverse(void *, void *);
-extern f32 sqrtf(f32);
-extern f64 fabs(f64);
-extern void *heap_alloc(u32, u32);
-extern s32 node_pending_pair_clear(void *);
-extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern void List_Free(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, void *);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(void *);
-extern f32 math_scalar_util(f32);
-extern s32 DLight_Handler(void *, u32, void *);
-extern f32 __cosf(f32);
 extern void ion_spark_spawn(void *, f32);
-extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern ModelInst *hob_inst_create_cloned_mesh(char *);
-extern void hob_inst_tint_vertex_colors(ModelInst *, u8 *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
-extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3f *);
 extern void shockwave_spawn_oriented(void *, void *, void *, f32, f32, f32);
 f32 fx_dist_to_camera(Vec3f *pos);
 void spark_arc_spawn_tmp(u16 objId, void *outLocal, f32 scale);
@@ -416,8 +379,6 @@ u16 smoke_trail_emitter_spawn(Vec3 *pos, u16 parentObj, f32 size, f32 a, f32 rat
     return id;
 }
 
-extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void smoke_puff_spawn(Vec3 *, f32, void *);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 

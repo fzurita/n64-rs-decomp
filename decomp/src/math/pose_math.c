@@ -1,6 +1,8 @@
 /* Merged Pure-C TU: math/pose_math (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_gfx.h"
 
 typedef struct HobMesh {
     F5_PTR_CELL(struct HobMesh) next;
@@ -20,16 +22,12 @@ typedef struct {
     Vec3f size;
 } Box;
 
-extern s32 record_emit_driver(void *, void *, void *);
 extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
 extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern f32 math_scalar_util_1(f32, f32);
 extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern double fabs(double);
 void basis_orthonormalize(ObjFrame *pose);
 
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern f32 hal_VecNormalize(Vec3f *);
 extern void sincos_rotate_buffer_apply(void *, f32);
 

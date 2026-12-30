@@ -1,8 +1,8 @@
 #include "types.h"
 #include "rs_types.h"
+#include "rs_objects.h"
 
 typedef struct { u16 flags; u16 targetId; s32 kind; F5_PTR_CELL(u16) damagePtr; } HitForwardMsg;
-extern s32 actor_send_msg(u16, u32, void *);
 s32 Ai_ForwardHit(void *unused, HitForwardMsg *msg) {
     HitMsg m;
     u16 *p;

@@ -2,6 +2,7 @@
 #include "musyx_types.h"
 #include "types.h"
 #include "rs_constants.h"
+#include "rs_libc.h"
 
 extern u8 sndActive;
 extern volatile u8 synthIdleWaitActive;
@@ -34,13 +35,8 @@ extern u8 *dataGetFX(u16);
 extern void synthSetMusicVolumeType(u8, s32);
 extern void hwAddInput(void *);
 extern void hwRemoveInput(void);
-extern s32 hwInitStudioVolume();
-extern s32 hwSetStudioVolume();
 extern void hwDeactivateVoice(s32 vid);
-extern void hwDeactivateStudio(u8);
 extern s32 voiceKillSound(u32 voiceid);
-extern s32 hwAddStudioCallback();
-extern s32 hwRemoveStudioCallback();
 extern void streamKillAll(void);
 u32 synthTicks2Samples(u32 ticks);
 s32 sndFXModulation(u32 vid, u16 mod);

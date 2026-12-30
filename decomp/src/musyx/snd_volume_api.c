@@ -1,48 +1,19 @@
 /* Merged Pure-C TU: musyx/snd_volume_api (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
-extern u32 obj_rec_tbl_pp;
-extern s32 hwIrqLevel;
-extern s32 global_crit_section_mutex;
-extern u8 msx_hw_ai_paused;
-extern u8 audio_voice_count_is_24_flag;
-extern u32 voice_rate_factor_h;
 extern SYNTH_INFO_N64 synth_global_info_block;
-extern u8 sndActive;
 extern SAL_HOOKS_N64 msx_hw_hooks;
 extern s32 msx_hw_hooks_transAddr;
-extern u8 g_musyx_snd_active;
-extern u8 g_sndMonoOutput;
 
-extern void hwResetVoice(u16 v, u32 z);
-extern void hwAddVoiceToStudio(u8, u8);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
 void hwInitSyncQueue(void);
-extern void hwSpawnDaemon(u32 *frq);
-extern void hwInitMixerBufs(u32 frq);
 extern void hwInitObjTables(u32 numVoices, u32 frq);
 extern void hwInitCaches(u32 numVoices, u32 frq, u32 mode);
-extern void hwInitStudioRates(u32 frq, u16 *rates);
-extern void hwRegisterMixerUpdate(void);
-extern void hwSetAiFrequency(u32 *frq);
-extern s32 hwFreeSampleCache();
-extern s32 hwFreeStreamCache();
-extern s32 hwFreeVoiceTable();
-extern s32 hwFreeAllStudios();
-extern s32 hwFreeMixerBufs();
-extern s32 hwYieldWait();
-extern s32 hwFreeObjTables();
-extern s32 hwFrameDone();
-extern void hwStopVoice(HW_VOICE_N64 *);
-extern int hwActivateVoice();
 extern void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux);
-extern s32 hwRemoveVoiceFromStudio(u8);
 extern void hwAllocStudioBuf(void *);
-extern int hwFreeStudioBuf();
 extern int os_writeback_dcache();
-extern s32 msgq_sync_init_pair();
 void hwInitSamplePlayback(u32 v, u8 studio, SAMPLE_INFO_N64 *smp, u8 set_defadsr);
 void hwDisableIrq(void);
 void hwEnableIrq(void);

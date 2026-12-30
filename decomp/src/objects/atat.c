@@ -2,6 +2,17 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum AtatState {
     ATAT_NEW      = 0,
@@ -179,16 +190,10 @@ typedef struct {
 } AtatNote;
 
 extern F5_PTR_CELL(char) g_atat_tow_corner_locators[];
-extern s32 g_Difficulty;
 extern s32 g_atat_shot_spread;
 extern Vec3f g_atat_forward;
 extern u16 g_ObjListTroopers;
-extern u8 g_ExpansionPakPresent;
-extern s32 g_CurrentLevelId;
 extern F5_PTR_CELL(u8) g_ParticleSprites;
-extern u8 g_dust_ramp_secondary[];
-extern u8 g_dust_ramp_primary[];
-extern u16 g_ObjListIds[];
 extern F5_PTR_CELL(f32) g_ViewCamera;
 extern f32 g_atat_lod_dist;
 extern f32 g_atat_lod_dist_single;
@@ -196,67 +201,8 @@ extern u8 g_atat_walk_sfx_kinds[];
 extern f32 g_atat_walk_sfx_times[];
 extern u8 g_HeightCache[];
 extern u16 g_ObjListTowable[];
-extern s32 g_LoopEvents;
 
 extern u16 Player_GetObjId(s32);
-extern Vec3f *Obj_GetFrame(u16);
-extern f32 vec3_length(Vec3f *);
-extern GameObj *Obj_Get(u16);
-extern s32 Ai_InitHealth(void *, void *, void *);
-extern void Ai_SetMode(void *, s32);
-extern void ai_target_cone_init(void *, f32, f32, f32, f32);
-extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 ai_set_weapon_rate_scale(void *, f32);
-extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
-extern s16 ai_get_target_id(void *);
-extern void ai_set_weapon_sub_delay(void *, f32, s32);
-extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern u8 ai_has_valid_target(void *);
-extern u8 ai_is_target_in_cone(void *);
-extern void * ai_get_target_pose(void *, void *);
-extern void ai_predict_target_pos(Atat *, Vec3f *, f32, Vec3f *);
-extern void Ai_SaveState(void *, void *);
-extern f64 fabs(f64);
-extern void Shockwave_Spawn(Atat *);
-extern void ion_spark_spawn(Vec3f *, f32);
-extern void shadow_spawn_static_decal(ObjFrame *, f32, f32, s32);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void shockwave_spawn(s32, Vec3f *, void *, void *, f32, f32, f32, f32);
-extern u16 dust_cloud_emitter_spawn(ObjFrame *, u16, f32, f32, f32, f32);
-extern u16 glow_pulse_spawn_simple(Vec3f *, u16, f32, f32, f32);
-extern s32 World_GetSurfaceType(f32, f32, void *);
-extern u16 particle_emitter_create(void *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern void spark_arc_spawn_between(u16, void *, void *, void *, f32);
-extern float fabsf(float);
-extern void heap_free(void *);
-extern s32 string_compare_strlen_bound(const char *, const char *);
-extern void c_memcpy(void *, const void *, s32);
-extern void hal_MtxMul(void *, void *, void *);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern u16 Attach_CreateAtLocator(u16, const char *, Vec3f *);
 extern void *Actor_Find(const char *);
 extern s32 level_obj_in_despawn_range(Atat *);
 extern ModelInst *hob_inst_create(const char *);
@@ -265,52 +211,15 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, ModelInst *, ObjFrame *, f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void hob_inst_release_slot(ModelInst *);
-extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern s32 World_LineOfSight(void *, void *, void *, void *);
-extern Shadow *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, ObjFrame *, Shadow *);
-extern void weapon_hit_fx_spawn(void *);
-extern void SfxObj_InitDetachParams(void *);
-extern u16 SfxObj_Detach(void *, void *, void *);
 extern void asys_SetTime(s32, f32);
 extern void asys_Apply(s32);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 L3d_CheckZone(void *, f32, void *);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_ai_despawn_if_flagged(void *);
-extern s32 Ai_ForwardHit(void *, void *);
-extern s32 ai_acquire_target(void *, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(void *);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern s32 ai_get_hp(void *);
-extern s32 ai_sub_hp(void *, s32);
-extern void ai_clear_target(void *);
-extern void actor_entry_mark_dead(GameObj *);
-extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Ai_CountMode1(GameObj *);
-extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
-extern void AiMove_Update(void *, f32);
-extern void ai_path_update_flags(void *, s32, s32);
-extern void ai_path_set_speed(void *, f32, f32, f32, u8);
-extern f32 ai_path_get_speed(void *);
-extern void * AnimSystem_Load(void *);
-extern u16 actor_list_iter_begin(u16, void *);
-extern u16 List_Next(void *);
-extern s16 Rand_Next(void);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 actor_send_msg(u16, u32, void *);
 extern u32 asys_Create(void *, void *);
 extern void asys_Free(s32);
 extern s32 asys_EnableTrack(s32, s32);
 extern void asys_DisableTrack(s32);
 extern void asys_SetLength(s32, f32);
 extern s32 hob_inst_get_hardpoint(void *, const void *, s32, void *, void *, s32);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
-extern void rot_matrix_angle_fill_b(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 s32 Atat_AimGun(GameObj *wrap, s32 barrel);
 
 u16 TowCable_FindNearestLeg(f32 max_dist, f32 *out_dist, ObjFrame *out_frames, s32 *out_corner) {

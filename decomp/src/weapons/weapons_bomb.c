@@ -2,6 +2,11 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
 
 enum WeaponPhaseSlot {
     WEAPON_PHASE_0 = 0,
@@ -133,35 +138,16 @@ extern u8 g_HeightCache[];
 extern u16 g_ObjListShotsB[1];
 extern u16 g_ObjListSolid;
 
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern void basis_orthonormalize(Vec3f *);
-extern void *gsys_malloc(u32 size, s32 flags);
-extern f32 __cosf(f32 x);
 extern u16 actor_list_alloc_node(GameObj *obj);
 extern void actor_list_remove(u16 node, GameObj *obj);
 extern u16 actor_create(void *handler, void *data, s32 flags, u8 priority);
 extern s32 DLight_Handler(GameObj *obj, s16 msg, void *data);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void * hob_inst_create_simple(void *, void *);
-extern void pose_to_mtx34_vec_scale(f32 *mat, ObjFrame *frame, Vec3 *scale);
 extern void Shockwave_SpawnType(Vec3 *pos, s32 type);
 extern void explosion_spawn(Vec3 *pos);
 extern s32 weapon_impact_fx_spawn(Vec3 *pos, Vec3 *fwd, u16 ownerId, s32 a3);
-extern void sndAddEmitterEx(void *em, Vec3 *pos, Vec3 *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void *heap_alloc(s32, s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern s32 World_GetSurfaceType(f32, f32, void *);
 extern void ground_shockwave_spawn(Vec3f *, f32);
 extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
-extern f32 vec3_length(void *);
-extern f32 three_component_dot_product(void *, void *);
 extern u16 actor_list_iter_begin(u16 list, void *iter);
 extern u16 List_Next(void *iter);
 extern void *Obj_Get(u16 id);
@@ -172,7 +158,6 @@ extern s32 actor_send_msg(u16 id, u32 msg, void *data);
 extern void actor_destroy(u16 id);
 extern f32 World_GetHeight(f32 x, f32 z, void *cache, void *outNorm);
 extern u16 Player_GetObjId(s32 player);
-extern void sndAddEmitter(void *em, void *pos, void *vel, f32 a3, f32 a4, s32 a5, s32 a6, s32 a7, s32 a8);
 
 void Laser_Home(LaserVars *laser, f32 dt) {
     ObjFrame mtx;

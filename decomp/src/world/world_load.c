@@ -2,6 +2,12 @@
 #include "types.h"
 #include "rs_enums.h"
 #include "rs_types.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
 
 enum TerrainLodBand {
     TERRAIN_BAND_FAR       = 0,
@@ -178,7 +184,6 @@ extern u32 g_HalRenderEnableMask;
 extern u32 g_HalRenderDisableMask;
 
 extern void *heap_alloc(u32, u16);
-extern f32 hal_VecNormalize(Vec3f *);
 extern int sprintf(char *, const char *, ...);
 extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 extern TerrainTile *TileCache_Get(s32, s32, s32);
@@ -196,32 +201,11 @@ extern u32 drive_entry_stored_size(s32, char *);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern void World_InitTexAnims(u16);
 extern s32 TileLight_AddToMap(WorldLight *, s32);
-extern s32 level_config_get_extra_map_nodes(void);
 extern int abs(int);
-extern s32 node_pending_pair_clear(void *);
-extern s32 dl_color_store_and_coldtbl_gradient_set(u8, u8, u8, f32, f32);
-extern s32 tex_alt_state_flag_set(u8);
-extern s32 attract_state_word_set_a(s32);
-extern s32 attract_state_word_set_b(s32);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern s32 actor_send_msg(u16, u32, void *);
-extern u16 actor_create(void *, void *, s32, s32);
 extern s32 sky_weather_actor_handler(void *, u16, void *);
-extern u32 Level_GetFarTerrainFlags(void);
-extern u32 Level_GetNearTerrainFlags(void);
-extern u8 TowCable_IsIdle(void);
 extern void heap_free(void *);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern s32 color_rgb_bytes_store(u8, u8, u8);
 extern void Water_Init(void *, u16);
-extern void * level_objects_load(void *);
 extern void TileCache_Init(s32);
-extern u16 Glow_LoadTexture(void *);
-extern void level_config_get_sky_horizon_rgb(u8 *);
 extern void TileCache_Free(void);
 extern void TileTexCache_Free(void);
 void World_UpdateLod(HalView *fogOut);

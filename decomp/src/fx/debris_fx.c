@@ -1,6 +1,10 @@
 /* Merged Pure-C TU: fx/debris_fx (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_world.h"
+#include "rs_objects.h"
 
 typedef struct {
     f32 radius;
@@ -65,19 +69,6 @@ extern void particle_emitter_cfg_init(SfxEmitterParams *, void *, s32);
 extern u16 particle_emitter_create(SfxEmitterParams *);
 extern void Particle_AttachEmitter(u16, u16, Vec3 *, f32);
 extern s32 Rand_Next(void);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
-extern ModelInst *hob_inst_create(char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
-extern void basis_orthonormalize(ObjFrame *);
-extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
-extern s32 World_GetSurfaceType(f32, f32, void *);
 extern s32 weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
 u16 debris_trail_emitter_create(u16 attachObjId, void *frame, f32 life, f32 rate, f32 scale) {

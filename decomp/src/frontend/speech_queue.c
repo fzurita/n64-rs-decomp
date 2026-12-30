@@ -1,5 +1,7 @@
 /* Merged Pure-C TU: frontend/speech_queue (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_io.h"
+#include "rs_audio.h"
 
 typedef struct {
     f32 delay;
@@ -13,13 +15,6 @@ typedef struct {
     u8 stopping;
     f32 fade;
 } SpeechQueue;
-
-extern void heap_free(void *);
-extern u8 speech_play_stream(u16, u8);
-extern void speech_set_volume_scale(f32);
-extern u8 speech_is_slot_active(u8);
-extern void speech_stop_slot(u32);
-extern void *heap_alloc(s32, s32);
 
 s32 SpeechQueue_Update(SpeechQueue *queue, f32 dt) {
     if (queue == NULL) {

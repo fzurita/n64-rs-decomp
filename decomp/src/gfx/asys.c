@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: gfx/asys (16 TUs, profile=kmc_o2_r4k_g32_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
 
 #define ASYS_MAX 32
 
@@ -53,10 +54,6 @@ extern AsysSlot g_asysSlots[ASYS_MAX];
 extern F5_PTR_CELL(F5Ptr32) g_asysFlatPtr;
 extern s32 g_asysFlatPtr_raw;
 
-extern void *gsys_malloc(u32 size, u32 flags);
-extern void gsys_free(void *ptr);
-extern void hal_QuatSlerp(HalQuat *a, HalQuat *b, f32 t, HalQuat *out);
-extern void hal_QuatToMtx(HalQuat *q, HalMatrix *m);
 extern void asys_FlattenNodes(void *node);
 
 static inline u8 asys_IsValid(u32 handle) {

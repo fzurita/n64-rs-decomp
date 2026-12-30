@@ -1,24 +1,9 @@
 /* Merged Pure-C TU: levels/corellia (33 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_corellia_mission_failed;
 extern s32 g_corellia_loss_count;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern s32 Script_DamageActor(void *, s32);
-extern s32 Script_GetFlag(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern void Script_SetByte7041de(s32);
-extern void Script_SetObjectiveBit(s32, s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_SayDelayed(s32, f32);
-extern s32 Script_SetFlag(s32, u8);
-extern void Script_PlayCutscene(void *);
-extern s32 Script_AddCounter(s32, s32);
-extern void Script_PlayJingle(s32);
 void Mission_Corellia_ScheduleGvtBldgCutscene(void);
 void Mission_Corellia_Count1_Flag6_Flag27_Etc(void);
 void Mission_Corellia_ClearGvtBldgFlag(void);
@@ -113,7 +98,6 @@ static const char s_cam_solo_new[] = "Camera_Solo_New";
 static const char s_cam_hl_shuttle[] = "Camera_HL_Shuttle";
 static const char s_gvt_bldg_main[] = "GVT_BLDG_main";
 static const char s_tech_center_main[] = "Tech_Center_Main";
-
 
 void Mission_Corellia_Flagb_Flagc_CutsceneCameraSoloNew_Etc(void) {
     Script_SetFlag(0xB, 1);

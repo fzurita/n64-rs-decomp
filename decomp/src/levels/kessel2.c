@@ -1,27 +1,12 @@
 /* Merged Pure-C TU: levels/kessel2 (44 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_kessel2_mission_failed;
 extern s32 g_kessel2_shuttle_hp35_warned;
 extern s32 g_kessel2_shuttle_hp15_warned;
 extern s32 g_kessel2_shuttle_hp2_warned;
 extern s32 g_kessel2_loss_count;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern void Script_SetBonusBit(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern f32 Script_GetActorAiValue(s32);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern void Script_PlayCutscene(void *);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_AddCounter(s32, s32);
-extern s32 Script_GetCounter(s32);
-extern s32 Script_GetFlag(s32);
-extern void Script_PlayJingle(s32);
-extern void Script_SayDelayed(s32, f32);
-extern s32 Script_SetFlag(s32, u8);
-extern void Script_SetObjectiveBit(s32, s32);
 void Mission_Kessel2_OnShieldGenDestroyed(void);
 void Mission_Kessel2_OnPrisonArrival(void);
 void Mission_Kessel2_ScheduleGenCutscene(void);

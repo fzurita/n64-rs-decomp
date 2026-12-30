@@ -2,6 +2,9 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_ui.h"
+#include "rs_globals.h"
+#include "rs_objects.h"
 
 typedef struct {
     u16 type;
@@ -33,14 +36,6 @@ typedef struct {
 } L3dActor;
 
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern s32 g_Difficulty;
-
-extern void Actor_ApplyEventResult(void *, s32);
-extern void hud_craft_script_a(void);
-extern u16 *Player_GetZoneList(s32);
-extern L3dActor *Actor_Find(u8 *);
-extern void hud_craft_script_b(L3dActor *);
-extern s32 Actor_GetStageCount(L3dActor *, s32);
 
 s32 L3d_CheckZone(ObjFrame *body, f32 dt, u16 *zones) {
     u16 *p = zones;

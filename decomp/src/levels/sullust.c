@@ -1,20 +1,11 @@
 /* Merged Pure-C TU: levels/sullust (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_sullust_capacitors_cutscene_done;
 extern s32 k_sullust_cut_camera_01;
 extern s32 k_sullust_music_box_settings;
 
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_WinMission(void);
-extern void Script_PlayCutscene(void *);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_QueueBoxSong(void *, s32);
-extern void Script_PlayJingle(s32);
-extern void Script_Say(s32);
 void Mission_Sullust_OnFirstCapacitorDestroyed(void);
 void Mission_Sullust_OnShieldTowerAlert(void);
 

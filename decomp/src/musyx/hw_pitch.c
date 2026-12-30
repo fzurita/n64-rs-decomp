@@ -1,17 +1,8 @@
 /* Merged Pure-C TU: musyx/hw_pitch (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "rs_constants.h"
+#include "rs_globals.h"
 
-extern f32 msx_hw_pitch_tab[];
-extern f32 audio_pan_gain_lookup_table[];
-extern f32 snd_pitch_float_table[];
-extern f32 snd_pitch_float_table_first[];
-extern s32 mix_tscale_den_raw;
-extern f32 msx_hw_pitch_tab[];
-extern f32 audio_pan_gain_lookup_table[];
-extern f32 snd_pitch_float_table[];
-extern f32 snd_pitch_float_table_first[];
-extern s32 mix_tscale_den_w;
 extern f64 kHwTruncF64_TwoPow31;
 extern f64 kHwTruncF64_TwoPow32;
 

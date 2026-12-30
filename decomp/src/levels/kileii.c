@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/kileii (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 k_kileii_cut_cam_2;
 extern s32 k_kileii_cut_cam_1;
@@ -11,17 +12,6 @@ extern s32 g_kileii_cam1c_done;
 extern s32 g_kileii_cam2_done;
 extern s32 g_kileii_shuttle_cam_done;
 extern s32 g_kileii_wedge_cam_done;
-
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetFlag(s32);
-extern s32 Script_AddCounter(s32, s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_WinMission(void);
-extern void Script_PlayCutscene(void *);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_PlayJingle(s32);
-extern void Script_SetVar70406c(f32);
 
 s32 Mission_KileII_Update(void) {
     s32 obj1Done;

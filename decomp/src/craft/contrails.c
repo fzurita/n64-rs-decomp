@@ -2,6 +2,12 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_io.h"
 
 enum ContrailState {
     CONTRAIL_IDLE     = 0,
@@ -68,17 +74,7 @@ extern u32 g_TrailColoursA[];
 extern u32 g_TrailColoursB[];
 extern u32 g_CurrentLevelId;
 
-extern void * hob_inst_find_tag_by_name(void *, void *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(void *, void *, void *);
-extern void drive_trig_pair_step(HalQuat *, Vec3f *, f32);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern u16 *heap_alloc(s32, s32);
-extern F5_RET_ABI(u16, s32) ribbon_trail_spawn_hardpoint(u16, f32, u8, void *, u8, u32 *, s32);
-extern void ribbon_trail_stop(u16);
 extern u8 Craft_IsBoosting(s32);
-extern void heap_free(void *);
-extern void actor_destroy(u16);
 
 extern TrailGlowState g_TrailGlowState;
 extern TrailSet g_CraftTrails[];

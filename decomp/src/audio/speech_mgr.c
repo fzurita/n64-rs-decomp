@@ -1,5 +1,12 @@
 /* Merged Pure-C TU: audio/speech_mgr (20 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_io.h"
+#include "rs_ui.h"
+#include "rs_globals.h"
+
+extern s32 g_GameInfoFlags;
+
+extern s32 g_data_drive;
 
 typedef struct {
     f32 delay;
@@ -9,8 +16,6 @@ typedef struct {
 } SpeechEntry;
 
 extern F5_PTR_CELL(char) k_speech_bank_paths[];
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 extern s32 g_speech_drive_handle;
 extern F5_PTR_CELL(void) SpeechRAM;
 extern s16 g_speech_next_slot;
@@ -26,29 +31,20 @@ extern f32 g_speech_vol_scale;
 extern u8 g_speech_locked;
 extern u8 g_speech_paused;
 extern u8 g_speech_disabled;
-extern u8 g_speech_ducking_active;
 extern u8 g_speech_slot_vols[];
-extern s32 g_GameInfoFlags;
 extern u8 g_speech_next_slot_lo;
-extern s32 g_LoopMode;
 extern s32 g_speech_stream_ids[8];
 extern u16 g_speechSampleMap[];
 extern SpeechEntry g_speech_queue[16];
 extern u16 g_speech_active_id;
 
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern void * asset_load_file(void *);
 extern u8 speech_player_set_bank(void *, s32);
 extern void speech_player_init(void);
 extern s32 speech_player_play(s16, s32, s32, u8, s32, s32, s32);
 extern u8 speech_player_stop(s32);
 extern u8 speech_player_is_playing(s32);
 extern u8 speech_player_set_mix(s32, u8, u8, u8, u8);
-extern void Subtitles_Show(u16, s32);
-extern void Subtitles_Clear(void);
 extern void sndPauseVolume(s32, s32, s32);
-extern void heap_free(void *);
-extern u8 gsys_UnloadResource(s32, s32);
 extern void speech_player_exit(void);
 extern f32 speech_player_get_progress(s32, f32 *);
 

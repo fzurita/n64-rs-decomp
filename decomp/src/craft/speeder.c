@@ -2,6 +2,17 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_audio.h"
+#include "rs_craft.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+#include "rs_fx.h"
+#include "rs_libc.h"
+
+extern s32 g_LoopFlags;
 
 typedef struct {
     f32 q[4];
@@ -34,82 +45,15 @@ typedef struct {
 } TowMsg;
 extern s32 g_speeder_laser_params;
 extern Vec3f g_speeder_cockpit_gun_offsets[];
-extern f32 g_WarningTimer;
-extern u16 g_CtrlBindings[][18];
-extern s32 g_LoopFlags;
-extern GameInfo g_GameInfo;
-extern PadState g_PadStates[];
-extern u8 g_CameraTracking;
 extern s32 g_speeder_trail_params;
-extern PlayerEntry g_Players[];
-extern u16 g_ObjListIds[];
 extern F5_PTR_CELL(SpeederVars) g_SpeederVars;
-extern PlayerView g_Viewports[];
 
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, void *, u16, f32, f32);
-extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern void FF_PlayEffect(void *, void *, void *);
-extern f64 fabs(f64);
 extern s32 Rand_Next(void);
-extern void Camera_SetMode(s32, s32, u8);
-extern void Camera_UpdateTowView(s32, f32);
-extern void Camera_TrackObject(s32, u16);
-extern void Camera_StartTowCutscene(s32);
-extern s32 sndFXStart(s32, s32, s32);
-extern u8 TowCable_CheckWrap(Vec3f *, u8 *, ObjFrame *, f32, u8 *);
-extern s32 TowCable_GetSerial(void);
-extern void TowCable_Attach(ObjFrame *, void *, u8 *);
-extern void TowCable_Release(void);
-extern void TowCable_Wrap(void);
-extern u8 TowCable_IsIdle(void);
-extern void craft_play_force_effect(CraftVars *, s32);
-extern void Craft_SayWarning(s32, u16);
-extern s32 Craft_SayOnce(s32, u16);
-extern void Craft_ResetSayOnce(s32);
-extern u16 Craft_FindAimTargetW(Vec3f *, Vec3f *, u16, f32, f32, f32);
-extern u16 TowCable_FindNearestLeg(f32, f32 *, ObjFrame *, u32 *);
 extern u8 hud_target_update(s32, f32, Vec3f *, void *, s32, u16 *, u16);
-extern void craft_contrail_update(s32, f32);
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
-extern u16 actor_create(void *, void *, s32, s32);
-extern s32 Glow_Handler(void *, u16, void *);
-extern void *hob_inst_create(void *);
-extern void hob_inst_destroy(void *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void hob_inst_release_slot(void *);
-extern void *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void craft_cfg_init_gian(SpeederVars *, s32, u16);
-extern void Speeder_Control(SpeederVars *, f32);
-extern void TowCable_Draw(void *);
-extern void TowCable_Create(void);
-extern void TowCable_Free(void);
-extern void TowCable_CheckTarget(s32);
-extern void Craft_PlaceAtStart(CraftVars *, void *);
-extern void Craft_OnHit(CraftVars *, void *);
-extern void Craft_StopForceEffects(CraftVars *);
-extern void Craft_FreeAttached(CraftVars *);
-extern s32 EngineSound_Handler(void *, u16, void *);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);
 extern u8 hud_target_craft_state(s32);
 extern void hud_target_entry_reset(void);
-extern void Trails_Create(CraftVars *, s32, void *);
-extern void craft_contrail_free(s32);
-extern void craft_contrail_reset(s32);
-extern s32 Player_GetCraftType(s32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void TowCable_Update(void *, void *, f32);
 
 static __inline__ void speeder_aim_dir(SpeederVars *vars, ObjFrame *shot) {
     if (vars->aim_id != 0xFFFF) {

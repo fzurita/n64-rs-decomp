@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: audio/sound_bank (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_globals.h"
+#include "rs_io.h"
+
+extern s32 g_data_drive;
 
 typedef struct { s32 id; F5_PTR_CELL(void) data; } LoadedSongSlot;
 typedef struct { s32 id; F5_PTR_CELL(char) name; } SongNameEntry;
@@ -19,34 +25,18 @@ typedef struct {
     Vec3f pos;
 } ListenerCam;
 
-extern s32 g_sound_samp_handle;
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 extern s32 g_sound_listener;
 extern SongNameEntry g_songNameTable[];
-extern Vec3f g_listener_prev_pos;
 extern Vec3f g_listener_vel;
-extern u8 g_InFrontend;
 extern F5_PTR_CELL(void) g_sound_sdir_data;
 extern F5_PTR_CELL(void) g_sound_pool_data;
 extern F5_PTR_CELL(void) g_sound_proj_data;
 extern F5_PTR_CELL(ListenerCam) g_ViewCamera;
 extern Vec3f g_listener_dir;
 extern Vec3f g_listener_up;
-extern Vec3f g_listener_pos;
 
-extern void *Data_LoadResourceEx(void *, s32);
-extern void audio_options_apply(void);
 extern void sndVolume(s32, s32, s32);
 extern s32 sndAddListener(s32 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32, s32, s32);
-extern void *heap_alloc(u32, s32);
-extern void heap_free(void *);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern u8 gsys_UnloadResource(s32, s32);
-extern u32 drive_entry_stored_size(s32, char *);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern s32 sprintf(char *, const char *, ...);
-extern f32 vec3_length(Vec3f *);
 extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
 extern s32 sndRemoveEmitter(void *);

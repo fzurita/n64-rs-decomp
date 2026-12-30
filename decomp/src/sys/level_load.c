@@ -2,6 +2,16 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_frontend.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_ai.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
+#include "rs_world.h"
 
 typedef struct {
     u16 pauseMask;
@@ -80,109 +90,25 @@ extern HalView g_Viewport0View;
 extern u8 g_SelectedCraft;
 extern PlayerEntry g_Players[];
 
-extern void Rand_Seed(s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern s32 tex_alt_state_flag_set(u8);
-extern s32 hal_SetDefaultRenderMode(s32);
-extern s32 hal_IsRenderReady(s32);
 extern void actor_list_init(void);
 extern void actor_pool_init(void);
 extern s16 actor_create(void *, void *, s32, s32);
-extern void particles_init(void);
-extern s32 World_Handler(void *, u16, void *);
-extern void World_Init(s32);
-extern void TileTexCache_Init(s32);
-extern void Camera_Init(void);
-extern void Camera_SetPosEuler(void *, void *, void *);
-extern void Camera_InitSlots(void);
-extern void TexAnim_Init(s32);
-extern void TexAnim_ClearSlots(void);
-extern void GameLoop_ResetPlayerState(void);
 extern s32 TextRes_LoadGame(void *);
 extern void Subtitles_Init(void);
 extern void Subtitles_SetPosition(s32, s32);
-extern void hob_model_init(void);
 extern void ObjLists_Create(void);
-extern void weapons_init(void);
-extern void sound_bank_init(void);
-extern void sound_listener_init(void);
-extern u8 Speech_Init(s32, s32);
-extern s32 level_config_get_tile_cache_size(void);
-extern void shadow_tex_table_init(void);
 extern void Save_ResetMission(void);
 extern void Cheat_SaveSessionFlags(void);
-extern void fb_reinit_then_dc0_lock_sequence(void);
-extern void sndVolume(s32, s32, s32);
-extern void shadow_system_init(void);
 extern void hud_craft_actor_create(void);
 extern void hud_craft_actor_message(void);
-extern void Level_CallInit(void);
-extern void actor_ai_pool_init(void);
-extern s32 SongMgr_LoadJingles(void);
-extern s32 SongMgr_LoadLevel(void);
-extern s32 AnimSystem_Init(void);
-extern s32 GameEvents_Reset(void);
-extern void GameLoop_CreatePlayerCraft(s32 *);
 extern s32 pad_records_pump(void);
-extern s32 ring_cursor_zeroer(void);
-extern s32 dl_frame_seal(void);
-extern s32 sample_frame_time_ratios(void *);
-extern void present_barrier_and_frame_record_drain(void);
-extern s32 frame_post_seal_gc(void);
-extern u8 dl_segment_begin(void *);
-extern s32 dc0_retry_wait(void);
-extern s32 node_pending_pair_clear(void *);
-extern s32 color_rgb_bytes_store(u8, u8, u8);
-extern s32 Model_InitSystem(u8);
-extern s32 dl_ushort_table_ptr_set(void *);
-extern f32 float_fmod_wrap(f32, f32);
-extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void Water_Update(f32);
-extern void World_UpdateTexAnims(f32);
 extern void L3d_UpdateTriggers(void);
-extern void Camera_Control(void);
-extern void Camera_RenderViews(void);
-extern void Camera_ResetDrawList(void);
-extern void Camera_Frame(f32);
-extern void TexAnim_Tick(f32);
-extern void TexAnim_Update(f32);
 extern void Subtitles_Draw(HalView *);
 extern void Subtitles_Update(f32);
-extern void matrix_scatter_copy_orthonormalize(Vec3f *, void *);
-extern void sound_listener_update(f32);
-extern void speech_update(f32);
-extern void Ctrl_Update(f32);
-extern void Demo_Start(u8);
-extern f32 Demo_GetFrameTime(f32);
-extern void Level_CallUpdate(f32);
-extern void SongMgr_Update(f32);
-extern s32 GameEvents_Update(f32);
-extern void GameLoop_ModeEndingLose(f32);
-extern void GameLoop_ModeEndingWin(f32);
-extern void GameLoop_ModeNop(f32);
-extern void GameLoop_ModeQuitFade(f32);
-extern void GameLoop_ModeDeath(f32);
-extern s32 sprintf(char *, const char *, ...);
 extern void pad_controllers_reset_all(void);
-extern s32 coldtbl_record_bytes_total(void);
-extern void speech_pause(void);
-extern void sndPauseVolume(s32, s32, s32);
 extern s32 pad_record_flags_clear_by_channel(u8);
-extern void Speech_EndHold(void);
-extern void SongMgr_PlayJingleSong(s32, s32, s32, s32);
 extern void hud_target_entry_update(void);
-extern s32 hal_SetClearRect(s32, s32, u16, u16, u16, s32, s32, s32);
-extern void World_SetViewAspect(f32);
-extern void TileTexCache_Reset(void);
-extern void Camera_StartCutscene(s32, const char *);
-extern void hob_model_evict_chunks(void *);
-extern u16 Subtitles_LayoutWidth(void);
-extern u16 Subtitles_LayoutHeight(void);
-extern void craft_contrail_stop_all(s32);
-extern s32 hal_ClearRectOff(void);
-extern void Camera_OnRespawn(s32);
-extern void Craft_PlaceAtStart(void *, void *);
 extern void hud_target_entry_reset(void);
 void GameLoop_ModePlay(f32 dt);
 

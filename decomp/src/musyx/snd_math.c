@@ -1,8 +1,7 @@
 /* Merged Pure-C TU: musyx/snd_math (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "types.h"
-
-extern float sqrtf(float);
+#include "rs_libc.h"
 
 void salInvertMatrix(SND_FMATRIX *out, SND_FMATRIX *in) {
     f32 c0 = in->m[1][1] * in->m[2][2] - in->m[2][1] * in->m[1][2];

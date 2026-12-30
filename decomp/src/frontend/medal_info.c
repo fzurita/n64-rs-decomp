@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: frontend/medal_info (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_io.h"
 
 typedef struct {
     f32 time;
@@ -29,7 +30,6 @@ typedef struct {
 
 extern s32 k_str_medal_info;
 
-extern void * asset_load_file(void *);
 u8 medal_eval_criteria_mask(MedalRequirement *req, MedalStats *stats);
 
 extern MedalRequirement g_MedalReqTemp;

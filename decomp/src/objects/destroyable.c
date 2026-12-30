@@ -3,6 +3,16 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_frontend.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_io.h"
+#include "rs_actor_mgr.h"
+
+extern s16 Rand_Next(void);
 
 #ifdef PC_PORT
 #define WRECK_BYTE_IDX 0
@@ -83,31 +93,11 @@ extern u16 g_ObjListIds[];
 extern u16 g_ObjListSolid;
 extern PlayerCraftSlot g_PlayerCraftVars[];
 
-extern u32 drive_entry_stored_size(s32, char *);
-extern u8 *heap_alloc(u32, s32);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern u8 gsys_UnloadResource(s32, s32);
-extern void cutscene_XorDecrypt(void *, u32, s32);
-extern void heap_free(void *);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern s16 Rand_Next(void);
-extern void c_memcpy(void *, void *, s32);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
 extern void Map_AllocNode(DestroyableActor *, Vec3 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
 extern u8 Model_Draw(void *, ModelInst *, Vec3 *, f32);
-extern void pose_to_mtx34_vec_scale(f32 *, Vec3 *, Vec3 *);
-extern void pose_set_euler(Vec3 *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void model_flares_submit(u8 *, ModelInst *, void *);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
@@ -122,14 +112,8 @@ extern void actor_local_to_world_pos(u16, f32 *, void *);
 extern void fx_random_dir_toward_camera(void *, Vec3 *, f32, s32, s32, u8);
 extern void spark_arc_actor_spawn(Vec3 *, u16, f32, s32);
 extern void fx_predict_position(Vec3 *, void *, Vec3 *, f32);
-extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-extern u8 Cutscene_SpawnTurretActor(char *, void *, Vec3 *, u8);
-extern void actor_entry_mark_dead(GameObj *);
-extern void Ai_CountMode1(GameObj *);
-extern f64 fabs(f64);
 extern void hob_inst_destroy(ModelInst *);
 extern ModelInst *hob_inst_create(char *);
-extern u16 actor_list_add(u16, GameObj *);
 
 s32 AddCraft_LoadKoelsch(s32 key) {
     u32 sz;

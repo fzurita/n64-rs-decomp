@@ -2,6 +2,19 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
+
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc;
 
 enum ShuttleKind {
     SHUTTLE_KIND_IMPERIAL = 0,
@@ -144,75 +157,22 @@ typedef struct {
     u8 glows;
 } ShuttleVars;
 
-extern s32 g_Difficulty;
 extern s32 g_shuttle_gun_a_spread;
 extern s32 g_shuttle_gun_b_spread;
 extern s32 g_shuttle_gun_c_spread;
 extern s32 g_shuttle_lod_dist;
-extern u8 g_InFrontend;
-extern s32 g_HeightCache;
-extern u16 g_ObjListIds[];
-extern u16 g_ObjListMisc;
 
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
 extern s32 ai_check_line_of_fire(void *, void *, void *, f32 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
 extern s16 ai_get_target_id(void *);
-extern f64 fabs(f64);
-extern void c_memcpy(void *, void *, s32);
-extern f32 vec3_length(Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern u16 debris_trail_emitter_create(u16, void *, f32, f32, f32);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern u16 smoke_trail_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern f32 __cosf(f32);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern Vec3f *Obj_GetFrame(u16);
-extern void *Actor_Find(u8 *);
-extern s32 level_obj_in_despawn_range(ShuttleVars *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
-extern void pose_to_mtx34_scaled(void *, ShuttleVars *, f32);
-extern void pose_set_euler(ShuttleVars *, f32, f32, f32);
-extern void explosion_spawn_tiny(Vec3f *, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(u8 *, ModelInst *, void *);
-extern void shockwave_spawn_flat(void *, void *, void *, f32, f32);
-extern void Sfx_FreeGlows(u8 *, ModelInst *);
-extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
-extern u16 Sfx_SpawnSmokePuff(void *, f32, f32);
-extern void fx_predict_position(void *, void *, void *, f32);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);
-extern void Speech_Stub(s32);
 extern s32 Ai_ForwardHit(void *, void *);
 extern s32 ai_acquire_target(void *, s32, s32, f32);
 extern s32 ai_is_target_in_alt_cone(void *);
@@ -234,12 +194,6 @@ extern f32 ai_path_get_speed(void *);
 extern void ai_path_apply_impulse(void *, void *);
 extern s32 Ai_FindTargetNear(void *, f32, s32);
 extern void Ai_SetMode(void *, s32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern s16 Rand_Next(void);
-extern void ion_spark_spawn(void *, f32);
-extern void shockwave_spawn_raw(s32, void *, void *, f32, f32, f32);
-extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 s32 Shuttle_AimGun_A(GameObj *wrap, s32 barrelStep);
 s32 Shuttle_AimGun_B(GameObj *wrap, s32 barrelStep);
 s32 Shuttle_AimGun_C(GameObj *wrap);

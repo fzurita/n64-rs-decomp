@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/bonus1 (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_bonus1_intro_said;
 extern s32 g_bonus1_race_ended;
@@ -10,21 +11,6 @@ extern s32 g_bonus1_ring3_missed_fail;
 extern s32 g_bonus1_music_place;
 extern s32 g_bonus1_finish_jingle_played;
 
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetFlag(s32);
-extern s32 Script_AddCounter(s32, s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s32 Script_IsRetry(void);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern void Script_PlayCutscene(void *);
-extern f32 Script_GetPlayerHeight(void);
-extern void Script_Say(s32);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_QueueBoxSong(const char *, s32);
-extern void Script_PlayJingle(s32);
 void Mission_Bonus1_ResetAltitudeWarn(void);
 void Mission_Bonus1_UpdateMusic(f32 dt);
 

@@ -3,6 +3,8 @@
 #include "types.h"
 #include "rs_constants.h"
 #include "f5_gbi.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
 typedef struct {
     u32 w0;
@@ -16,16 +18,12 @@ typedef enum ProfTimerFlags {
 } ProfTimerFlags;
 
 extern u8 g_profiler_enabled;
-extern u64 g_boot_os_clock_rate;
 extern F5_PTR_CELL(ProfGfxCmd) dl_capacity_watermark;
 extern u32 g_profiler_last_time;
 extern u8 g_profiler_rdp_enabled;
 extern u32 g_vi_ticks_per_frame;
 
 extern ProfGfxCmd *dl_chunk_new(void);
-extern u64 osGetTime(void);
-extern s32 sprintf(char *dst, const char *fmt, ...);
-extern void dbg_font_draw_str(char *str);
 extern f32 vi_time_ratio_sample(void);
 u32 prof_end(void);
 extern __inline__ void prof_set_color_inline(u8 id, u8 r, u8 g, u8 b);

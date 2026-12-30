@@ -2,6 +2,14 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_ai.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
 
 typedef enum PowerGenState {
     PGEN_INTACT     = 0,
@@ -77,72 +85,14 @@ typedef struct {
     Vec3 pos;
 } LandedMsg;
 
-extern u8 g_InFrontend;
-extern u8 l3d_HideType32;
-extern u16 g_ObjListIds[];
-extern s32 g_Difficulty;
-
 extern void *memcpy(void *, const void *, u32);
-extern void *heap_alloc(s32, s32);
-extern f32 float_fmod_wrap(f32, f32);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
 extern s32 sprintf(u8 *, const void *, ...);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void actor_destroy(u16);
-extern u16 Attach_CreateAtLocator(u16, u8 *, void *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
-extern ModelInst *hob_inst_create(void *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, ModelInst *, ObjFrame *, f32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, void *, void *);
-extern void Model_SetDrawFlags(void *, void *, s32, s32);
-extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
-extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3 *);
-extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f32 math_ease_in_out_quad(f32);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(void *, ModelInst *, void *);
-extern void Sfx_FreeGlows(void *, ModelInst *);
-extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
-extern void weapon_hit_fx_spawn(HitMsg *);
-extern void Sfx_UpdateLevelStrikes(void);
-extern void SfxObj_InitDetachParams(f32 *);
-extern u16 SfxObj_Detach(f32 *, GameObj *, void *);
-extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_ai_despawn_if_flagged(void *);
-extern s32 Ai_ForwardHit(void *, void *);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern s32 ai_get_hp(void *);
-extern void actor_entry_mark_dead(GameObj *);
-extern void Ai_CountMode1(GameObj *);
-extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern s32 Rand_Next(void);
-extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
 extern double fabs(double);
-extern s32 Ai_InitHealth(void *, void *, void *);
-extern void Ai_SetMode(void *, s32);
 void PowerGen_SpawnEffects(PowerGenVars *obj, u8 idx);
 void PowerGen_OnAiReset(GameObj *resetObj);
-
-extern void ion_spark_spawn(Vec3 *, f32);
-extern void shockwave_spawn(s32, Vec3 *, Vec3 *, void *, f32, f32, f32, f32);
 
 static __inline__ void Obj_NodeMatrixBegin(f32 *m, ModelNodeInfo *info) {
     hal_MtxIdentity(m);

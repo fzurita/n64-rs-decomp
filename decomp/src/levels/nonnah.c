@@ -1,29 +1,11 @@
 /* Merged Pure-C TU: levels/nonnah (23 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_nonnah_site1_cutscene_done;
 extern s32 g_nonnah_site2_cutscene_done;
 extern s32 g_nonnah_site3_cutscene_done;
 extern s32 k_nonnah_nop_actor_name;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern void Script_SetFlags(void *, s8);
-extern s32 Script_GetFlag(s32);
-extern void Script_SetBonusBit(s32);
-extern f32 Script_GetTimer(s32);
-extern f32 Script_SetTimer(s32, f32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s16 Script_Random(s32);
-extern void Script_QueueBoxSong(const char *, s32);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern void Script_PlayJingle(s32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetObjectiveBit(s32, s32);
-extern void Script_PlayCutscene(const char *);
-extern void Script_SayDelayed(s32, f32);
 void Mission_Nonnah_OnShuttleUnderFire(void);
 void Mission_Nonnah_OnSite1Attacked(void);
 void Mission_Nonnah_OnSite2Attacked(void);
@@ -70,7 +52,6 @@ s32 Mission_Nonnah_Init(void) {
     return 0;
 }
 static const char s_musicrng[] = "MUSICRNG_LevelSettings";
-
 
 s32 Mission_Nonnah_Update(void) {
     if (Script_GetFlag(0x65) == 1 && Script_GetTimer(7) >= 6.0f) {

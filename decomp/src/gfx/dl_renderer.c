@@ -2,6 +2,10 @@
 #include "types.h"
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_sys.h"
 
 typedef enum DlPatchKind {
     DL_PATCH_VTX = 0,
@@ -417,52 +421,27 @@ extern f32 g_dl_aspect_ratio;
 
 extern DLChunk *coldtbl_reclaim_one(void);
 extern void coldtbl_age_pump(void);
-extern void * prof_draw(void *, u32, s16, u8, u8, u8);
 extern Gfx *debug_font_dl_flush(Gfx *);
-extern f32 vi_time_ratio_sample(void);
 extern void vi_mutex_acquire(void);
 extern void sync_release_pair_post_b(void);
 extern void vi_frame_timing_stats_get(u32 *, u32 *, u32 *);
-extern u64 osGetTime(void);
 extern void frame_record_table_scan(void);
 extern void present_head_barrier(void);
-extern void osYieldThread(void);
-extern u8 gsys_IsQuitRequested(void);
 extern void * vi_slot_claim_wait_value(u8);
 extern void vi_rsp_wait_yield(void);
 extern void vi_rdp_wait_yield(void);
 extern void vi_sealed_frame_arm(void);
 extern u8 vi_next_field_get(void);
-extern void prof_start(void);
-extern s32 prof_end(void);
-extern void osDpGetCounters(u32 *);
-extern void osDpSetStatus(u32);
-extern s32 osSendMesg(void *, void *, s32);
-extern void osWritebackDCacheAll(void);
-extern f32 vec3_length(f32 *);
-extern f32 __cosf(f32);
 extern Gfx *rsp_othermode_cond_write(Gfx *, s32, s32);
 extern Gfx *rsp_othermode_state_write(Gfx *, s32, s32);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern f32 hal_VecCross2D(Vec3f *, Vec3f *);
-extern f32 __sinf(f32);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void rsp_matrix_pack(void *, void *);
-extern void guPerspective(FixedMtx *, u16 *, f32, f32, f32, f32, f32);
-extern void guScale(FixedMtx *, f32, f32, f32);
-extern void guMtxCatL(FixedMtx *, FixedMtx *, FixedMtx *);
-extern void *heap_alloc(s32, s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern void coldtbl_init(u16, u16);
 extern u16 hal_MaterialCreateAuto(void *, void *, u8);
 extern s32 coldtbl_node_pool_init(void);
 extern void fb_display_mode_reinit_cycle(void);
 extern s32 coldtbl_cache_reset(void);
 extern void debug_font_init(s32);
-extern void heap_free(void *);
 extern void vi_mode_blank_and_retrace_wait(void);
 extern void hal_TexFreeAll(void);
-extern void heap_tertiary_region_ptr_zero(void);
 extern void vi_sealed_frame_wait(void);
 extern void free_list_pair_push(void);
 
@@ -470,7 +449,6 @@ extern F5_PTR_CELL(Gfx) g_dl_fb_patch_cmd_ptrs[];
 extern F5_PTR_CELL(Gfx) dl_write_cursor_ptr;
 extern F5_PTR_CELL(Gfx) dl_segment_addr_stack[];
 extern Gfx *dl_instance_material_state_emit(Gfx *, u16, s32);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
 
 typedef union {
     struct {
@@ -542,13 +520,7 @@ extern ViFrameRecTbl vi_frame_record_table;
 extern ViLatchCfg vi_latch_cfg_entries;
 
 extern void dc0_lock_round(void);
-extern void hal_MtxInverse(void *, void *);
-extern void hal_MtxRotateVector(void *, void *, void *);
-extern void hal_MtxTransformPoint(void *, void *, void *);
-extern void hal_ShadePolyVertsAsm(void *, u16 *, void *, void *, u32, void *, void *, void *);
-extern f32 hal_VecNormalize(void *);
 extern void mix_tweak_word_pair_zero(void);
-extern s32 osRecvMesg(void *, void *, s32);
 extern u16 tex_rec_get_height(u16);
 extern u16 tex_rec_get_width(u16);
 extern void vi_mode_record_setup(s16, s16, u16, u16, s16, s32, s32, s32, s32, s32, s32, s32, s32, void *, u8, s32);

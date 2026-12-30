@@ -2,6 +2,15 @@
 #include "types.h"
 #include "rs_enums.h"
 #include "rs_types.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
+#include "rs_libc.h"
+
+extern s32 g_HeightCache;
 
 typedef enum RoamBoxSide {
     BOXSIDE_X0    = 1,
@@ -313,33 +322,24 @@ typedef struct {
     u8 padF;
 } DeferredCall;
 
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
 extern F5_PTR_CELL(Camera) g_ViewCamera;
-extern u16 g_ObjListSolid;
 extern AiPathEventMsg g_AiPathEventMsg;
 extern Anim24 g_AnimHandles[16];
 extern DeferredCall g_DeferredCalls[48];
-extern s32 g_HeightCache;
 
 extern s32 Ai_GetChoice(void *, s32, void *);
 extern s32 Ai_GetRandomChoice(void *, void *);
-extern float fabsf(float);
 extern s32 Rand_Next(void);
 extern void quat_slerp_step(Quat *, Quat *, f32, Quat *);
 extern f32 float_fmod_wrap(f32, f32);
 extern f32 math_acos_via_asin_complement(f32);
-extern f32 __cosf(f32);
 extern s32 ai_set_weapon_rate_scale(void *, f32);
 extern f32 math_scalar_util(f32);
 extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
 extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
 extern void hal_MtxSetRotZ(Mat3x4 *, f32);
-extern f32 __sinf(f32);
 extern void Camera_SplineLookAtEx(AiPath *, Vec3 *, Vec3 *, Vec3 *, f32, f32, f32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern f32 World_GetHeightEx(f32, f32, void *, WorldHit *);
 extern void mem_fill_byte_fast(void *, s32, s32);
 extern f32 AiMove_AvoidTerrain(Vec3 *, Vec3 *, u16, u16 *, f32, f32, f32 *, Vec3 *, u8, u8 *);
 extern void pose_orthonormalize_clamp(ObjFrame *);
@@ -347,15 +347,9 @@ extern ObjFrame *Player_GetFrame(s32);
 extern ObjFrame *Player_GetFrame2(s32);
 extern u16 Player_GetObjId(s32);
 extern f32 math_scalar_util_1(f32, f32);
-extern u16 Weapon_FindTargetNear(void *, u16, f32, u16, u16, void *);
 extern void * name_table_entry_walk(void *, const void *);
 extern s32 string_compare_strlen_bound(const char *, const char *);
-extern void *asset_load_file(const char *);
-extern void asys_Relocate(void *);
-extern s32 asys_Init(void);
-extern void heap_free(void *);
 
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
@@ -365,12 +359,7 @@ extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern void *Actor_Find(const void *);
 extern u8 Ai_ReturnFalse(void *, s32);
 extern void Camera_SplineLookAt(void *, void *, void *, void *, f32);
-extern void *Obj_Get(u16);
-extern void *Obj_GetFrame(u16);
-extern s32 actor_send_msg(u16, u32, void *);
-extern f64 fabs(f64);
 extern void hal_MtxInverse(void *, void *);
-extern void hal_MtxRotateVector(void *, void *, Vec3 *);
 extern f32 hal_VecNormalize(Vec3 *);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void quat_from_cardinal_axis_angle(void *, s32, f32);

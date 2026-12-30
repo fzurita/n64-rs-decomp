@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_ai.h"
+#include "rs_fx.h"
+#include "rs_math_api.h"
+#include "rs_actor_mgr.h"
 
 enum {
     ACTORTYPE_RESERVED = 0x45
@@ -108,24 +115,12 @@ extern u8 g_ExpansionPakPresent;
 extern u8 g_ScriptFlags[];
 extern s32 g_GameCounters[];
 
-extern void mem_fill_byte_fast(void *, s32, u32);
-extern s32 sprintf(char *, const char *, ...);
-extern u16 TexAnim_Load(const char *, const char *);
-extern void TexAnim_Play(u16, f32, u16);
-extern void hob_model_load(void *, void *, u16, u32);
-extern u8 Model_Exists(const char *);
-extern s32 level_config_get_flag(s32);
-extern void Shadow_LoadMaterial(s32);
 extern void Shield_LoadPalette(void);
-extern void *AnimSystem_Load(const char *);
-extern u16 actor_create(void *, WorldActorDef *, s32, s32);
-extern s32 actor_send_msg(u16, u32, void *);
 extern s32 Destroyable_Handler(void *, u16, void *);
 extern s32 Shield_Handler(void *, u16, void *);
 extern s32 actor_comm_tower_handler(void *, u16, void *);
 extern s32 PowerGen_Handler(void *, u16, void *);
 extern s32 NonDestructible_Handler(void *, u16, void *);
-extern u16 Obj_CreateAlt(void *, void *, s32, s32);
 
 s32 Actor_LoadModels(void) {
     char path[0x28];

@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/moseisley (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_moseisley_intro_started;
 extern s32 g_moseisley_intro_cue_said;
@@ -8,25 +9,6 @@ extern s32 g_moseisley_probe_alert_said;
 extern s32 g_moseisley_wave_alert_said;
 extern s32 g_moseisley_bombers_cutscene_done;
 extern s32 g_moseisley_dialogue_cooldown;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern s32 Script_DamageActor(const char *, s32);
-extern s32 Script_GetFlag(s32);
-extern void Script_SetBonusBit(s32);
-extern f32 Script_GetTimer(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern void Script_PlayCutscene(const char *);
-extern f32 Script_DistanceToActor(const char *);
-extern s32 Script_GetActorHealth(const char *);
-extern void Script_PlayJingle(s32);
-extern s32 Script_SetCounter(s32, s32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetObjectiveBit(s32, s32);
-extern f32 Script_SetTimer(s32, f32);
-extern void Script_SayDelayed(s32, f32);
 void Mission_MosEisley_OnProbesClearedCue(void);
 void Mission_MosEisley_OnAllTargetsCleared(void);
 

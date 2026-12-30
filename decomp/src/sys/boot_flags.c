@@ -1,15 +1,14 @@
 /* Merged Pure-C TU: sys/boot_flags (5 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
 extern u8 g_disk_complete_state;
 extern u32 g_boot_elapsed_prev_count;
-extern u64 g_boot_os_clock_rate;
 extern u8 disk_complete_flag;
 extern u8 osResetType_low_byte;
 extern s32 osResetType;
-extern s32 osTvType;
 
-extern u64 osGetTime(void);
 float vi_time_ratio_sample(void);
 u8 get_disk_complete_flag(void);
 u8 get_os_reset_type_low_byte(void);

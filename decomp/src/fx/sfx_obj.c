@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: fx/sfx_obj (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_world.h"
+#include "rs_libc.h"
+
+extern s16 Rand_Next(void);
 
 typedef struct {
     f32 x, y, z, w;
@@ -36,12 +42,6 @@ typedef struct {
 extern s32 g_HeightCache;
 extern u16 g_ObjListMisc[1];
 
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(Vec3f *, Vec3f *);
 extern u16 actor_list_add(u16, void *);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void actor_destroy(u16);
@@ -49,19 +49,9 @@ extern void List_Free(u16);
 extern GameObj *Obj_Get(u16);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
-extern ModelNode *hob_inst_find_node_by_name(void *, char *, void *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
-extern void basis_orthonormalize(ObjFrame *);
-extern f32 World_GetHeight(f32, f32, void *, WorldHit *);
 extern void Sfx_Init(void);
 extern void quad_particle_palettes_init(void);
-extern s16 Rand_Next(void);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
 extern F5_RET_ABI(u16, s32) actor_create(void *, void *, s32, s32);
-
-extern void hal_MtxMul(void *, void *, void *);
-extern void c_memcpy(void *, void *, u32);
 
 static inline void get_world_mtx(ModelNode *node, Mat3x4 *out) {
     Mat3x4 tmpMtx[2];

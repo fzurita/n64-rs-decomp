@@ -3,6 +3,8 @@
 #include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
 
 enum {
     DLIGHT_MSG_SET = 0x1000
@@ -85,18 +87,12 @@ typedef struct {
 typedef Color4 TileColorRow[25];
 
 extern F5_PTR_CELL(u16) cnorm_free;
-extern u16 g_CnormFreeCount;
 extern F5_PTR_CELL(Vec3f) cnorm_pool;
-extern u16 g_MapNodeFree;
 extern F5_PTR_CELL(TileColorRow) g_DynColorBuf;
-extern s32 g_DynColorFree;
 extern u16 g_ObjListLights;
 extern F5_PTR_CELL(CachedTile) cached_tiles_pool;
-extern WorldMap world_hmap;
 extern F5_PTR_CELL(MapNode) map_nodes_pool;
 
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
 extern Color4 *Water_TileLevel(CachedTile *);
 
 s32 TileNorm_Reclaim(void) {

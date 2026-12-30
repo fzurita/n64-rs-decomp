@@ -1,7 +1,7 @@
 #include "types.h"
 #include "rs_types.h"
+#include "rs_math_api.h"
 
-extern void hal_MtxIdentity(void *);
 extern u8 g_PauseActive;
 extern PlayerEntry g_Players[1];
 extern u8 g_PlayerDying;

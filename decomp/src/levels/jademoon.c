@@ -1,26 +1,12 @@
 /* Merged Pure-C TU: levels/jademoon (15 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_jademoon_mission_failed;
 extern s32 g_jademoon_mission_won;
 extern s32 k_jademoon_cut_camera1;
 extern s32 k_jademoon_music_box_defaults;
 
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern void Script_PlayCutscene(void *);
-extern void Script_QueueBoxSong(void *, s32);
-extern void Script_PlayJingle(s32);
-extern void Script_Say(s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetByte7041de(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s32 Script_SetByte7041c0(s32, u8);
-extern void Script_SetBonusBit(s32);
-extern void Script_SayDelayed(s32, f32);
-extern s32 Script_GetFlag(s32);
 void Mission_JadeMoon_Flag32_Bonus2_CutsceneCamera1_Etc(void);
 void Mission_JadeMoon_OnStructure1Lost(void);
 void Mission_JadeMoon_OnStructure2Lost(void);

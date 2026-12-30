@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: musyx/stream_core (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
+#include "rs_globals.h"
 
 typedef u8 (*HW_STRM_CB_RS)(s16 *, u32, s16 *, u32, u32);
 typedef struct SAMPLE_INFO_RS {
@@ -14,13 +15,7 @@ typedef struct SAMPLE_INFO_RS {
     u8 pad[7];
 } SAMPLE_INFO_RS;
 
-extern u8 msx_synthInfo_voiceNum;
 extern HW_STREAM_VOICE_N64 msx_strm_voices[32];
-extern u8 g_musyx_snd_active;
-extern s32 mix_tscale_den_raw;
-extern s32 mix_tscale_den_w;
-extern u8 cast_walk_enable_latch;
-extern u8 sndActive;
 
 extern u32 hwGetPos(s32);
 extern void hwFlushStream(s16 *, u32);

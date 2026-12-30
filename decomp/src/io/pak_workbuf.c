@@ -1,5 +1,7 @@
 /* Merged Pure-C TU: io/pak_workbuf (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
 
 typedef enum PakPfsErr {
     PAK_PFS_OK               = 0,
@@ -90,24 +92,10 @@ typedef s32 (*PakEventCb)(s32);
 extern F5_FPTR_CELL(PakEventCb) engine_event_cb_pp;
 extern F5_PTR_CELL(SaveBuf) g_pak_io_workbuf_ptr;
 
-extern s32 osContStartQuery(void *);
-extern void osContGetQuery(OSContStatus *);
-extern s32 osPfsInitPak(void *, OSPfs *, s32);
-extern s32 osPfsRepairId(OSPfs *);
-extern s32 osRecvMesg(void *, void *, s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern u32 adler32(u32, void *, u32);
-extern s32 osPfsReadWriteFile(OSPfs *, s32, u8, s32, s32, void *);
-extern s32 osPfsAllocateFile(OSPfs *, u16, u32, u8 *, u8 *, s32, s32 *);
-extern s32 osPfsDeleteFile(OSPfs *, u16, u32, u8 *, u8 *);
 extern void *memcpy(void *, void *, s32);
-extern s32 osPfsFindFile(OSPfs *, u16, u32, u8 *, u8 *, s32 *);
 extern void *heap_alloc(s32, s32);
 extern void event_gate_idle_stop_thread(void);
 extern void event_gate_reset_start_thread(void);
-extern s32 osEepromProbe(void *);
-extern s32 osEepromLongRead(void *, u8, void *, s32);
-extern s32 osEepromLongWrite(void *, u8, void *, s32);
 extern s32 bcmp(void *, void *, s32);
 extern void heap_free(void *);
 

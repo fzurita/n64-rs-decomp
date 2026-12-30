@@ -2,6 +2,12 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
 
 typedef enum TechItemKind {
     TECH_ADV_BLASTERS     = 0,
@@ -50,32 +56,12 @@ typedef struct {
     u8 collected;
 } TechVars;
 
-extern f32 float_fmod_wrap(f32, f32);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
 extern void Map_AllocNode(TechActor *, Vec3f *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
-extern ModelInst *hob_inst_create(char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(ModelNodeInfo) *);
-extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
-extern void pose_set_euler(ObjFrame *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern ObjFrame *Player_GetFrame(s32);
-extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
 extern char k_techitem_model_name[];
 extern char k_techitem_node_rot_a[];
-extern GameInfo g_GameInfo;
-extern MissionStats g_MissionStats;
-extern u16 g_ObjListIds[];
 
 s32 actor_powerup_handler(GameObj *obj, u16 msg, void *msg_data) {
     TechVars *item = F5_PTR_GET(obj->data, TechVars);

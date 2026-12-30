@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/gerrardv (21 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_gerrardv_yachts_escaped;
 extern s32 g_gerrardv_kasan_cue_said;
@@ -17,21 +18,6 @@ extern s32 k_gerrardv_actor_y_wing_tres;
 extern s32 k_gerrardv_actor_cut_tie_int1;
 extern s32 k_gerrardv_actor_cut_tie_int2;
 
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern s32 Script_GetFlag(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s32 Script_SetFlag(s32, u8);
-extern void Script_PlayCutscene(void *);
-extern void Script_PlayJingle(s32);
-extern s32 Script_ActorFollowPathB(void *, void *);
-extern s32 Script_DamageActor(void *, s32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_Say(s32);
-extern void Script_SayDelayed(s32, f32);
 void Mission_GerrardV_OnPatrolAlert(void);
 void Mission_GerrardV_OnYacht1Lost(void);
 void Mission_GerrardV_OnYacht2Lost(void);

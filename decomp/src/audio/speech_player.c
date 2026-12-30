@@ -1,4 +1,6 @@
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_io.h"
 
 enum SpeechSlotState {
     SPEECH_STATE_IDLE     = 0,
@@ -50,25 +52,11 @@ extern F5_PTR_CELL(u32) g_speechBankEntries;
 extern u32 g_speechTickEnd;
 extern u32 g_speechBankRomBase;
 
-extern void *heap_alloc(u32, u32);
-extern void heap_free(void *);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern void drive_dma_slot_request_then_remainder_pump(u32, void *, u32);
-extern s32 drive_handle_position_compute_forward_thunk(s32);
-extern void hal_AddHook(void *);
-extern void hal_RemoveHook(void *);
-extern void osCreateMesgQueue(void *, void *, s32);
-extern u64 osGetTime(void);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
 extern s32 sndStreamAlloc(u8, void *, u32, u32, u8, u8, u8, u8, void *, u32);
 extern u32 sndStreamAllocLength(u32);
-extern void sndStreamFree(s32);
 extern void sndStreamMixParameter(s32, u8, u8, u8, u8);
 extern void audio_stream_decode_pump(SpeechSlot *);
 extern void audio_stream_slot_init(SpeechSlot *, u32, s16 *, u32, void *);
-extern void gsm_start_playback(SpeechSlot *);
-extern void gsm_finish(SpeechSlot *);
 extern s32 consume_stream_counter_clamped_by_remaining(void *, u32);
 
 u8 speech_player_stream_callback(s16 *buf1, u32 len1, s16 *buf2, u32 len2, u32 slot);

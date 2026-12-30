@@ -3,6 +3,17 @@
 #include "types.h"
 #include "rs_enums.h"
 #include "rs_types.h"
+#include "rs_io.h"
+#include "rs_world.h"
+#include "rs_globals.h"
+#include "rs_ai.h"
+#include "rs_objects.h"
+#include "rs_libc.h"
+
+extern s32 g_HeightCache;
+
+extern s32 particle_colors;
+extern s32 g_ParticleSprites;
 
 typedef enum TrainType {
     TRAIN_ENGINE       = 0,
@@ -268,29 +279,13 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 
-extern s32 g_Difficulty;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
 extern Vec3 g_train_forward;
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern s32 g_HeightCache;
-extern s32 particle_colors;
-extern s32 g_ParticleSprites;
-extern u8 g_InFrontend;
-extern f32 g_MissionTime;
-extern u16 g_ObjListIds[];
 extern s32 g_train_lod_dist;
 extern TrainShadowInfo g_TrainShadow[];
 
-extern s32 Ai_InitHealth(AiRec *, void *, TrainActor *);
-extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern void ai_weapon_slot_init(void *, f32, f32, f32, f32, void *, f32, f32, f32);
-extern s16 ai_get_target_id(void *);
 extern void TexAnim_Play(u16, f32, u16);
 extern void TexAnim_SetSpeed(u16, f32);
-extern u8 ai_is_target_in_alt_cone(AiRec *);
-extern void ai_weapon_burst_update(void *, void *, f32, f32);
-extern void ai_update_weapon(void *, f32, f32, s32);
 extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
 extern f32 math_acos_via_asin_complement(f32);
 extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
@@ -303,22 +298,12 @@ extern void quat_to_matrix_convert_b(void *, void *);
 extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern void basis_orthonormalize(TrainVars *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
 extern void particle_emitter_cfg_init(void *, void *, s32);
 extern u16 particle_emitter_create(void *);
 extern void Particle_AttachEmitter(u16, u16, void *, f32);
-extern void heap_free(void *);
 extern s32 Rand_Next(void);
-extern void c_memcpy(void *, void *, s32);
 extern void rot_matrix_angle_fill(void *, f32);
 extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern f32 __sinf(f32);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern GameObj *Obj_Get(u16);
-extern void *Actor_Find(const u8 *);
-extern s32 level_obj_in_despawn_range(TrainVars *);
 extern s16 TexAnim_Load(const char *, const char *);
 extern ModelInst *hob_inst_create(const char *);
 extern void hob_inst_destroy(ModelInst *);
@@ -327,11 +312,9 @@ extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, F5_PTR_C
 extern void pose_set_euler(TrainVars *, f32, f32, f32);
 extern void ion_spark_spawn(Vec3 *, f32);
 extern void explosion_spawn_tiny(Vec3 *, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern void Speech_Queue(s32, u8, f32, s16);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, TrainVars *, Shadow *);
-extern u16 Player_GetObjId(s32);
 extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3 *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
@@ -342,26 +325,7 @@ extern void weapon_hit_fx_spawn(void *);
 extern void spark_arc_actor_spawn(void *, u16, f32, u8);
 extern void fx_predict_position(void *, void *, void *, f32);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 L3d_CheckZone(void *, f32, void *);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_ai_despawn_if_flagged(AiRec *);
 extern void Speech_Stub(s32);
-extern s32 Ai_ForwardHit(void *, void *);
-extern s32 ai_acquire_target(void *, s32, s32, f32);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern s32 ai_sub_hp(AiRec *, s32);
-extern F5_RET_ABI(s16, s32) ai_get_faction(AiRec *);
-extern void ai_clear_target(AiRec *);
-extern void actor_entry_mark_dead(GameObj *);
-extern void Ai_CountMode1(GameObj *);
-extern s32 ai_path_attach_ex(AiRec *, void *, f32, f32, f32, f32, f32);
-extern void AiMove_Update(AiRec *, f32);
-extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
-extern void ai_path_update_flags(AiRec *, s32, s32);
-extern void ai_path_set_speed(AiRec *, f32, f32, f32, u8);
-extern f64 fabs(f64);
-extern f32 fabsf(f32);
 s32 Train_AimGun_A(GameObj *obj, s32 barrelIdx);
 s32 Train_AimGun_B(GameObj *obj, s32 barrelIdx);
 s32 Train_AimGun_C(GameObj *obj);
@@ -369,30 +333,16 @@ s32 Train_AimGun_E(GameObj *obj);
 void Train_AimGunCallback0(GameObj *obj, s32 barrelIdx);
 void Train_AimGunCallback1(GameObj *obj, s32 barrelIdx);
 
-extern void Ai_SetMode(AiRec *, s32);
 extern TrainGunTable g_TrainGuns[];
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3 *, Vec3 *);
-extern u8 ai_has_valid_target(AiRec *);
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
 extern f32 vec3_length(Vec3 *);
 extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
 extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
 extern void sndAddEmitterEx(void *, TrainVars *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern u8 ai_is_target_in_cone(AiRec *);
-extern Vec3 *ai_get_target_pose(AiRec *, Mat3x4 *);
 extern TrainAimTable g_TrainAim[];
-extern s32 ai_get_hp(AiRec *);
 extern f32 g_TrainSpeechTimeA;
 extern f32 g_TrainSpeechTimeB;
 
-extern u8 Ai_TargetInCone(AiRec *, f32, f32);
-extern s32 actor_send_msg(u16, s32, void *);
-extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
-extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
-extern void ai_set_weapon_sub_delay(void *, f32, s32);
-extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
-extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
 extern s32 hob_inst_get_hardpoint(ModelInst *, const char *, s32, void *, void *, s32);
 extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
@@ -1222,7 +1172,6 @@ s32 Train_UpdateSlope(TrainVars *train, f32 dt) {
 }
 static const char s_r_tr_dst[] = "r_tr_dst";
 static const char s_tr_destro[] = "tr_destro";
-
 
 void Train_SpawnEffects(TrainVars *train) {
     ParticleEmitterParams em;

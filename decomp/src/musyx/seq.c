@@ -2,6 +2,8 @@
 #include "musyx_types.h"
 #include "types.h"
 #include "rs_constants.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
 typedef struct RS_PAGE_N64 {
   u16 macro;
@@ -139,16 +141,10 @@ typedef struct RS_TENTRY {
 } RS_TENTRY;
 
 extern u32 chan_claim_count_w;
-extern u8 synth_voices_block_table[64];
 extern u32 msx_seq_cur_id;
 extern u8 msx_seq_cur_vgroup_vol;
-extern s32 mix_tscale_den_w;
-extern u32 mix_tscale_num_w;
 extern u8 msx_seq_cur_idx;
-extern u8 cast_walk_enable_latch;
 extern NOTE_N64 msx_seq_note_pool[256];
-extern u8 sndActive;
-extern u8 g_musyx_snd_active;
 extern s32 msx_seq_instances_head;
 extern SEQ_INST_N64 msx_seq_instances[8];
 extern F5Ptr32 msx_seq_note_free;
@@ -163,7 +159,6 @@ extern s32 synthSendKeyOff(u32);
 extern s32 voiceKillSound(u32);
 extern void hwDisableIrq(void);
 extern void hwEnableIrq(void);
-extern u32 sndSeqPlayEx(u16 gid, u16 sid, void *arr, SND_PLAYPARA_N64 *pp, u8 studio);
 extern u8 synthIsFadeOutActive(u8);
 extern u32 sndFXCheck(u32);
 extern __inline__ void BuildTransTab_n64(u8 *tab, PAGE_N64 *page);

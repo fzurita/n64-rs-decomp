@@ -1,6 +1,10 @@
 /* Merged Pure-C TU: gfx/coldtbl_tex (46 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_globals.h"
 
 typedef enum HalTexFormat {
     HALTEX_CI4    = 0,
@@ -73,8 +77,6 @@ extern u16 inst_rec_count;
 extern u16 palette_entry_count_h;
 extern Gfx pair_table[];
 extern u8 tex_subdl_cmd_writer_table[];
-extern u8 dl_tex_blend_mode;
-extern u8 tex_state_id_edc;
 extern u8 g_dl_frame_parity;
 extern F5_PTR_CELL(F5Ptr32) g_dl_lane_tail_ptr_slots;
 extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_tails[2];
@@ -82,13 +84,9 @@ typedef struct { char s[16]; } MatName16;
 extern F5_PTR_CELL(MatName16) g_dl_mat_name_table;
 extern F5_PTR_CELL(MatProps) g_dl_mat_props_table;
 
-extern void *heap_alloc(s32, s32);
-extern u8 *coldtbl_SwizzleTexAsm(u8 *, u8 *, u32, u32, u32);
-extern void * record_name_field_copy(void *, void *, s32);
 extern void * memcpy(void *, void *, s32);
 s32 coldtbl_bucket_flush_all(u16 texId);
 
-extern HalCtx coldtbl_ptr;
 extern Gfx *dl_chunk_new(void);
 extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
 extern F5_PTR_CELL(u8) ci_palette_rewind_cur;
@@ -101,14 +99,11 @@ extern F5_PTR_CELL(TexCacheNode) inst_node_pool_pp;
 extern F5_PTR_CELL(TexCacheNode) inst_node_freelist_pp;
 extern F5_PTR_CELL(F5Ptr32) g_dl_lane_head_ptr_slots;
 extern F5_PTR_CELL(DLChunk) g_dl_parity_chunk_heads[2];
-extern u16 g_dl_mat_slot_capacity[1];
 #ifdef PC_PORT
 extern void pc_audit_note_oob_material(const char *site, u32 idx, u32 cap);
 #endif
 
 extern void free_list_pair_unlink(void *);
-extern void heap_free(void *);
-extern s32 string_compare_max_len_bound(const char *, const char *, s32);
 
 void coldtbl_init(u16 maxTexRecs, u16 maxPalettes) {
     s32 i;

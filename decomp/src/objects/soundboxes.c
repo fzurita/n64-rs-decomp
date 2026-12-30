@@ -2,6 +2,8 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_audio.h"
+#include "rs_globals.h"
 
 typedef struct {
     LevelActor hdr;
@@ -88,15 +90,11 @@ typedef struct {
     u16 actor;
 } ActorLink;
 
-extern u16 g_ObjListIds[];
 extern F5_PTR_CELL(LevelActors) g_TrigGrid;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
 extern u16 g_ObjListSoundBoxes;
 
 extern u16 actor_list_iter_begin(u16, ObjListIter *);
 extern ObjFrame *Obj_GetFrame(u16);
-extern u8 SongMgr_EnterBox(SoundBoxSongParams *);
 extern F5_RET_ABI(u16, s32) actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern s32 actor_send_msg(u16, u32, void *);

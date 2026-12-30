@@ -1,19 +1,7 @@
 /* Merged Pure-C TU: levels/bonus2 (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern void Script_PlayCutscene(void *);
-extern void Script_QueueBoxSong(void *, s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetFlag(s32);
-extern s32 Script_AddCounter(s32, s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern f32 Script_GetPlayerHeight(void);
-extern void Script_SayDelayed(s32, f32);
 void Mission_Bonus2_CutsceneCam01_Say8d_Say13d_Etc(void);
 void Mission_Bonus2_OnTrenchEntryCue(void);
 void Mission_Bonus2_OnVaderPursuitCue(void);

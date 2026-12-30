@@ -3,6 +3,14 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+
+extern s16 Rand_Next(void);
 
 enum DevTurretKind {
     DEVTURRET_TPT = 0,
@@ -287,64 +295,29 @@ extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
 extern void Ai_SetMode(AiRec *, s32);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u8 ai_check_line_of_fire_offset(void *, void *, f32, s32, f32 *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void *ai_get_target_pose(void *, void *);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void hal_MtxTransformPoint(void *, Vec3 *, Vec3 *);
-extern void hal_MtxInverse(void *, void *);
-extern void quat_rotate_vector(void *, Vec3 *, Vec3 *);
-extern f32 hal_VecNormalize(Vec3 *);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
-extern void drive_trig_pair_step(void *, Vec3 *, f32);
-extern u16 particle_emitter_create(void *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s16 Rand_Next(void);
 extern s16 ai_get_target_id(void *);
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern f32 hal_VecNormalizeTo(Vec3 *, Vec3 *);
-extern f32 three_component_dot_product(Vec3 *, Vec3 *);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
 extern void ai_clear_target(void *);
 extern void ai_predict_target_pos(DevTurretObj *, void *, f32, Vec3 *);
 extern void *Actor_Find(void *);
-extern u8 hob_hardpoint_iter_begin(void *, char *);
 extern GameObj *Obj_Get(u16);
 extern u16 actor_create(void *, void *, s32, u8);
-extern u8 hob_hardpoint_iter_next(char *);
-extern void c_memcpy(void *, void *, s32);
 extern s32 Devastator_TurretHandler(void *, u16, void *);
 extern s32 Devastator_ShieldGenActorHandler(void *, u16, void *);
 extern u16 Attach_CreateRelative(u16, void *);
-extern s32 sprintf(char *, const char *, ...);
 extern s32 Devastator_VortexHandler(void *, u16, void *);
 extern s32 Shield_FxHandler(void *, u16, void *);
-extern void quat_slerp_step(Quat *, Quat *, f32, Quat *);
-extern f32 __sinf(f32);
-extern s32 World_GetSurfaceType(f32, f32, void *);
-extern void spark_arc_spawn_between(u16, Vec4 *, Vec4 *, Vec4 *, f32);
 extern void actor_destroy(u16);
-extern ModelInst *hob_inst_create(char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void particle_emitter_add_force_field(u16, ParticleForce *);
-extern f64 fabs(f64);
 s32 Devastator_AimGun_A(GameObj *fireArg);
 s32 Devastator_AimGun_B(GameObj *fireArg);
 s32 Devastator_AimGun_C(GameObj *fireArg, s32 barrelIdx);
 s32 Devastator_AimGun_D(GameObj *fireArg, s32 barrelIdx);
 s32 Devastator_AimGun_E(GameObj *turretArg);
-
-extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-extern f32 vec3_length(Vec3 *);
-extern void basis_orthonormalize(DevVars *);
 
 void Devastator_OnAiReset_B(GameObj *turretArg) {
     DevTurretObj *obj = F5_PTR_GET(turretArg->data, DevTurretObj);

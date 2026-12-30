@@ -2,6 +2,9 @@
 #include "types.h"
 #include "f5_main_types.h"
 #include "f5_main_ext_types.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
 
 typedef struct {
     u16 duration;
@@ -40,7 +43,6 @@ extern volatile u8 pad_gate_open_flag;
 extern volatile s32 pad_press_record_author_msgq;
 extern volatile s32 g_pad_motor_seq_id_counter;
 extern s32 event_gate_msgq_buf_first;
-extern s32 g_pad_connected_bitmask;
 extern s32 g_pad_eeprom_probe_result;
 extern s32 event_gate_msgq;
 extern s32 event_gate_msgq_buf_second;
@@ -53,11 +55,8 @@ extern u8 g_pad_event_stop_requested;
 extern PadMotorRecord pad_record_entries[4];
 extern PadStatusEntry pad_type_entries[4];
 extern PadReplyRecord joybus_pad_reply_records[4];
-extern u8 pad_motor_ramp_tick_all_channels_msgq[0x18];
 
-extern f32 vi_time_ratio_sample(void);
 extern s32 ftoi_trunc(f32);
-extern s32 motor_rumble_start(PadMotorRecord *);
 extern s32 osMotorStart(PadRecord *);
 extern s32 osMotorInit(void *, void *, s32);
 extern s32 osMotorStop(void *);
@@ -70,7 +69,6 @@ extern s32 osRecvMesg(void *, void *, s32);
 extern s32 osSendMesg(void *, void *, s32);
 extern void osCreateThread(void *, s32, void (*)(void *), void *, void *, s32);
 extern void osStartThread(void *);
-extern s32 audio_callback_slot_claim(void *);
 void post_to_event_service_queue_if_active(void);
 void pad_motor_ramp_tick_all_channels(void);
 void pad_controllers_reset_all(void);

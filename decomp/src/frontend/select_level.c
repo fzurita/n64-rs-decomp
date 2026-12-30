@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: frontend/select_level (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_objects.h"
+#include "rs_io.h"
+
+extern s16 Rand_Next(void);
 
 enum BridgePopupState {
     BRIDGE_POPUP_IDLE    = 0,
@@ -162,7 +168,6 @@ extern u32 g_RenderFrameCount;
 extern s32 Model_InitSystem(u8);
 extern s32 dl_append_rect_arg_b_set(s32);
 extern s32 dl_append_rect_arg_a_set(s32);
-extern void * level_objects_load(void *);
 extern void * Actor_FindIn(void *, void *);
 extern void hob_model_init(void);
 extern void hob_model_load(void *, void *, u16, u32);
@@ -184,24 +189,17 @@ extern void * backdrop_jpeg_create(void *, s32, s16, s16, s32, s32);
 extern void * Backdrop_GetLayer(void *);
 extern void jpeg_stream_start(u8);
 extern u32 sndSeqPlay(u16, u16, void *, void *);
-extern s32 pad_records_pump(void);
 extern s32 ring_cursor_zeroer(void);
 extern s32 dl_frame_seal(void);
 extern s32 frame_post_seal_gc(void);
 extern u8 dl_segment_begin(void *);
 extern s32 dc0_retry_wait(void);
 extern void * LayerPool_BuildDrawList(void *);
-extern void pad_button_states_update(void);
 extern void FontFade_Update(void *, f32, f32);
 extern u8 Fade_Update(void *, void *, f32);
 extern f32 frame_timer_step_dt(void);
 extern s32 attract_state_word_set_a(s32);
-extern void hal_MtxInverse(void *, Mat3x4 *);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern f32 __sinf(f32);
 extern void Particle_UncacheModel(void *);
-extern f32 math_ease_in_out_quad(f32);
-extern u32 Input_GetMenuKeys(u8);
 extern void FontGlow_Start(void *, s32, u8);
 extern u8 FontFade_IsBusy(void *);
 extern u8 FontGlow_IsIdle(void *);
@@ -211,19 +209,10 @@ extern u8 Fade_IsActive(void);
 extern void Scroller_RequestStop(void *);
 extern void sndFXPitchbend(s32, s32);
 extern void sndSeqVolume(s32, s32, s32, s32);
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern void quat_to_matrix_convert_b(void *, Quat *);
 extern u32 Level_GetCraftMaskBasic(u8);
 extern s32 node_pending_pair_clear(void *);
-extern void heap_free(void *);
-extern void * name_table_entry_walk(void *, void *);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern u16 hal_MaterialCreateAuto(HalMaterial *, void *, s32);
 extern void tex_hdr_relocate(void *, void *);
-extern TexFile *asset_load_file(char *);
 extern u32 Level_GetCraftMask(u8);
 extern s32 strlen(const char *);
 extern u8 FontGlow_Update(void *, f32);
@@ -257,7 +246,6 @@ void Bridge_SetHighlight(u8 index, u8 slot, f32 alpha);
 void Bridge_UpdateSpeech(f32 dt);
 void Bridge_FadeMusic(void);
 
-extern void hal_MtxIdentity(void *);
 extern u8 FontFade_SetText(void *, void *);
 extern void FontGlow_StartErase(void *);
 extern FontLayer *Font_GetLayer(s32, u16);
@@ -266,14 +254,10 @@ extern void Font_SetLayerColour(s32, u16, void *);
 extern void *Font_SetText(s32, const void *, s32, s16, s16);
 extern void LayerPool_SetVisible(void *, void *, s8);
 extern void Model_SetDrawFlags(void *, void *, s32, s32);
-extern s16 Rand_Next(void);
-extern void rot_matrix_angle_neg_call(void *, f32);
 extern s32 sndFXKeyOff(s32);
 extern s32 sndFXStart(s32, s32, s32);
-extern s32 sprintf(char *, const char *, ...);
 extern char *string_table_get(s32);
 extern void ui_layer_list_insert_sorted(void *, void *, u8);
-extern void vec3_add_inplace(void *, f32, f32, f32);
 
 void Bridge_Init(u8 player, u32 level_mask, u32 unlock_mask) {
     char buf[40];

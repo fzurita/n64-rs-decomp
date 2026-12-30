@@ -2,6 +2,8 @@
 #include "rs_constants.h"
 #include "musyx_types.h"
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
 typedef struct S3dEmitter {
     /* 0x00 */ F5_PTR_CELL(struct S3dEmitter) next;
@@ -59,7 +61,6 @@ typedef struct S3dStackVec {
 } S3dStackVec;
 
 extern F5_PTR_CELL(S3dListener) s3dListenerRoot;
-extern u8 sndActive;
 extern S3dEmitter tmp_em;
 extern S3dStartGroup startGroup[32];
 extern u8 startGroupNum;
@@ -68,19 +69,15 @@ extern u8 startListNumnum;
 extern S3dRunList runList[32];
 extern u8 runListNum;
 extern F5_PTR_CELL(S3dEmitter) s3dEmitterRoot;
-extern u8 g_musyx_snd_active;
 extern s32 s3dListenerRoot_raw;
 extern s32 s3dEmitterRoot_raw;
 
-extern float sqrtf(float);
 extern void salApplyMatrix(SND_FMATRIX *mat, SND_FVECTOR *in, SND_FVECTOR *out);
-extern void vec3_normalize(SND_FVECTOR *v);
 extern s32 synthFXVolume(u32, u8);
 extern s32 synthFXPanning(u32, u8);
 extern s32 synthFXSurroundPanning(u32, u8);
 extern s32 synthFXDoppler(u32, u16);
 extern void salInvertMatrix(SND_FMATRIX *out, SND_FMATRIX *in);
-extern void vec3_cross(SND_FVECTOR *out, SND_FVECTOR *a, SND_FVECTOR *b);
 extern void hwDisableIrq(void);
 extern void hwEnableIrq(void);
 extern SND_VOICEID sndFXStartEx(SND_FXID fxid, u8 vol, u8 pan, u8 studio);

@@ -2,6 +2,16 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_sys.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+
+extern s32 g_GameProgressFlags;
+extern s32 g_LoopFlags;
 
 typedef struct {
     s32 player;
@@ -17,56 +27,24 @@ typedef struct {
     f32 pitch[2];
 } FalconVars;
 
-extern s32 g_GameProgressFlags;
 extern F5_PTR_CELL(char) g_falcon_gun_locator_names[];
 extern s32 g_falcon_laser_params;
-extern GameInfo g_GameInfo;
 extern s32 g_falcon_trail_params;
-extern s32 g_LoopFlags;
-extern PlayerEntry g_Players[];
-extern PlayerView g_Viewports[];
-extern u16 g_ObjListIds[];
-extern PadState g_PadStates[];
-extern u16 g_CtrlBindings[][18];
-extern f32 g_CtrlHeldTime[][16];
 
 extern void Craft_InitSpeed(void *);
-extern s32 Ctrl_ButtonBitIndex(u16);
 extern void Craft_Fly(CraftVars *, f32);
 extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
 extern u8 craft_contrail_get_prev_trigger(s32);
 extern f32 craft_contrail_get_timer(s32);
 extern void craft_contrail_set_trigger(s32, s32, f32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, s32, f32, f32);
 extern s32 sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 Craft_SayOnce(s32, u16);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, char *, F5_PTR_CELL(ModelNodeInfo) *);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
-extern f32 hal_VecNormalize(Vec3f *);
 extern u16 weapon_find_autoaim_target(void *, Vec3f *, u16, f32, f32, f32, u8);
 extern u8 hud_target_update(u8, f32, void *, void *, u8, void *, u16);
 extern void hud_target_fire(u8, u16, void *, void *, s32, s32, u16);
 extern void craft_contrail_update(u8, f32);
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
-extern u16 actor_create(void *, void *, s32, s32);
 extern s32 Glow_Handler(void *, u16, void *);
-extern void *hob_inst_create(void *);
-extern void hob_inst_destroy(void *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void hob_inst_release_slot(void *);
 extern void *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern void Craft_PlaceAtStart(CraftVars *, void *);
@@ -81,7 +59,6 @@ extern void hud_target_entry_reset(void);
 extern void Trails_Create(CraftVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);
-extern f64 fabs(f64);
 void Falcon_FindNodes(CraftVars *cv, FalconVars *fv);
 
 void Falcon_Init(FalconVars *vars, s32 player, s16 status_flags) {

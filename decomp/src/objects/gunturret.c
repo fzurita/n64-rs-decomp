@@ -2,6 +2,15 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum TurretKind {
     TURRET_GUN       = 0,
@@ -119,47 +128,19 @@ typedef struct {
     u8 turnSoundOn;
 } TurretVars;
 
-extern s32 g_Difficulty;
 extern s32 g_gunturret_shot_spread;
 extern Vec3f g_gunturret_forward;
 extern f32 g_TurretMuzzleY[];
 extern PitchLimits g_turret_pitch_limits[];
-extern u16 g_ObjListIds[];
-extern u8 g_ScriptBytes[];
-extern s32 g_CurrentLevelId;
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void Ai_SetMode(void *, s32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void Shockwave_SpawnType(Mat3x4 *, s32);
 extern void * ai_get_target_pose(void *, void *);
 extern s32 ai_get_target_id(void *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 vec3_length(Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, TurretVars *, f32);
-extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
 extern void ai_predict_target_pos(TurretVars *, Vec3f *, f32, Vec3f *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
-extern void pose_set_euler(void *, f32, f32, f32);
-extern void hal_MtxIdentity(void *);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern s32 level_obj_in_despawn_range(Vec3f *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);
@@ -173,35 +154,9 @@ extern void Ai_CountMode1(GameObj *);
 extern void ai_clear_target(void *);
 extern void actor_entry_mark_dead(GameObj *);
 extern s32 Ai_ForwardHit(void *, void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 sndEmitterVoiceID(void *);
-extern void sndFXPitchbend(s32, u16);
-extern s16 Rand_Next(void);
-extern void explosion_spawn(Vec3f *);
-extern void ion_spark_spawn(Vec3f *, f32);
-extern void Shockwave_Spawn(Vec3f *);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void weapon_hit_fx_spawn(void *);
-extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f64 fabs(f64);
-extern s32 _sndRemoveEmitter(void *);
 extern void ai_apply_aim_spread(void *, void *, u8);
 extern u8 ai_check_line_of_fire(void *, void *, void *, f32 *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 hob_inst_get_hardpoint(void *, const void *, s32, void *, void *, s32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void sincos_rotate_buffer_apply(void *, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void vec3_add_inplace(void *, f32, f32, f32);
 s32 Turret_AimGun_A(GameObj *wrap);
 s32 Turret_AimGun_C(GameObj *obj);
 s32 Turret_AimGun_D(GameObj *obj);

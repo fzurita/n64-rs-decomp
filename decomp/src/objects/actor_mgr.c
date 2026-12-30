@@ -2,6 +2,11 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
 
 typedef enum AttachMode {
     ATTACH_RELATIVE  = 0,
@@ -68,7 +73,6 @@ typedef struct {
 } AttachVars;
 
 extern u16 g_nodeFreeHead;
-extern s32 next_free_obj;
 extern u16 g_ObjListAttached[];
 extern F5_PTR_CELL(PoolNode) nodes_pool;
 extern F5_PTR_CELL(void) obj_pool;
@@ -76,15 +80,6 @@ extern F5_PTR_CELL(F5Ptr32) free_obj;
 extern F5_PTR_CELL(Slab) g_objMemPagesSmall;
 extern F5_PTR_CELL(Slab) g_objMemPagesLarge;
 
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, void *, void *, void *, s32);
-extern void c_memcpy(void *, void *, s32);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
 void actor_destroy(u16 nodeId);
 void actor_evict_oldest_unlocked(void);
 

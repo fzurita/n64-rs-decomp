@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_libc.h"
+#include "rs_io.h"
+#include "rs_frontend.h"
 
 typedef enum ScrollerState {
     SCROLLER_INIT_LOGO   = 0,
@@ -81,7 +88,6 @@ typedef struct ReverbCfg {
 
 extern u8 g_ScrollerFlyByCraftCount[];
 extern s32 g_ScrollerSong;
-extern s32 g_GameThreadId;
 extern u8 g_ScrollerTextIds[];
 extern ReverbCfg g_ScrollerReverb;
 extern u8 g_ScrollerListener[];
@@ -94,7 +100,6 @@ extern s32 k_str_scroller_model_xwing;
 extern s32 k_str_scroller_pkg_vwing;
 extern s32 k_str_scroller_pkg_awing;
 extern s32 k_str_scroller_pkg_xwing;
-extern u8 g_SelectedCraft;
 extern F5_PTR_CELL(void) g_ScrollerBufB;
 extern F5_PTR_CELL(void) g_ScrollerBufC;
 extern F5_PTR_CELL(void) g_ScrollerLevel;
@@ -107,16 +112,8 @@ extern Mat3x4 g_ScrollerMatrix;
 extern u8 g_ScrollerViewMatrix[];
 extern u8 g_ScrollerTextColour[4];
 
-extern void hal_MtxInverse(void *, void *);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void heap_free(void *);
 extern void hob_inst_destroy(void *);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void vec3_add_inplace(void *, f32, f32, f32);
 
-extern s32 pad_records_pump(void);
 extern s32 ring_cursor_zeroer(void);
 extern s32 dl_frame_seal(void);
 extern void present_barrier_and_frame_record_drain(void);
@@ -126,10 +123,6 @@ extern s32 dc0_retry_wait(void);
 extern s32 frame_counter_reset(void);
 extern s32 dl_color_store_and_coldtbl_gradient_set(s8, s8, s8, f32, f32);
 extern s32 Model_InitSystem(u8);
-extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
-extern s32 sprintf(char *, char *, ...);
-extern void Glow_Draw(void *, Vec3 *, f32);
-extern u16 Glow_LoadTexture(void *);
 extern void TexAnim_Init(s32);
 extern void hob_model_init(void);
 extern void hob_model_load(char *, void *, s32, s32);
@@ -137,38 +130,18 @@ extern s32 Model_Draw(void *, void *, void *, f32);
 extern void ui_layer_list_insert_sorted(void *, void *, s32);
 extern void *LayerPool_BuildDrawList(void *);
 extern void LayerPool_SetVisible(void *, void *, s32);
-extern void Camera_SplineLookAtEx(Vec3 *, Vec3 *, Vec3 *, Vec3 *, f32, f32, f32);
-extern f32 math_ease_in_out_quad(f32);
-extern void save_unlock_flag_set(u8);
-extern u8 save_unlock_flag_get(u8);
-extern void pad_button_states_update(void);
-extern u32 Input_GetMenuKeys(u8);
 extern void sndSeqVolume(s32, s32, s32, s32);
 extern void sndVolume(s32, s32, s32);
 extern void sndSilence(void);
 extern u8 sndIsIdle(void);
 extern s32 sndFXStart(s32, s32, s32);
-extern void * backdrop_jpeg_create(void *, s32, s16, s16, s32, s32);
-extern void Backdrop_Release(void *);
-extern void Backdrop_SetPosition(void *, s16, s16);
-extern void *Backdrop_GetLayer(void *);
-extern void Fade_Begin(void *, HalView *, f32);
-extern u8 Fade_Update(void *, HalView *, f32);
-extern u8 Fade_IsActive(void);
-extern void Fade_End(void *, HalView *);
-extern f32 frame_timer_step_dt(void);
 extern s32 dl_color_bytes_store(s32, s32, s32);
 extern s32 tex_alt_state_flag_set(s32);
 extern u32 hal_SetDefaultRenderMode(s32);
-extern void *level_objects_load(void *);
 extern void *LayerPool_Create(s32);
 extern void Font_Load(void *, u16, u16, u16);
 extern void *memcpy(void *, const void *, u32);
-extern void c_memcpy(void *, void *, u32);
-extern void *heap_alloc(u32, s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern s32 node_pending_pair_clear(void *);
-extern void hal_MtxIdentity(void *);
 extern u32 strlen(u8 *);
 extern u8 *string_table_get(u8);
 extern u16 Font_GetSolidMaterial(s32, u8);
@@ -186,13 +159,9 @@ extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern void sndUpdateListener(void *, Vec3 *, Vec3 *, Vec3 *, Vec3 *, s32);
 extern Actor *Actor_FindIn(void *, char *);
 extern Actor *level_spline_find_by_name(void *, Vec3 *, char *);
-extern void *Glow_Create(ModelInst *);
 extern ModelInst *hob_inst_create(char *);
 extern void hob_mesh_scale_vertex_colors(void *, f32 *);
 extern void Model_SetDrawFlags(ModelInst *, void *, s32, s32);
-extern void Camera_SplineLookAt(Vec3 *, Vec3 *, Vec3 *, Vec3 *, f32);
-extern char *Hangar_ExtractModelName(char *);
-extern s32 string_compare_strlen_bound(void *, void *);
 extern void Font_Detach(u32);
 extern s32 desc_chunk_list_append(void *);
 extern void sndRemoveStudioInput(void);

@@ -2,6 +2,20 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_audio.h"
+#include "rs_objects.h"
+
+extern s16 Rand_Next(void);
+
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc;
 
 typedef enum TieKind {
     TIE_FIGHTER     = 0,
@@ -129,70 +143,19 @@ typedef struct {
     s8 farTicks;
 } TieVars;
 extern s32 kTieSpread;
-extern s32 g_Difficulty;
-extern f32 g_ScriptValue;
-extern s32 g_HeightCache;
 extern s32 g_tie_fighter_lod_dist;
-extern u8 g_InFrontend;
-extern u16 g_ObjListIds[];
-extern u16 g_ObjListMisc;
 
 extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
 extern s32 ai_get_target_id(void *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s32 World_GetSurfaceType(f32, f32, void *);
 extern u8 Ai_FindTargetNear(void *, f32, s32);
 extern u8 ai_is_target_in_alt_cone(void *);
 extern void ai_update_weapon(void *, f32, f32, s32);
 extern f32 ai_get_weapon_rate_scale(void *);
 extern s32 ai_set_weapon_rate_scale(void *, f32);
-extern f64 fabs(f64);
-extern f32 vec3_length(Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern Vec3f *Player_GetFrame(s32);
-extern u16 Player_GetObjId(s32);
-extern u16 debris_trail_emitter_create(u16, void *, f32, f32, f32);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void shockwave_spawn(s32, TieVars *, Vec3f *, void *, f32, f32, f32, f32);
-extern u16 dust_cloud_emitter_spawn(TieVars *, u16, f32, f32, f32, f32);
-extern u16 smoke_trail_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern void fx_random_dir_toward_camera(void *, Vec3f *, f32, s32, s32, u8);
-extern void sndFXVolume(s32, s32);
-extern void heap_free(void *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern void *Actor_Find(u8 *);
-extern s32 level_obj_in_despawn_range(TieVars *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(void *, TieVars *, f32);
-extern void pose_to_mtx34_vec_scale(void *, TieVars *, Vec3f *);
-extern void pose_set_euler(TieVars *, f32, f32, f32);
-extern void Shockwave_Spawn(Vec3f *);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern Shadow *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, void *, void *);
-extern void shockwave_spawn_flat(void *, void *, void *, f32, f32);
-extern u16 Sfx_SpawnSmokePuff(void *, f32, f32);
-extern void weapon_hit_fx_spawn(void *);
-extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void sndFXPitchbend(u32, u16);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);
-extern void Speech_Stub(s32);
 extern s32 Ai_ForwardHit(void *, void *);
 extern s32 ai_acquire_target(void *, s32, s32, f32);
 extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
@@ -212,14 +175,7 @@ extern s32 Ai_InitHealth(void *, void *, void *);
 extern void Ai_SetMode(void *, s32);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
-extern s16 Rand_Next(void);
-extern void *Obj_GetFrame(u16);
-extern void ion_spark_spawn(void *, f32);
-extern s32 sndEmitterVoiceID(s32 *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 void Tie_OnAiReset(void *obj);
 
 s32 Tie_AimGun(GameObj *obj, s32 barrelStep) {

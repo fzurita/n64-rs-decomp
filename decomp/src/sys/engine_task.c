@@ -1,5 +1,8 @@
 /* Merged Pure-C TU: sys/engine_task (18 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+
+extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 
 typedef struct MsgHdr {
     u16 pad0;
@@ -30,17 +33,7 @@ extern u16 g_engine_task_msg_seq;
 extern F5_PTR_CELL(EngineTaskRec) engine_task_roster;
 
 extern EngineTaskRec *heap_alloc(u32, u16);
-extern void osCreateMesgQueue(void *, void *, s32);
-extern void osCreateThread(void *, s32, void *, void *, void *, s32);
-extern void osStartThread(void *);
 extern void heap_free(void *);
-extern void osDestroyThread(void *);
-extern void osSetThreadPri(void *, s32);
-extern void osYieldThread(void);
-extern void osStopThread(void *);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osJamMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
 
 s32 engine_task_roster_and_id_counter_zero(void) {
     F5_PTR_SET(engine_task_roster, EngineTaskRec, NULL);

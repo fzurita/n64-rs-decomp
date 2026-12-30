@@ -1,6 +1,10 @@
 /* Merged Pure-C TU: musyx/hw_init (50 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
+
+extern void osCreateThread(void *, s32, void *, void *, void *, s32);
 
 typedef void SalStartTaskFn(void *);
 typedef void SalFrameCbFn(void (*)(void));
@@ -156,13 +160,11 @@ typedef struct SAL_HOOKS_RS {
     F5Ptr32 freeFn;
 } SAL_HOOKS_RS;
 
-extern u8 audio_voice_count_is_24_flag;
 extern u32 msx_daem_frq;
 extern u16 audio_voice_count_h;
 extern u32 global_alloc_fptr_w;
 extern volatile u8 msx_hw_ai_buf_idx;
 extern u8 msx_daem_mq[];
-extern u8 msx_hw_ai_paused;
 extern u32 msx_hw_studio_base;
 extern u16 voice_obj_count_h;
 extern u32 msx_hw_obj_tbl;
@@ -181,7 +183,6 @@ extern volatile u8 msx_hw_rsp_busy;
 extern u16 hw_caches_table[];
 extern F5_PTR_CELL(u16) active_ctr_ptr_pp;
 extern OSTASK_N64 msx_hw_ostask;
-extern u8 gspF5Rogue_ucode_start[];
 extern u8 asys_Sample[];
 extern u8 aspF5MusyxTextStart[];
 extern u8 msx_hw_ucode_data[];
@@ -208,13 +209,11 @@ extern s32 msx_hw_hooks_dmaCb;
 extern u32 msx_hw_studio_bases[4];
 extern u32 msx_hw_studio_sample_pos[4];
 extern u32 msx_hw_studio_bufs[4];
-extern u32 voice_rate_factor_h;
 extern u32 msx_hw_studio_lens[4];
 extern u32 msx_hw_cur_buf_ptr;
 extern u32 msx_hw_cur_buf_aligned;
 extern u32 mixer_pre_update_cb_pp;
 extern u32 mixer_post_update_cb_pp;
-extern u8 g_musyx_snd_active;
 extern u16 mix_stopped_sentinel_h;
 extern u32 voice_disp_countdown_w;
 extern u32 voice_cycle_count_w;
@@ -222,15 +221,11 @@ extern u32 hw_yield_ptr_value;
 extern u32 msx_hw_studio_len;
 extern u32 mix_tscale_num_raw;
 extern SynthInfoRS msx_synth_info_block;
-extern s32 hwIrqLevel;
-extern s32 global_crit_section_mutex;
 extern s32 global_crit_section_mutex_buf;
 typedef s32 (*MsxFreeFn)(s32);
 typedef void *(*MsxTransAddrFn)(void *);
 extern F5_FPTR_CELL(MsxFreeFn) msx_hw_hooks_freeFn;
-extern u32 obj_rec_tbl_pp;
 extern SYNTH_INFO_N64 synth_global_info_block;
-extern u8 sndActive;
 extern F5_FPTR_CELL(MsxTransAddrFn) msx_hw_hooks_transAddr;
 extern u32 msx_hw_ai_dma_buf_ptrs[24];
 extern s32 msx_hw_studio_pos;
@@ -238,22 +233,8 @@ extern u32 msx_hw_studio_buf;
 extern u32 msx_hw_voice_tbl_pp;
 extern u32 voice_rec_tbl_pp;
 
-extern void osCreateMesgQueue(void *, void *, s32);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
-
 extern void bzero(void *, s32);
-extern void osWritebackDCache(void *, s32);
-extern s32 osAiSetNextBuffer(void *, u32);
 extern f64 hwTruncF64(f64);
-extern void osInvalDCache(void *, s32);
-extern void mem_zero_dcache(void *, s32);
-extern void osSetEventMesg(s32, void *, void *);
-extern void osCreateThread(void *, s32, void *, void *, void *, s32);
-extern void osStartThread(void *);
-extern void os_inval_dcache(void *, s32);
-extern u32 dcache_create_dirty_range(u32, u32);
-extern f32 hwPitchLookup(s32);
 void hwDaemonThread(void *arg);
 void hwSpawnDaemon(u32 *frq);
 void hwFetchStreamSegments(STREAM_SPLIT_OUT *out, u32 req_start, u32 req_len, u32 seg_tag);
@@ -261,31 +242,13 @@ void hwTickSampleCache(void);
 void hwWaitRspDone(void);
 void hwStartSampleDma(void);
 void hwResetDmaQueue(void);
-extern u32 msx_hw_ucode(u32, u32);
-extern s32 __osDisableInt(void);
-extern void __osRestoreInt(s32);
 extern void s3dHandle(void);
 extern void seqHandle(void);
 extern void synthHandle(void);
 extern void hwStreamFlushVoices(void);
 extern void hwStreamUpdate(void);
-extern u32 osAiSetFrequency(u32);
-extern void hwResetVoice(u16 v, u32 z);
-extern void hwAddVoiceToStudio(u8, u8);
 void hwInitSyncQueue(void);
-extern void hwInitMixerBufs(u32 frq);
-extern void hwInitStudioRates(u32 frq, u16 *rates);
-extern void hwRegisterMixerUpdate(void);
-extern s32 hwFreeAllStudios();
-extern s32 hwFreeMixerBufs();
-extern s32 hwFreeObjTables();
-extern s32 hwFrameDone();
-extern void hwStopVoice(HW_VOICE_N64 *);
-extern int hwActivateVoice();
 extern void salCalcVolume(s16 *outL, s16 *outR, u32 vol, u32 pan, u32 span, s16 *outS, u32 auxVol, s16 *outAux);
-extern s32 hwRemoveVoiceFromStudio(u8);
-extern int hwFreeStudioBuf();
-extern s32 msgq_sync_init_pair();
 void hwDisableIrq(void);
 void hwEnableIrq(void);
 void hwIRQEnterCritical(void);
@@ -303,7 +266,6 @@ void hwInitSampleCache(s32 count);
 void hwInitStreamCache(u16 count);
 void vi_mutex_static_init(void);
 
-extern void osYieldThread(void);
 extern int os_writeback_dcache();
 
 void hwDaemonThread(void *arg) {

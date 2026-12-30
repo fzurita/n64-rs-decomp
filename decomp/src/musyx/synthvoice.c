@@ -1,26 +1,13 @@
 /* Merged Pure-C TU: musyx/synthvoice (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_constants.h"
 #include "musyx_types.h"
+#include "rs_globals.h"
 
 extern SYNTH_VOICE synthVoice[32];
 extern VID_LIST vidList[32];
-extern u32 vidRoot;
-extern u32 vidFree;
-extern u32 vidCurrentId;
 extern SYNTH_VOICELIST voicePrioSortVoices[32];
-extern u8 voicePrioSortVoicesRoot[256];
 extern SYNTH_ROOTLIST voicePrioSortRootList[256];
-extern u16 voicePrioSortRootListRoot;
-extern u8 synthIdleWaitActive;
-extern u8 voiceFxRunning;
-extern u8 voiceMusicRunning;
-extern u8 msx_synthInfo_maxMusic;
-extern u8 msx_synthInfo_maxSFX;
-extern u8 msx_synthInfo_voiceNum;
-extern u8 voiceListRoot;
 extern SYNTH_VOICELIST voiceList[32];
-extern u8 voiceListInsert;
-extern u8 cast_walk_enable_latch;
 
 extern void voiceResetLastStarted(void *);
 extern void hwOff(s32 vid);

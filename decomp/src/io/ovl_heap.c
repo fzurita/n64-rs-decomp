@@ -1,11 +1,10 @@
 /* Merged Pure-C TU: io/ovl_heap (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_io.h"
+#include "rs_globals.h"
 
 extern u8 g_ovl2_bss_end[];
 extern u8 g_ovl1_bss_end[];
-extern u8 g_main_bss_start[];
-
-extern s32 heap_role_region_build_from_base_size(void *, s32);
 
 void ovl_heap_region_enable(u8 ovl_id) {
     u8 *base = NULL;

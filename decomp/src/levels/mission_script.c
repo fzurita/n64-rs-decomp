@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_libc.h"
+#include "rs_audio.h"
+#include "rs_ai.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
+
+extern s16 Rand_Next(void);
 
 typedef void (*LevelVoidFn)(void);
 typedef void (*LevelUpdateFn)(f32);
@@ -40,42 +47,15 @@ typedef struct {
 } MissionGameState;
 typedef struct { s32 side; f32 speed; s32 reserved; f32 accel; s8 flags; u8 pad[7]; s8 kind; u8 pad2[7]; } Msg20;
 
-extern s32 g_CurrentLevelId;
-extern s32 g_Difficulty;
-extern u8 g_ScriptFlags[];
-extern s32 g_GameCounters[];
-extern u8 g_ScriptBytes[];
-extern f32 g_MissionTime;
-extern f32 g_MissionTime_ovl0;
-extern s32 g_LoopEvents;
-extern s32 g_LoopMode;
-extern u8 g_FirstAttempt;
 extern u8 g_ScriptMissionByte;
 extern F5_PTR_CELL(const char) cut_scene_camera_name;
-extern f32 g_ScriptValue;
 extern LevelFuncs g_LevelFuncs[];
-extern f32 g_LevelTimers[];
 
-extern s32 actor_send_msg(u16, u32, void *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern s32 ai_get_hp(void *);
 extern s32 Player_GetCraftType(s32);
-extern void speech_fade_out_and_lock(void);
-extern s16 Rand_Next(void);
-extern s32 GameEvents_Add(s32, u8, u8, u8, s32, s32);
-extern s32 GameLoop_AddDeferredCall(s32, f32);
-extern Vec3f *Obj_GetFrame(u16);
 extern F5_RET_ABI(u16, s32) Player_GetObjId(s32);
 extern Vec3f *Player_GetFrame(s32);
-extern s32 ai_path_attach_ex(void *, void *, f32, f32, f32, f32, f32);
-extern u8 ai_path_attach_keep_state(void *, void *, f32, f32, f32, f32, f32);
-extern f32 ai_get_hp_percent(void *);
-extern void SongMgr_QueueBoxSong(const char *, s32);
-extern void SongMgr_ForceBoxSong(const char *, s32);
-extern void SongMgr_PlayJingle(s32);
-extern GameObj *Obj_Get(u16);
 extern void *Actor_Find(const void *);
-extern void Speech_Queue(s32, u8, f32, s16);
 
 extern MissionGameState g_GameState;
 

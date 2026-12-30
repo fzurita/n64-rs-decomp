@@ -2,6 +2,19 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum DevState {
     DEV_NEW     = 0,
@@ -242,115 +255,23 @@ typedef struct {
 } DevVortexInit;
 
 extern u8 k_str_vacu0[];
-extern u16 g_ObjListIds[];
 extern u8 g_DevastatorLevelState;
 extern DevKindInfo g_DevKinds[];
 extern u16 g_ObjListMisc[1];
-extern u8 g_InFrontend;
-extern f32 g_MissionTime;
 extern s32 g_HeightCache;
-extern s32 g_Difficulty;
 
-extern f64 fabs(f64);
-extern void *heap_alloc(s32, s32);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern f32 hal_VecNormalize(Vec3 *);
-extern f32 three_component_dot_product(Vec3 *, Vec3 *);
-extern f32 __sinf(f32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void actor_destroy(u16);
 extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(Vec3 *);
-extern u16 TexAnim_Add(const char *, u8, u8, f32, u16);
-extern void pose_set_euler(ObjFrame *, f32, f32, f32);
-extern void Shockwave_Spawn(Vec3 *);
-extern void ion_flash_spawn(Vec3 *, f32, f32, void *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void coll_model_world_center_get(ModelInst *, Vec3 *);
 extern Vec3 *Player_GetFrame(s32);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(void *, ModelInst *, void *);
-extern void Sfx_FreeGlows(void *, ModelInst *);
-extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
-extern void fx_predict_position(void *, void *, void *, f32);
-extern void SfxObj_GetWorldMatrix(void *, Mat3x4 *);
-extern void SfxObj_InitDetachParams(f32 *);
-extern u16 SfxObj_Detach(f32 *, GameObj *, u8 *);
 extern void Devastator_ShieldGenHandler(DevVars *);
 extern void Devastator_SplitDebris(void *, void *);
 extern void Devastator_UpdateState(DevVars *, f32);
 extern void Devastator_UpdateDebrisFall(DevVars *, f32);
 extern void Devastator_UpdateTilt(DevVars *, f32);
 extern void actor_delayed_fx_handler(DevVars *);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 L3d_CheckZone(void *, f32, void *);
-extern void Craft_SetKnockback(s32, Vec3 *);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern void Ai_CountMode1(GameObj *);
-extern s32 ai_path_attach_ex(AiRec *, void *, f32, f32, f32, f32, f32);
-extern f32 ai_path_set_hover_height(void *, f32);
-extern void AiMove_Update(AiRec *, f32);
-extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
-extern void ai_path_update_flags(AiRec *, s32, s32);
-extern void hal_MtxIdentity(void *);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_apply(void *, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern void explosion_spawn(Vec3 *);
 extern void Devastator_OnAiReset_B(void *);
 extern void Devastator_UpdateMove(WdevGunVars *, f32);
-extern s32 ai_acquire_target(void *, s32, s32, f32);
-extern u8 ai_has_valid_target(void *);
-extern u8 ai_is_target_in_alt_cone(void *);
-extern void ai_clear_target(void *);
-extern void ai_update_weapon(void *, f32, f32, s32);
-extern u16 Sfx_SpawnSmokePuff(void *, f32, f32);
-extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-extern f32 float_fmod_wrap(f32, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-extern GameObj *Obj_Get(u16);
-extern void Model_SetDrawFlags(ModelInst *, void *, u32, s32);
-extern void explosion_spawn_tiny(Vec3 *, f32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern u16 water_spray_spawn_at_actor(u16, f32 *);
-extern f32 __cosf(f32);
-extern s32 Ai_ForwardHit(void *, void *);
-extern s32 Ai_InitHealth(void *, void *, void *);
-extern void Ai_SetMode(void *, s32);
-extern s32 Model_Draw(void *, void *, ObjFrame *, f32);
-extern void *Obj_GetFrame(u16);
-extern s16 Rand_Next(void);
-extern void Sfx_SpawnDebris(Vec3 *, Vec3 *, f32, f32, f32);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern void actor_ai_despawn_if_flagged(void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_entry_mark_dead(void *);
-extern u16 actor_list_add(u16, void *);
-extern void actor_list_remove(u16, void *);
-extern s32 ai_get_hp(void *);
-extern s32 ai_sub_hp(void *, s32);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3 *, Vec3 *);
-extern void *hob_inst_create(const void *);
-extern void hob_inst_destroy(void *);
-extern void *hob_inst_find_node_by_name(ModelInst *, void *, void *);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void ion_spark_spawn(Vec3 *, f32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
-extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
-extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3 *);
-extern void random_cone_dir(Vec3 *, Vec3 *, f32, s32, s32, s32);
-extern void shockwave_spawn(s32, Vec3 *, void *, void *, f32, f32, f32, f32);
-extern void sndAddEmitter(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32);
-extern void sndAddEmitterEx(void *, Vec3 *, Vec3 *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void vec3_scale_random_range(Vec3 *, f32, f32);
-extern void weapon_hit_fx_spawn(void *);
 void Devastator_OnAiReset_A(GameObj *objArg);
 void Devastator_OnTurretAiReset(GameObj *obj, s32 unused, ShieldGenInit *init);
 

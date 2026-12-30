@@ -1,5 +1,8 @@
 /* Merged Pure-C TU: sys/mode_launch (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
 
 typedef struct DmaReq {
     s32 len;
@@ -88,29 +91,14 @@ extern s32 boot_config_zero_aux_thread;
 extern s32 g_boot_aux_thread_stack_top;
 extern s32 dl_arena_freelist_pp;
 
-extern void pad_gate_msgq_init(void);
-extern s32 src_item_ring_enqueue_batch(void *, s32, void *);
 extern void timer_thread_start(s32, s32);
-extern void debug_font_init(s32);
 extern void osInvalICache(void *, s32);
 extern void osStopThread(void *);
-extern s32 sndInit(s32, u8, u8, u8, u16, s32);
-extern void hwSetHooks(void *);
 extern BootCfg *display_mode_latch_ff_screen_cfg_ptr_getter(s32);
-extern void heap_region_init_reserve_desc_blocks(u32, void *, void *, void *);
 extern void tv_boot_flag_latch_apply(void);
-extern u8 overlay_dma_init(void);
-extern u8 spawn_boot_asset_tasks(s32, void *);
 extern u8 engine_task_roster_and_id_counter_zero(void);
 extern s32 engine_task_alloc(s32, s32, s32, void (*)(void));
 extern s32 engine_task_start(s32);
-extern s32 vi_mode_apply_with_coldtbl(s16, s16, u16, u16, s16, void *, s32, s32, s32, void *, s32, s32, s32, s32, u32, u8, u16, u16);
-extern void heap_region_reinit_and_reserve_descs(u32, void *, void *, void *);
-extern u8 vi_mode_reinit_with_coldtbl(s16, s16, u16, u16, s16, void *, u32, u32, u32, void *, u32, u32, u32, u32, u32, u8, u16, u16);
-extern s32 snd_init_ai_freq_variant(u32, u8, u8, u8, u16, u32);
-extern void sndQuitEx(void);
-extern void pad_pak_eeprom_reset_all_channels(void);
-extern void drive_reset_halt_stub(void);
 extern void osSetEventMesg(s32, void *, s32);
 extern void osViBlack(u8);
 extern void osViSetMode(void *);

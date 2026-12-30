@@ -1,8 +1,8 @@
 /* Merged Pure-C TU: math/math_perspective_string (10 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
 
 extern s32 strlen(const u8 *);
-extern s32 get_string_length(u8 *);
 extern __inline__ s32 cmp_max(u8 *a, u8 *b, s32 n);
 s32 string_compare_strlen_bound(const u8 *str1, const u8 *str2);
 u8 *name_table_entry_walk(u8 *dst, u8 *src);

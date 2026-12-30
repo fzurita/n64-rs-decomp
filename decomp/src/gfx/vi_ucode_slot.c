@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: gfx/vi_ucode_slot (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
 
 typedef struct {
     u32 addrs[3];
@@ -13,9 +14,6 @@ extern volatile u8 g_vi_reset_halt_flag;
 extern s32 l7_audio_cmd_worker_port;
 extern s32 g_vi_rsp_ucode_ptr;
 extern s32 g_vi_rsp_ucode_data_ptr;
-
-extern s32 osRecvMesg(void *, void *, s32);
-extern void osYieldThread(void);
 
 u32 vi_free_slot_wait_value(void) {
     while (1) {

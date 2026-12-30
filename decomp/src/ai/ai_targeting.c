@@ -3,6 +3,15 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_world.h"
+#include "rs_globals.h"
+#include "rs_objects.h"
+
+extern s16 Rand_Next(void);
+
+extern s32 g_HeightCache;
 
 typedef enum AiGunSlot {
     AIGUN_PRIMARY   = 0,
@@ -97,50 +106,13 @@ typedef struct {
 
 extern s32 g_AiPlayerPickChance[];
 extern s32 g_AiPlayerFirstChance[];
-extern s32 g_Difficulty;
-extern u16 g_ObjListIds[];
-extern s32 g_HeightCache;
-extern u16 g_ObjListSolid;
 extern AiProbeList g_AiProbeLists[];
-extern PlayerView g_Viewports[];
 extern f32 g_AiWobblePitch;
 extern f32 g_AiWobbleRoll;
-extern MissionStats g_MissionStats;
 
-extern u16 actor_list_add(u16, GameObj *);
-extern LevelActor *Actor_Find(char *);
-extern u16 Player_GetObjId(s32);
-extern f32 __cosf(f32);
-extern void c_memcpy(void *, void *, s32);
-extern f32 math_acos_via_asin_complement(f32);
-extern void drive_trig_pair_step(Quat *, Vec3 *, f32);
-extern f32 World_GetHeightEx(f32, f32, void *, void *);
-extern f32 coll_ray_vs_model_sphere_t(void *, Vec3 *, Vec3 *);
-extern void Map_AllocNode(LevelActor *, Vec3 *);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Frame_GetEuler(Vec3 *, Vec3 *);
-extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
-extern void quat_from_unit_axis_angle(Quat *, Vec3 *, f32);
-extern void hal_QuatMul(Quat *, Quat *, Quat *);
 extern u16 weapon_fire_projectile(s32, u16, void *, void *, u8, f32, f32);
-extern s32 actor_send_msg(u16, u32, void *);
 s32 actor_get_faction(u16 objId);
 void ai_predict_target_pos(ObjFrame *shooter, ObjFrame *target, f32 projSpeed, Vec3 *outPos);
-
-extern void hal_VecCross(Vec3 *, Vec3 *, Vec3 *);
-extern void quat_rotate_vector(Quat *, Vec3 *, Vec3 *);
-extern s32 World_LineOfSight(Vec3 *, Vec3 *, void *, WorldHit *);
-extern s32 coll_ray_vs_model(void *, Vec3 *, Vec3 *, WorldHit *);
-extern u16 List_Next(void *);
-extern GameObj *Obj_Get(u16);
-extern void *Obj_GetFrame(u16);
-extern s16 Rand_Next(void);
-extern u16 actor_list_iter_begin(u16, void *);
-extern void actor_list_remove(u16, void *);
-extern void coll_model_world_center_get(void *, void *);
-extern f32 hal_VecNormalize(Vec3 *);
-extern f32 three_component_dot_product(void *, void *);
-extern f32 vec3_length(void *);
 
 static inline void ai_target_link_clear(AiTarget *t) {
     if (t->active == 1 && t->id != 0xFFFF) {

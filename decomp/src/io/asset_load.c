@@ -1,8 +1,8 @@
 /* Merged Pure-C TU: io/asset_load (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_globals.h"
 
 extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 
 extern void *heap_alloc(u32, u16);
 extern s32 drive_ring_post_open(s32, void *, s32, const char *, u16);

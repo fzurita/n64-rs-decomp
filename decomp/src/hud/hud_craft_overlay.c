@@ -3,6 +3,15 @@
 #include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_sys.h"
+#include "rs_audio.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
+
+extern s16 Rand_Next(void);
 
 #define MODEL_INST_NODE(inst) ((ModelNode *)&(inst)->drawNext)
 
@@ -278,23 +287,10 @@ extern F5_PTR_CELL(RadarState) g_Radar;
 extern u16 g_RadarNearCounts[];
 extern F5_PTR_CELL(MarkerActor) g_RadarMarkers[];
 
-extern void *heap_alloc(s32, s32);
-extern void *Cockpit_FindNamed(const char *);
 extern s32 actor_send_msg(u16, u32, void *);
-extern s32 drive_entry_kind_lookup(s32, void *);
 extern u16 hal_MaterialReload(u16, void *, void *, s32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern void * name_table_entry_walk(void *, void *);
 extern s32 node_pending_pair_clear(void *);
-extern s32 sprintf(void *, const char *, ...);
 extern u16 tex_load_single(const void *, void *, s32);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern void heap_free(void *);
-extern u16 Subtitles_LayoutWidth(void);
-extern u16 Subtitles_LayoutHeight(void);
 extern void * tex_load_pack(void *, void *, void *, s32, s32);
 extern s32 Player_GetCraftType(s32);
 extern void tex_load_strip_frames(const u8 *, const char *, s32, u16 *, s32, s32);
@@ -303,38 +299,18 @@ extern void *hob_inst_create(const char *);
 extern void Model_SetDrawFlags(void *, void *, s32, s32);
 extern void *hob_inst_find_tag_by_name(void *, const char *);
 extern u16 actor_list_add(u16, void *);
-extern s16 Rand_Next(void);
 extern void hob_inst_destroy(void *);
 extern u8 Secondary_GetAmmo(void);
-extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
-extern void speech_queue_front(s32, s32, f32, s32);
-extern s32 speech_get_current_remaining(void *);
-extern void save_options_commit(void);
-extern void audio_options_apply(void);
-extern void sndVolume(s32, s32, s32);
-extern s32 sndFXStart(s32, s32, s32);
-extern void sndFXAssignVolGroup2FXId(s32, s32);
 extern void Font_Layout(u16, HudSprite *, s32, const void *, s32, s32);
 extern const char *string_table_get(s32);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
-extern void pose_to_mtx34_scaled(void *, ObjFrame *, f32);
-extern void c_memcpy(void *, void *, s32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void Glow_MapCanopy(LogoWndFn *, void *, Vec3f *);
 extern u16 actor_create(void *, void *, s32, s8);
 extern char *strcpy(char *, const char *);
-extern f32 math_scalar_util_1(f32, f32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern u16 actor_list_iter_begin(u16, void *);
 extern u16 List_Next(void *);
 extern GameObj *Obj_Get(u16);
 extern Vec3f *Obj_GetFrame(u16);
-extern f32 math_scalar_util(f32);
-extern f32 float_fmod_wrap(f32, f32);
 extern ObjFrame *Player_GetFrame2(s32);
-extern f32 Cockpit_GetHideTimer(void);
-extern void Cockpit_GetMatrix(void *);
 extern u8 Secondary_IsType4Active(void);
 extern LevelActor *Actor_Find(u8 *);
 extern void * Player_GetFrame(s32);

@@ -1,6 +1,12 @@
 /* Merged Pure-C TU: gfx/tex_loader (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+
+extern s32 g_data_drive;
 
 enum HalTexFormat {
     HALTEX_CI4    = 0,
@@ -25,20 +31,6 @@ typedef struct {
     char name[0x14];
 } HalMaterialDesc;
 
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
-
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern u8 gsys_UnloadResource(s32, s32);
-extern u32 drive_entry_stored_size(s32, char *);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern u32 drive_entry_size_field_select(s32, char *);
-extern s32 sprintf(char *, const char *, ...);
-extern char *name_table_entry_walk(char *, char *);
-extern BitmapRes *asset_load_file(char *);
-extern char *record_name_field_copy(char *, char *, s32);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 
 static inline void Bitmap_Fixup(HalTexInfo *tex, void *base) {

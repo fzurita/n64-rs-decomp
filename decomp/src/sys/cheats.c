@@ -1,18 +1,17 @@
 /* Merged Pure-C TU: sys/cheats (4 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_globals.h"
+#include "rs_io.h"
 
 typedef enum CheatApplyMode {
     CHEAT_MODE_ENABLE  = 0,
     CHEAT_MODE_DISABLE = 1
 } CheatApplyMode;
 
-extern GameInfo g_GameInfo;
 extern s32 g_CheatCodeCrc[];
 extern u8 g_CheatSavableList[];
 
-extern void heap_free(void *);
-extern u32 *heap_alloc(u32, s32);
 u8 Cheat_IsSavable(u8 cheatIdx);
 u32 crc32_hash_8bytes(u32 *table, u8 *data, u32 len);
 u32 *crc32_table_build(void);

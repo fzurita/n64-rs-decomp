@@ -2,6 +2,18 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_ui.h"
+#include "rs_audio.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+#include "rs_fx.h"
+
+extern s32 g_GameProgressFlags;
+extern s32 g_LoopFlags;
 
 typedef struct {
     s32 craft_idx;
@@ -18,73 +30,26 @@ typedef struct {
 typedef struct {
     f32 q[4];
 } Quat;
-extern s32 g_GameProgressFlags;
-extern PadState g_PadStates[];
-extern u16 g_CtrlBindings[][18];
-extern f32 g_CtrlAxes[][2];
-extern GameInfo g_GameInfo;
 extern s32 g_vwing_laser_params;
 extern Vec3f g_vwing_cockpit_gun_offsets[];
-extern PlayerView g_Viewports[];
 extern s32 g_vwing_trail_params;
-extern s32 g_LoopFlags;
-extern u16 g_ObjListIds[];
-extern PlayerEntry g_Players[];
 
-extern void * hob_inst_find_node_by_name(void *, void *, void *);
 extern void Craft_InitSpeed(void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void hal_MtxTransformPoint(f32 *, Vec3f *, Vec3f *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern s32 Craft_SayOnce(s32, u16);
 extern void craft_play_force_effect(CraftVars *, s32);
 extern u8 craft_contrail_get_prev_trigger(s32);
 extern f32 craft_contrail_get_timer(s32);
 extern void craft_contrail_set_trigger(s32, s32, f32);
 extern void Craft_Fly(CraftVars *, f32);
-extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalize(Vec3f *);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, void *, u16, f32, f32);
 extern void FF_PlayEffect(void *, void *, void *);
 extern void Craft_SayWarning(s32, s32);
 extern u16 Craft_FindAimTargetW(void *, Vec3f *, u16, f32, f32, f32);
-extern u8 hud_target_update(s32, f32, void *, void *, u8, u16 *, u16);
-extern void hud_target_fire(s32, u16, void *, void *, s32, u16, u16);
 extern void craft_contrail_update(s32, f32);
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern void hal_MtxMul(void *, Mat3x4 *, void *);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
-extern u16 actor_create(void *, void *, s32, s32);
-extern s32 Glow_Handler(void *, u16, void *);
-extern void *hob_inst_create(void *);
-extern void hob_inst_destroy(void *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void hob_inst_release_slot(void *);
-extern void *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern void Craft_PlaceAtStart(CraftVars *, void *);
 extern void Craft_OnHit(CraftVars *, void *);
 extern void Craft_StopForceEffects(CraftVars *);
 extern void Craft_FreeAttached(CraftVars *);
 extern s32 EngineSound_Handler(void *, u16, void *);
-extern void hud_target_reticle_update(s32, void *, void *);
-extern void hud_target_emitter_cleanup(void);
-extern u8 hud_target_craft_state(s32);
-extern void hud_target_entry_reset(void);
 extern void Trails_Create(CraftVars *, s32, void *);
 extern void craft_contrail_free(s32);
 extern void craft_contrail_reset(s32);

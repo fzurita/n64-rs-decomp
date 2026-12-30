@@ -3,6 +3,8 @@
 #include "rs_types.h"
 #include "rs_enums.h"
 #include "f5_fpu_intrinsics.h"
+#include "rs_libc.h"
+#include "rs_globals.h"
 
 typedef enum CardinalAxis {
     AXIS_POS_X = 0,
@@ -26,16 +28,6 @@ typedef struct { s16 i[4][4]; s16 f[4][4]; } MtxFixed;
 extern u8 matrix_to_quat_nxt[4];
 extern FovCache g_math_camera_fov_cache;
 extern Vec3f k_math_unit_diagonal;
-extern HalCtx coldtbl_ptr;
-
-extern f64 fabs(f64);
-extern f32 __sinf(f32);
-extern void hal_MtxTransformPoint(void *, void *, Vec3f *);
-extern void hal_MtxRotateVector(void *, void *, Vec3f *);
-extern f32 __cosf(f32);
-extern void hal_MtxMul(void *, void *, void *);
-extern void hal_VecCross(f32 *, f32 *, f32 *);
-extern f32 sqrtf(f32);
 
 #define HALF_PI_F 1.5707963705062866f
 #define INV_SQRT2_F 0.7071067690849304f

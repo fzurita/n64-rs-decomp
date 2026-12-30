@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: gfx/rsp_othermode (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_globals.h"
 
 enum RspOthermodeState {
     RSP_OTHERMODE_NORMAL      = 0,
@@ -14,10 +15,7 @@ typedef struct Gfx {
 } Gfx;
 
 extern Gfx rsp_othermode_template_words_a[];
-extern u8 dl_tex_blend_mode;
 extern F5_PTR_CELL(Gfx) dl_capacity_watermark;
-extern HalCtx coldtbl_ptr;
-extern u8 tex_state_id_edc;
 extern Gfx rsp_othermode_template_words_b[];
 
 extern Gfx *dl_chunk_new(void);

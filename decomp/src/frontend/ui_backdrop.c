@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: frontend/ui_backdrop (30 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_globals.h"
+#include "rs_io.h"
+#include "rs_sys.h"
 
 enum HalTexFmt {
     HALTEX_CI4    = 0,
@@ -93,35 +98,16 @@ extern F5_PTR_CELL(Backdrop) g_FadeTheLayer;
 extern F5_PTR_CELL(Backdrop) g_FadeLayerActive;
 extern s32 g_jpeg_stream_next_seq;
 extern s32 g_jpeg_stream_task_id;
-extern s32 g_GameThreadId;
-extern s32 g_render_opt_flags;
 extern u8 g_FadeFullFrames;
 extern f32 g_FadeRate;
 extern char g_BackdropAlphaNameBuf[];
 
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern void * name_table_entry_walk(void *, void *);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
-extern void jpeg_destroy_context(void *);
-extern s32 drive_completion_release(s32, s32, void *, s32);
 extern void ui_layer_list_insert_sorted(void *, void *, s32);
 extern void LayerPool_SetVisible(void *, void *, u8);
 extern JpegDec *jpeg_open(char *, JpegInfo *, char *, u32);
-extern s32 sprintf(char *, char *, ...);
 extern void *memcpy(void *, const void *, u32);
-extern void c_memcpy(void *, void *, s32);
-extern ImgFmt *asset_load_file(char *);
-extern LoadReq *drive_sync_wait_result(s32);
-extern s32 engine_task_yield(s32);
 extern u16 hal_MaterialReload(s32, void *, void *, s32);
-extern s32 jpeg_decode_tile(void *, void *);
-extern f32 math_ease_in_out_quad(f32);
-extern s32 engine_task_alloc(u16, u32, u8, void *);
-extern s32 engine_task_start(s32);
-extern void * queue_sync_acquire_gate(s32);
-extern s32 engine_task_destroy(s32);
 extern s32 attract_state_word_set_b(s32);
 extern s32 attract_state_word_set_a(s32);
 extern void ui_layer_list_remove(void *, void *);

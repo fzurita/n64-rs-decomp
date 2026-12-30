@@ -2,6 +2,15 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
+#include "rs_libc.h"
 
 typedef enum TrooperState {
     TROOPER_NEW      = 0,
@@ -86,52 +95,18 @@ typedef struct {
     u8 kind;
 } NoteMsg;
 
-extern u8 g_InFrontend;
-extern u8 g_ExpansionPakPresent;
-extern s32 g_CurrentLevelId;
 extern u8 g_HeightCache;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
-extern u16 g_ObjListIds[];
-extern u16 g_TrooperAnimIds[];
 extern s32 g_trooper_shot_spread;
-extern s32 g_Difficulty;
 
-extern void heap_free(void *);
 extern s32 Rand_Next(void);
-extern void vec3_add_inplace(f32 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(f32 *, f32);
-extern void rot_matrix_angle_neg_call(f32 *, f32);
-extern void rot_matrix_angle_fill(f32 *, f32);
-extern void hal_MtxSetScale(f32 *, f32, f32, f32);
-extern f32 vec3_length(Vec3 *);
-extern f32 hal_VecNormalize(void *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern GameObj *Obj_Get(u16);
 extern AreaActor *Actor_Find(const u8 *);
 extern s32 level_obj_in_despawn_range(TrooperVars *);
-extern void TexAnim_SetSpeed(u16, f32);
-extern s16 TexAnim_GetFrame(u16);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(f32 *, TrooperVars *, f32);
-extern void pose_set_euler(TrooperVars *, f32, f32, f32);
-extern void ion_spark_spawn(TrooperVars *, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern Shadow *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, TrooperVars *, Shadow *);
-extern void shadow_spawn_static_decal(TrooperVars *, f32, f32, s32);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern void Trooper_UpdateFollowLeader(TrooperVars *, f32);
 extern void Trooper_UpdateMove(TrooperVars *, f32);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(AiRec *);
-extern void Speech_Stub(s32);
 extern s32 Ai_ForwardHit(void *, void *);
 extern u8 ai_acquire_target(AiRec *, s32, s32, f32);
 extern u8 ai_has_valid_target(AiRec *);
@@ -152,14 +127,12 @@ extern s32 ai_wander_box_set_random(void *, f32, f32, f32, f32, f32);
 extern void AiMove_Update(AiRec *, f32);
 extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(AiRec *, s32, s32);
-extern f64 fabs(f64);
 extern void ai_turn_toward_lead_target(void *, void *, f32, f32);
 extern s32 ai_check_line_of_fire(void *, void *, void *, void *);
 extern u16 ai_fire_projectile(void *, s32, void *, void *, s32, f32, f32);
 extern s32 Ai_InitHealth(AiRec *, void *, void *);
 extern void ai_target_cone_init(AiRec *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(AiRec *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern void Ai_SetMode(AiRec *, s32);
 s32 Trooper_GunCallback(GameObj *obj);
 void Trooper_OnAiReset(GameObj *obj);

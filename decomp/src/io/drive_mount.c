@@ -2,6 +2,8 @@
 #include "types.h"
 #include "f5_main_types.h"
 #include "f5_main_ext_types.h"
+#include "rs_math_api.h"
+#include "rs_globals.h"
 
 typedef enum GsysResJobKind {
     RESJOB_LOAD     = 0,
@@ -168,10 +170,7 @@ extern s32 engine_task_yield(s32);
 extern void osYieldThread(void);
 extern void osInvalDCache(void *, u32);
 extern s32 strlen(u8 *);
-extern void * dir_name_entry_walk(void *, void *);
 extern u8 *strchr(u8 *, s32);
-extern void * record_name_field_copy(void *, void *, s32);
-extern s32 string_compare_max_len_bound(u8 *, u8 *, s32);
 extern void inflateEnd(void *);
 extern s32 inflate(void *, s32);
 extern void * memcpy(void *, void *, s32);
@@ -181,13 +180,11 @@ extern void secondary_task_bootstrap(void);
 extern s32 engine_task_alloc(s32, s32, s32, void *);
 extern void osCreateMesgQueue(void *, void *, s32);
 extern void osCreatePiManager(s32, void *, void *, s32);
-extern s32 string_compare_strlen_bound(u8 *, u8 *);
 extern u8 gsys_GetMsgResult(u16 *);
 extern s32 engine_task_destroy(s32);
 extern void * heap_alloc(u32, u16);
 extern s32 engine_task_alloc_thunk(s32, s32, s32, void (*)(void *), void *);
 extern s32 engine_task_start(s32);
-extern void * name_table_entry_walk(void *, void *);
 extern s32 get_string_length(u8 *);
 extern u8 *str_char_search(u8 *, s32);
 extern void heap_free(void *);
@@ -220,7 +217,6 @@ void heap_free_forward_arg_thunk(void *ptr);
 void *heap_sized_zero_alloc_with_flag_fallback(s32 count, s32 elemSize);
 u8 get_drive_dma_busy_flag(void);
 int engine_mutex_create(void);
-extern void mem_fill_byte_fast(void *, s32, s32);
 extern s32 engine_task_set_priority(s32, u8);
 
 extern void inflateInit_(void *, const char *, s32);
@@ -228,7 +224,6 @@ extern void inflateInit_(void *, const char *, s32);
 extern GsysMsgQ msg_q_table[8];
 extern GsysMsgQ spawn_boot_asset_tasks_msgq[8];
 extern GsysResRequest drive_cmd_stage_records_tbl[];
-extern u32 drive_max_chunk_w;
 extern GsysResGroup drive_slot_entries[4];
 extern GsysResJob g_drive_task_ring_slots[8];
 extern GsysResSlot drive_handle_table[16];

@@ -3,6 +3,15 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_audio.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+
+extern s16 Rand_Next(void);
 
 typedef struct {
     u8 color[4];
@@ -60,39 +69,13 @@ typedef struct {
 extern f32 k_shield_ripple_threshold;
 extern s32 k_shield_hit_color_red;
 extern s32 k_shield_hit_color_green;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
-extern u16 g_ObjListIds[];
 extern F5_PTR_CELL(u8) shield_col;
 
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill_b(void *, f32);
-extern f32 __sinf(f32);
-extern void *heap_alloc(s32, s32);
-extern void heap_free(void *);
-extern s16 Rand_Next(void);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void Map_AllocNode(void *, Vec3f *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
-extern f64 fabs(f64);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxInverse(void *, void *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_MtxRotateVector(void *, void *, void *);
-extern f32 hal_VecNormalize(void *);
 extern ObjFrame *Obj_GetFrame(u16);
-extern void *hob_inst_create(const char *);
-extern void hob_inst_destroy(void *);
-extern F5_RET_ABI(u8, s32) Model_IsVisible(void *, void *, void *, f32);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
-extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3f *);
-extern void matrix_scatter_copy_orthonormalize(ObjFrame *, Mat3x4 *);
-extern void ion_flash_spawn(void *, f32, f32, void *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void * asset_load_file(void *);
 
 void Shield_FxInit(ShieldFx *ctx, ModelInst *inst) {
     F5_PTR_CELL(void) *outColor;

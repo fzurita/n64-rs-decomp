@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: fx/explosions (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_io.h"
+#include "rs_libc.h"
 
 enum IonSparkType {
     ION_SPARK_FIREBALL = 0,
@@ -55,12 +60,6 @@ extern u16 g_ion_exp2_texmat_ids[];
 
 extern s32 Rand_Next(void);
 extern void actor_destroy(u16);
-extern f64 fabs(f64);
-extern void heap_free(void *);
-extern void * tex_load_pack(void *, void *, void *, s32, s32);
-extern u8 *asset_load_file(void *);
-extern s32 level_config_get_flag(s32);
-extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, void *);
 extern u16 actor_list_add(u16, GameObj *);
 extern u16 actor_create(void *, void *, s32, s8);
 

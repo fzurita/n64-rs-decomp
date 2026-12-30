@@ -2,6 +2,11 @@
 #include "types.h"
 
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_world.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
 typedef enum TowCableState {
     TOWST_IDLE     = 0,
     TOWST_ATTACH   = 1,
@@ -49,21 +54,6 @@ extern s32 g_TowCableSerial;
 extern s32 g_GameInfoFlags;
 extern F5_PTR_CELL(TowSegment) g_TowCableSegments;
 extern TowCable g_TowCable;
-
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 World_GetHeight(f32, f32, void *, void *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern TowSegment *heap_alloc(s32, s32);
-extern void hob_model_load(void *, void *, u16, u32);
-extern void * hob_model_find_simple(void *);
-extern void * hob_inst_create_simple(void *, void *);
-extern void Model_SetDrawFlags(void *, void *, s32, s32);
-extern void heap_free(void *);
-extern void hob_inst_destroy(void *);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void hal_MtxMul(void *, void *, void *);
-extern f32 vec3_length(void *);
 
 static const char s_ro_tow_cable[] = "gnrc_stuff/tow_cable";
 static const char s_ro_cable[] = "cable";

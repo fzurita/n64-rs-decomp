@@ -2,12 +2,8 @@
 #include "types.h"
 #include "musyx_types.h"
 #include "rs_constants.h"
+#include "rs_globals.h"
 
-extern u8 g_musyx_snd_active;
-extern u8 msx_synthInfo_voiceNum;
-extern u8 msx_synthInfo_maxMusic;
-extern u8 msx_synthInfo_maxSFX;
-extern u8 synthIdleWaitActive;
 extern u8 msx_synth_info_block[];
 extern u8 midi_lastNote[8][16];
 extern u8 fx_lastNote[64];

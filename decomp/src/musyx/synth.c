@@ -2,6 +2,7 @@
 #include "types.h"
 #include "musyx_types.h"
 #include "rs_constants.h"
+#include "rs_libc.h"
 
 typedef struct SYNTH_VOICE_RS {
     /* 0x000 */ u32 addr;
@@ -108,14 +109,12 @@ extern void seqStop(u32 seqId);
 extern void seqPause(u32 seqId);
 extern void seqMute(u32 seqId, u32 m0, u32 m1);
 extern void hwFinishUpdate(void);
-extern u32 inpGetPreAuxA(void *s);
 extern u32 vidGetInternalId(SND_VOICEID id);
 extern void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);
 extern void voiceInitLastStarted(void);
 extern void synthInitAllocationAids(void);
 extern void vidInit(void);
 extern FX_TAB* dataGetFX(u16 fid);
-extern s32 inpFXCopyCtrl();
 extern u8 hwIsActive(s32 i);
 extern u32 vidMakeNew(SYNTH_VOICE_RS *svoice);
 extern void vidRemoveVoiceReferences(SYNTH_VOICE_RS *svoice);

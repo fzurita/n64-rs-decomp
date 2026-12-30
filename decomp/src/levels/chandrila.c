@@ -1,25 +1,10 @@
 /* Merged Pure-C TU: levels/chandrila (17 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern f32 g_chandrila_train_music_timer;
 extern s32 g_chandrila_train_music_active;
 extern s32 g_chandrila_train_music_enabled;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern s32 Script_GetFlag(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern f32 Script_DistanceToActor(const char *);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern s32 Script_SetFlag(s32, u8);
-extern void Script_SetBonusBit(s32);
-extern void Script_SendToActor(void *, f32, s32, f32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_QueueBoxSong(const char *, s32);
-extern void Script_PlayCutscene(const char *);
-extern void Script_PlayJingle(s32);
 void Mission_Chandrila_Song_Var50(f32 dt);
 void Mission_Chandrila_OnTrainApproachCue(void);
 void Mission_Chandrila_OnBuildingLoss2Cue(void);
@@ -84,7 +69,6 @@ static const char s_musicrng[] = "MUSICRNG_LevelSettings";
 static const char s_camera_at_st[] = "Camera_AT_ST";
 static const char s_city_cam_02[] = "City_Cam_02";
 static const char s_train_engine[] = "Train_Engine";
-
 
 void Mission_Chandrila_Song_Var50(f32 dt) {
     f32 d;

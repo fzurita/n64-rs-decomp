@@ -3,6 +3,8 @@
 #include "types.h"
 
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
 
 typedef struct {
     u8 type;
@@ -14,12 +16,6 @@ typedef struct {
     Vec3f center;
     f32 r2;
 } Sphere;
-
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(void *, void *, void *);
-extern f32 hal_VecNormalize(void *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern void *coll_SphereRayAsm(void *, void *, Vec3f *, Vec3f *);
 
 static __inline__ Mat3x4 *Object_GetWorldMatrix(ModelNode *n, Mat3x4 *scratch) {
     u32 depth = 0;

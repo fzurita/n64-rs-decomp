@@ -1,23 +1,12 @@
 /* Merged Pure-C TU: levels/calamari (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_calamari_music_state;
 extern f32 g_calamari_music_timer;
 extern s32 g_calamari_mission_ended;
 extern s32 g_calamari_dev_south_spotted;
 extern s32 g_calamari_cleanup_cue_said;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern s32 Script_GetDifficulty(void);
-extern void Script_SetBonusBit(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern void Script_Say(s32);
-extern void Script_QueueBoxSong(void *, s32);
-extern s32 Script_SetFlag(s32, u8);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_GetCounter(s32);
-extern f32 Script_DistanceToActor(const char *);
-extern void Script_SayDelayed(s32, f32);
 void Mission_Calamari_Song_Vara0(f32 dt);
 void Mission_Calamari_OnDevastator1Destroyed(void);
 void Mission_Calamari_OnDevastator2Destroyed(void);

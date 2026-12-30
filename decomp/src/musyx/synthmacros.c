@@ -2,6 +2,9 @@
 #include "musyx_types.h"
 #include "rs_constants.h"
 #include "types.h"
+#include "rs_libc.h"
+
+extern void synthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src);
 
 typedef struct SYNTH_VOICE_RS {
     /* 0x000 */ u32 addr;
@@ -133,7 +136,6 @@ extern void inpSetMidiPortState(u8 midi, u8 midiSet, u8 state);
 extern s32 synthTicks2Samples(s32 val);
 extern u8 inpTranslateExCtrl(u8 ctrl);
 extern u32 voiceAllocate(u8 priority, u8 maxVoices, u16 allocId, u8 fxFlag);
-extern void synthFXCloneMidiSetup(SYNTH_VOICE* dest, SYNTH_VOICE* src);
 extern __inline__ u8 _voiceIsLastStarted_n64(SYNTH_VOICE *svoice);
 extern __inline__ u32 _TranslateVolume_n64(u32 volume, u16 curve);
 extern __inline__ u32 _mcmdSetKey_n64(SYNTH_VOICE *svoice, MSTEP *cstep);

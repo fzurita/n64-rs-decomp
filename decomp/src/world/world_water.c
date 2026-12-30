@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: world/world_water (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_io.h"
+#include "rs_sys.h"
+#include "rs_globals.h"
+#include "rs_objects.h"
 
 typedef struct {
     u16 anim;
@@ -65,7 +70,6 @@ typedef struct {
     u16 material;
 } TileCodePair;
 
-extern f32 g_WaterAmpY;
 extern u8 g_WaterOn;
 extern u8 g_WaterFrame;
 extern f32 g_WaterPhaseX;
@@ -79,23 +83,16 @@ extern f32 g_WaterSines[8];
 extern s32 g_WaterBufMax;
 extern s32 g_TexAnimCount;
 extern WorldMap g_WaterMap;
-extern WorldMap world_hmap;
 extern F5_PTR_CELL(u8) hmap_buffer_t[2];
 extern CachedTile g_WaterTemplates[4];
 extern TileRec g_WaterRecs[2][4];
-extern s32 g_WaterSampleLevel;
 extern AnimTrack g_TexAnims[16];
 extern u8 g_TexAnimOrder[16];
 
-extern void *heap_alloc(s32, s32);
-extern void c_memcpy(void *, void *, s32);
-extern WaterObj *Actor_Find(const char *);
-extern f32 __sinf(f32);
 extern void TileNorm_Corners(CachedTile *, WorldMap *);
 extern void TileNorm_Middles(CachedTile *, WorldMap *);
 extern void TileNorm_Rest(CachedTile *, WorldMap *);
 extern void TileLight_Bake(CachedTile *);
-extern s32 level_config_get_flag(s32);
 
 void Water_Init(WorldMap *map, s32 numTiles) {
     WaterObj *water;

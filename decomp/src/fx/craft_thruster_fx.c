@@ -3,6 +3,11 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+
+extern s16 Rand_Next(void);
 
 enum GlowCraftKind {
     GLOWCRAFT_AWING       = 0,
@@ -62,16 +67,6 @@ extern u16 g_ObjListDrawOnly[1];
 extern s32 g_data_drive;
 extern s32 g_GameThreadId;
 
-extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-extern void hal_MtxRotateVector(void *, Vec3f *, Vec3f *);
-extern f32 hal_VecNormalize(void *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern s32 string_compare_strlen_bound(const char *, const char *);
-extern void c_memcpy(void *, void *, s32);
-extern s32 sprintf(char *, const char *, ...);
-extern F5Ptr32 *hob_inst_find_tag_by_name(ModelInst *, const char *);
-extern void hob_mesh_replace_material(HalObject *, u16, u16);
-extern s16 Rand_Next(void);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern GameObj *Obj_Get(u16);
@@ -80,8 +75,6 @@ extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern u8 gsys_UnloadResource(s32, s32);
 extern u32 drive_entry_stored_size(s32, const char *);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern u16 hal_MaterialCreateAuto(HalMaterial *, void *, s32);
-extern void tex_hdr_relocate(void *, void *);
 extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
 

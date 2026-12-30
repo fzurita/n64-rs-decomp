@@ -1,5 +1,7 @@
 /* Merged Pure-C TU: io/drive_relay_ring (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_sys.h"
 
 typedef struct {
     u32 transfer_size;
@@ -24,17 +26,8 @@ extern s32 secondary_task_bootstrap_msgq_buf;
 extern s32 drive_max_chunk_w;
 extern DriveRelayEntry drive_relay_entry_entries[256];
 
-extern void * drive_sync_wait_result(s32);
-extern s32 engine_task_yield(s32);
-extern s32 osPiStartDma(void *, s32, s32, u32, void *, u32, void *);
-extern s32 osRecvMesg(void *, void *, s32);
-extern s32 osSendMesg(void *, void *, s32);
 extern u8 get_drive_dma_busy_flag(void);
-extern s32 engine_task_alloc(u16, u32, u8, void *);
-extern s32 engine_task_start(s32);
-extern void osCreateMesgQueue(void *, void *, s32);
 extern s32 drive_handle_position_compute(s32);
-extern s32 drive_completion_release(s32, s32, void *, s32);
 
 void drive_result_relay_ring_daemon(void) {
     while (1) {

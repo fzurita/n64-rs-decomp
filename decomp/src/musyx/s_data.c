@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: musyx/s_data (12 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "musyx_types.h"
+#include "rs_globals.h"
 
 typedef struct GroupRS {
     s32 size;
@@ -59,7 +60,6 @@ typedef struct MidiSetupRS {
     u8 pad[0x82];
 } MidiSetupRS;
 
-extern u8 g_musyx_snd_active;
 extern s16 cast_walk_depth_counter;
 extern F5_PTR_CELL(GroupRS) cast_owner_record_ptr_tbl[128];
 

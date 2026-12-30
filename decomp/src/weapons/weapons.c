@@ -1,6 +1,13 @@
 /* Merged Pure-C TU: weapons/weapons (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_globals.h"
+#include "rs_io.h"
+
+extern s32 g_data_drive;
 
 typedef struct {
     Vec3f scale;
@@ -26,18 +33,8 @@ typedef struct {
     f32 rate;
 } DLightParams;
 
-extern u8 g_InFrontend;
-extern MissionStats g_MissionStats;
-extern s32 g_Difficulty;
 extern F5_PTR_CELL(void) k_weapon_model_names[15];
-extern s32 g_data_drive;
-extern s32 g_GameThreadId;
 extern F5_PTR_CELL(ModelDef) g_weapon_models[15];
-extern u8 g_laser_snd_free_count;
-extern s8 g_laser_snd_free_slots[4];
-extern u16 g_weapon_bomb_texmat;
-extern u8 g_weapon_phase_idx;
-extern f32 g_ScriptValue;
 extern Vec3f g_MissileRayDelta;
 extern WorldHit g_MissileRayHit;
 extern F5_PTR_CELL(u16) g_weapon_info_table;
@@ -47,24 +44,12 @@ extern s32 Laser_Create(void *, u32, void *);
 extern s32 bomb_actor_handler(void *, u32, void *);
 extern s32 missile_actor_handler(void *, u32, void *);
 extern u16 Player_GetObjId(s32);
-extern void Speech_Stub(s32);
-extern void *heap_alloc(u32, s32);
-extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
-extern u8 gsys_UnloadResource(s32, s32);
-extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
-extern void hob_model_load(void *, void *, u16, u32);
-extern ModelDef *hob_model_find_simple(void *);
 extern void missile_sound_pool_init(void);
 extern void explosions_init(void);
-extern void *asset_load_file(void *);
 extern u16 List_Next(Iter *);
 extern u16 actor_list_iter_begin(u16, Iter *);
 extern GameObj *Obj_Get(u16);
-extern void heap_free(void *);
-extern s32 DLight_Handler(void *, u32, void *);
 extern u16 actor_create(void *, void *, s32, s8);
-extern u16 tex_load_single(void *, void *, u16);
-extern s32 coll_ray_vs_model(void *, void *, Vec3f *, void *);
 
 u16 weapon_fire_projectile(s32 type, u16 owner, void *frame, Vec3f *scale, s32 target, f32 speed, f32 dmg_mult) {
     WeaponParams p;

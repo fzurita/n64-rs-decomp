@@ -1,6 +1,10 @@
 /* Merged Pure-C TU: sys/game_loop (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_sys.h"
+#include "rs_frontend.h"
+#include "rs_ui.h"
 
 typedef struct {
     u8 lives;
@@ -64,14 +68,9 @@ extern u16 g_HudVariant;
 extern s16 g_OpkgType;
 extern s32 g_GameThreadId;
 
-extern void overlay_load_by_id(s32);
-extern s32 level_load_core_dispatch(void *, void *, void *);
 extern s32 drive_mount_cells_store(u8, void *);
-extern void Rand_Seed(s32);
 extern s32 drive_mount_load(const char *);
 extern s32 drive_mount_release(s32);
-extern void prof_set_enabled(s32);
-extern void level_config_apply_display(void);
 extern void save_system_init(void);
 extern void save_unlock_flag_set(s32);
 extern void Save_ResetLives(void);
@@ -79,16 +78,6 @@ extern u8 save_unlock_flag_get(s32);
 extern void Cheat_RestoreSessionFlags(void);
 extern u8 Frontend_IsLowMemory(void);
 extern void Demo_NextIndex(void);
-extern void Font_InitAll(void);
-extern void FettMain_FruteLoop(s32, s32, s32);
-extern void Cheat_StartMedalCutscene(void *, s32);
-extern void Demo_UseHighRes(void);
-extern void Demo_RestoreSettings(void);
-extern void Frontend_Run(void *, s32, s32);
-extern void level_load_init(void);
-extern void level_run_main_loop(void);
-extern void level_unload_cleanup(void);
-extern s32 __osMotorAccess(void *, s32);
 
 void main_GameStateLoop(s32 *threadIdPtr) {
     g_GameThreadId = *threadIdPtr;

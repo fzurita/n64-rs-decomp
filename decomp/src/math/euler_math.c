@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: math/euler_math (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_math.h"
+#include "rs_libc.h"
 
 typedef struct {
     f32 s;
@@ -9,9 +10,6 @@ typedef struct {
 
 extern f32 math_scalar_util(f32);
 extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern double fabs(double);
 extern f32 float_fmod_wrap(f32, f32);
 extern f32 vec3_length(void *);
 

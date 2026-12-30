@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: audio/gsm_audio_decode (2 TUs, profile=gcc281_o2_asn64) */
 #include "musyx_types.h"
 #include "types.h"
+#include "rs_libc.h"
 
 typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
 
@@ -34,11 +35,6 @@ typedef struct AudStream {
 } AudStream;
 
 extern void bzero(u8 *, s32);
-extern void osCreateMesgQueue(void *, void *, s32);
-extern s32 osRecvMesg(void *, void *, s32);
-extern void gsm_subframe_synthesis_decode(AudStream *, s32, s32);
-extern void gsm_lpc_weighting_filter(s16, s16, s16 *, void *);
-extern void gsm_synthesis_filter_add(void *, s16, s16, void *);
 s32 gsm_frame_bits_decode(AudStream *pStream, u8 *pcmOutBuf);
 
 void audio_stream_decode_pump(AudStream *pAudStream) {

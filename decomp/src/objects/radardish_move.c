@@ -1,6 +1,10 @@
 /* @rodata_f32 0x42652ee1=k_radardish_rad_to_deg_aim,k_radardish_rad_to_deg_euler 0x3a83126f=k_radardish_aim_angle_eps 0x41200000=k_radardish_snd_angle_thresh 0x3dcccccd=k_radardish_snd_min_dist 0x41f00000=k_radardish_turn_fps_track,k_radardish_turn_fps_idle 0x41c00000=k_radardish_pitch_max_deg 0xc2480000=k_radardish_pitch_min_deg 0x43b40000=k_radardish_yaw_wrap_deg */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_audio.h"
+#include "rs_ai.h"
 
 typedef struct {
     f32 q[4];
@@ -29,26 +33,6 @@ typedef struct {
     u8 snd_active;
 } TurretObj;
 
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 float_fmod_wrap(f32, f32);
-extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void sincos_rotate_buffer_apply(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 vec3_length(Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, TurretObj *, f32);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern u8 ai_has_valid_target(void *);
-extern u8 ai_is_target_in_cone(void *);
-extern void * ai_get_target_pose(void *, void *);
 extern Vec3f g_radardish_back_vec;
 
 void RadarDish_UpdateMove(TurretObj *dish, f32 dt) {

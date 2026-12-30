@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: io/overlay_dma (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_math_api.h"
 
 typedef struct {
     s32 a[8];
@@ -13,7 +14,6 @@ typedef struct {
 extern s32 g_overlay_dma_active;
 
 extern void drive_dma_slot_request_then_remainder_pump(u32, void *, u32);
-extern void mem_fill_byte_fast(void *, s32, s32);
 
 u8 overlay_dma_init(void) {
     g_overlay_dma_active = 1;

@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: io/save_manager (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
 
 typedef struct {
     u8 lives[1];
@@ -38,43 +43,8 @@ typedef struct {
 } SaveFile;
 
 extern F5_PTR_CELL(void) g_data_drive;
-extern u8 g_eeprom_needs_format;
-extern u8 g_eeprom_async_busy;
-extern u8 g_EepromSaveDisabled;
-extern u8 g_FrontendActive;
-extern u8 g_InFrontend;
-extern u8 l3d_HideType32;
-extern u8 g_MedalCutscene;
-extern u8 g_GameInputLocked;
-extern GameInfo g_GameInfo;
 extern ProfileProgress g_SaveSlots[];
 extern F5_PTR_CELL(u8) g_HighScoreDefaultNames[];
-
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern void hal_MtxIdentity(void *);
-extern s32 color_rgb_bytes_store(s8, s8, s8);
-extern s32 pad_records_pump(void);
-extern s32 dc0_retry_wait(void);
-extern s32 ring_cursor_zeroer(void);
-extern u8 dl_segment_begin(void *);
-extern s32 dl_frame_seal(void);
-extern s32 frame_post_seal_gc(void);
-extern void save_game_ctx_init(void);
-extern s32 drive_mount_load(void *);
-extern void *asset_load_file(char *);
-extern u8 pak_workbuf_eeprom_format_verify(void *, void *);
-extern s32 eeprom_format_verify_cb(s32);
-extern void heap_free(void *);
-extern void save_factory_reset(void);
-extern u8 eeprom_read_save_ctl(void);
-extern u8 eeprom_save_magic_invalid(void);
-extern s32 drive_mount_release(s32);
-extern u8 pad_is_connected(s32);
-extern void save_options_load(void);
-extern void * name_table_entry_walk(void *, void *);
-extern void c_memcpy(void *, void *, s32);
-extern void save_medals_unpack(ProfileProgress *, u8 *);
-extern void eeprom_write_save_ctl(void);
 
 extern ProfileInfo g_GameState;
 extern SaveFile g_SettingsBlock;

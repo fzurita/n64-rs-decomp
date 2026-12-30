@@ -2,6 +2,12 @@
 #include "types.h"
 
 #include "rs_types.h"
+#include "rs_sys.h"
+#include "rs_audio.h"
+#include "rs_globals.h"
+#include "rs_io.h"
+
+extern s32 g_GameInfoFlags;
 
 typedef struct {
     u16 textIndex;
@@ -23,23 +29,15 @@ typedef struct {
 extern Color4 k_subtitle_text_color;
 extern s32 k_str_subtitle_measure_sample;
 extern s32 k_str_voice_txt;
-extern s32 g_GameInfoFlags;
-extern u16 g_subtitleWindow;
-extern GameInfo g_GameInfo;
 extern F5_PTR_CELL(SubtitleState) g_subtitle;
 
-extern void *heap_alloc(u32, s32);
 extern s32 TextRes_LoadSay(void *);
 extern void Font_Load(void *, u16, u16, u16);
 extern void Font_SetLayoutMode(s32, s32, s32);
 extern void Font_SetLayerColour(u16, s32, Color4 *);
 extern u8 *TextRes_GetSayString(u16);
 extern u8 *Font_GetCharMap(u8);
-extern f32 speech_player_get_progress(s32, f32 *);
-extern void heap_free(void *);
 extern void Font_Detach(u32);
-extern u16 Subtitles_LayoutWidth(void);
-extern u16 Subtitles_LayoutHeight(void);
 extern void *Font_GetLayer(u32, u16);
 extern void *Font_SetText(u16, void *, u16, s16, s16);
 extern void TextRes_DecodeSay(s32);

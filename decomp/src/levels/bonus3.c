@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/bonus3 (13 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 k_bonus3_actor_reb_generator;
 extern s32 k_bonus3_cut_camera_fail;
@@ -15,21 +16,6 @@ extern s32 k_bonus3_actor_wingman_speeder2;
 extern s32 k_bonus3_music_box_settings;
 extern s32 k_bonus3_cut_camera_on_rogue;
 
-extern s32 Script_GetFlag(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern s32 Script_AddDeferredCall(void *, f32);
-extern s32 Script_GetActorHealth(void *);
-extern s32 Script_DamageActor(void *, s32);
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_ActorFollowPathB(void *, void *);
-extern void Script_QueueBoxSong(void *, s32);
-extern s32 Script_GetCounter(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_PlayCutscene(void *);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_PlayJingle(s32);
 void Mission_Bonus3_Damagerebgenerator_e5c3b(void);
 void Mission_Bonus3_DestroyShieldGen(void);
 void Mission_Bonus3_ScheduleAtatCutscene(void);

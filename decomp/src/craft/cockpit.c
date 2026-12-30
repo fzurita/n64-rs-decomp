@@ -3,6 +3,15 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_ui.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+
+extern u16 g_ObjListMisc;
 
 typedef enum CockpitLightPhase {
     COCKPIT_LIGHT_OFF      = 0,
@@ -53,38 +62,10 @@ extern f32 g_CockpitFarZ[];
 extern f32 g_CockpitClipNear;
 extern f32 g_CockpitClipFar;
 extern f32 g_CockpitHideTimer;
-extern f32 g_CtrlAxes[][2];
-extern u16 g_CtrlBindings[][18];
-extern GameInfo g_GameInfo;
-extern PadState g_PadStates[];
-extern Camera g_Cameras[][6];
-extern PlayerView g_Viewports[];
-extern u16 g_ObjListMisc;
 extern f32 g_CockpitBlink[][4];
 extern F5_PTR_CELL(LightDef) g_CockpitLights[];
 extern F5_PTR_CELL(CockpitData) g_Cockpit;
-extern PlayerEntry g_Players[];
 
-extern void Hud_SetupFace(void *, void *, u8);
-extern void hud_set_cockpit_face_tex(LightSlot *, u16, u8 *);
-extern f64 fabs(f64);
-extern void *heap_alloc(s32, s32);
-extern void hal_MtxMul(Mat3x4 *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void hal_MtxSetScale(Mat3x4 *, f32, f32, f32);
-extern u16 actor_list_add(u16, void *);
-extern void * hob_inst_create(void *);
-extern void hob_inst_destroy(ModelInst *);
-extern void Model_SetDrawFlags(void *, void *, s32, s32);
-extern s32 Player_GetCraftType(s32);
-extern void Vec_Scale(Vec3f *, f32, Vec3f *);
-extern u8 Secondary_IsType4Active(void);
-extern u8 Secondary_GetAmmo(void);
-extern f32 three_component_dot_product(void *, void *);
-extern GameObj *Obj_Get(u16);
-extern void hal_VecCross(void *, void *, void *);
-extern void * hob_inst_find_tag_by_name(void *, void *);
 void *Cockpit_FindNamed(const char *name);
 
 void Cockpit_InitLights(CockpitData *ctrl, u8 craft_type) {

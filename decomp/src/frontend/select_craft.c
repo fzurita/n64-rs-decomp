@@ -3,6 +3,11 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_io.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
 
 typedef enum HangarState {
     HANGAR_STATE_INIT     = 0,
@@ -135,7 +140,6 @@ typedef struct {
 } ShadowTexChunk;
 
 extern u32 g_RenderFrameCount;
-extern s32 g_GameThreadId;
 extern u8 g_HangarLodDist;
 extern u8 g_HangarState;
 extern u8 g_HangarEntryToCraft[];
@@ -223,10 +227,8 @@ extern f32 g_HangarCamBlend;
 extern char k_str_hangar_weapon_plain[];
 extern u8 g_HangarWeaponLineSlot;
 extern char g_HangarWeaponLines[4][0x30];
-extern u32 g_PlayerCtrlFlags;
 extern F5_PTR_CELL(void) g_HangarLabel;
 extern u8 g_HangarLabelCraft;
-extern GameInfo g_GameInfo;
 extern Vec3f g_HangarCamFromPos;
 extern Vec3f g_HangarCamFromTarget;
 extern Vec3f g_HangarCamPos;
@@ -242,7 +244,6 @@ extern F5_PTR_CELL(void) g_HangarPool;
 extern u32 g_HangarSong;
 extern F5_PTR_CELL(void) g_HangarSpeech;
 extern HalView g_HangarView;
-extern u16 g_shadow_tex_ids[];
 extern HangarRoute g_HangarRoutes[];
 
 extern void Camera_SplineLookAt(void *, void *, Vec3f *, Vec3f *, f32);
@@ -260,20 +261,15 @@ extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern void rot_matrix_angle_fill(void *, f32);
 extern void rot_matrix_angle_neg_call(void *, f32);
 extern void sincos_rotate_buffer_scaled(void *, f32);
-extern s32 sprintf(char *, const char *, ...);
 extern char *string_table_get(s32);
 extern void vec3_add_inplace(void *, f32, f32, f32);
 extern void *memset(void *, s32, u32);
-extern void *heap_alloc(s32, s32);
 extern s32 Model_InitSystem(u8);
 extern s32 hal_SetDefaultRenderMode(s32);
 extern s32 hal_IsRenderReady(s32);
 extern s32 strlen(const char *);
-extern void *level_objects_load(const char *);
 extern StaticActor *Actor_FindIn(void *, const char *);
 extern StaticActor *level_spline_find_by_name(void *, void *, const char *);
-extern u16 Glow_LoadTexture(void *);
-extern void *Glow_Create(ModelInst *);
 extern u16 TexAnim_Load(const char *, const char *);
 extern void TexAnim_Init(s32);
 extern void TexAnim_Play(u16, f32, s32);
@@ -297,7 +293,6 @@ extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32
 extern void sndVolume(s32, s32, s32);
 extern s32 sndFXStart(s32, s32, s32);
 extern u32 Level_GetCraftMask(u8);
-extern s32 pad_records_pump(void);
 extern s32 ring_cursor_zeroer(void);
 extern s32 dl_frame_seal(void);
 extern s32 frame_post_seal_gc(void);
@@ -306,26 +301,19 @@ extern s32 dc0_retry_wait(void);
 extern s32 frame_counter_reset(void);
 extern void TexAnim_Tick(f32);
 extern void *LayerPool_BuildDrawList(void *);
-extern void pad_button_states_update(void);
-extern u32 Input_GetMenuKeys(u8);
 extern void Font_SetLayerAlpha(s32, s32, u8);
 extern u8 Fade_Update(void *, HalView *, f32);
 extern u8 Fade_IsActive(void);
 extern u8 SpeechQueue_Update(void *, f32);
 extern f32 frame_timer_step_dt(void);
-extern float fabsf(float);
 extern s32 frustum_sphere_test(HalView *, void *, Vec3f *, f32, f32 *);
-extern double fabs(double);
 extern void mem_fill_byte_fast(void *, s32, s32);
-extern void hal_SplineEval(Spline3 *, f32, Vec3f *);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
 extern s32 attract_state_word_set_a(s32);
 extern s32 attract_state_word_set_b(s32);
 extern f32 math_scalar_util(f32);
 extern void hal_MtxInverse(void *, Mat3x4 *);
 extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
-extern f32 __sinf(f32);
 extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
 extern void Particle_UncacheModel(ModelInst *);
 extern f32 math_ease_in_out_quad(f32);
@@ -335,12 +323,10 @@ extern void sndAddListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32,
 extern void sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern s32 sndFXKeyOff(s32);
-extern void Glow_Draw(void *, void *, f32);
 extern s32 sndEmitterVoiceID(void *);
 extern s32 sndUpdateEmitter(void *, Vec3f *, Vec3f *, u8);
 extern s32 sndFXPitchbend(s32, u16);
 extern s32 node_pending_pair_clear(void *);
-extern void c_memcpy(void *, void *, s32);
 extern void * SpeechQueue_Create(void *, f32, s8);
 extern u8 Craft_GetSecondaryWeapon(u8, u8, u8);
 extern void present_barrier_and_frame_record_drain(void);
@@ -350,10 +336,8 @@ extern u8 sndIsIdle(void);
 extern void Fade_End(void *, void *);
 extern void matrix_scale_mul(void *, f32, f32, f32);
 extern void quat_to_matrix_convert_b(void *, void *);
-extern void heap_free(void *);
 extern u16 hal_MaterialCreateAuto(void *, void *, s32);
 extern void tex_hdr_relocate(void *, void *);
-extern void *asset_load_file(void *);
 void Hangar_UpdateLights(void);
 void Hangar_Draw(u8 level);
 void Hangar_DrawObjects(void);

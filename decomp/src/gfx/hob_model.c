@@ -1,6 +1,8 @@
 /* Merged Pure-C TU: gfx/hob_model (34 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_math_api.h"
+#include "rs_globals.h"
 
 typedef struct {
     u16 numTex;
@@ -182,10 +184,7 @@ extern u8 g_hob_inst_free_count;
 extern s32 g_hob_pool_active_count;
 extern u16 g_hob_slot_free_top;
 extern s32 g_data_drive;
-extern s16 g_OpkgType;
-extern s32 g_GameThreadId;
 extern f32 k_hob_default_lod_dist_sq[];
-extern u8 g_InFrontend;
 extern ModelDirEntry g_hob_hash_nodes[96];
 extern u16 g_hob_hash_buckets[25];
 extern F5_PTR_CELL(u8) g_hob_inst_pool;
@@ -196,11 +195,8 @@ extern u32 g_RenderFrameCount;
 extern void *heap_alloc(u32, u16);
 extern void heap_free(void *);
 extern void c_memcpy(void *, void *, u32);
-extern void hob_node_tree_set_flags(void *, s32, s32);
 extern s32 node_pending_pair_clear(void *);
 extern s32 desc_chunk_list_append(void *);
-extern u8 frustum_sphere_test(void *, void *, void *, f32, f32 *);
-extern u8 *name_table_entry_walk(void *, void *);
 extern s32 drive_ring_post_open(s32, void *, s32, void *, u16);
 extern void gsys_UnloadResource(s32, s32);
 extern s32 drive_entry_stored_size(s32, const void *);
@@ -209,17 +205,10 @@ extern s32 drive_entry_kind_lookup(s32, const void *);
 extern s32 record_emit_driver(void *, void *, void *);
 extern u16 hal_MaterialCreateAuto(void *, void *, u8);
 extern s32 sprintf(void *, const char *, ...);
-extern void hob_node_tree_emit_meshes(void *, ModelNamedObj *);
 extern s32 hob_tex_downsample_half(void *);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void hal_MtxMul(void *, void *, void *);
 extern void hal_MtxTransformPoint(void *, void *, void *);
 extern void hal_MtxRotateVector(void *, void *, void *);
-extern f32 hal_VecNormalize(void *);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(void *, void *);
 void hob_mesh_list_relocate(HobObj *mesh, s32 baseOff, s32 srcOff, u16 *matList, ModelNamedObj *namedObjs);
 void hob_node_tree_relocate(HobFileNode *node, s32 baseOff, s32 srcOff, s32 matList, s32 namedObjs);
 void hob_mesh_scale_vertex_colors(HobObj *obj, ColorScale *scale);

@@ -4,6 +4,8 @@
 #include "types.h"
 #include "rs_types.h"
 #include "f5_gbi.h"
+#include "rs_libc.h"
+#include "rs_gfx.h"
 
 typedef struct {
     u32 w0;
@@ -52,16 +54,13 @@ extern DbgFontChar g_dbg_font_chars[2048];
 
 extern GfxCmd *dl_chunk_new(void);
 extern GfxCmd *dl_instance_material_state_emit(GfxCmd *, u16, s32);
-extern char *strchr(const char *, s32);
 extern s32 drive_mount_load(const char *);
 extern u32 drive_entry_stored_size(s32, const char *);
 extern FontImg *heap_alloc(u32, u16);
 extern s32 drive_ring_post_open(s32, void *, s32, const char *, u16);
 extern s32 drive_ring_post_read(s32, void *, s32, s32, s32, void *);
 extern unsigned short gsys_UnloadResource(s32, s32);
-extern u16 hal_MaterialCreateAuto(HalMaterial *, HalTexInfo *, s32);
 extern void heap_free(void *);
-extern void drive_ring_post_close(s32 fd);
 extern s32 drive_mount_release(s32);
 extern __inline__ void dbg_putchar_inline(s16 x, s16 y, u8 ch);
 void debug_font_puts(u8 *str);

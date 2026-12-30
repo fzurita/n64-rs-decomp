@@ -1,6 +1,16 @@
 /* Merged Pure-C TU: sys/level_load_2 (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_frontend.h"
+#include "rs_gfx.h"
+#include "rs_ui.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
 
 extern F5_PTR_CELL(const char) g_CockpitModels[];
 extern F5_PTR_CELL(const char) g_CraftNames[];
@@ -22,43 +32,15 @@ extern s32 g_LoopMode;
 extern u16 g_CtrlBindings[][18];
 extern u16 g_CtrlKeyLatch_ovl0;
 
-extern s32 sprintf(char *, const char *, ...);
 extern s16 actor_create(void *, void *, s32, s32);
-extern void hob_model_load(void *, void *, u16, u32);
-extern u8 Model_Exists(const char *);
-extern s32 Cockpit_Handler(void *, u16, void *);
 extern s32 PlayerAtst_Handler(void *, u16, void *);
 extern void actor_list_shutdown(void);
 extern void actor_pool_shutdown(void);
-extern void particles_shutdown(void);
-extern void World_Shutdown(void);
 extern void level_objects_unload(void);
-extern void TexAnim_Shutdown(void);
-extern void string_table_free(void);
-extern void Subtitles_Shutdown(void);
-extern void hob_model_shutdown(void);
-extern void weapons_shutdown(void);
 extern s32 Actor_ReturnTrue(void);
-extern void sound_listener_remove(void);
-extern void sound_bank_shutdown(void);
-extern void speech_stop_and_lock(void);
-extern s32 speech_shutdown(void);
-extern void Level_CallEnd(void);
-extern void actor_ai_pool_shutdown(void);
-extern s32 SongMgr_Shutdown(void);
-extern s32 AnimSystem_Shutdown(void);
-extern s32 speech_is_idle(void);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern void hud_craft_color_set(void *, f32);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void speech_resume(void);
 extern u16 Player_GetObjId(u8);
-extern void hud_craft_actor_message(void);
-extern void Level_CallStart(void);
 extern void SoundBox_ResetAll(void);
-extern s32 SongMgr_Restart(void);
-extern void SongMgr_FadeOutAll(f32);
-extern void sndVolume(s32, s32, s32);
 
 void GameLoop_CreatePlayerCraft(s32 *craftTypes) {
     char buf[0x50];

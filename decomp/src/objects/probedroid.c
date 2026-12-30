@@ -2,6 +2,19 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_globals.h"
+#include "rs_ai.h"
+#include "rs_objects.h"
+
+extern s16 Rand_Next(void);
+
+extern s32 g_HeightCache;
 
 enum ProbeDroidState {
     PROBE_STATE_IDLE        = 0,
@@ -86,67 +99,14 @@ typedef struct {
     u8 handled;
 } ContactMsg;
 
-extern s32 g_Difficulty;
-extern s32 g_HeightCache;
 extern u8 g_probedroid_lod_dist[];
-extern u16 g_ObjListIds[];
 
-extern s32 Ai_InitHealth(void *, void *, void *);
-extern void Ai_SetMode(void *, s32);
-extern void ai_target_cone_init(void *, f32, f32, f32, f32);
-extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 ai_set_weapon_rate_scale(void *, f32);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern u8 ai_check_line_of_fire(void *, ObjFrame *, void *, f32 *);
-extern Vec3f *ai_get_target_pose(void *, ObjFrame *);
-extern void ai_apply_aim_spread(void *, ObjFrame *, s32);
-extern u16 ai_fire_projectile(void *, s32, ObjFrame *, void *, s32, f32, f32);
-extern void heap_free(void *);
-extern f32 math_scalar_util(f32);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void basis_orthonormalize(ProbeVars *);
-extern f32 World_GetHeight(f32, f32, s32 *, void *);
-extern s32 World_GetSurfaceType(f32, f32, s32 *);
-extern u8 Ai_FindTargetNear(void *, f32, s32);
-extern void *heap_alloc(s32, s32);
-extern void gsys_free(void *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 hob_inst_submit_scaled_visible(void *, ModelInst *, void *, f32, f32);
-extern void pose_set_euler(void *, f32, f32, f32);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void actor_destroy(u16);
-extern u16 actor_list_iter_begin(u16, void *);
-extern Vec3f *Obj_GetFrame(u16);
-extern LevelActor *Actor_Find(const char *);
-extern s32 level_obj_in_despawn_range(Vec3f *);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_ai_despawn_if_flagged(void *);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern s32 ai_get_hp(void *);
-extern s32 ai_sub_hp(void *, s32);
-extern s32 ai_acquire_target(void *, s32, s32, f32);
-extern u8 ai_is_target_in_alt_cone(void *);
-extern void ai_update_weapon(void *, f32, f32, s32);
-extern void Ai_CountMode1(GameObj *);
-extern void actor_entry_mark_dead(GameObj *);
 extern Shadow *shadow_mesh_alloc(f32, f32, s32);
 extern void shadow_mesh_submit(void *, void *, void *, Shadow *);
-extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
 extern s32 Sfx_AttachCraftGlows(void *, void *);
 extern void Sfx_FreeGlows(void *, ModelInst *);
 extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern void model_flares_submit(void *, ModelInst *, void *);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
 extern void vec3_scale_random_range(Vec3f *, f32, f32);
 extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
@@ -156,17 +116,11 @@ extern void water_splash_spawn(Vec3f *, f32, f32, f32, f32, f32);
 extern void ion_spark_spawn(Vec3f *, f32);
 extern void explosion_spawn(Vec3f *);
 extern void Shockwave_Spawn(Vec3f *);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
 extern void weapon_hit_fx_spawn(void *);
 extern void fx_random_dir_toward_camera(void *, Vec3f *, f32, s32, s32, s32);
 extern void shockwave_spawn(s32, Vec3f *, Vec3f *, void *, f32, f32, f32, f32);
 extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
 extern u16 smoke_trail_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern f64 fabs(f64);
-extern s16 Rand_Next(void);
-extern f32 hal_VecNormalize(void *);
-extern f32 vec3_length(void *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 s32 ProbeDroid_FollowLeader(GameObj *wrap);
 
 void ProbeDroid_OnAiReset(GameObj *obj) {

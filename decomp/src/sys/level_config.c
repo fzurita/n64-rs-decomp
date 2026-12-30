@@ -2,6 +2,7 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_globals.h"
 
 enum LevelConfigFlag {
     LEVELCFG_FLAG_LOW_SKY         = 0,
@@ -62,13 +63,10 @@ typedef struct {
 
 extern LevelDisplayCfg g_default_display_cfg;
 extern LevelConfigEntry k_level_configs[];
-extern u8 g_InFrontend;
 extern u16 g_screen_dim;
 extern u16 g_screen_height;
 
 s32 level_config_get_flag(u32 flagId);
-
-extern GameInfo g_GameInfo;
 
 void level_config_apply_display(void) {
 

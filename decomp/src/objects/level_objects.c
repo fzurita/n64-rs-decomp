@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_io.h"
+#include "rs_globals.h"
+#include "rs_actor_mgr.h"
 
 typedef struct {
     u16 baseType;
@@ -100,54 +107,25 @@ typedef struct {
     s32 times;
 } SplineOut;
 
-extern u16 g_MapNodeFree;
-extern u8 g_InFrontend;
-extern u8 g_FrontendActive;
-extern GameInfo g_GameInfo;
-extern s32 g_CurrentLevelId;
-extern u8 l3d_HideType32;
-extern WorldMap world_hmap;
-extern u8 g_WorldLightObj[];
 extern s32 g_PendingCount;
-extern s32 g_Difficulty;
 extern s32 g_LoopFlags;
-extern s32 g_FixedCamPos;
 extern u16 g_ObjListMisc[1];
 extern F5_PTR_CELL(TriggerMapNode) map_nodes_pool;
 extern F5_PTR_CELL(F5Ptr32) NonGridObjects;
 extern TrigGrid g_TrigGrid;
 
-extern void *gsys_malloc(u32 size, s32 flags);
-extern f32 float_fmod_wrap(f32 x, f32 y);
-extern s32 sprintf(char *buf, const char *fmt, ...);
-extern void L3d_MarkTiles8000(f32 x0, f32 x1, f32 z0, f32 z1);
-extern void L3d_MarkTiles4000(f32 x0, f32 x1, f32 z0, f32 z1);
 extern void hob_model_load(const char *path, void *tint, s32 a2, s32 a3);
 extern ModelInst *hob_inst_create(const char *name);
 extern void hob_inst_destroy(ModelInst *inst);
-extern LevelFile *asset_load_file(const char *path);
 extern s32 Actor_LoadModels(void);
 extern u16 Actor_Spawn(void *actor);
 extern s32 Actor_GetStageCount(void *actor, s32 diff);
-extern void L3d_LinkZones(F5Ptr32 *zones, u32 count);
 extern char *Frontend_GetTurretModelName(u8 type);
 extern s32 level_obj_check_spawn_cond(ActorRec *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void sincos_rotate_buffer_apply(void *, f32);
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
 extern s32 Model_Draw(void *, void *, void *, f32);
 extern void *Player_GetFrame(s32);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(void *, ModelInst *, void *);
-extern void Sfx_FreeGlows(void *, ModelInst *);
-extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
 extern u8 Cutscene_SpawnTurretActor(char *, char *, Vec3f *, s32);
 extern void *Cutscene_NoOp(void);
-extern void heap_free(void *);
 void *Actor_FindIn(LevelFile *lookup, const u8 *name);
 s32 L3d_InRange2D(Vec3f *posA, Vec3f *posB);
 

@@ -3,6 +3,7 @@
 #include "types.h"
 
 #include "rs_types.h"
+#include "rs_globals.h"
 typedef struct {
     u16 anim;
     u8 flags;
@@ -13,9 +14,6 @@ typedef struct {
         s8 grid[5][5];
     } h;
 } WorldTile;
-
-extern s32 g_WaterSampleLevel;
-extern WorldMap world_hmap;
 
 f32 World_GetHeight(f32 x, f32 z, void *cache, WorldHit *out) {
     f32 fx, fz;

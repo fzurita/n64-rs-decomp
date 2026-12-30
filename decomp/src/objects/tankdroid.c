@@ -2,6 +2,18 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+
+extern s16 Rand_Next(void);
+
+extern u16 g_ObjListMisc;
 
 typedef enum TankState {
     TANK_NEW    = 0,
@@ -84,75 +96,23 @@ typedef struct {
     f32 recoil;
 } TankDroidVars;
 
-extern s32 g_Difficulty;
 extern s32 g_tankdroid_cannon_spread;
 extern s32 g_tankdroid_gun_spread;
 extern Vec3f g_tankdroid_forward;
 extern s32 g_tankdroid_lod_dist;
-extern u8 g_InFrontend;
-extern u16 g_ObjListIds[];
-extern u16 g_ObjListMisc;
 
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
-extern s32 actor_send_msg(u16, u32, void *);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
 extern void ai_turn_toward_lead_target(void *, Mat3x4 *, f32, f32);
 extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void hal_MtxTransformPoint(Mat3x4 *, Vec3f *, Vec3f *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void hal_MtxInverse(Mat3x4 *, Mat3x4 *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void sincos_rotate_buffer_apply(void *, f32);
-extern void rot_matrix_angle_fill_b(void *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern f32 vec3_length(Vec3f *);
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 hal_VecNormalizeTo(void *, void *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern void sndAddEmitterEx(s32 *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
-extern f64 fabs(f64);
-extern s16 Rand_Next(void);
-extern void hal_MtxIdentity(void *);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void matrix_scale_mul(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(void *, f32 *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern void *Actor_Find(u8 *);
-extern s32 level_obj_in_despawn_range(TankDroidVars *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
-extern void pose_set_euler(TankDroidVars *, f32, f32, f32);
-extern void Shockwave_Spawn(Vec3f *);
-extern void ion_spark_spawn(Vec3f *, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void shadow_spawn_static_decal(TankDroidVars *, f32, f32, s32);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern void weapon_hit_fx_spawn(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern s32 L3d_CheckZone(void *, f32, void *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);
-extern void Speech_Stub(s32);
 extern s32 Ai_ForwardHit(void *, void *);
 extern u8 ai_acquire_target(void *, s32, s32, f32);
 extern u8 ai_is_target_in_alt_cone(void *);
@@ -170,8 +130,6 @@ extern void AiMove_Update(void *, f32);
 extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_update_flags(void *, s32, s32);
 extern void Ai_SetMode(void *, s32);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
 void TankDroid_AimGunCallback0(GameObj *wrap, s32 subStep);
 void TankDroid_AimGunCallback1(GameObj *wrap, s32 subStep);
 

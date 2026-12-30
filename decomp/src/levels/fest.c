@@ -1,5 +1,6 @@
 /* Merged Pure-C TU: levels/fest (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_fest_music_phase1_done;
 extern s32 g_fest_music_phase2_state;
@@ -19,26 +20,6 @@ extern s32 g_fest_atpt_proximity_bonus;
 extern s32 g_fest_hud_slot0_enabled;
 extern s32 g_fest_hud_slot1_enabled;
 extern s32 g_fest_dialogue_cooldown;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_SetVar70406c(f32);
-extern s32 Script_GetFlag(s32);
-extern s32 Script_SetFlag(s32, u8);
-extern s32 Script_GetCounter(s32);
-extern s32 Script_AddCounter(s32, s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_SetObjectiveBit(s32, s32);
-extern f32 Script_GetTimer(s32);
-extern f32 Script_SetTimer(s32, f32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern void Script_PlayCutscene(const char *);
-extern f32 Script_DistanceToActor(const char *);
-extern void Script_StopSpeech(void);
-extern void Script_SayDelayed(s32, f32);
-extern void Script_PlayJingle(s32);
-extern void Script_QueueBoxSong(const char *, s32);
-extern s32 Script_SetByte7041c0(s32, u8);
-extern void Script_SetByte7041de(s32);
 void Mission_Fest_UpdateMusic(f32 dt);
 void Mission_Fest_OnConvoyAlert(void);
 void Mission_Fest_OnAtptSquadCleared(void);

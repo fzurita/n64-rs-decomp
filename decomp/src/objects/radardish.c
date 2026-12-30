@@ -2,6 +2,17 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_ai.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_libc.h"
+
+extern u16 g_ObjListMisc;
 
 typedef enum DishState {
     DISH_IDLE  = 0,
@@ -58,67 +69,9 @@ typedef struct {
 extern const char k_radardish_model_name[];
 extern const char k_radardish_node_top_tran[];
 extern const char k_radardish_node_dish[];
-extern u8 g_InFrontend;
-extern u16 g_ObjListIds[];
-extern u16 g_ObjListMisc;
 extern u8 g_ScriptByteTurret3;
 
-extern f64 fabs(f64);
 extern s32 Rand_Next(void);
-extern f32 float_fmod_wrap(f32, f32);
-extern void hal_MtxIdentity(f32 *);
-extern void vec3_add_inplace(f32 *, f32, f32, f32);
-extern void matrix_scale_mul(f32 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(f32 *, f32);
-extern void rot_matrix_angle_neg_call(f32 *, f32);
-extern void rot_matrix_angle_fill(f32 *, f32);
-extern void hal_MtxSetScale(f32 *, f32, f32, f32);
-extern void quat_to_matrix_convert_b(f32 *, f32 *);
-extern u16 actor_list_add(u16, GameObj *);
-extern void actor_list_remove(u16, GameObj *);
-extern void actor_destroy(u16);
-extern s32 level_obj_in_despawn_range(TurretData *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern ModelNode *hob_inst_find_node_by_name(ModelInst *, const char *, void *);
-extern void pose_to_mtx34_scaled(f32 *, TurretData *, f32);
-extern void pose_set_euler(TurretData *, f32, f32, f32);
-extern void Shockwave_Spawn(TurretData *);
-extern void ion_spark_spawn(Vec3f *, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void coll_model_world_center_get(ModelInst *, Vec3f *);
-extern void shadow_spawn_static_decal(TurretData *, f32, f32, s32);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(void *, ModelInst *, void *);
-extern void random_cone_dir(Vec3f *, Vec3f *, f32, s32, s32, s32);
-extern void vec3_scale_random_range(Vec3f *, f32, f32);
-extern void Sfx_SpawnDebris(Vec3f *, Vec3f *, f32, f32, f32);
-extern void shockwave_spawn(s32, void *, void *, void *, f32, f32, f32, f32);
-extern void Sfx_FreeGlows(void *, ModelInst *);
-extern void Sfx_AnimateGlows(void *, ModelInst *, f32);
-extern u16 dust_cloud_emitter_spawn(void *, u16, f32, f32, f32, f32);
-extern void weapon_hit_fx_spawn(void *);
-extern void sndAddEmitter(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void RadarDish_UpdateMove(TurretData *, f32);
-extern s32 actor_ai_create(void *, s32, void *, void *, void *);
-extern s32 actor_ai_destroy(void *);
-extern void actor_ai_despawn_if_flagged(void *);
-extern void Speech_Stub(s32);
-extern s32 Ai_ForwardHit(void *, void *);
-extern s32 ai_acquire_target(void *, s32, s32, f32);
-extern s32 Ai_OnDestroyed(void *, u8, void *, u8, void *);
-extern s32 ai_get_hp(void *);
-extern s32 ai_sub_hp(void *, s32);
-extern F5_RET_ABI(s16, s32) ai_get_faction(void *);
-extern void ai_clear_target(void *);
-extern void actor_entry_mark_dead(GameObj *);
-extern void Ai_CountMode1(GameObj *);
-extern s32 Ai_InitHealth(void *, void *, void *);
-extern void Ai_SetMode(void *, s32);
-extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 void RadarDish_InitVars(GameObj *obj);
 
 s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {

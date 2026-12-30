@@ -2,6 +2,20 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_world.h"
+#include "rs_craft.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
+#include "rs_libc.h"
+
+extern s32 g_HeightCache;
+extern u16 g_ObjListMisc;
+
+extern s32 particle_colors;
+extern s32 g_ParticleSprites;
 
 typedef enum WingmanKind {
     WINGMAN_X       = 0,
@@ -203,21 +217,9 @@ typedef struct {
     u16 padF2;
     u8 hit_flag;
 } WingmanData;
-extern s32 g_Difficulty;
 extern f32 k_wingGunRanges[];
 extern Vec3Item kWingSpread[];
-extern s32 g_LoopMode;
-extern f32 g_MissionTime;
-extern s32 particle_colors;
-extern s32 g_ParticleSprites;
-extern s32 g_HeightCache;
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
-extern u16 g_ObjListIds[];
-extern u16 g_ObjListMisc;
 extern u16 g_ObjListRadarWingmen;
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern void * hob_inst_find_node_by_name(void *, void *, void *);
 extern s32 Ai_InitHealth(void *, void *, void *);
 extern void ai_target_cone_init(void *, f32, f32, f32, f32);
 extern void ai_set_weapon_slot(void *, f32, f32, f32, f32, void *, s32, f32, f32, f32);
@@ -227,54 +229,22 @@ extern u16 ai_fire_projectile(void *, s32, void *, void *, u8, f32, f32);
 extern s16 ai_get_target_id(void *);
 extern s32 actor_send_msg(u16, u32, void *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
-extern f64 fabs(f64);
 extern s32 Rand_Next(void);
 extern void Speech_Queue(s32, s32, f32, s32);
 extern f32 ai_get_hp_percent(void *);
-extern void particle_emitter_cfg_init(ParticleCfg *, WingmanData *, s32);
-extern u16 particle_emitter_create(ParticleCfg *);
-extern void Particle_AttachEmitter(u16, u16, Vec3f *, f32);
-extern void heap_free(void *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
-extern f32 math_acos_via_asin_complement(f32);
-extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
-extern void hal_QuatMul(Quat *, Quat *, Quat *);
-extern f32 vec3_length(Vec3f *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
 extern void actor_destroy(u16);
-extern void basis_orthonormalize(WingmanData *);
-extern f32 World_GetHeight(f32, f32, s32 *, WorldHit *);
 extern void Ai_SaveState(void *, void *);
 extern u8 Ai_FindTargetNear(void *, f32, s32);
-extern void hal_MtxSetRotZ(void *, f32);
-extern f32 __cosf(f32);
 extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void vec3_add_inplace(void *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(void *, f32);
-extern void rot_matrix_angle_neg_call(void *, f32);
-extern void rot_matrix_angle_fill(void *, f32);
-extern void hal_MtxSetScale(void *, f32, f32, f32);
 extern u16 actor_list_add(u16, GameObj *);
 extern void actor_list_remove(u16, GameObj *);
 extern s16 actor_create(void *, void *, s32, s32);
 extern Vec3f *Obj_GetFrame(u16);
 extern void *Actor_Find(u8 *);
 extern s32 level_obj_in_despawn_range(WingmanData *);
-extern ModelInst *hob_inst_create(const char *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_set_euler(WingmanData *, f32, f32, f32);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern Shadow *shadow_mesh_alloc(f32, f32, s32);
-extern void shadow_mesh_submit(void *, void *, void *, void *);
 extern u16 Player_GetObjId(s32);
-extern void weapon_hit_fx_spawn(void *);
 extern s32 _sndRemoveEmitter(void *);
-extern s32 L3d_CheckZone(void *, f32, void *);
-extern s32 EngineSound_Handler(void *, u16, void *);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);
@@ -293,8 +263,6 @@ extern void AiMove_Update(void *, f32);
 extern s32 ai_path_set_trail_params(void *, f32, u8, u8, u8, s32);
 extern void ai_path_apply_impulse(void *, void *);
 extern void Ai_SetMode(void *, s32);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void pose_to_mtx34_scaled(void *, void *, f32);
 extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
 extern u8 sndCheckEmitter(s32 *);
 s32 Wingman_GunCallback_A(GameObj *wrap);

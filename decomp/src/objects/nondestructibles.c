@@ -2,6 +2,12 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_audio.h"
+#include "rs_fx.h"
+#include "rs_objects.h"
+#include "rs_globals.h"
+#include "rs_gfx.h"
 
 typedef struct {
     LevelActor hdr;
@@ -27,26 +33,6 @@ typedef struct {
     u8 visible;
     u8 glowSlot;
 } NonDest;
-
-extern u16 actor_list_add(u16, void *);
-extern void actor_destroy(u16);
-extern void Map_AllocNode(ActorDef *, void *);
-extern s32 level_obj_in_despawn_range(void *);
-extern void * hob_inst_create(void *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void pose_to_mtx34_vec_scale(void *, void *, Vec3 *);
-extern void pose_set_euler(void *, f32, f32, f32);
-extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern void Speech_Queue(s32, u8, f32, s16);
-extern u16 Player_GetObjId(s32);
-extern s32 Sfx_AttachCraftGlows(void *, void *);
-extern void model_flares_submit(u8 *, ModelInst *, void *);
-extern void Sfx_FreeGlows(u8 *, ModelInst *);
-extern void Sfx_AnimateGlows(u8 *, ModelInst *, f32);
-extern void weapon_hit_fx_spawn(void *);
-extern void sndAddEmitter(void *, void *, void *, f32, f32, s32, s32, s32, s32);
-extern u16 g_ObjListIds[];
 
 s32 NonDestructible_Handler_ovl0(GameObj *obj, u16 msg_id, void *msg_data) {
     NonDest *s1 = F5_PTR_GET(obj->data, NonDest);

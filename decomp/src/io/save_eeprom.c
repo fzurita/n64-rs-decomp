@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: io/save_eeprom (41 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_sys.h"
+#include "rs_ui.h"
+#include "rs_audio.h"
+#include "rs_math_api.h"
 
 enum PakSaveErr {
     PAK_SAVE_ERR_EXISTS  = 6,
@@ -142,27 +147,12 @@ extern u8 g_MissionStats[0x10];
 extern u32 g_SavedCheatFlags;
 extern u32 g_PlayerCtrlFlags;
 
-extern u8 Cheat_IsSavable(u8);
 extern u8 pak_workbuf_write_gated_dispatch(s32, s32, s32, void *, void *, s32);
-extern void speech_set_master_volume(u8);
-extern void sndMasterVolume(u8, s32, s32, s32);
-extern void sndOutputMode(u8);
 extern u32 get_dslot_dev_base_offset(void);
-extern s32 sprintf(char *, const char *, ...);
-extern char *string_table_get(s32);
 extern void save_highscore_reset_defaults(void);
-extern void c_memcpy(void *, void *, s32);
-extern s32 engine_task_alloc(u16, u32, u8, void *);
-extern s32 engine_task_start(s32);
-extern u8 get_disk_complete_flag(void);
 extern u8 pak_workbuf_read_gated_dispatch(s32, s32, s32, void *, s32);
 extern void * heap_alloc(u32, u16);
-extern s32 drive_completion_release(s32, s32, void *, s32);
-extern void * drive_sync_wait_result(s32);
 extern void heap_free(void *);
-extern s32 engine_task_destroy(s32);
-extern void mem_fill_byte_fast(void *, s32, s32);
-extern u8 *name_table_entry_walk(void *, void *);
 void save_options_commit(void);
 void Save_ResetLives(void);
 SaveSlot *save_slot_save(u8 slotIdx);

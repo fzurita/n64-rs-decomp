@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: math/spline_frustum (6 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
 
 extern Vec3 k_bbox_corner_signs[8];
 extern u8 k_bbox_edge_indices[12][2];
@@ -8,10 +9,6 @@ extern u8 k_bbox_edge_indices[12][2];
 extern f32 math_scalar_util(f32);
 extern void rot_matrix_angle_fill_b(Mat3x4 *, f32);
 extern f32 hal_VecNormalize(Vec3f *);
-extern void hal_MtxMul(void *, void *, void *);
-extern f64 fabs(f64);
-extern void hal_SplineEval(void *, f32, void *);
-extern void hal_MtxTransformPoint(void *, void *, void *);
 
 void Camera_SplineLookAtEx(void *spline, Vec3f *offset, Vec3f *outPos, Vec3f *angles, f32 smooth, f32 unused, f32 t) {
     Vec3f p0;

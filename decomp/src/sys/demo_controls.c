@@ -1,6 +1,8 @@
 /* Merged Pure-C TU: sys/demo_controls (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_io.h"
 
 typedef struct {
     f32 frameDt;
@@ -32,12 +34,6 @@ extern s32 g_DemoSavedFlags;
 extern s16 g_HudVariant;
 extern u16 g_OpkgType;
 extern F5_PTR_CELL(const char) g_DemoNames[];
-
-extern void Rand_Seed(s32);
-extern void audio_options_apply(void);
-extern f64 fabs(f64);
-extern s32 sprintf(char *, const char *, ...);
-extern void *asset_load_file(char *);
 
 extern GameInfo g_GameInfo;
 extern F5_PTR_CELL(DemoFrame) g_CurrentDemoData;

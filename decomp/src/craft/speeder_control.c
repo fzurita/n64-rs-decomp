@@ -1,6 +1,11 @@
 /* Merged Pure-C TU: craft/speeder_control (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_fx.h"
+#include "rs_globals.h"
 
 typedef struct {
     s32 player;
@@ -27,24 +32,9 @@ extern const char k_speeder_node_botrns_l[];
 extern const char k_speeder_node_botrns_r[];
 extern const char k_speeder_node_uptrns_l[];
 extern const char k_speeder_node_uptrns_r[];
-extern u8 g_CameraTracking;
-extern GameInfo g_GameInfo;
-extern PadState g_PadStates[];
-extern u16 g_CtrlBindings[][18];
-extern f32 g_CtrlAxes[][2];
-extern PlayerEntry g_Players[];
 
-extern ModelNode *hob_inst_find_node_by_name(void *, const char *, void *);
 extern void TowCable_Reset(void);
 extern void Craft_InitSpeed(void *);
-extern void hal_MtxIdentity(Mat3x4 *);
-extern void vec3_add_inplace(Mat3x4 *, f32, f32, f32);
-extern void matrix_scale_mul(Mat3x4 *, f32, f32, f32);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void quat_to_matrix_convert_b(Mat3x4 *, f32 *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern f32 __cosf(f32);
-extern void Camera_UpdateCraft(s32, f32, f32, void *, f32, f32);
 extern void Craft_Fly(CraftVars *, f32);
 
 void craft_cfg_init_gian(SpeederVars *sv, s32 player, s16 status) {

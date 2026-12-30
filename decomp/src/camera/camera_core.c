@@ -2,6 +2,17 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_sys.h"
+#include "rs_gfx.h"
+#include "rs_ui.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_craft.h"
+#include "rs_objects.h"
+
+extern s16 Rand_Next(void);
 
 typedef enum CameraType {
     CAMTYPE_FIXED  = 0,
@@ -129,77 +140,14 @@ extern PadState g_PadStates[];
 extern PlayerEntry g_Players[];
 extern Camera g_TrackCameras[1][4];
 
-extern void *Actor_Find(const void *);
-extern void Mtx_FromPosEuler(void *, void *, void *);
-extern s16 Rand_Next(void);
-extern f64 fabs(f64);
-extern void hal_MtxIdentity(void *);
-extern void hal_MtxInverse(void *, void *);
-extern void hal_MtxMul(void *, Mat3x4 *, Mat3x4 *);
-extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-extern void mtx43_decompose_pos_euler(Mat3x4 *, Vec3f *, void *);
-extern void quat_from_cardinal_axis_angle(Quat *, u8, f32);
-extern f32 vec3_length(void *);
-
-extern f32 hal_VecNormalize(Vec3f *);
-extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern f32 World_GetHeight(f32, f32, void *, Vec3f *);
-extern void Vec_AddScaled(Vec3f *, Vec3f *, f32, Vec3f *);
-extern void hal_MtxRotateVector(Mat3x4 *, Vec3f *, Vec3f *);
-extern f32 float_fmod_wrap(f32, f32);
-extern void hal_QuatMul(Quat *, Quat *, Quat *);
-extern void quat_to_matrix_convert(Quat *, Mat3x4 *);
-extern void sound_listener_snap_to_camera(void);
-extern u16 List_Next(Iter *);
-extern u16 actor_list_iter_begin(u16, Iter *);
-extern Vec3f *Obj_GetFrame(u16);
-extern s32 coll_ray_vs_model(void *, Vec3f *, Vec3f *, WorldHit *);
-extern void mtx33_from_euler_deg(Mat3x4 *, f32, f32, f32);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern f32 math_scalar_util(f32);
-extern f32 math_scalar_util_1(f32, f32);
-extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
-extern void hal_QuatToMtx(Quat *, Mat3x4 *);
-extern void List_Free(u16);
-extern void Euler_Lerp(f32 *, f32 *, f32, f32 *);
-extern void Mtx_SetEulerRot(Mat3x4 *, f32, f32, f32);
-extern f32 Cockpit_GetHideTimer(void);
-extern u8 Secondary_IsType4Active(void);
-extern u8 Secondary_GetAmmo(void);
-extern u16 Ref_GetId(u16);
-extern u16 Subtitles_LayoutWidth(void);
-extern u16 Subtitles_LayoutHeight(void);
-extern s32 Ctrl_ButtonBitIndex(u16);
-extern f32 fabsf(f32);
-extern u16 Obj_MakeRef(u16, u16);
-extern void sincos_rotate_buffer_scaled(Mat3x4 *, f32);
-extern void rot_matrix_angle_neg_call(Mat3x4 *, f32);
-extern void rot_matrix_angle_fill(Mat3x4 *, f32);
-extern void hud_target_visibility(void);
-extern void Craft_PlaceAtStart(void *, void *);
-extern void craft_contrail_stop_all(s32);
-extern u8 dl_segment_begin(void *);
-extern s32 frame_counter_reset(void);
-extern s32 Model_InitSystem(u8);
-extern s32 dl_append_rect_arg_b_set(u8);
-extern s32 dl_append_rect_arg_a_set(u8);
-extern s32 dl_ushort_table_ptr_set(void *);
-extern void Cockpit_GetClipRange(f32 *, f32 *);
 void Camera_ResetViewport(s32 vp);
 void Camera_Respawn(s32 vp, u8 *actorName);
 
-extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
-extern void Vec_SafeNormalize(Vec3f *);
 extern Viewport g_Viewports[];
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern GameObj *Obj_Get(u16);
-extern void quat_rotate_vector(Quat *, Vec3f *, Vec3f *);
 extern u16 g_CtrlBindings[][18];
 extern GameInfo g_GameInfo;
 extern LookLimit g_CockpitLookLimits[];
 extern Mat3x4 g_CamDefaultMtx;
-extern void Vec_Scale(Vec3f *, f32, Vec3f *);
 extern F5_PTR_CELL(void) g_CraftCameraTables[];
 
 void camera_clamp_above_terrain(Camera *cam) {

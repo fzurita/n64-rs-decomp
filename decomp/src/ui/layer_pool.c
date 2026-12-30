@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: ui/layer_pool (8 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
 #include "rs_types.h"
+#include "rs_io.h"
 
 typedef struct {
     F5_PTR_CELL(void) layer;
@@ -13,9 +14,6 @@ typedef struct {
     u16 numLayers;
     u16 maxLayers;
 } LayerPool;
-
-extern void *heap_alloc(u32, s32);
-extern void heap_free(void *);
 
 void ui_layer_list_insert_sorted(LayerPool *pool, void *layer, u8 priority) {
     u8 i, j;

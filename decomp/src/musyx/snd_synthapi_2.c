@@ -1,6 +1,7 @@
 /* Merged Pure-C TU: musyx/snd_synthapi_2 (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "musyx_types.h"
 #include "rs_constants.h"
+#include "rs_libc.h"
 
 extern u8 sndActive;
 extern SYNTH_VOICE synthVoice[32];
@@ -32,13 +33,8 @@ extern u8 *dataGetFX(u16);
 extern void synthSetMusicVolumeType(u8, s32);
 extern void hwAddInput(void *);
 extern void hwRemoveInput(void);
-extern s32 hwInitStudioVolume();
-extern s32 hwSetStudioVolume();
 extern void hwDeactivateVoice(s32 vid);
-extern void hwDeactivateStudio(u8);
 extern s32 voiceKillSound(u32 voiceid);
-extern s32 hwAddStudioCallback();
-extern s32 hwRemoveStudioCallback();
 extern void streamKillAll(void);
 extern u32 vidGetInternalId(SND_VOICEID id);
 extern void inpSetMidiCtrl(u8 ctrl, u8 channel, u8 set, u8 value);

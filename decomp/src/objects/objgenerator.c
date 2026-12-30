@@ -2,6 +2,8 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_ai.h"
+#include "rs_globals.h"
 
 typedef struct {
     LevelActor hdr;
@@ -42,13 +44,6 @@ extern void Map_AllocNode(void *, Vec3f *);
 extern LevelActor *Actor_Find(void *);
 extern s32 level_obj_in_despawn_range(Vec3f *);
 extern F5_RET_ABI(u16, s32) Actor_SpawnAlt(SpawnAltParams *);
-extern s32 Ai_ForwardHit(GameObj *, void *);
-extern u8 Ai_IsVisible(Vec3f *, f32);
-extern s32 Ai_GetChoice(void *, s32, char *);
-extern s32 Ai_GetRandomChoice(void *, char *);
-extern s32 g_GameCounters[];
-extern u8 g_ScriptFlags[];
-extern u16 g_ObjListIds[];
 
 s32 ObjGen_Handler(GameObj *obj, u16 msg, void *data) {
     ObjGenVars *gen = F5_PTR_GET(obj->data, ObjGenVars);

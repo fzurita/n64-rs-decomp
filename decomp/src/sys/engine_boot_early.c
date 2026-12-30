@@ -1,5 +1,7 @@
 /* Merged Pure-C TU: sys/engine_boot_early (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_libc.h"
+#include "rs_io.h"
 
 typedef struct {
     F5_PTR_CELL(void) rom[8];
@@ -26,11 +28,6 @@ extern u8 g_ovl1_bss_size[];
 extern u8 g_ovl2_segment_size[];
 extern u8 g_ovl2_bss_size[];
 extern s32 g_default_display_cfg;
-
-extern void osInvalICache(void *, s32);
-extern void osWritebackDCacheAll(void);
-extern void osInvalDCache(void *, s32);
-extern s32 overlay_dma_load(void *);
 
 enum OverlayId {
     OVERLAY_GAME     = 0,

@@ -3,6 +3,14 @@
 #include "rs_types.h"
 #include "f5_fpu_intrinsics.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+#include "rs_io.h"
+
+extern s16 Rand_Next(void);
+
+extern u16 g_ObjListMisc;
 
 enum {
     MSG_GET_VARS = 0x1000
@@ -160,20 +168,12 @@ typedef struct {
 extern u8 k_str_part_spr[];
 extern u8 k_str_part_pal[];
 extern u16 g_particleFreeHead;
-extern u16 g_ObjListMisc;
-extern s32 next_free_obj;
 extern ParticleForce g_particleTestForce;
 extern u16 g_PlayerTargetObjId[1];
 extern F5_PTR_CELL(Particle) particle_pool;
 extern F5_PTR_CELL(u8) particle_colors;
 extern F5_PTR_CELL(void) g_ParticleSprites;
 
-extern void * tex_load_pack(void *, void *, void *, s32, s32);
-extern u8 *asset_load_file(void *);
-extern s16 Rand_Next(void);
-extern s32 node_pending_pair_clear(void *);
-extern void c_memcpy(void *, void *, s32);
-extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
 extern u8 frustum_sphere_test(HalView *, void *, Vec3f *, f32, void *);
 extern void cast_walk_rec_init_triple(void *, f32, f32, f32);
 extern void hal_MtxSetScale(void *, f32, f32, f32);
@@ -186,14 +186,11 @@ extern void quat_from_cardinal_axis_angle(Quat *, s32, f32);
 extern void drive_trig_pair_step(Quat *, Vec3f *, f32);
 extern void quat_from_unit_axis_angle(Quat *, Vec3f *, f32);
 extern void hal_QuatMul(Quat *, Quat *, Quat *);
-extern void heap_free(void *);
-extern void *heap_alloc(u32, s32);
 extern void actor_destroy(u16);
 extern void *Obj_GetFrame(u16);
 extern u16 actor_create(void *, void *, s32, s32);
 extern u16 Obj_MakeRef(s32, u16);
 extern s32 actor_send_msg(u16, u32, void *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
 u16 particle_spawn(ParticleEmitter *emitter, Vec3f *baseVel, u16 *listHead, Vec3f *spawnOffset);
 void particle_list_update(ParticleEmitter *emitter, f32 dt, Vec3f *posOffset, F5_PTR_CELL(void) *outPrims, void *drawCtx);
 

@@ -2,6 +2,13 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_libc.h"
+#include "rs_math_api.h"
+#include "rs_gfx.h"
+#include "rs_audio.h"
+#include "rs_world.h"
+#include "rs_craft.h"
+#include "rs_objects.h"
 
 typedef enum SecondaryTapState {
     SECTAP_IDLE = 0,
@@ -85,36 +92,7 @@ extern u32 g_PlayerCtrlFlags;
 extern SecondarySlot g_Secondary[2];
 extern PlayerView g_Viewports[];
 
-extern u16 tex_load_single(void *, void *, u16);
-extern s32 Player_GetCraftType(s32);
-extern u8 Craft_IsBoosting(s32);
-extern void List_Free(u16);
-extern f32 vec3_length(Vec3f *);
-extern f32 three_component_dot_product(Vec3f *, Vec3f *);
-extern u16 List_Next(void *);
-extern u16 actor_list_iter_begin(u16, void *);
-extern GameObj *Obj_Get(u16);
-extern void coll_model_world_center_get(void *, Vec3f *);
-extern s32 World_LineOfSight(Vec3f *, Vec3f *, void *, WorldHit *);
-extern u16 Obj_MakeRef(u16, u16);
-extern u16 Ref_GetId(u16);
-extern s32 hob_inst_get_hardpoint(void *, void *, s32, void *, void *, s32);
-extern void sndAddEmitter(void *, void *, Vec3f *, f32, f32, s32, s32, s32, s32);
-extern s32 _sndRemoveEmitter(void *);
-extern s32 sndEmitterVoiceID(void *);
-extern s32 sndFXStart(s32, s32, s32);
-extern void sndFXPitchbend(s32, u16);
-extern s32 sndUpdateEmitter(void *, void *, void *, u8);
-extern void hal_MtxTransformPoint(void *, Vec3f *, Vec3f *);
-extern f32 __cosf(f32);
-extern f32 __sinf(f32);
-extern u8 TowCable_IsIdle(void);
-extern f64 fabs(f64);
-extern u8 hal_MaterialFree(u16);
-extern s32 actor_send_msg(u16, u32, void *);
-extern void pose_to_mtx34_scaled(Mat3x4 *, ObjFrame *, f32);
 extern F5_RET_ABI(u16, s32) weapon_fire_projectile(s32, u16, ObjFrame *, Vec3f *, s32, f32, f32);
-extern void FF_PlayEffect(ObjFrame *, Vec3f *, void *);
 
 u8 hud_target_entry_init(u8 slot, u8 type, u8 ammo, u8 upgraded) {
     SecondarySlot *l = &g_Secondary[slot];

@@ -1,18 +1,10 @@
 /* Merged Pure-C TU: levels/barkhesh (11 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "rs_frontend.h"
 
 extern s32 g_barkhesh_init_flag;
 extern s32 g_barkhesh_mission_ended;
 extern s32 g_barkhesh_unused_state;
-extern s32 Script_AddEvent(s32, u8, u8, u8, s32);
-extern void Script_QueueBoxSong(void *, s32);
-extern void Script_SetByte7041de(s32);
-extern s32 Script_GetFlag(s32);
-extern void Script_SetBonusBit(s32);
-extern void Script_FailMission(void);
-extern void Script_WinMission(void);
-extern void Script_SayDelayed(s32, f32);
-extern s32 Script_GetCounter(s32);
 void Mission_Barkhesh_OnConvoyLoss2(void);
 void Mission_Barkhesh_Say4c_Say29c_Song(void);
 void Mission_Barkhesh_OnTieWaveAlert(void);

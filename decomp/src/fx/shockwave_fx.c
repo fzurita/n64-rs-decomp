@@ -3,6 +3,11 @@
 #include "types.h"
 #include "rs_types.h"
 #include "rs_enums.h"
+#include "rs_math_api.h"
+#include "rs_io.h"
+#include "rs_gfx.h"
+#include "rs_globals.h"
+#include "rs_libc.h"
 
 typedef enum GlowAnimPhase {
     GLOW_PHASE_ON       = 0,
@@ -111,52 +116,26 @@ struct SfxGlow {
 };
 
 extern F5_PTR_CELL(void) k_sfx_model_names[];
-extern u16 g_explo_texmat_ids[];
-extern u16 g_ion_exp_texmat_ids[];
-extern u16 g_PlayerStatusFlags;
 extern F5_PTR_CELL(Camera) g_ViewCamera;
 extern s32 g_sfxTrailTemplate;
-extern s32 g_sfxTrailCount;
 extern f32 k_sfx_glow_sizes[];
 extern u32 g_GameInfoFlags;
 extern F5_PTR_CELL(u16) g_ParticleSprites;
 extern f32 k_sfx_glow_normal_offsets[];
-extern u8 g_glowFreeCount;
 extern F5_PTR_CELL(u8) g_glowFreeList;
 extern F5_PTR_CELL(ObjFrame) g_glowFrames;
 extern u16 g_ObjListMisc[];
 extern Color4 k_sfx_glow_colors[];
 
-extern void hal_MtxMul(void *, void *, void *);
-extern void rot_matrix_angle_fill_b(void *, f32);
-extern f32 __sinf(f32);
 extern void actor_destroy(u16);
-extern ModelInst *hob_inst_create_cloned_mesh(void *);
-extern void hob_inst_tint_vertex_colors(ModelInst *, Color4 *);
-extern void hob_inst_destroy(ModelInst *);
-extern s32 Model_Draw(void *, void *, void *, f32);
-extern void hob_mesh_replace_material(void *, u16, u16);
-extern void pose_to_mtx34_vec_scale(void *, ObjFrame *, Vec3f *);
-extern void *gsys_malloc(s32, s32);
-extern void c_memcpy(void *, void *, s32);
-extern void hal_MtxTransformPoint(f32 *, Vec3f *, Vec3f *);
-extern void hal_VecCross(Vec3f *, Vec3f *, Vec3f *);
-extern u8 frustum_sphere_test(void *, void *, Vec3f *, f32, f32 *);
-extern void cast_walk_rec_init_triple(f32 *, f32, f32, f32);
-extern f32 hal_VecNormalize(void *);
 extern void List_Free(u16);
 extern GameObj *Obj_Get(s32);
 extern ObjFrame *Obj_GetFrame(s32);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
-extern void pose_to_mtx34_scaled(f32 *, ObjFrame *, f32);
 extern u16 Player_GetObjId(s32);
-extern F5_RET_ABI(u8, s32) hob_inst_get_hardpoint_count(void *, void *, s32 *);
-extern void *heap_alloc(s32, s32);
 extern s32 Rand_Next(void);
-extern f32 hal_VecNormalizeTo(void *, void *);
 extern u16 actor_list_add(u16, void *);
-extern s32 hob_inst_get_hardpoint_indexed(void *, void *, s32, s32 *, void *, void *, s32);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {
     SfxShockwave *m = F5_PTR_GET(obj->data, SfxShockwave);
