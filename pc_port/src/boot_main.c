@@ -856,10 +856,14 @@ extern uint32_t g_LevelParams[];
 
 static int g_audit_level = -1;
 static int g_audit_craft = -1;
+static int g_audit_cutscene_lvl = -1;
+static int g_audit_cutscene_type = -1;
 static int g_audit_4mb = 0;
 static int g_audit_invariants = 0;
 static volatile uint32_t g_audit_oob_obj_get = 0;
 static volatile uint32_t g_audit_null_models = 0;
+static volatile uint32_t g_audit_sfx_total = 0;
+static volatile uint32_t g_audit_sfx_zero = 0;
 extern volatile uint32_t g_pc_audit_oob_mat;
 
 static void rs_audit_init_env(void)
@@ -868,19 +872,31 @@ static void rs_audit_init_env(void)
     if (el && el[0]) g_audit_level = atoi(el);
     const char *ec = getenv("RS_AUDIT_CRAFT");
     if (ec && ec[0]) g_audit_craft = atoi(ec);
+    const char *ecs = getenv("RS_AUDIT_CUTSCENE");
+    if (ecs && ecs[0]) {
+        int cl = -1, ct = 0;
+        if (sscanf(ecs, "%d,%d", &cl, &ct) >= 1) {
+            g_audit_cutscene_lvl = cl;
+            g_audit_cutscene_type = ct;
+        }
+    }
     const char *e4 = getenv("RS_AUDIT_4MB");
     if (e4 && atoi(e4) != 0) g_audit_4mb = 1;
     const char *ei = getenv("RS_AUDIT_INVARIANTS");
     if (ei && atoi(ei) != 0) g_audit_invariants = 1;
-    if (g_audit_level >= 0 || g_audit_invariants || g_audit_4mb) {
-        fprintf(stderr, "[rs_audit] enabled: level=%d craft=%d mem=%s invariants=%d\n",
-                g_audit_level, g_audit_craft, g_audit_4mb ? "4MB" : "8MB", g_audit_invariants);
+    if (g_audit_level >= 0 || g_audit_cutscene_lvl >= 0 || g_audit_invariants || g_audit_4mb) {
+        fprintf(stderr, "[rs_audit] enabled: level=%d craft=%d cutscene=%d,%d mem=%s invariants=%d\n",
+                g_audit_level, g_audit_craft, g_audit_cutscene_lvl, g_audit_cutscene_type,
+                g_audit_4mb ? "4MB" : "8MB", g_audit_invariants);
     }
 }
 
 extern void __real_Frontend_Run(void *game_info, int32_t a1, int32_t param);
 void __wrap_Frontend_Run(void *game_info, int32_t a1, int32_t param)
 {
+    if (g_audit_cutscene_lvl >= 0) {
+        return;
+    }
     if (g_audit_level >= 0) {
         uint8_t *gi = (uint8_t *)game_info;
         int lvl = g_audit_level;
@@ -902,9 +918,28 @@ void __wrap_Frontend_Run(void *game_info, int32_t a1, int32_t param)
 extern void __real_FettMain_FruteLoop(int32_t a, int32_t b, int32_t c);
 void __wrap_FettMain_FruteLoop(int32_t a, int32_t b, int32_t c)
 {
+    if (g_audit_cutscene_lvl >= 0) {
+        __real_FettMain_FruteLoop(g_audit_cutscene_lvl, g_audit_cutscene_type, 0);
+        return;
+    }
     if (g_audit_level >= 0)
         return;
     __real_FettMain_FruteLoop(a, b, c);
+}
+
+extern int32_t __real_sndFXStart(int32_t fxId, int32_t vol, int32_t pan);
+int32_t __wrap_sndFXStart(int32_t fxId, int32_t vol, int32_t pan)
+{
+    if (g_audit_invariants) {
+        g_audit_sfx_total++;
+        if ((fxId & 0xFFFF) == 0) {
+            uint32_t n = ++g_audit_sfx_zero;
+            if (n <= 5) {
+                fprintf(stderr, "[rs_audit] sndFXStart(fxId=0, vol=%d, pan=%d) #%u\n", vol, pan, n);
+            }
+        }
+    }
+    return __real_sndFXStart(fxId, vol, pan);
 }
 
 extern void *__real_Obj_Get(uint16_t idx);
@@ -1104,11 +1139,13 @@ int main(int argc, char **argv)
         }
     }
 #endif
-    if (g_audit_level >= 0 || g_audit_invariants || g_audit_4mb) {
+    if (g_audit_level >= 0 || g_audit_cutscene_lvl >= 0 || g_audit_invariants || g_audit_4mb) {
         fprintf(stderr,
-                "[rs_audit] SUMMARY level=%d craft=%d mem=%s ovl=%d vi=%u sp_gfx=%u sp_aud=%u oob_obj=%u oob_mat=%u null_models=%u unhandled_assets=%u stagnant=%u\n",
-                g_audit_level, g_audit_craft, g_audit_4mb ? "4MB" : "8MB",
+                "[rs_audit] SUMMARY level=%d craft=%d cutscene=%d,%d mem=%s ovl=%d vi=%u sp_gfx=%u sp_aud=%u sfx=%u(zero=%u) oob_obj=%u oob_mat=%u null_models=%u unhandled_assets=%u stagnant=%u\n",
+                g_audit_level, g_audit_craft, g_audit_cutscene_lvl, g_audit_cutscene_type,
+                g_audit_4mb ? "4MB" : "8MB",
                 pc_loader_active_overlay(), g_vi_ticks, g_sp_gfx, g_sp_aud,
+                g_audit_sfx_total, g_audit_sfx_zero,
                 g_audit_oob_obj_get, g_pc_audit_oob_mat, g_audit_null_models,
                 g_pc_audit_unhandled_assets, stagnant_secs);
     }

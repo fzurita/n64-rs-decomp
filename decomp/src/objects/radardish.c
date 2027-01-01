@@ -71,7 +71,7 @@ extern const char k_radardish_node_top_tran[];
 extern const char k_radardish_node_dish[];
 extern u8 g_ScriptByteTurret3;
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 void RadarDish_InitVars(GameObj *obj);
 
 s32 RadarDish_Handler(GameObj *obj, u16 msg, void *msg_data) {

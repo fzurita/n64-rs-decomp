@@ -32,7 +32,7 @@ extern s32 g_LoopMode;
 extern u16 g_CtrlBindings[][18];
 extern u16 g_CtrlKeyLatch_ovl0;
 
-extern s16 actor_create(void *, void *, s32, s32);
+extern F5_RET_ABI(u16, s16) actor_create(void *, void *, s32, s32);
 extern s32 PlayerAtst_Handler(void *, u16, void *);
 extern void actor_list_shutdown(void);
 extern void actor_pool_shutdown(void);

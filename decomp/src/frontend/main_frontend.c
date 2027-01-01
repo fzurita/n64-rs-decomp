@@ -130,7 +130,7 @@ extern void Bridge_Init(s32, u32, u32);
 extern u32 Bridge_Run(void);
 extern void Bridge_Shutdown(void);
 extern s32 pad_records_pump(void);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern void pad_button_states_update(void);
 extern u32 Input_GetMenuKeys(s32);
 extern u8 save_unlock_flag_get(s32);

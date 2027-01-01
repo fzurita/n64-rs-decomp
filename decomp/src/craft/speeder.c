@@ -48,7 +48,7 @@ extern Vec3f g_speeder_cockpit_gun_offsets[];
 extern s32 g_speeder_trail_params;
 extern F5_PTR_CELL(SpeederVars) g_SpeederVars;
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern u8 hud_target_update(s32, f32, Vec3f *, void *, s32, u16 *, u16);
 extern void hud_target_reticle_update(s32, void *, void *);
 extern void hud_target_emitter_cleanup(void);

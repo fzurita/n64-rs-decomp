@@ -275,7 +275,7 @@ extern u8 ai_check_line_of_fire(void *, Mat3x4 *, void *, f32 *);
 extern void ai_set_weapon_sub_delay(void *, f32, s32);
 extern void ai_apply_aim_spread(void *, Mat3x4 *, s32);
 extern u16 ai_fire_projectile(void *, s32, Mat3x4 *, void *, s32, f32, f32);
-extern void sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
+extern u32 sndAddEmitterEx(void *, Vec3f *, Vec3f *, f32, f32, s32, s32, s32, s32, s32);
 extern s32 _sndRemoveEmitter(void *);
 extern u8 ai_has_valid_target(void *);
 extern u8 ai_is_target_in_cone(void *);

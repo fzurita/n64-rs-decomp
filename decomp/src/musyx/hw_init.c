@@ -183,7 +183,7 @@ extern volatile u8 msx_hw_rsp_busy;
 extern u16 hw_caches_table[];
 extern F5_PTR_CELL(u16) active_ctr_ptr_pp;
 extern OSTASK_N64 msx_hw_ostask;
-extern u8 asys_Sample[];
+extern void asys_Sample(u32, u32, f32);
 extern u8 aspF5MusyxTextStart[];
 extern u8 msx_hw_ucode_data[];
 extern u8 msx_hw_task_started;
@@ -387,7 +387,7 @@ void hwStartRSPTask(void) {
         msx_hw_ostask.type = 2;
         msx_hw_ostask.flags = 0;
         msx_hw_ostask.ucode_boot = F5_PTR_ADDR(gspF5Rogue_ucode_start);
-        msx_hw_ostask.ucode_boot_size = (u32)(asys_Sample - gspF5Rogue_ucode_start);
+        msx_hw_ostask.ucode_boot_size = (u32)((u8 *)asys_Sample - gspF5Rogue_ucode_start);
         msx_hw_ostask.ucode = F5_PTR_ADDR(aspF5MusyxTextStart);
         msx_hw_ostask.ucode_size = 0x1000;
         msx_hw_ostask.ucode_data = F5_PTR_ADDR(msx_hw_ucode_data);

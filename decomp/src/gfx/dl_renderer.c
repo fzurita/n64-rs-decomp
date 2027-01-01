@@ -375,7 +375,7 @@ extern u32 g_vi_frame_delta_ticks;
 extern s32 present_barrier_msgq;
 extern s32 present_barrier_and_frame_record_drain_msgq;
 extern u8 gspF5Rogue_ucode_start[];
-extern u8 asys_Sample[];
+extern void asys_Sample(u32, u32, f32);
 extern u32 g_vi_rsp_ucode_ptr;
 extern u32 g_vi_rsp_ucode_data_ptr;
 extern EngineMsg8 g_dl_gfx_task_msg;

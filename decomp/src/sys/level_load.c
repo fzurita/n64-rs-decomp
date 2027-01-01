@@ -92,7 +92,7 @@ extern PlayerEntry g_Players[];
 
 extern void actor_list_init(void);
 extern void actor_pool_init(void);
-extern s16 actor_create(void *, void *, s32, s32);
+extern F5_RET_ABI(u16, s16) actor_create(void *, void *, s32, s32);
 extern s32 TextRes_LoadGame(void *);
 extern void Subtitles_Init(void);
 extern void Subtitles_SetPosition(s32, s32);

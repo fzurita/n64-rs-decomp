@@ -70,7 +70,7 @@ extern f32 g_WaterAmpY;
 extern s32 g_HeightCache;
 extern u16 g_ObjListMisc[1];
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern u16 actor_list_add(u16, void *);
 extern void actor_destroy(u16);
 extern void List_Free(u16);

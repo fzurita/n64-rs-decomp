@@ -154,7 +154,7 @@ extern f32 g_ConvoyComplainTime;
 extern f32 g_ConvoyGuns[][4];
 extern TurretDef g_ConvoyTurrets[];
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern void ion_spark_spawn(ConvoyVars *, f32);
 extern Shadow *shadow_mesh_alloc(f32, f32, u16);
 extern void shadow_mesh_submit(void *, void *, ConvoyVars *, Shadow *);

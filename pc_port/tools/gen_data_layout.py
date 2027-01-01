@@ -45,7 +45,7 @@ SEC_SPECS = [
 
 SYM_RE = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*0x([0-9a-fA-F]+)\s*;")
 EXT_RE = re.compile(
-    r"^\s*extern\s+(?:const\s+)?(?:volatile\s+)?([A-Za-z0-9_\s\*]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*((?:\[[^\]]*\])*)\s*;",
+    r"^\s*extern\s+(?:const\s+)?(?:volatile\s+)?([A-Za-z0-9_\s\*\(\)]+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*((?:\[[^\]]*\])*)\s*;",
     re.M,
 )
 
@@ -236,7 +236,14 @@ def detect_ascii_strings(raw: bytes, widths: list, is_rodata: bool):
             j = i
             while j < n and is_printable_ascii(raw[j]):
                 j += 1
-            if j < n and raw[j] == 0 and (j - i) >= min_len and not is_ieee_float_or_double_prefix(raw, i, j):
+            ln = j - i
+            # Also detect 3-char all-lowercase/digit/underscore strings (e.g. "sky", "t16", "tpt", "a_b")
+            # in .data/.rodata since they can never collide with IEEE-754 floats (0x3C..0x48 / 0xBC..0xC8).
+            is_short_ident = (
+                ln == 3
+                and all((0x61 <= c <= 0x7A) or (0x30 <= c <= 0x39) or c == 0x5F for c in raw[i:j])
+            )
+            if j < n and raw[j] == 0 and (ln >= min_len or is_short_ident) and not is_ieee_float_or_double_prefix(raw, i, j):
                 s = raw[i:j]
                 has_alpha = any((0x41 <= c <= 0x5A) or (0x61 <= c <= 0x7A) or c == 0x25 for c in s)
                 end = j + 1
@@ -296,6 +303,21 @@ def main() -> int:
             sym_va[nm] = va
             va_syms.setdefault(va, []).append(nm)
 
+    # 1b. Load guest function VAs from pc_embedded_meta.c (or build_stub/pc_embedded_elf.c)
+    #     for fnptr locking & build-time assertion.
+    fn_vas_by_ovl = {-1: set(), 0: set(), 1: set(), 2: set()}
+    meta_cands = [
+        os.path.normpath(os.path.join(here, "../src/loader/pc_embedded_meta.c")),
+        os.path.normpath(os.path.join(here, "../build_stub/pc_embedded_elf.c")),
+    ]
+    for mp in meta_cands:
+        if os.path.isfile(mp):
+            mtxt = open(mp, errors="ignore").read()
+            for fm in re.finditer(r'\{\s*0x([0-9a-fA-F]+)u,\s*(-?\d+),\s*"[^"]+"\s*\}', mtxt):
+                fn_vas_by_ovl[int(fm.group(2))].add(int(fm.group(1), 16))
+            break
+    all_sym_vas = {va for va in sym_va.values() if 0x80000400 <= va < 0x80400000}
+
     # 2. Scan extern scalar/array types per overlay domain (main=-1, ovl0=0, ovl1=1, ovl2=2)
     #    so overlay symbols sharing the 0x80096190+ VRAM window never pollute each other.
     src_ovl_map = {}
@@ -308,19 +330,33 @@ def main() -> int:
                 src_rel = src_rel[len("src/"):]
             src_ovl_map[src_rel] = oid
     sym_width_votes_by_ovl = {-1: {}, 0: {}, 1: {}, 2: {}}
+    sym_is_ptr_by_ovl = {-1: set(), 0: set(), 1: set(), 2: set()}
     sym_owner_ovls = {}
-    for cpath in sorted(glob.glob(os.path.join(a.src_dir, "**/*.c"), recursive=True)):
+    for cpath in sorted(
+        glob.glob(os.path.join(a.src_dir, "**/*.c"), recursive=True)
+        + glob.glob(os.path.join(os.path.dirname(a.src_dir), "include/*.h"))
+    ):
         rel = os.path.relpath(cpath, a.src_dir).replace("\\", "/")
         c_ovl = src_ovl_map.get(rel, -1)
         txt = open(cpath, errors="ignore").read()
         for m in EXT_RE.finditer(txt):
             ty, nm, arr = m.group(1), m.group(2), m.group(3)
             sym_owner_ovls.setdefault(nm, set()).add(c_ovl)
+            if "F5_PTR_CELL" in ty or "F5_FPTR_CELL" in ty or "*" in ty:
+                sym_is_ptr_by_ovl[c_ovl].add(nm)
             w = classify_c_type_width(ty)
             if w is not None:
                 sym_width_votes_by_ovl[c_ovl].setdefault(nm, set()).add(w)
 
     def resolve_sym_width(nm: str, ovl_id: int):
+        # Explicit pointer variables (F5_PTR_CELL / T *) are ALWAYS 4-byte pointers,
+        # even if named *_name (e.g. cut_scene_camera_name).
+        if ovl_id == -1:
+            if any(nm in s for s in sym_is_ptr_by_ovl.values()):
+                return 4
+        else:
+            if nm in sym_is_ptr_by_ovl[ovl_id] or nm in sym_is_ptr_by_ovl[-1]:
+                return 4
         if nm.startswith("k_str_") or nm.endswith("_str") or nm.endswith("_name"):
             return 1
         votes = set()
@@ -361,7 +397,7 @@ def main() -> int:
         "g_AiProbeLists": (0x10, 1),
         "g_LoopEventTable": (len(pat_loop_event_table(10)), pat_loop_event_table(10)),
         "g_jpeg_zigzag_order": (0x40, 1),    # ovl1 64-byte JPEG zigzag table (0x80096da0)
-        "g_HangarWeaponLineSlot": (0x1C, 1), # ovl1 byte slots + Bridge RGBA8 colors + u8 voice (0x800bda28..0x800bda44)
+        "g_HangarWeaponLineSlot": (0x18, 1), # ovl1 byte slots + 4x Bridge RGBA8 colors (0x800bda28..0x800bda40, before s32 g_BridgeVoice)
         "g_TitleBlack": (0x30, 1),           # ovl1 12x RGBA8 title colors (0x800bdc60..0x800bdc90)
         "k_subtitle_text_color": (4, 1),     # RgbaColor u8[4] (0x80031ec0)
         "k_font_default_material": (36, [2] * 4 + [4] * 16 + [1] * 16), # HalMaterialDef (0x80034c0c)
@@ -535,14 +571,21 @@ def main() -> int:
                             widths[off + i] = w
 
         # C. Apply unambiguous C extern symbol widths across each symbol's span
+        # Track bytes stamped by explicit raw blobs so pointer assertions skip ucode/bitmaps.
+        raw_blob_mask = [w == 1 for w in widths]
         for idx, (off, nm) in enumerate(sec_syms):
             w = resolve_sym_width(nm, ovl_id)
             if w is None:
                 continue
             next_off = sec_sz
             for j in range(idx + 1, len(sec_syms)):
-                if sec_syms[j][0] > off:
-                    next_off = sec_syms[j][0]
+                cand_off = sec_syms[j][0]
+                if cand_off > off:
+                    # Do not let a sub-word alias at off+1..off+3 (e.g. g_CsMusicFadeLo at +2)
+                    # truncate a 4-byte aligned u32/s32/f32 symbol (g_CsMusicFade at +0)!
+                    if w == 4 and (off & 3) == 0 and cand_off < off + 4:
+                        continue
+                    next_off = cand_off
                     break
             span_len = next_off - off
             # In .rodata, an extern s32/u32 pointing to a NUL-terminated ASCII string
@@ -553,6 +596,20 @@ def main() -> int:
                     for k in range(off, off + slen):
                         widths[k] = 1
                     continue
+            # Clamp NUL-terminated string symbols (k_str_*, *_str, *_name) strictly to the
+            # NUL-terminated string length (4B padded) so they NEVER smear over adjacent
+            # unnamed structs or pointer tables (e.g. HalTexInfo after k_str_font_placeholder)!
+            if w == 1 and (nm.startswith("k_str_") or nm.endswith("_str") or nm.endswith("_name")):
+                if off < sec_sz and is_printable_ascii(raw[off]):
+                    k_end = off
+                    lim_end = min(sec_sz, off + span_len)
+                    while k_end < lim_end and raw[k_end] != 0:
+                        k_end += 1
+                    if k_end < lim_end and raw[k_end] == 0:
+                        k_end += 1
+                        while k_end < lim_end and (k_end & 3) != 0 and raw[k_end] == 0:
+                            k_end += 1
+                        span_len = k_end - off
             # Clamp huge gaps so a single scalar before an unnamed table doesn't clobber the table
             if w == 1 and not (nm.startswith("k_str_") or "buf" in nm.lower() or "table" in nm.lower() or "lut" in nm.lower()):
                 # Check if raw bytes look like ASCII or small scalar
@@ -602,7 +659,15 @@ def main() -> int:
                             break
                     if j > toff and j < sec_sz and raw[j] == 0:
                         ln = j - toff
-                        if (ln >= 2 and ascii_ok * 10 >= ln * 7 and not is_ieee_float_or_double_prefix(raw, toff, j)) or (ln == 1 and raw[toff] in (0x0A, 0x2D, 0x7B, 0x7D)):
+                        b0 = raw[toff]
+                        # For 1-char pointer-table strings (e.g. "r", " ", "-", "\n"), accept any
+                        # printable ASCII outside the common IEEE-754 f32 exponent range 0x3C..0x48
+                        # (so a pointer to float 0.5f=0x3f000000 or 2.0f=0x40000000 is never misclassified).
+                        is_one_char_str = (
+                            ln == 1
+                            and (b0 == 0x0A or (0x20 <= b0 <= 0x7E and not (0x3C <= b0 <= 0x48)))
+                        )
+                        if (ln >= 2 and ascii_ok * 10 >= ln * 7 and not is_ieee_float_or_double_prefix(raw, toff, j)) or is_one_char_str:
                             end = j + 1
                             while end < sec_sz and (end & 3) != 0 and raw[end] == 0:
                                 end += 1
@@ -626,6 +691,29 @@ def main() -> int:
             else:
                 widths[i] = 1
                 i += 1
+
+        # E2. Lock every 4-byte aligned guest function pointer word (outside explicit raw blobs)
+        #     to width 4 and enforce a hard build-time assertion that ZERO fnptr / symbol-pointer
+        #     words fall inside any width != 4 span.
+        valid_fns = set(fn_vas_by_ovl[-1])
+        if ovl_id >= 0:
+            valid_fns |= fn_vas_by_ovl[ovl_id]
+        bad_ptrs = []
+        for off in range(0, sec_sz - 3, 4):
+            if any(raw_blob_mask[off + k] for k in range(4)):
+                continue
+            wset = {widths[off + k] for k in range(4)}
+            if wset == {4}:
+                continue
+            word = struct.unpack_from(">I", raw, off)[0]
+            if word in valid_fns:
+                bad_ptrs.append(("fnptr", sec_name, sec_va + off, word, sorted(wset)))
+            elif word in all_sym_vas:
+                bad_ptrs.append(("symptr", sec_name, sec_va + off, word, sorted(wset)))
+        if bad_ptrs:
+            for kind, sn, pva, tgt, ws in bad_ptrs:
+                print(f"ERROR: {kind} in {sn} @ 0x{pva:08x} -> 0x{tgt:08x} has width != 4 ({ws})", file=sys.stderr)
+            raise SystemExit(f"gen_data_layout assertion failed: {len(bad_ptrs)} pointer word(s) in width != 4 span")
 
         # F. Coalesce adjacent identical widths into compact spans
         i = 0

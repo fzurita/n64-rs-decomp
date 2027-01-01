@@ -76,7 +76,7 @@ extern u16 g_ObjListDrawOnly[];
 extern u16 g_ObjListMisc[];
 extern u16 g_shadow_tex_ids[14];
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 
 void Shadow_LoadMaterial(s32 shadowType) {
     HalMaterial matTmpl;
@@ -227,7 +227,7 @@ static inline void set_prims_alpha(HalMesh *prims, u8 a) {
     }
 }
 
-void shadow_mesh_submit(ModelNode **renderList, void *view, ObjFrame *frame, ShadowMesh *sh) {
+void shadow_mesh_submit(F5_PTR_CELL(ModelNode) *renderList, void *view, ObjFrame *frame, ShadowMesh *sh) {
     Vec3f pos;
     Vec3f delta;
     f32 t;
@@ -314,11 +314,11 @@ void shadow_mesh_submit(ModelNode **renderList, void *view, ObjFrame *frame, Sha
         cast_walk_rec_init_triple(sh->node.local, pos.x, pos.y, pos.z);
     }
     if (renderList != NULL) {
-        F5_PTR_SET(sh->node.next, ModelNode, *renderList);
+        F5_PTR_SET(sh->node.next, ModelNode, F5_PTR_GET(*renderList, ModelNode));
         if (F5_PTR_GET(sh->node.next, ModelNode) != NULL) {
             F5_PTR_SET(F5_PTR_GET(sh->node.next, ModelNode)->prev, ModelNode, &sh->node);
         }
-        *renderList = &sh->node;
+        F5_PTR_SET(*renderList, ModelNode, &sh->node);
         F5_PTR_SET(sh->node.prev, ModelNode, NULL);
     }
 }
@@ -355,7 +355,7 @@ s32 actor_static_decal_handler(GameObj *obj, u16 msg, void *param) {
             actor_destroy(obj->id);
             return 1;
         }
-        shadow_mesh_submit(F5_PTR_GET(draw->drawList[1], ModelNode *), F5_PTR_GET(draw->view, HalView), 0, F5_PTR_GET(state->shadow, ShadowMesh));
+        shadow_mesh_submit(F5_PTR_GET(draw->drawList[1], F5_PTR_CELL(ModelNode)), F5_PTR_GET(draw->view, HalView), 0, F5_PTR_GET(state->shadow, ShadowMesh));
         break;
     }
     }
@@ -410,7 +410,7 @@ s32 actor_scorch_decal_handler(GameObj *obj, u16 msg, void *param) {
         break;
     case MSG_DRAW: {
         DrawMsgArgs *draw = (DrawMsgArgs *)param;
-        shadow_mesh_submit(F5_PTR_GET(draw->drawList[1], ModelNode *), F5_PTR_GET(draw->view, HalView), 0, F5_PTR_GET(state->shadow, ShadowMesh));
+        shadow_mesh_submit(F5_PTR_GET(draw->drawList[1], F5_PTR_CELL(ModelNode)), F5_PTR_GET(draw->view, HalView), 0, F5_PTR_GET(state->shadow, ShadowMesh));
         break;
     }
     }

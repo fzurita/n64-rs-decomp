@@ -36,12 +36,12 @@ extern Vec3f g_listener_dir;
 extern Vec3f g_listener_up;
 
 extern void sndVolume(s32, s32, s32);
-extern s32 sndAddListener(s32 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32, s32, s32);
+extern F5_RET_ABI(u32, s32) sndAddListener(s32 *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, f32, f32, s32, s32);
 extern u8 sndPushGroup(void *, u16, void *, void *, void *);
 extern u32 sndUpdateListener(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32);
 extern s32 sndRemoveEmitter(void *);
 extern void sndSilence(void);
-extern s32 sndIsIdle(void);
+extern F5_RET_ABI(u32, s32) sndIsIdle(void);
 
 extern LoadedSongSlot g_loaded_songs[16];
 

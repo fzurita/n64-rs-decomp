@@ -127,7 +127,7 @@ extern void osStartThread(void *);
 extern void osStopThread(void *);
 extern void osViBlack(u8);
 extern u32 osViGetCurrentField(void);
-extern void osViSetEvent(void *, s32, u32);
+extern void osViSetEvent(void *, void *, u32);
 extern void osViSetMode(void *);
 extern void osViSetSpecialFeatures(u32);
 extern void osViSwapBuffer(void *);

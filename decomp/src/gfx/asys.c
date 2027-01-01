@@ -115,7 +115,7 @@ s32 asys_Init(void) {
     return 1;
 }
 
-u32 asys_Alloc(HalMatrix **targets, AsysData *data, u32 numTargets) {
+u32 asys_Alloc(F5_PTR_CELL(HalMatrix) *targets, AsysData *data, u32 numTargets) {
     u32 i;
     u32 handle = 0;
 

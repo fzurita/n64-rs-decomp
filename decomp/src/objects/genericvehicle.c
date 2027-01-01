@@ -115,7 +115,7 @@ typedef struct {
 
 extern VehicleShadowDef g_VehicleShadowDefs[];
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern void Shockwave_Spawn(void *);
 extern void ion_spark_spawn(void *, f32);
 extern void shadow_spawn_static_decal(void *, f32, f32, s16);

@@ -98,7 +98,7 @@ typedef struct {
 extern u8 g_HeightCache;
 extern s32 g_trooper_shot_spread;
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern AreaActor *Actor_Find(const u8 *);
 extern s32 level_obj_in_despawn_range(TrooperVars *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);

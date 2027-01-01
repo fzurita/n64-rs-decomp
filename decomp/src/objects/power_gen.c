@@ -89,7 +89,7 @@ extern void *memcpy(void *, const void *, u32);
 extern s32 sprintf(u8 *, const void *, ...);
 extern s32 level_obj_in_despawn_range(Vec3 *);
 extern void Actor_ApplyFlags(s32, s32, s32, s32, s32, s32);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern double fabs(double);
 void PowerGen_SpawnEffects(PowerGenVars *obj, u8 idx);
 void PowerGen_OnAiReset(GameObj *resetObj);

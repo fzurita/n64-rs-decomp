@@ -701,11 +701,9 @@ static void rs_hob_node_tree(rs_hob_ctx_t *c, uint32_t off)
         uint32_t next  = rd32be(c->raw + off + 0x00);
         uint32_t child = rd32be(c->raw + off + 0x0C);
         uint32_t objs  = rd32be(c->raw + off + 0x10);
-        /* Node: 5 ptrs (+0..+10), pad (+14..+1B), mtx[12] (+1C..+4B), flags (+4C),
-         * px/py/pz/rx/ry/rz/quat[4]/tx/ty/tz (+50..+83? wait check Node layout in hob_model.c:
-         * next(0), prev(4), parent(8), child(C), objects(10), pad14[8](14..1B),
-         * mtx[0x30](1C..4B), flags(4C), px..tz: 13*f32 = 0x34 (50..83) -> 0x84 B total!) */
-        swap32_span(c->buf, c->sz, off, 5);
+        /* Node: 5 ptrs (+0..+10), flags (+14), extra (+18), mtx[12] (+1C..+4B), trsFlags (+4C),
+         * pivot/scale/quat/trans (+50..+83) -> 0x84 B total! */
+        swap32_span(c->buf, c->sz, off, 7);
         for (uint32_t p = 0x1C; p < 0x84 && hob_ok(c, off, p + 4); p += 4)
             swap32_at(c->buf, c->sz, off + p);
         if (objs)  rs_hob_mesh_list(c, objs);

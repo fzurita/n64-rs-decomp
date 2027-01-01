@@ -58,7 +58,7 @@ extern u16 g_explo_hi_texmat_ids[];
 extern u16 g_ion_exp_texmat_ids[];
 extern u16 g_ion_exp2_texmat_ids[];
 
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern void actor_destroy(u16);
 extern u16 actor_list_add(u16, GameObj *);
 extern u16 actor_create(void *, void *, s32, s8);

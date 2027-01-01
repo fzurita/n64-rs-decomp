@@ -68,7 +68,7 @@ extern u16 g_ObjListMisc[1];
 extern void particle_emitter_cfg_init(SfxEmitterParams *, void *, s32);
 extern u16 particle_emitter_create(SfxEmitterParams *);
 extern void Particle_AttachEmitter(u16, u16, Vec3 *, f32);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern s32 weapon_impact_fx_spawn(Vec3f *, Vec3f *, u16, s32);
 
 u16 debris_trail_emitter_create(u16 attachObjId, void *frame, f32 life, f32 rate, f32 scale) {

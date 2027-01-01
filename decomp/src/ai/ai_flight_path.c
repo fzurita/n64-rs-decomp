@@ -330,7 +330,7 @@ extern DeferredCall g_DeferredCalls[48];
 
 extern s32 Ai_GetChoice(void *, s32, void *);
 extern s32 Ai_GetRandomChoice(void *, void *);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern void quat_slerp_step(Quat *, Quat *, f32, Quat *);
 extern f32 float_fmod_wrap(f32, f32);
 extern f32 math_acos_via_asin_complement(f32);

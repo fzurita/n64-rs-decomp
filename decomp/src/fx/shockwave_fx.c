@@ -134,7 +134,7 @@ extern ObjFrame *Obj_GetFrame(s32);
 extern u16 Obj_MakeRef(u16, u16);
 extern u16 Ref_GetId(u16);
 extern u16 Player_GetObjId(s32);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern u16 actor_list_add(u16, void *);
 
 s32 actor_shockwave_handler(GameObj *obj, u16 msg, void *data) {

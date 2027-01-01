@@ -54,24 +54,24 @@ void ui_layer_list_remove(LayerPool *pool, void *layer) {
 }
 
 FontLayer *LayerPool_BuildDrawList(LayerPool *pool) {
-    FontLayer **layers = heap_alloc(0x400, 0);
+    F5_PTR_CELL(FontLayer) *layers = heap_alloc(0x400, 0);
     FontLayer *l;
     u8 n = 0;
     u8 i;
-    layers[0] = NULL;
+    F5_PTR_SET(layers[0], FontLayer, NULL);
     for (i = 0; i < pool->numLayers; i++) {
         if (F5_PTR_GET(pool->items, LayerPoolItem)[i].visible != 0) {
             l = F5_PTR_GET(F5_PTR_GET(pool->items, LayerPoolItem)[i].layer, FontLayer);
             if (((l->flags & 1) == 0 || l->rgba[3] != 0) && l->cols != 0 && l->rows != 0) {
-                layers[n++] = l;
+                F5_PTR_SET(layers[n++], FontLayer, l);
             }
         }
     }
     for (i = 0; i < n; i++) {
-        F5_PTR_SET(layers[i]->prev, FontLayer, (i == 0) ? NULL : layers[i - 1]);
-        F5_PTR_SET(layers[i]->next, FontLayer, (i == n - 1) ? NULL : layers[i + 1]);
+        F5_PTR_SET(F5_PTR_GET(layers[i], FontLayer)->prev, FontLayer, (i == 0) ? NULL : F5_PTR_GET(layers[i - 1], FontLayer));
+        F5_PTR_SET(F5_PTR_GET(layers[i], FontLayer)->next, FontLayer, (i == n - 1) ? NULL : F5_PTR_GET(layers[i + 1], FontLayer));
     }
-    l = layers[0];
+    l = F5_PTR_GET(layers[0], FontLayer);
     heap_free(layers);
     return l;
 }

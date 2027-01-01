@@ -364,6 +364,8 @@ if(PC_PORT_MATCHED_SOURCES)
     -Wl,-u,__wrap_Obj_Get
     -Wl,--wrap=hob_inst_create
     -Wl,-u,__wrap_hob_inst_create
+    -Wl,--wrap=sndFXStart
+    -Wl,-u,__wrap_sndFXStart
   )
   if(EXISTS "${_FN_ALIASES_LD}")
     target_link_options(pc_port_boot PRIVATE "${_FN_ALIASES_LD}")

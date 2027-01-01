@@ -180,7 +180,7 @@ extern s32 ai_has_valid_target(void *);
 extern s32 ai_is_target_in_cone(void *);
 extern void * ai_get_target_pose(void *, void *);
 extern void ai_predict_target_pos(AtptVars *, void *, f32, Vec3 *);
-extern s32 Rand_Next(void);
+extern F5_RET_ABI(s16, s32) Rand_Next(void);
 extern s32 actor_ai_create(void *, s32, void *, void *, void *);
 extern s32 actor_ai_destroy(void *);
 extern void actor_ai_despawn_if_flagged(void *);

@@ -142,7 +142,7 @@ extern FbModeBlock fb_mode_block;
 extern FbModeBlock fb_mode_block_first;
 extern volatile u32 mix_tweak_word_a_w;
 extern volatile u32 mix_tweak_word_b_w;
-extern u8 asys_Sample[];
+extern void asys_Sample(u32, u32, f32);
 extern u32 dl_cursor_snapshot_w;
 extern ViTaskPtrMsg g_vi_gfx_task_msg;
 extern ViMode vi_mode_block;
