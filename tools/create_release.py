@@ -207,14 +207,20 @@ def render_release_notes(version: str, archive_name: str, archive_size_mb: float
 
 Bring your own legally obtained big-endian **USA Rev A `.z64` ROM** (`NRSE`, 16 MiB, MD5 `2e458d7cc355d7918493b0e0362c9a20`). All game data is loaded directly from your ROM at runtime.
 
-### Highlights (`{archive_name}`, {archive_size_mb:.1f} MiB)
-- **Initial Public Release ({version})**
-  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **2,433 / 2,433** matched C functions reconstructed into **293 unified retail translation units** (`0` differing bytes vs retail `NRSE` ROM, `0` asm-hygiene violations).
-  - **Custom `gspF5Rogue` RT64 Hardware Renderer (D3D12 & Vulkan):** Full HLE for Factor 5's `gspF5Rogue` microcode including heightmap terrain with LOD stitching & geomorphing, HOB/HMT 3D craft and scenery pipelines, billboards, explosions/electrical effects, software JPEG backdrops, and 8 MiB Expansion Pak Hi-Res mode enabled by default.
-  - **True Native Widescreen & Extended Draw Distance:** Expand / 16:9 / 4:3 aspect modes with edge-anchored HUD, 1× player-centered 3D radar, seamless sky dome, ~1.65× extended terrain/object draw distance, boosted terrain LOD radii, and reduced horizon fog.
-  - **Smooth 60 FPS & 120 FPS Camera-Pose Interpolation:** Native 60 FPS gameplay (toggleable back to retail 30 FPS) with RT64 interpolation up to 120 FPS, world-space camera-pose interpolation, phase-locked frame pacing, and per-frame RT64 refresh-rate locking.
-  - **Native MusyX v1 Audio Synthesis:** Live host stereo PCM synthesis via SDL3 with smooth clock-drift tracking and crisp playback.
-  - **GUI Launcher (`RS64.exe`) & In-Game Menu:** DPI-aware launcher with ROM picker, drag-and-drop, and MD5 verification; single-window Dear ImGui menu bar with customizable keyboard & SDL3 gamepad bindings, persistent EEPROM saves, save states, fullscreen (`F11`), persisted window size/position, and 1×/2×/4×/Turbo emulation speed controls.
+### What's New in {version} (`{archive_name}`, {archive_size_mb:.1f} MiB)
+- **Major `gspF5Rogue` RT64 Renderer & Visual Fixes (Unified `fzurita/rt64`):**
+  - Fixed `0x05` heightmap quad diagonal splitting and interior geomorphing to match retail N64 (`(i00, i11)` diagonal), `tile->y << 4` height scaling, `world_hmap.origin.y` preservation, and `stepShift` color-grid subsampling/upsampling.
+  - Fixed `0xBD` billboards (`G_TEXRECTFLIP` swap/UV transpose, `G_FOG` gating, signed NDC Z, non-unit MV scale, `setPrimDepth`, and winding).
+  - Enabled retail `G_SHADING_SMOOTH` (`0x0200`) flat vs smooth shading, implemented `0xB3` masked `SetOtherMode_L`, fixed mid-walk `fullSync` projection updates, and cleanly reset per-task RSP/sideband state.
+  - Restored missing aircraft ground shadows (`k_shadow_quad_template` data layout + `shadow_mesh_submit` 64-bit pointer fix) and inset the RT64 VI viewport cleanly between the menu bar and status bar.
+- **Full-Stack 64-Bit ABI, Endianness & Static Data-Layout Bug Hunt:**
+  - Fixed 64-bit double-pointer corruption in `shadow_mesh_submit` and `LayerPool_BuildDrawList`, Win64 LLP64 `size_t`/`uintptr_t` truncation in MusyX, and cross-TU narrow-callee ABI mismatches (`Font_GetCharWidth`, `Rand_Next`, `actor_create`, MusyX APIs).
+  - Fixed static data-layout generator pointer parsing (`F5_PTR_CELL`), unsized string smearing, 1-char pointer-table strings, `g_CsMusicFade` cutscene music fade sub-word overlap, `g_BridgeVoice` overrun, and added build-time pointer-alignment assertions.
+  - Fixed level `.dat` endianness across all retail missions and verified **803 / 803** ROM assets with zero double-swaps or unhandled files.
+- **Clean-Room & Audio Improvements:**
+  - Replaced hardcoded MusyX resample LUT with runtime guest-RDRAM loading (plus clean mathematical fallback) and replaced legacy `ultralib`/`gu` files with clean-room implementations while maintaining **100% byte-exact retail ROM verification** (`293/293` TUs, `0` differing bytes, `FAIL=0` strict hygiene).
+- **Verified Full-Game Sweep:**
+  - Passed automated sweep across all **20 playable missions** (campaign + all 4 bonus missions), all **9 playable craft** with live weapon/audio checks, 4 MiB RAM mode, cutscenes, and an 80-second full-boot/title/attract-mode soak.
 
 ### Quick Start
 1. Download and extract `{archive_name}`.
